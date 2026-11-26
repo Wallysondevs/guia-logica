@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é um Algoritmo — os passos antes do programa | Guia Lógica</title>
+<meta name="description" content="Algoritmo para quem nunca programou: o que são passos finitos, ordenados e sem ambiguidade, o algoritmo do troco em português e o mesmo algoritmo em Python, com saídas reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">O que é um Algoritmo</span></h1>
+
+<p class="intro">Quando a <strong>Ana</strong> contrata alguém para a padaria, ela não entrega o caixa e diz "vira". Ela ensina: anote o valor da compra, veja quanto o cliente entregou, subtraia um do outro, conte o troco. Essa lista de passos tem nome: <strong>algoritmo</strong>. É o que existe <em>antes</em> do programa — e é a parte que vale para qualquer computador, qualquer linguagem e até para o papel. Nesta aula você escreve o primeiro algoritmo em português, vê a ordem dos passos mudar o resultado, e encontra o mesmo algoritmo escrito em outra linguagem.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>algoritmo</strong> e por que ele é diferente do programa.</li>
+  <li>As três exigências de um algoritmo: <strong>finito</strong>, <strong>ordenado</strong> e <strong>sem ambiguidade</strong>.</li>
+  <li>Como escrever o algoritmo do troco em português, em passos numerados.</li>
+  <li>Como cada passo em português vira uma linha do programa.</li>
+  <li>Por que a <strong>ordem</strong> dos passos faz parte do algoritmo — e o erro real de inverter dois.</li>
+  <li>Que o mesmo algoritmo serve para outros números, mudando só os dados.</li>
+  <li>O mesmo algoritmo escrito em <strong>Python</strong>, rodando de verdade, para você ver o que muda e o que não muda.</li>
+  <li>Como acompanhar um algoritmo no papel, com uma tabela de valores.</li>
+  <li>Os quatro erros reais deste assunto: divisão por zero, passo fora de ordem, nome com acento e conta com texto.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no interpretador do guia, o mesmo das caixas "Experimente". A comparação com Python foi rodada numa máquina de verdade, com o Python 3.12. Tudo o que aparece aqui saiu de execução real, não de exemplo inventado.</p>
+
+<hr>
+
+<h2>1. A ideia: a receita existe antes da língua</h2>
+
+<p>Pense na receita do bolo de fubá da Ana. Ela pode estar escrita num caderno em português, num livro em inglês, ou pode estar só na cabeça da Ana, que conta em voz alta para a filha. O <strong>texto</strong> muda de língua; os <strong>passos</strong> são os mesmos: bater os ovos, misturar o fubá, assar. Se a filha anotar os passos em inglês, o bolo sai igual.</p>
+
+<p>Com programa é a mesma coisa. O <strong>algoritmo</strong> são os passos: o que fazer, em que ordem, com quais dados. O <strong>programa</strong> é esse mesmo algoritmo escrito na língua que uma máquina entende. Aqui no guia a língua é o português com <code>se</code>, <code>escreval</code> e <code>enquanto</code>; num projeto de verdade poderia ser Python, JavaScript ou C. Trocar de língua não conserta um algoritmo errado — e é por isso que a gente aprende o algoritmo primeiro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O algoritmo</th><th>O programa</th></tr>
+<tr><td>Os passos do troco: anotar, subtrair, contar</td><td>As mesmas ordens, escritas em <code>.alg</code> com <code>escreval</code></td></tr>
+<tr><td>Serve para qualquer máquina, ou para ninguém</td><td>Precisa de um interpretador para rodar</td></tr>
+<tr><td>Dá para escrever à mão, em português</td><td>Tem regras de forma: <code>=</code>, parênteses, aspas, ponto decimal</td></tr>
+<tr><td>Você confere com a cabeça e com papel</td><td>Você confere rodando e lendo a saída</td></tr>
+<tr><td>Muda quando o <em>método</em> muda</td><td>Muda quando o método muda <strong>ou</strong> quando a língua muda</td></tr>
+</table>
+</div>
+
+<p>Uma consequência prática dessa separação: quando o programa não funciona, existem duas perguntas diferentes para fazer. "O algoritmo está certo?" é uma. "Eu escrevi o algoritmo certo na língua certa?" é outra. Quem mistura as duas perde tempo procurando erro de lógica onde só há uma aspas faltando — e o contrário também acontece.</p>
+
+<hr>
+
+<h2>2. As três exigências de um algoritmo</h2>
+
+<p>Nem toda lista de passos é um algoritmo. Para servir, a lista precisa de três coisas, e as três são fáceis de lembrar porque todas começam com a mesma pergunta: "se eu entregar essa lista para outra pessoa, ela chega ao fim?"</p>
+
+<p><strong>Primeira: tem de terminar.</strong> Um algoritmo é finito — depois de um número limitado de passos, ele para e entrega um resultado. "Fique contando o troco até acertar" não é algoritmo, porque não tem fim definido. É por isso que existe uma aula só sobre o <em>contador</em>, mais para frente: repetir é permitido, repetir para sempre não.</p>
+
+<p><strong>Segunda: a ordem importa.</strong> Trocar dois passos muda o resultado, ou faz o algoritmo travar. Subtrair antes de saber o total é impossível; guardar o troco antes de calcular o troco também. Ordem não é estilo: é parte da definição.</p>
+
+<p><strong>Terceira: nada de ambiguidade.</strong> "Ponha sal" não é passo de algoritmo: quanto sal? Uma pitada, uma colher, um quilo? "Ponha 10 gramas de sal" é. A máquina não completa o que falta com bom senso, então cada passo precisa dizer exatamente o que fazer, com que valores, e o que fazer com o resultado.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Exigência</th><th>Passa</th><th>Não passa</th><th>O que acontece no programa</th></tr>
+<tr><td>Finito</td><td>"repita 10 vezes"</td><td>"repita até ficar bom"</td><td>laço que nunca acaba, e a página trava</td></tr>
+<tr><td>Ordenado</td><td>calcular o total, depois o troco</td><td>calcular o troco, depois o total</td><td>erro de variável que ainda não existe</td></tr>
+<tr><td>Sem ambiguidade</td><td>"multiplique 12 por 0,75"</td><td>"cobre o preço justo"</td><td>não há o que escrever: falta número</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. O algoritmo do troco, em português</h2>
+
+<p>Vamos fazer o caminho completo, do papel ao programa. O problema: o cliente comprou 9 reais em pão e pagou com 20; quanto é o troco? O algoritmo, em português, tem quatro passos:</p>
+
+<ol>
+  <li>Anote o total da compra: <strong>9</strong>.</li>
+  <li>Anote quanto o cliente entregou: <strong>20</strong>.</li>
+  <li>Subtraia o total do valor entregue: <strong>20 − 9</strong>.</li>
+  <li>Mostre o resultado: <strong>11</strong>.</li>
+</ol>
+
+<p>Isso é um algoritmo: finito (quatro passos), ordenado (o passo 3 depende dos dois anteriores) e sem ambiguidade (os números estão ditos). Nenhuma linha de computador foi escrita ainda. Agora, a tradução — passo por passo, na mesma ordem:</p>
+
+<pre class="file" data-file="troco.alg">total = 9
+pago = 20
+troco = pago - total
+escreval("Troco: ", troco)</pre>
+
+<p>Cada linha do programa corresponde a um passo do algoritmo. A tradução é quase literal, e é assim que deve ser: se você precisar inventar passos novos na hora de traduzir, é sinal de que o algoritmo estava incompleto.</p>
+
+<dl class="anatomy">
+  <dt>total = 9</dt><dd>passo 1: guarda o total da compra numa caixa chamada <code>total</code>. O sinal <code>=</code> é uma ordem ("guarde"), não uma pergunta.</dd>
+  <dt>pago = 20</dt><dd>passo 2: guarda quanto o cliente entregou. Repare que o nome diz o que é: <code>pago</code>, não <code>p</code>.</dd>
+  <dt>pago - total</dt><dd>passo 3: a conta. O <code>-</code> é a subtração, e a ordem dos dois nomes importa: <code>pago - total</code> dá 11; <code>total - pago</code> daria −11 (menos onze).</dd>
+  <dt>troco =</dt><dd>o resultado da conta é guardado numa terceira caixa. Nada foi mostrado ainda — o programa só está trabalhando em silêncio.</dd>
+  <dt>escreval("Troco: ", troco)</dt><dd>passo 4: agora sim, mostra. O texto entre aspas é o rótulo; <code>troco</code> é o valor guardado; a vírgula separa os dois pedaços.</dd>
+</dl>
+
+<p>Rodando, sai exatamente o que o passo 4 promete:</p>
+
+<pre class="term">$ logica troco.alg
+Troco: 11</pre>
+
+<hr>
+
+<h2>4. A ordem é parte do algoritmo</h2>
+
+<p>Aqui está a experiência que separa quem entendeu de quem decorou. A Ana escreveu os mesmos quatro passos, mas trocou dois de lugar: calculou o troco antes de anotar o total da compra.</p>
+
+<pre class="file" data-file="fora_de_ordem.alg">pago = 20
+troco = pago - total
+total = 9
+escreval("Troco: ", troco)</pre>
+
+<pre class="term">$ logica fora_de_ordem.alg
+Erro na linha 2: a variável "total" não existe</pre>
+
+<p>O programa não "deu 20": ele parou. Na linha 2, o interpretador foi procurar o conteúdo de <code>total</code> e não achou nada, porque a linha que cria <code>total</code> só vem depois. Ele avisa a linha exata e o nome exato — e o resto do programa nem roda.</p>
+
+<p>Perceba o que a mensagem está dizendo nas entrelinhas: <strong>as linhas são executadas de cima para baixo</strong>, uma depois da outra, e cada uma só pode usar o que as anteriores deixaram pronto. Não existe "voltar duas linhas" nem "usar o valor que vai ser criado depois". A ordem que você vê no papel é a ordem que a máquina segue.</p>
+
+<div class="trylogica" data-goal="outre:^Média: 8\n?$;;semerro">
+<p class="try-task"><strong>Missão:</strong> o algoritmo calcula a média de duas notas, mas o passo que guarda a segunda nota ficou depois da conta — e o programa nem chega a mostrar nada. Ponha os passos na ordem certa para sair <code>Média: 8</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nota1 = 7
+media = (nota1 + nota2) / 2
+nota2 = 9
+escreval("Média: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+</div>
+
+<hr>
+
+<h2>5. O mesmo algoritmo serve para outros números</h2>
+
+<p>Um algoritmo não é sobre 7 e 9: é sobre <em>duas notas quaisquer</em>. Os números são <strong>dados</strong>, e dados mudam. O algoritmo da média tem sempre os mesmos passos: guardar as notas, somar, dividir pela quantidade, mostrar.</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+
+<pre class="term">$ logica media.alg
+Média: 8</pre>
+
+<p>Agora o mesmo programa, com duas notas diferentes — e nada mais mudou:</p>
+
+<pre class="file" data-file="media2.alg">nota1 = 5
+nota2 = 8
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+
+<pre class="term">$ logica media2.alg
+Média: 6.5</pre>
+
+<p>Saíram <code>8</code> e <code>6.5</code>: o resultado é sempre um número, e o programa não arredonda por conta própria. Quando a média tem casas decimais, elas aparecem — 6.5 é a média de 5 e 8, e não "6 e pouco". Mais para frente você vai ver como arredondar quando o resultado precisa ser em reais.</p>
+
+<p>Esse é o pulo do gato dos algoritmos: escritos com <strong>nomes</strong> em vez de números, eles valem para qualquer entrada. O programa acima funciona para 7 e 9, para 5 e 8, para as notas de qualquer aluno da turma. O que muda é o dado; o método fica.
+
+<div class="trylogica" data-goal="outre:^Total: 24\n?$;;cmd:cafe">
+<p class="try-task"><strong>Missão:</strong> a Ana quer o total das três compras do dia: pão (6), leite (7) e café (11). O programa esqueceu o café no passo da soma e mostra <code>Total: 13</code>. Ponha o café na soma, na ordem em que os dados foram guardados, para sair <code>Total: 24</code>.</p>
+<pre class="script" data-file="programa.alg">pao = 6
+leite = 7
+cafe = 11
+total = pao + leite
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">pao = 6
+leite = 7
+cafe = 11
+total = pao + leite + cafe
+escreval("Total: ", total)</pre>
+</div></p>
+
+<hr>
+
+<h2>6. O mesmo algoritmo em outra linguagem</h2>
+
+<p>Para provar que o algoritmo não depende da língua, aqui está o mesmo da média escrito em <strong>Python</strong>, uma das linguagens mais usadas do mundo. Foi rodado de verdade, no Python 3.12:</p>
+
+<pre class="file" data-file="media.py">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+print("Média:", media)</pre>
+
+<pre class="term">$ python3 media.py
+Média: 8.0</pre>
+
+<p>Compare linha por linha com a versão do guia. As três primeiras são idênticas — <code>nota1 = 7</code>, <code>nota2 = 9</code>, <code>media = (nota1 + nota2) / 2</code>. Mudou uma coisa só: <code>print</code> no lugar de <code>escreval</code>. O algoritmo é o mesmo; a palavra que mostra na tela é que é diferente.</p>
+
+<p>E tem uma diferença de detalhe que vale notar: o Python mostrou <code>8.0</code>, com casa decimal, enquanto o guia mostrou <code>8</code>. As duas respostas estão certas. Cada linguagem tem suas manias na hora de exibir números; o método — somar e dividir — não mudou. Se você aprendeu o algoritmo, aprender a segunda linguagem é aprender vocabulário, não lógica.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você quer</th><th>No guia</th><th>Em Python</th></tr>
+<tr><td>guardar um valor</td><td><code>nota1 = 7</code></td><td><code>nota1 = 7</code></td></tr>
+<tr><td>mostrar com um rótulo</td><td><code>escreval("Média: ", media)</code></td><td><code>print("Média:", media)</code></td></tr>
+<tr><td>pular linha no fim</td><td>o <code>escreval</code> já pula</td><td>o <code>print</code> já pula</td></tr>
+<tr><td>comentário</td><td><code>// assim</code></td><td><code># assim</code></td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Não decore a língua: aprenda o método</strong>
+<p>Quem aprende só a escrever <code>escreval</code> sabe fazer uma coisa numa língua. Quem aprende o algoritmo da média sabe fazer a média em qualquer uma — e encontra a média em qualquer código que ler pela frente. É por isso que este guia começa pela lógica e só depois mostra as linguagens de verdade.</p>
+</div>
+
+<hr>
+
+<h2>7. Seguindo o algoritmo no papel</h2>
+
+<p>Antes de rodar qualquer coisa, existe um jeito barato de saber se o algoritmo está certo: seguir os passos com lápis e papel, anotando o valor de cada caixa depois de cada linha. Chama-se <strong>teste de mesa</strong>, e tem aula própria mais para frente. Veja como fica com o algoritmo do troco:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th><code>total</code></th><th><code>pago</code></th><th><code>troco</code></th><th>O que aparece na tela</th></tr>
+<tr><td>1. <code>total = 9</code></td><td>9</td><td>—</td><td>—</td><td>nada</td></tr>
+<tr><td>2. <code>pago = 20</code></td><td>9</td><td>20</td><td>—</td><td>nada</td></tr>
+<tr><td>3. <code>troco = pago - total</code></td><td>9</td><td>20</td><td>11</td><td>nada</td></tr>
+<tr><td>4. <code>escreval("Troco: ", troco)</code></td><td>9</td><td>20</td><td>11</td><td><code>Troco: 11</code></td></tr>
+</table>
+</div>
+
+<p>O traço significa "essa caixa ainda não existe". Repare em duas coisas que a tabela deixa evidentes. Primeiro: só a última linha escreve alguma coisa — as outras três trabalham caladas. Segundo: o valor de uma caixa vale até ser substituído; se houvesse um quinto passo mudando <code>total</code>, o troco já calculado não mudaria, porque ele foi guardado antes.</p>
+
+<p>Se o seu papel mostrar 11 e o programa mostrar outra coisa, o problema está na tradução, não no algoritmo. Se o papel já mostrar errado, o algoritmo é que está errado — e aí nenhuma linha de código vai salvar. Fazer isso antes de rodar economiza muito tempo.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Os erros abaixo não são de digitação: são de algoritmo mal escrito, ou de passo que não podia existir. Todos foram copiados do interpretador.</p>
+
+<div class="cenario">
+<strong>Erro 1 — dividir por zero</strong>
+<p>Um passo pede a média de duas notas, mas divide pela quantidade de notas errada: zero. Não existe média de zero notas.</p>
+<pre class="file" data-file="zero.alg">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 0
+escreval("Média: ", media)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>A mensagem vem com a linha exata. Aqui, o mais provável é que a variável com a quantidade de notas não tenha sido criada, e alguém escreveu <code>0</code> no lugar dela. Confira o passo que calcula o divisor antes de conferir a conta.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — usar uma caixa que ainda não foi criada</strong>
+<p>É o erro de ordem da seção 4, e ele aparece de várias formas. Aqui, a Ana escreveu o nome da variável com uma letra trocada no passo 2:</p>
+<pre class="file" data-file="troco2.alg">total = 9
+pago = 20
+troco = pagou - total
+escreval("Troco: ", troco)</pre>
+<pre class="out">Erro na linha 3: a variável "pagou" não existe</pre>
+<p>Repare que a mensagem mostra o nome que o programa procurou: <code>pagou</code>. A caixa criada no passo 2 chama-se <code>pago</code>. Para o computador, são duas caixas diferentes — e a que ele precisa não está lá.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — nome de variável com acento</strong>
+<p>"Média" tem acento na nossa língua, e é natural querer escrever assim. Em código, não.</p>
+<pre class="file" data-file="acento.alg">média = 8
+escreval(média)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "é" — nome de variável aqui é sem acento (use "preco", não "preço")</pre>
+<p>A regra: nome de variável é letra sem acento, número e sublinhado. Escreve-se <code>media</code>. Acento é permitido dentro de texto entre aspas — <code>escreval("Média: ", media)</code> funciona perfeitamente, porque ali é o conteúdo, não o nome.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — dividir um número por um texto</strong>
+<p>O passo diz "divida pela quantidade de notas", e a quantidade foi escrita entre aspas. Entre aspas, o que parece número é texto.</p>
+<pre class="file" data-file="texto.alg">media = (7 + 9) / "2"
+escreval(media)</pre>
+<pre class="out">Erro na linha 1: não dá para dividir 16 com "2"</pre>
+<p>A mensagem é generosa: mostra o 16 já somado e o texto <code>"2"</code> entre aspas, do jeito que ele está no código. O conserto é tirar as aspas. Guarde a diferença, porque ela é a origem de muitos erros: <code>2</code> é número, <code>"2"</code> é texto.</p>
+</div>
+
+<hr>
+
+<h2>9. Algoritmo com atalho e algoritmo com passos</h2>
+
+<p>O mesmo resultado pode ser escrito com mais ou menos passos. Compare as duas versões do total da venda:</p>
+
+<pre class="file" data-file="atalho.alg">// uma linha: o algoritmo inteiro espremido
+escreval("Total: ", 12 * 0.75)
+
+// quatro passos, um por linha
+paes = 12
+preco = 0.75
+total = paes * preco
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica atalho.alg
+Total: 9
+Total: 9</pre>
+
+<p>As duas mostram a mesma coisa. A primeira é um algoritmo de um passo só: "multiplique estes dois números e mostre". A segunda separa o método em etapas visíveis. Para conferir uma conta, a primeira basta. Para mudar o preço amanhã, para reaproveitar o total em outra conta, ou para explicar o programa para outra pessoa, a segunda é melhor.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Estilo</th><th>Bom para</th><th>Custo</th></tr>
+<tr><td>Tudo numa linha</td><td>conferir uma conta rápida, testar uma ideia</td><td>não dá para reaproveitar o resultado nem entender de onde veio cada número</td></tr>
+<tr><td>Um passo por linha, com nomes</td><td>programa de verdade, que vai ser lido e mudado</td><td>mais linhas para escrever e para ler</td></tr>
+<tr><td>Passos comentados em português</td><td>ensinar, documentar, pensar antes de escrever</td><td>mais texto; o comentário pode envelhecer e ficar mentindo</td></tr>
+</table>
+</div>
+
+<p>A escolha é sempre entre <em>quanto você vai reler</em> e <em>quanto você vai digitar agora</em>. Programa de estudo e programa de trabalho quase sempre pedem a segunda coluna.</p>
+
+<hr>
+
+<h2>Missão final: a média de três notas</h2>
+
+<p>A professora da Ana quer a média de três notas da turma: 6, 7 e 8. O algoritmo tem quatro passos — guardar as três notas, somar, dividir pela quantidade de notas, mostrar — e o programa abaixo errou o último passo de conta: dividiu por 2, como se fossem duas notas.</p>
+
+<div class="trylogica" data-goal="outre:^Média: 7\n?$;;cmd:/ 3">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>Média: 10.5</code> porque dividiu por 2. Corrija o divisor para a quantidade certa de notas (três) e clique em Rodar, até sair <code>Média: 7</code>.</p>
+<pre class="script" data-file="programa.alg">nota1 = 6
+nota2 = 7
+nota3 = 8
+media = (nota1 + nota2 + nota3) / 2
+escreval("Média: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 6
+nota2 = 7
+nota3 = 8
+media = (nota1 + nota2 + nota3) / 3
+escreval("Média: ", media)</pre>
+</div>
+
+<p>Repare que a soma está certa: 6 + 7 + 8 dá 21, e 21 dividido por 3 dá 7. O algoritmo estava quase todo certo — errou um número, que é o tipo de erro mais comum de todos, e o que o teste de mesa pega antes de o programa rodar.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Conceito</th><th>Em uma frase</th><th>Exemplo</th></tr>
+<tr><td><strong>Algoritmo</strong></td><td>a sequência de passos que resolve o problema</td><td>anotar, subtrair, mostrar</td></tr>
+<tr><td><strong>Programa</strong></td><td>o algoritmo escrito numa língua que a máquina executa</td><td><code>troco = pago - total</code></td></tr>
+<tr><td><strong>Dado</strong></td><td>o valor que entra no algoritmo e pode mudar</td><td>9 e 20, ou 7 e 9</td></tr>
+<tr><td><strong>Passo</strong></td><td>uma ordem completa, sem ambiguidade</td><td><code>total = 9</code></td></tr>
+<tr><td><strong>Ordem</strong></td><td>a sequência em que as linhas são executadas: de cima para baixo</td><td>criar antes de usar</td></tr>
+<tr><td><strong>Resultado</strong></td><td>o que o algoritmo entrega no fim</td><td><code>Troco: 11</code></td></tr>
+<tr><td><strong>Teste de mesa</strong></td><td>seguir os passos no papel, anotando os valores</td><td>a tabela da seção 7</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Causa provável</th><th>Conserto</th></tr>
+<tr><td><code>a variável "x" não existe</code></td><td>passo fora de ordem, ou nome digitado diferente</td><td>criar antes de usar; conferir letra por letra</td></tr>
+<tr><td><code>divisão por zero</code></td><td>divisor zerado ou variável errada</td><td>conferir o passo que calcula o divisor</td></tr>
+<tr><td><code>não entendi "é" — nome de variável aqui é sem acento</code></td><td>nome com acento</td><td><code>media</code>, <code>preco</code>, <code>paes</code></td></tr>
+<tr><td><code>não dá para dividir 16 com "2"</code></td><td>número escrito entre aspas</td><td>tirar as aspas: <code>2</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é a diferença entre algoritmo e programa?</p><label><input type="radio" name="q1"> são a mesma coisa, só mudam o nome</label><label><input type="radio" name="q1"> o algoritmo precisa de computador e o programa não</label><label><input type="radio" name="q1"> o algoritmo são os passos; o programa é o mesmo algoritmo escrito numa língua que a máquina executa</label><label><input type="radio" name="q1"> o programa é mais curto que o algoritmo</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Por que "sove até dar ponto" não serve como passo de um algoritmo?</p><label><input type="radio" name="q2"> porque a máquina não tem como saber o que é "ponto": falta uma medida exata</label><label><input type="radio" name="q2"> porque "sove" é um verbo</label><label><input type="radio" name="q2"> porque a frase é longa demais</label><label><input type="radio" name="q2"> porque todo passo precisa ter um número par</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que o programa abaixo mostra?<br><code>pago = 20</code> / <code>troco = pago - total</code> / <code>total = 9</code> / <code>escreval("Troco: ", troco)</code></p><label><input type="radio" name="q3"> <code>Troco: 11</code></label><label><input type="radio" name="q3"> <code>Troco: 20</code></label><label><input type="radio" name="q3"> <code>Troco: -11</code></label><label><input type="radio" name="q3"> um erro na linha 2, porque <code>total</code> ainda não existe</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">troco = pago <input data-answer="-" aria-label="sinal de subtração"> total</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Algoritmo</strong> é a sequência de passos que resolve um problema; <strong>programa</strong> é essa sequência escrita numa língua que a máquina executa.</li>
+  <li>Um algoritmo precisa ser <strong>finito</strong> (termina), <strong>ordenado</strong> (a ordem faz parte) e <strong>sem ambiguidade</strong> (cada passo diz exatamente o que fazer).</li>
+  <li>Antes de programar, escreva os passos em português e numere. Se a tradução exigir passos novos, o algoritmo estava incompleto.</li>
+  <li>As linhas rodam <strong>de cima para baixo</strong>: só dá para usar o que as linhas anteriores criaram.</li>
+  <li>O mesmo algoritmo vale para outros números: os números são <strong>dados</strong>, o método é que fica.</li>
+  <li>O mesmo algoritmo em outra linguagem muda só o vocabulário (<code>print</code> em vez de <code>escreval</code>) e alguns detalhes de exibição — <code>8.0</code> em Python, <code>8</code> aqui.</li>
+  <li>O <strong>teste de mesa</strong> (seguir os passos no papel, anotando valores) mostra se o erro está no algoritmo ou na tradução.</li>
+  <li>Algoritmo curto é bom para conferir; algoritmo com passos e nomes é bom para ler, mudar e reaproveitar.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

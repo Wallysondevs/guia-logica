@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que é Programar — escrever ordens que o computador segue | Guia Lógica</title>
+<meta name="description" content="O que é programar para quem nunca programou: a receita que a máquina consegue seguir, o primeiro programa com saída real, as três partes de todo programa e os erros do começo.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">O que é Programar</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem uma padaria e um caderno. No fim do dia ela soma as vendas no caderno, e é aí que começa o problema: na segunda-feira a mesma venda deu 9 reais; na terça, com o mesmo pão e o mesmo preço, deu 9,75. Ela não errou a matemática — ela fez a conta de um jeito diferente em cada dia, e um dos jeitos estava errado. <strong>Programar</strong> é escrever esse jeito uma vez só, do jeito certo, numa forma que o computador consiga repetir igualzinho todas as vezes. Nesta aula você vai entender o que é um programa, ver o primeiro funcionando de verdade e descobrir por que a máquina não percebe quando a conta está errada.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>programa</strong>, com uma comparação que você já conhece: a receita de cozinha.</li>
+  <li>Por que uma receita de gente ("sove até dar ponto") não serve para a máquina, e o que serve no lugar.</li>
+  <li>Como é o <strong>primeiro programa de verdade</strong>, linha por linha, com a saída que ele produz.</li>
+  <li>Que o computador <strong>obedece</strong> e não pensa: ordem errada dá resultado errado, sem aviso nenhum.</li>
+  <li>As três partes de todo programa: <strong>entrada</strong>, <strong>conta</strong> e <strong>saída</strong>.</li>
+  <li>Onde o programa mora: um arquivo <code>.alg</code> rodado pelo comando <code>logica</code>.</li>
+  <li>Por que programar é escrever para duas plateias: a máquina e a próxima pessoa que vai ler.</li>
+  <li>Os três primeiros erros: <code>print</code>, variável que não existe e conta solta na linha.</li>
+  <li>Dois jeitos de chegar ao mesmo total — e o custo de cada um.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" aqui na página. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com a extensão <code>.alg</code> e o comando <code>logica</code> para executá-los.</p>
+
+<hr>
+
+<h2>1. A ideia: a receita que a máquina consegue seguir</h2>
+
+<p>Pense na receita do pão francês que a Ana usa. Ela diz mais ou menos assim: farinha, água, sal e fermento; sove a massa; deixe descansar; asse. Para uma pessoa, isso basta. Quem já fez pão sabe o que é "sove", sabe reconhecer o ponto da massa, sabe que o forno precisa estar quente. A receita funciona porque quem executa <em>completa</em> as partes vagas com a própria experiência.</p>
+
+<p>O computador não tem experiência nenhuma. Ele não sabe o que é massa, não sente o ponto, nunca assou um pão. Se você entregar essa receita para ele, a primeira frase já trava: o que é "farinha"? Quanto? Onde? O que significa "sove"? Por isso um programa não é uma receita comum: é uma receita em que <strong>cada passo é uma ordem completa</strong>, com todas as quantidades ditas, na ordem certa, sem nada subentendido.</p>
+
+<p>"Sove a massa" não é ordem para máquina. "Bata a massa por 10 minutos" é. "Asse até dourar" não é. "Asse a 200 graus por 30 minutos" é. Perceba o que mudou: a experiência virou número. Programar é, em boa parte, fazer essa tradução — transformar o que você sabe de cabeça em passos que não dependem de quem está lendo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na cozinha</th><th>No programa</th></tr>
+<tr><td>A receita escrita no caderno</td><td>O <strong>programa</strong>: a lista de ordens, uma por linha</td></tr>
+<tr><td>Os ingredientes separados na bancada</td><td>Os <strong>valores</strong> que o programa vai usar: 12 pães, 0,75 cada</td></tr>
+<tr><td>"Sove até dar ponto"</td><td>Uma ordem que a máquina <strong>não entende</strong>: falta número</td></tr>
+<tr><td>"Asse a 200 graus por 30 minutos"</td><td>Uma ordem que ela entende: <code>total = paes * preco</code></td></tr>
+<tr><td>O pão pronto na vitrine</td><td>A <strong>saída</strong>: o que aparece na tela, como <code>Total: 9</code></td></tr>
+<tr><td>Quem segue a receita</td><td>O <strong>interpretador</strong>, o programa que lê o seu programa</td></tr>
+</table>
+</div>
+
+<p>Repare na última linha da tabela, porque ela é a que mais confunde no começo: existe um programa lendo o seu programa. O seu texto não vira pão por mágica — alguém precisa ler cada linha e executar. Esse alguém é o <code>logica</code>, o interpretador que acompanha este guia.</p>
+
+<hr>
+
+<h2>2. O primeiro programa de verdade</h2>
+
+<p>Chega de comparação. Este é um programa completo, do começo ao fim, que resolve o problema da Ana para uma venda de pães:</p>
+
+<pre class="file" data-file="total.alg">paes = 12
+preco = 0.75
+total = paes * preco
+escreval("Total: ", total)</pre>
+
+<p>Quatro linhas, quatro ordens. A primeira guarda a quantidade de pães; a segunda, o preço de cada um; a terceira faz a conta; a quarta mostra o resultado. Nenhuma linha faz duas coisas, e nenhuma delas precisa de contexto para ser entendida. Vamos pedaço por pedaço:</p>
+
+<dl class="anatomy">
+  <dt>paes</dt><dd>um <strong>nome</strong> que você inventou para guardar um valor. Daqui para frente o programa inteiro se refere a esse valor por esse nome. Nome de variável não tem espaço nem acento: escreve-se <code>paes</code>, nunca <code>pães</code>.</dd>
+  <dt>=</dt><dd>a <strong>atribuição</strong>: "guarde o que está à direita nessa caixa da esquerda". Não é a igualdade da matemática — é uma ordem, e a direita é calculada primeiro.</dd>
+  <dt>12</dt><dd>o <strong>valor</strong>, sem aspas, porque é número. Número é número; texto é texto e vai entre aspas (você vai ver isso na quarta linha).</dd>
+  <dt>*</dt><dd>o sinal de <strong>multiplicar</strong>. O computador não tem o "×" do caderno, então usa a estrela. <code>paes * preco</code> é "12 vezes 0,75".</dd>
+  <dt>0.75</dt><dd>setenta e cinco centavos. O separador decimal é o <strong>ponto</strong>, não a vírgula: <code>0.75</code>. A vírgula tem outro trabalho no programa, e você vai vê-la na última linha.</dd>
+  <dt>escreval(</dt><dd>o comando que <strong>mostra na tela</strong>. Ele recebe uma lista de pedaços entre parênteses e mostra um atrás do outro. O "l" do fim quer dizer "linha": ele pula uma linha depois de escrever.</dd>
+  <dt>"Total: "</dt><dd>um <strong>texto</strong>, entre aspas. As aspas não aparecem na tela: elas só marcam onde o texto começa e termina. Repare no espaço antes da aspa de fechar — ele está ali de propósito, para separar a palavra do número.</dd>
+  <dt>total</dt><dd>aqui, <strong>sem aspas</strong>, não é a palavra "total": é o conteúdo da caixa <code>total</code>, que a terceira linha acabou de calcular.</dd>
+</dl>
+
+<p>Rodando, é isto que aparece:</p>
+
+<pre class="term">$ logica total.alg
+Total: 9</pre>
+
+<p>Uma linha só, porque só há um <code>escreval</code>. O texto e o número saíram colados, na ordem em que foram escritos, e o espaço entre eles veio do espaço que está dentro das aspas. A vírgula entre os dois pedaços não aparece na tela e também não acrescenta espaço nenhum: ela só separa um pedaço do outro. Se você tirar o espaço de dentro das aspas, sai <code>Total:9</code> — e o programa continua "certo", só feio.</p>
+
+<div class="trylogica" data-goal="outre:^Total: 9\n?$;;cmd:0\.75">
+<p class="try-task"><strong>Missão:</strong> a Ana vende 12 pães a 0,75 cada, mas o programa está com o preço errado e mostra <code>Total: 8.4</code>. Corrija o preço para que a saída seja exatamente <code>Total: 9</code> (o número <code>0.75</code>, com ponto). Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">paes = 12
+preco = 0.7
+total = paes * preco
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">paes = 12
+preco = 0.75
+total = paes * preco
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>3. O computador não pensa: ele obedece</h2>
+
+<p>Tem uma frase que parece exagero e é literalmente verdadeira: o computador faz <strong>exatamente</strong> o que está escrito, mesmo quando está errado. Ele não desconfia, não compara com o dia anterior, não acha estranho. Se a ordem está errada, o resultado sai errado e ninguém avisa.</p>
+
+<p>Veja o que acontece quando a Ana esquece de multiplicar:</p>
+
+<pre class="file" data-file="esqueci.alg">paes = 12
+total = paes
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica esqueci.alg
+Total: 12</pre>
+
+<p>O programa rodou sem um único aviso. Ele guardou 12 em <code>total</code> e mostrou 12. Para a máquina, essa é uma resposta tão boa quanto 9 — ela não sabe que 12 pães a 0,75 não podem dar 12 reais. Quem sabe é você, e por isso a conferência é sua.</p>
+
+<p>Compare com a Ana de caderno. Ela olha "12 reais por 12 pães" e desconfia na hora, porque tem 20 anos de padaria nas costas. O computador tem zero. Essa é a troca que você faz ao programar: ganha velocidade e repetição perfeita, perde o bom senso. Em compensação, o bom senso pode ser escrito também — mais para frente, com decisões (<code>se</code>) e testes, o próprio programa vai conferir se o total faz sentido.</p>
+
+<div class="tip">
+<strong>O erro mais caro é o que não avisa</strong>
+<p>Existem dois tipos de problema num programa. O que <strong>para</strong> o programa é chato, mas é fácil: aparece uma mensagem, você lê e conserta. O que <strong>não para</strong> nada é perigoso: o programa termina, mostra um número, e o número está errado. O segundo tipo só se pega conferindo o resultado — e é por isso que este guia insiste tanto em prever a saída antes de rodar.</p>
+</div>
+
+<div class="trylogica" data-goal="outre:^Troco: 11\n?$;;cmd:troco = pago - total">
+<p class="try-task"><strong>Missão:</strong> o cliente pagou 20 reais numa compra de 9 e o programa mostra <code>Troco: 20</code> — ele esqueceu de descontar a compra. Acrescente <code>- total</code> na conta do troco para sair <code>Troco: 11</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = 9
+pago = 20
+troco = pago
+escreval("Troco: ", troco)</pre>
+<pre class="solucao" data-file="programa.alg">total = 9
+pago = 20
+troco = pago - total
+escreval("Troco: ", troco)</pre>
+</div>
+
+<hr>
+
+<h2>4. Todo programa tem três partes: entrada, conta e saída</h2>
+
+<p>Por mais complicado que um programa pareça, ele sempre cabe em três gavetas. A <strong>entrada</strong> são os dados que ele recebe. A <strong>conta</strong> é o que ele faz com esses dados. A <strong>saída</strong> é o que ele entrega. No programa da venda, as três estão bem visíveis:</p>
+
+<pre class="file" data-file="tres_partes.alg">// entrada: os números da venda
+preco = 0.75
+quantidade = 12
+
+// conta
+total = preco * quantidade
+
+// saída
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica tres_partes.alg
+Total: 9</pre>
+
+<p>As linhas que começam com <code>//</code> são <strong>comentários</strong>: o interpretador as ignora por completo. Elas existem para a pessoa que lê, não para a máquina. Servem exatamente para o que fizemos aqui — dizer em voz alta qual parte do programa é entrada, qual é conta e qual é saída.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Parte</th><th>O que é</th><th>Neste programa</th></tr>
+<tr><td><strong>Entrada</strong></td><td>os dados que o programa recebe, de fora</td><td>12 pães e 0,75 por pão</td></tr>
+<tr><td><strong>Conta</strong></td><td>o que ele faz com esses dados</td><td><code>preco * quantidade</code></td></tr>
+<tr><td><strong>Saída</strong></td><td>o que ele entrega para o mundo</td><td>a linha <code>Total: 9</code> na tela</td></tr>
+</table>
+</div>
+
+<p>Aqui a entrada está escrita <em>dentro</em> do programa: os números fazem parte do texto. Isso é ótimo para aprender e péssimo para usar, porque a Ana teria de abrir o arquivo e editar o 12 a cada venda. Na aula sobre <code>leia()</code>, a entrada passa a vir do teclado, e o mesmo programa serve para qualquer venda, sem edição.</p>
+
+<p>Já a saída é obrigatória desde o primeiro dia. Um programa que calcula e não mostra nada é um programa que trabalha escondido: roda, termina e não muda a vida de ninguém. É por isso que o <code>escreval</code> aparece em praticamente todo exemplo deste guia — ele é a sua janela para dentro da máquina.</p>
+
+<hr>
+
+<h2>5. Onde o programa mora: um arquivo <code>.alg</code></h2>
+
+<p>O programa não fica na sua cabeça nem numa tela mágica: ele é um arquivo de texto, salvo no computador, com a extensão <code>.alg</code>. Na máquina da Ana, ele mora na pasta pessoal dela:</p>
+
+<pre class="file" data-file="/home/ana/padaria/total.alg">paes = 12
+preco = 0.75
+total = paes * preco
+escreval("Total: ", total)</pre>
+
+<p>O comando <code>logica</code> é o interpretador: você o chama, diz o nome do arquivo e ele executa linha por linha. No terminal da Ana, a conversa é assim:</p>
+
+<pre class="term">$ logica total.alg
+Total: 9</pre>
+
+<p>O <code>$</code> não é para você digitar: ele é o <strong>convite</strong> do terminal, o lugar onde o comando começa. Tudo o que vem depois dele é o que a Ana escreveu e confirmou com Enter; a linha de baixo é a resposta do programa. Esse formato — convite, comando, resposta — é o mesmo em todos os exemplos de terminal deste guia.</p>
+
+<p>Duas coisas dão errado com frequência nesse começo, e nenhuma tem a ver com lógica. A primeira é o <strong>lugar</strong>: se o arquivo estiver em outra pasta, o comando não acha o arquivo. A segunda é o <strong>nome</strong>: <code>Total.alg</code> e <code>total.alg</code> são arquivos diferentes, porque o sistema de arquivos diferencia maiúsculas de minúsculas.</p>
+
+<div class="note">
+<strong>E se eu não quiser instalar nada?</strong>
+<p>Não precisa. As caixas "Experimente" desta página rodam o <strong>mesmo interpretador</strong>, no seu navegador. O arquivo <code>.alg</code> e o comando <code>logica</code> existem para quando você quiser guardar seus programas e rodá-los fora do guia — a aula <a href="o-editor.html">O Editor do Guia</a> mostra os dois caminhos lado a lado.</p>
+</div>
+
+<hr>
+
+<h2>6. Programar é escrever para duas plateias</h2>
+
+<p>Quando você escreve um programa, duas coisas leem o que você escreveu. A primeira é a máquina, que só precisa que a forma esteja certa. A segunda é uma pessoa — muitas vezes você mesmo, três semanas depois, sem lembrar de nada. A máquina não liga para nomes; a pessoa liga muito.</p>
+
+<p>Compare estes dois programas. Os dois mostram 9 na tela:</p>
+
+<pre class="file" data-file="sem_nomes.alg">x = 12 * 0.75
+escreval(x)</pre>
+
+<pre class="term">$ logica sem_nomes.alg
+9</pre>
+
+<pre class="file" data-file="com_nomes.alg">// total da venda de pães de hoje
+paes = 12
+preco = 0.75
+total = paes * preco
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica com_nomes.alg
+Total: 9</pre>
+
+<p>O primeiro é mais curto e funciona. O segundo é mais longo e diz o que faz. Qual você prefere abrir daqui a um mês, quando a Ana pedir para mudar o preço? No primeiro, você precisa descobrir o que é <code>x</code> e de onde veio o 0.75. No segundo, você muda uma linha e entende o resto sem pensar. O custo de escrever o segundo é de dez segundos; o custo de decifrar o primeiro, toda vez que voltar nele.</p>
+
+<p>É por isso que este guia adota três hábitos desde a primeira aula: nomes que dizem o que guardam (<code>total</code>, não <code>x</code>), comentários nas partes que não são óbvias, e uma linha por ordem — nada de espremer três ideias na mesma linha. Nenhum dos três é obrigatório para a máquina. Todos os três são obrigatórios para você.</p>
+
+<hr>
+
+<h2>7. O mapa: o que dá para fazer com o que vem pela frente</h2>
+
+<p>Um programa feito só de contas é útil, mas limitado: ele sempre faz a mesma conta, com os mesmos números. O que transforma quatro linhas num sistema de verdade são quatro ideias, e cada uma tem aula própria neste nível. Vale conhecer o mapa agora, para você saber onde está pisando:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ideia</th><th>Resolve o quê</th><th>Exemplo de uso na padaria</th></tr>
+<tr><td><strong>Variável</strong></td><td>guardar um valor com nome</td><td>o total da venda, o preço do pão</td></tr>
+<tr><td><strong>Decisão</strong> (<code>se</code>)</td><td>escolher um caminho</td><td>dar desconto só acima de 50 reais</td></tr>
+<tr><td><strong>Repetição</strong> (<code>enquanto</code>, <code>para</code>)</td><td>fazer a mesma coisa muitas vezes</td><td>somar as 80 vendas do dia</td></tr>
+<tr><td><strong>Lista</strong></td><td>guardar muitos valores juntos</td><td>os itens de cada compra</td></tr>
+<tr><td><strong>Função</strong></td><td>dar nome a um trecho que se repete</td><td>calcular o troco em vários lugares</td></tr>
+</table>
+</div>
+
+<p>Nada disso é assunto novo de verdade: é sempre a mesma receita — entrada, conta, saída. A decisão escolhe <em>qual</em> conta fazer; a repetição faz a conta várias vezes; a lista guarda os dados que vão entrar na conta; a função dá nome a uma conta usada em vários lugares. Quem entendeu o programa de quatro linhas desta aula já entendeu o esqueleto de todos os outros.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Os erros do começo não são de matemática: são de forma e de nome. As quatro mensagens abaixo saíram do interpretador, copiadas como ele escreve — com o número da linha e, quase sempre, com a dica do que fazer.</p>
+
+<div class="cenario">
+<strong>Erro 1 — usar o comando de outra linguagem</strong>
+<p>Quem já viu um tutorial de Python ou de JavaScript tenta <code>print</code>. Aqui a palavra é portuguesa.</p>
+<pre class="file" data-file="print.alg">print("Total: 9")</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</pre>
+<p>"Erro de <strong>sintaxe</strong>" quer dizer erro de forma: o programa nem chegou a rodar. A mensagem já entrega o conserto. Isso é de propósito — em vez de um "símbolo inesperado", o interpretador diz o que fazer.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — usar um nome que não existe</strong>
+<p>Quase sempre é uma letra trocada, ou uma variável usada antes de ser criada.</p>
+<pre class="file" data-file="nome.alg">total = 9
+escreval(Total)</pre>
+<pre class="out">Erro na linha 2: a variável "Total" não existe</pre>
+<p>A mensagem mostra o nome <strong>exato</strong> que o programa procurou: <code>Total</code>, com maiúscula. A variável criada na linha 1 é <code>total</code>, com minúscula, e para o interpretador são duas caixas diferentes. Leia a mensagem letra por letra: <code>total</code>, <code>totais</code> e <code>Total</code> são três nomes.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — uma conta solta na linha</strong>
+<p>No caderno, escrever "2 + 3" numa linha faz sentido. No programa, não: toda linha precisa ser uma ordem, e uma conta sozinha não manda fazer nada com o resultado.</p>
+<pre class="file" data-file="solta.alg">2 + 3</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "2 + 3"</pre>
+<p>O conserto é dizer o que fazer com a conta: <code>escreval(2 + 3)</code> mostra o resultado, e <code>total = 2 + 3</code> guarda. O computador não adivinha a sua intenção — e a mensagem diz, sem rodeio, que não entendeu.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — um parêntese que não fecha, e o programa inteiro parando</strong>
+<p>Este é o erro que mais assusta no começo: o programa tinha três linhas certas e nenhuma delas apareceu.</p>
+<pre class="file" data-file="tres.alg">escreval("primeira")
+escreval("segunda"
+escreval("terceira")</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta ")" no fim de "escreval"</pre>
+<p>Nada foi mostrado — nem a linha 1, que estava perfeita. O motivo: antes de executar qualquer coisa, o interpretador lê o arquivo inteiro e confere a forma. Se a forma está errada, ele para ali. Erro de sintaxe é sempre assim: o programa não começa. Guarde essa diferença, porque ela volta na aula <a href="como-o-computador-le.html">Como o Computador Lê o Programa</a>.</p>
+</div>
+
+<hr>
+
+<h2>9. Três jeitos de chegar ao mesmo total</h2>
+
+<p>Existe mais de uma maneira de escrever o mesmo resultado, e todas são legítimas. O que muda é o que você ganha e o que você perde em cada uma:</p>
+
+<pre class="file" data-file="formas.alg">// 1) conta direto no escreval, sem guardar nada
+escreval("Total: ", 12 * 0.75)
+
+// 2) guardando cada número numa variável
+paes = 12
+preco = 0.75
+total = paes * preco
+escreval("Total: ", total)
+
+// 3) só o resultado, sem texto
+escreval(9)</pre>
+
+<pre class="term">$ logica formas.alg
+Total: 9
+Total: 9
+9</pre>
+
+<p>A primeira forma é a mais curta e serve para conferir uma conta na hora. O problema é que o 12 e o 0.75 ficam enterrados no meio da linha: para mudar a quantidade, você precisa achar o número certo no meio do texto, e não há nome nenhum explicando o que ele é. A segunda forma é mais longa, mas cada número tem etiqueta, e mudar o preço é mexer numa linha só. A terceira escreve apenas o número — útil quando outro programa vai ler a saída, inútil para uma pessoa que quer saber o que é aquele 9.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Quando usar</th><th>O custo</th></tr>
+<tr><td><code>escreval("Total: ", 12 * 0.75)</code></td><td>conferir uma conta rápida</td><td>os números ficam sem nome, difíceis de achar e de mudar</td></tr>
+<tr><td><code>total = paes * preco</code> e depois mostrar</td><td>o caso normal, quando o valor vem de dados</td><td>algumas linhas a mais</td></tr>
+<tr><td><code>escreval(9)</code></td><td>quando outro programa vai ler a resposta</td><td>a pessoa que lê não sabe o que é o 9</td></tr>
+</table>
+</div>
+
+<p>Para quem está começando, a segunda forma é a que ensina mais: ela obriga você a dar nome para cada dado e deixa o programa parecido com o raciocínio que você fez na cabeça. Programa curto demais costuma ser programa que ninguém entende depois.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>paes = 12</code></td><td>cria (ou substitui) a variável <code>paes</code> com o número 12</td></tr>
+<tr><td><code>preco = 0.75</code></td><td>número com casas: sempre com <strong>ponto</strong>, nunca vírgula</td></tr>
+<tr><td><code>total = paes * preco</code></td><td>calcula a direita e guarda o resultado na esquerda</td></tr>
+<tr><td><code>escreval("Total: ", total)</code></td><td>mostra os pedaços na ordem, sem separador, e pula a linha</td></tr>
+<tr><td><code>// comentário</code></td><td>o interpretador ignora até o fim da linha</td></tr>
+<tr><td><code>logica total.alg</code></td><td>executa o arquivo <code>total.alg</code> e mostra a saída</td></tr>
+<tr><td><code>print("oi")</code></td><td>não existe aqui: use <code>escreval("oi")</code></td></tr>
+<tr><td><code>escreval(Total)</code></td><td>erro se a variável <code>Total</code> não foi criada (maiúscula é outro nome)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Missão final: o quadro da padaria</h2>
+
+<p>Junte tudo o que você viu hoje num programa só. A Ana quer um quadro na porta da padaria com três linhas: o nome, a quantidade de pães e o total da venda — nessa ordem, sem linha em branco no meio. As duas primeiras linhas são texto e número; a terceira é uma conta, e é aí que o programa abaixo está errado.</p>
+
+<div class="trylogica" data-goal="outre:^Padaria do Bairro\nPães: 12\nTotal: 9\n?$;;cmd:paes \* preco">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>Total: 12</code> porque o total recebeu a quantidade de pães, e não o preço vezes a quantidade. Conserte a conta para as três linhas saírem exatamente assim: <code>Padaria do Bairro</code>, <code>Pães: 12</code> e <code>Total: 9</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">paes = 12
+preco = 0.75
+total = paes
+escreval("Padaria do Bairro")
+escreval("Pães: ", paes)
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">paes = 12
+preco = 0.75
+total = paes * preco
+escreval("Padaria do Bairro")
+escreval("Pães: ", paes)
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que um programa é, na definição desta aula?</p><label><input type="radio" name="q1"> um texto que o computador lê e interpreta como quiser</label><label><input type="radio" name="q1"> uma lista de ordens completas, na ordem certa, que a máquina segue ao pé da letra</label><label><input type="radio" name="q1"> uma conta de matemática escrita no computador</label><label><input type="radio" name="q1"> um aplicativo com janelas e botões</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O programa <code>paes = 12</code> / <code>total = paes</code> / <code>escreval("Total: ", total)</code> mostra <code>Total: 12</code>. Por que ele não avisa que a conta está errada?</p><label><input type="radio" name="q2"> porque falta um <code>print</code> antes</label><label><input type="radio" name="q2"> porque o 12 deveria estar entre aspas</label><label><input type="radio" name="q2"> porque o computador obedece: a ordem escrita foi cumprida, e ele não tem como saber o preço que faltou</label><label><input type="radio" name="q2"> porque toda conta com variável dá erro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual linha guarda o resultado de 12 vezes 0,75 na variável <code>total</code>?</p><label><input type="radio" name="q3"> <code>total = 12 * 0.75</code></label><label><input type="radio" name="q3"> <code>total = 12 * 0,75</code></label><label><input type="radio" name="q3"> <code>total = "12 * 0.75"</code></label><label><input type="radio" name="q3"> <code>escreval(total, 12 * 0.75)</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">total = paes <input data-answer="*" aria-label="sinal de multiplicação"> preco</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Programa é uma <strong>receita que a máquina consegue seguir</strong>: cada passo tem de ser uma ordem completa, com quantidade e ordem definidas.</li>
+  <li>Um programa sempre tem três partes: <strong>entrada</strong> (os dados), <strong>conta</strong> (o que ele faz) e <strong>saída</strong> (o que aparece).</li>
+  <li><code>=</code> é <strong>atribuição</strong>: calcula a direita, guarda na esquerda. Não é "é igual a".</li>
+  <li>Número com casas usa <strong>ponto</strong> (<code>0.75</code>); texto vai entre aspas; a vírgula separa pedaços dentro do <code>escreval</code>.</li>
+  <li>O computador não pensa: ele faz <strong>exatamente</strong> o que está escrito. Ordem errada dá resultado errado <strong>sem aviso</strong> — a conferência é sua.</li>
+  <li>O programa é um arquivo <code>.alg</code>, executado pelo comando <code>logica arquivo.alg</code>. Na página, a caixa "Experimente" roda o mesmo interpretador.</li>
+  <li>Nomes descritivos e comentários (<code>//</code>) não servem para a máquina: servem para a próxima pessoa que ler o programa — muitas vezes, você.</li>
+  <li>Erro de <strong>sintaxe</strong> (forma) impede o programa inteiro de rodar; erro de <strong>nome</strong> aparece na linha onde o nome foi usado.</li>
+  <li>Mesmo total tem vários caminhos. O programa com variáveis é mais longo e muito mais fácil de mudar e de entender.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
