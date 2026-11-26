@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textos — aspas, tamanho e o sinal de juntar | Guia Lógica</title>
+<meta name="description" content="Textos na lógica para quem nunca programou: aspas, espaços que contam, tamanho(), juntar com +, caracteres especiais como \n e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Textos</span></h1>
+
+<p class="intro">No letreiro da <strong>Ana</strong> cabe pouca coisa, e cada letra ocupa lugar. Ela escreve “PÃO QUENTE” com pregadores num barbante e conta quantas letras cabem antes de a placa acabar. Num programa é parecido, só que o barbante é o valor do tipo <strong>texto</strong>: uma fila de caracteres, um atrás do outro, com começo e fim. Nesta aula você aprende a escrever textos, a medir quantos caracteres eles têm, a juntar dois em um e a ver o que acontece quando as aspas ficam no lugar errado.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um texto para o computador e por que ele precisa de aspas.</li>
+  <li>Que espaço conta como caractere — e que <code>"Ana"</code> é diferente de <code>"Ana "</code>.</li>
+  <li>Como medir um texto com <code>tamanho()</code>, incluindo acentos e textos vazios.</li>
+  <li>Como juntar dois textos com <code>+</code> e a diferença entre juntar e mostrar vários pedaços com vírgula.</li>
+  <li>O que acontece quando um dos lados do <code>+</code> é número.</li>
+  <li>Os três caracteres especiais desta aula: <code>\n</code>, <code>\"</code> e <code>\\</code>.</li>
+  <li>Por que guardar número como texto é uma armadilha que não dá mensagem de erro.</li>
+  <li>Como comparar textos e por que <code>"Ana"</code> não é <code>"ana"</code>.</li>
+  <li>Os erros reais: aspas que não fecham, variável escrita entre aspas e texto que não vira número.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram executados no <strong>interpretador do guia</strong>, na máquina da Ana (usuária <code>ana</code>, computador <code>notebook</code>), com o comando <code>logica</code>. As saídas foram copiadas da tela. As caixas “Experimente” rodam o mesmo interpretador dentro do seu navegador.</p>
+
+<hr>
+
+<h2>1. A ideia: texto é uma fila de caracteres</h2>
+
+<p>Imagine o barbante do letreiro. Cada pregador prende uma letra, e a ordem dos pregadores é a ordem das letras. Se você trocar dois pregadores de lugar, muda a palavra. Se você tirar todos, sobra um barbante vazio — que ainda é um barbante. Um texto num programa funciona assim: é uma <strong>sequência</strong> de caracteres, e cada caractere tem uma posição.</p>
+
+<p>“Caractere” é qualquer coisa que ocupa um lugar na fila: uma letra, um número, um espaço, uma vírgula, um ponto, um acento. A palavra <code>Ana</code> tem três caracteres. A palavra <code>Ana </code>, com um espaço no fim, tem quatro. Para você, as duas parecem iguais na tela; para o programa, são textos diferentes — e essa diferença vai aparecer na comparação da seção 9.</p>
+
+<p>O texto é o tipo que serve para tudo o que se <em>lê</em> em vez de se <em>calcular</em>: nome, endereço, recado, código de barras, placa de carro. Você não soma dois nomes; você junta. E é justamente aí que o texto se comporta de um jeito diferente dos números.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No letreiro da Ana</th><th>No programa</th></tr>
+<tr><td>O barbante com os pregadores</td><td>O valor do tipo texto</td></tr>
+<tr><td>Cada pregador com uma letra</td><td>Cada caractere, inclusive espaço</td></tr>
+<tr><td>Prender mais um pregador no fim</td><td>Juntar com <code>+</code>: <code>"PÃO" + " QUENTE"</code></td></tr>
+<tr><td>Contar os pregadores</td><td><code>tamanho("PÃO QUENTE")</code></td></tr>
+<tr><td>Barbante sem pregador nenhum</td><td><code>""</code> — texto vazio, com tamanho 0</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Escrever um texto: as aspas marcam o começo e o fim</h2>
+
+<p>Texto se escreve entre aspas duplas. As aspas não fazem parte do conteúdo: elas existem para o programa saber onde o texto começa e onde termina — sem elas, ele não teria como distinguir a palavra <code>Ana</code> (um texto) de <code>Ana</code> (o nome de uma variável).</p>
+
+<pre class="file" data-file="ola.alg">nome = "Ana"
+escreval("Olá, ", nome)
+escreval("Olá, " + nome + "!")</pre>
+
+<dl class="anatomy">
+  <dt>escreval</dt><dd>o comando que mostra na tela e pula uma linha no fim. Ele aceita vários pedaços separados por vírgula.</dd>
+  <dt>&quot;Olá, &quot;</dt><dd>um texto de seis caracteres: O, l, á, vírgula, espaço. O espaço depois da vírgula está <strong>dentro</strong> das aspas e é ele que separa a saudação do nome na tela.</dd>
+  <dt>nome</dt><dd>aqui, <strong>sem aspas</strong>, é o conteúdo da variável: <code>Ana</code>. Se estivesse com aspas, seria a palavra “nome” — e é esse engano que a seção 10 mostra.</dd>
+  <dt>+</dt><dd>o sinal de <strong>juntar</strong> textos (o nome técnico é concatenação). Ele cola o que está à esquerda com o que está à direita, sem espaço automático: quem quer espaço, escreve espaço.</dd>
+  <dt>&quot;!&quot;</dt><dd>outro texto, de um caractere. O sinal de exclamação só aparece porque foi escrito.</dd>
+</dl>
+
+<pre class="term">$ logica ola.alg
+Olá, Ana
+Olá, Ana!</pre>
+
+<p>As duas linhas dão o mesmo resultado por caminhos diferentes. A primeira entrega <strong>dois pedaços</strong> ao <code>escreval</code>, que os mostra um atrás do outro sem separador. A segunda monta <strong>um texto só</strong> com <code>+</code> e entrega esse texto pronto. As duas formas são legítimas; a vírgula costuma ser mais legível quando há muitos pedaços, e o <code>+</code> é obrigatório quando você precisa guardar a frase numa variável antes de mostrar.</p>
+
+<div class="tip">
+<strong>O espaço não vem de graça</strong>
+<p>O <code>+</code> não coloca espaço entre os pedaços, e o <code>escreval</code> com vírgula também não. Todo espaço que você vê na saída foi escrito por você, dentro de alguma aspa. Quando a saída sai grudada — <code>Olá,Ana</code> —, falta um espaço em algum lugar.</p>
+</div>
+
+<div class="trylogica" data-goal="out:Olá, Bia cmd:nome\s*=\s*&quot;Bia&quot;">
+<p class="try-task"><strong>Missão:</strong> o programa cumprimenta a Ana, mas hoje quem está no balcão é a <strong>Bia</strong>. Troque o valor da variável para que a saída seja <code>Olá, Bia</code> — sem mexer no <code>escreval</code>.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana"
+escreval("Olá, ", nome)</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Bia"
+escreval("Olá, ", nome)</pre>
+</div>
+
+<hr>
+
+<h2>3. Espaço é caractere: o texto vazio existe</h2>
+
+<p>Três textos que parecem “nada” e são coisas diferentes: <code>""</code> é o texto vazio, com zero caracteres; <code>" "</code> é um texto de um caractere (um espaço); e <code>"   "</code> tem três. Nenhum dos três aparece na tela de forma visível — e é por isso que eles causam confusão.</p>
+
+<pre class="file" data-file="medir.alg">nome = "Ana"
+vazio = ""
+espacos = "   "
+escreval(tamanho(nome))
+escreval(tamanho(vazio))
+escreval(tamanho(espacos))
+escreval(tamanho("São Paulo"))</pre>
+
+<pre class="term">$ logica medir.alg
+3
+0
+3
+9</pre>
+
+<p>Leia a saída com atenção. <code>tamanho(nome)</code> deu 3, porque <code>Ana</code> tem três letras. <code>tamanho(vazio)</code> deu 0: é um texto que existe, mas não tem caractere nenhum. <code>tamanho(espacos)</code> deu 3, porque aquilo que não se vê na tela são três caracteres de espaço. E <code>tamanho("São Paulo")</code> deu 9: S, ã, o, espaço, P, a, u, l, o. Repare que o <strong>ã conta como um caractere</strong>, e não como dois.</p>
+
+<p>A função <code>tamanho()</code> é a primeira função pronta que você usa de verdade. Ela recebe um texto (ou uma lista) e devolve um número inteiro. Se você entregar um número para ela, o programa para com erro: números não têm “quantidade de caracteres”. A mensagem exata está na seção 10.</p>
+
+<p>Para que serve medir texto? Para validar o que a pessoa digitou. Um cadastro que exige nome com pelo menos 3 letras faz <code>se tamanho(nome) &gt;= 3 entao</code>. Um campo de senha que exige 8 caracteres faz o mesmo com 8. Sem <code>tamanho()</code>, você teria que comparar com cada texto possível — o que é impossível.</p>
+
+<hr>
+
+<h2>4. Juntar textos com <code>+</code></h2>
+
+<p>Juntar é a operação mais comum com textos: pegar o cumprimento, o nome e o sinal de exclamação e virar uma frase. O sinal é o <code>+</code>, o mesmo da soma. O que decide o trabalho é o tipo dos valores, como a aula <a href="tipos.html">Tipos de Valor</a> explicou.</p>
+
+<pre class="file" data-file="juntar.alg">nome = "Ana"
+sobrenome = "Souza"
+escreval(nome + " " + sobrenome)
+escreval(nome + sobrenome)
+escreval(nome, " ", sobrenome)</pre>
+
+<pre class="term">$ logica juntar.alg
+Ana Souza
+AnaSouza
+Ana Souza</pre>
+
+<p>A primeira linha acertou porque o espaço foi escrito de propósito: <code>" "</code> é um texto de um caractere, e ele entrou no meio. A segunda linha esqueceu o espaço e colou os dois nomes. A terceira chegou ao mesmo resultado da primeira sem usar <code>+</code>: entregou três pedaços ao <code>escreval</code>, separados por vírgula, e o comando mostrou um atrás do outro.</p>
+
+<p>Qual usar? Se você só quer <em>mostrar</em>, a vírgula é mais curta e não exige pensar em conversão. Se você precisa <em>guardar</em> a frase numa variável, ou passar essa frase para outra função, o <code>+</code> é o caminho, porque ele produz um valor só:</p>
+
+<pre class="file" data-file="guardar.alg">nome = "Ana"
+sobrenome = "Souza"
+completo = nome + " " + sobrenome
+escreval(completo)
+escreval(tamanho(completo))</pre>
+
+<pre class="term">$ logica guardar.alg
+Ana Souza
+9</pre>
+
+<div class="trylogica" data-goal="out:Ana Souza">
+<p class="try-task"><strong>Missão:</strong> o programa mostrou <code>AnaSouza</code>, tudo grudado. Faça sair <code>Ana Souza</code>, com um espaço entre o nome e o sobrenome.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana"
+sobrenome = "Souza"
+escreval(nome + sobrenome)</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana"
+sobrenome = "Souza"
+escreval(nome + " " + sobrenome)</pre>
+</div>
+
+<hr>
+
+<h2>5. Texto com número: o número entra na fila</h2>
+
+<p>Quando um dos lados do <code>+</code> é texto, o programa converte o outro lado em texto e junta. Sem aviso, sem erro. Isso é conveniente para montar frases e perigoso quando acontece por acidente.</p>
+
+<pre class="file" data-file="idade-texto.alg">idade = 28
+escreval("Idade: " + idade)
+escreval("Idade: " + texto(idade))
+escreval("Em 5 anos: " + texto(idade + 5))</pre>
+
+<pre class="term">$ logica idade-texto.alg
+Idade: 28
+Idade: 28
+Em 5 anos: 33</pre>
+
+<p>As duas primeiras linhas mostram a mesma coisa. A diferença está na intenção: na primeira, a conversão aconteceu sozinha, porque o <code>+</code> tinha um texto de um lado. Na segunda, o <code>texto(idade)</code> diz no código “eu sei que isto é número e quero tratar como texto”. Quem lê o programa depois de você agradece.</p>
+
+<p>A terceira linha é a que importa: <code>texto(idade + 5)</code> faz a <strong>conta primeiro</strong>, dentro dos parênteses, e converte o resultado. Se você escrevesse <code>texto(idade) + 5</code>, o resultado seria <code>"28"</code> juntado com <code>5</code>, ou seja, <code>285</code>. Mesma tecla, ordem diferente, resultado diferente — e nenhum erro nas duas versões.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Sai na tela</th><th>Por quê</th></tr>
+<tr><td><code>"Total: " + 5</code></td><td><code>Total: 5</code></td><td>texto de um lado: o número vira texto e entra na fila</td></tr>
+<tr><td><code>"Total: ", 5</code></td><td><code>Total: 5</code></td><td>dois pedaços mostrados um atrás do outro</td></tr>
+<tr><td><code>"5" + "5"</code></td><td><code>55</code></td><td>dois textos: junta, não soma</td></tr>
+<tr><td><code>5 + 5</code></td><td><code>10</code></td><td>dois números: soma</td></tr>
+<tr><td><code>texto(5 + 5)</code></td><td><code>10</code></td><td>conta primeiro, converte depois</td></tr>
+<tr><td><code>texto(5) + "5"</code></td><td><code>55</code></td><td>conversão explícita, junção em seguida</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Caracteres especiais: <code>\n</code>, <code>\"</code> e <code>\\</code></h2>
+
+<p>Alguns caracteres não podem ser escritos diretamente dentro das aspas, porque eles têm outro trabalho no código. Para esses existe a <strong>barra invertida</strong> seguida de uma letra, uma dupla que o programa troca por um caractere só. A tabela abaixo é curta porque a linguagem do guia tem só três.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Vira</th><th>Para quê</th></tr>
+<tr><td><code>\n</code></td><td>quebra de linha</td><td>mostrar duas linhas com um <code>escreval</code> só</td></tr>
+<tr><td><code>\"</code></td><td>uma aspa dupla</td><td>usar aspas dentro do texto sem fechar o texto</td></tr>
+<tr><td><code>\\</code></td><td>uma barra invertida</td><td>mostrar um caminho de arquivo, por exemplo</td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="escape.alg">escreval("Primeira linha\nSegunda linha")
+escreval("Ela disse: \"bom dia\"")
+escreval("C:\\documentos\\ana")</pre>
+
+<pre class="term">$ logica escape.alg
+Primeira linha
+Segunda linha
+Ela disse: "bom dia"
+C:\documentos\ana</pre>
+
+<p>Repare que o <code>\n</code> de duas letras virou <strong>uma</strong> quebra de linha na saída: os dois pedaços “Primeira linha” e “Segunda linha” saíram em linhas separadas, e o <code>\n</code> não aparece. É exatamente o comportamento que o letreiro da Ana tem quando ela pula para a segunda fileira de pregadores.</p>
+
+<p>O <code>\"</code> existe porque a aspa dupla é o sinal que fecha o texto. Se você escrevesse <code>"Ela disse: "bom dia""</code>, o programa entenderia que o texto terminou em “Ela disse: ” e que <code>bom</code> era outra coisa — e daria erro. A barra invertida avisa: “a próxima aspa é conteúdo, não é o fim”.</p>
+
+<p>E por que <code>\\</code>? Porque a barra invertida é o próprio sinal de escape. Para mostrar uma barra de verdade, você escreve duas: a primeira avisa que a segunda é conteúdo. Caminho de arquivo é o caso clássico: <code>C:\documentos\ana</code> no texto se escreve <code>"C:\\documentos\\ana"</code>.</p>
+
+<div class="trylogica" data-goal="outre:Nome: Ana\nIdade: 28">
+<p class="try-task"><strong>Missão:</strong> o programa mostra a ficha da Ana numa linha só. Use o caractere especial de quebra de linha para que a saída fique em <strong>duas linhas</strong>: <code>Nome: Ana</code> e depois <code>Idade: 28</code>.</p>
+<pre class="script" data-file="programa.alg">escreval("Nome: Ana, Idade: 28")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Nome: Ana\nIdade: 28")</pre>
+</div>
+
+<hr>
+
+<h2>7. O texto que parece número</h2>
+
+<p>Este é o defeito que mais aparece em programa de quem está começando, e ele não dá mensagem de erro. Um valor entre aspas é texto, mesmo que pareça um número. O programa guarda, mostra na tela exatamente igual, e só se comporta diferente quando você tenta fazer conta.</p>
+
+<pre class="file" data-file="armadilha.alg">nota = "10"
+escreval(nota)
+escreval(nota + 5)
+escreval(numero(nota) + 5)</pre>
+
+<pre class="term">$ logica armadilha.alg
+10
+105
+15</pre>
+
+<p>Na tela, <code>nota</code> apareceu como <code>10</code>, igualzinho ao número. Mas <code>nota + 5</code> deu <code>105</code>: o programa juntou o texto <code>"10"</code> com o texto <code>"5"</code>. Só a terceira linha somou de verdade, porque o <code>numero()</code> converteu o texto antes da conta.</p>
+
+<p>Se você não sabe o tipo de um valor que veio de fora — de um arquivo, de um <code>leia()</code>, de uma lista —, converta antes de calcular. E se a conversão não for possível, o programa para com uma mensagem clara, o que é melhor do que continuar com um valor inventado. A função <code>numero()</code> aceita dígitos, sinal negativo e ponto decimal; <code>"R$ 10"</code>, <code>"10 kg"</code> e <code>"dez"</code> não passam.</p>
+
+<hr>
+
+<h2>8. Comparar textos</h2>
+
+<p>Comparar textos é comum: verificar se a senha digitada é igual à guardada, se o cliente é “Ana”, se o produto é “pão”. As comparações de igualdade e de ordem funcionam, com duas regras que surpreendem.</p>
+
+<pre class="file" data-file="comparar.alg">escreval("Ana" == "Ana")
+escreval("Ana" == "ana")
+escreval("Ana" &lt; "Bia")
+escreval("10" &lt; "9")</pre>
+
+<pre class="term">$ logica comparar.alg
+verdadeiro
+falso
+verdadeiro
+verdadeiro</pre>
+
+<p>A primeira linha era esperada. A segunda mostra a regra que mais causa problema: <strong>maiúscula e minúscula são caracteres diferentes</strong>, então <code>"Ana"</code> não é <code>"ana"</code>. Se o seu programa compara o que a pessoa digitou com um texto fixo, alguém que digitar “ana” no lugar de “Ana” não vai ser reconhecido. A solução é padronizar antes de comparar — a aula de textos por dentro, no nível 2, mostra as funções de maiúscula e minúscula.</p>
+
+<p>A terceira linha mostra a comparação de ordem: <code>"Ana" &lt; "Bia"</code> é verdadeiro porque, na ordem alfabética, A vem antes de B. O programa compara caractere por caractere, da esquerda para a direita.</p>
+
+<p>A quarta linha é a pegadinha: <code>"10" &lt; "9"</code> é <strong>verdadeiro</strong>, e não falso como você esperava. Como são textos, a comparação é alfabética e olha o primeiro caractere: <code>1</code> vem antes de <code>9</code>. Se você guarda números como texto e compara com <code>&lt;</code>, o resultado é uma bagunça. Guarde número como número, e compare números com números.</p>
+
+<div class="warning">
+<strong>O custo de guardar número como texto</strong>
+<p>Guardar <code>"10"</code> em vez de <code>10</code> não quebra o programa na hora: ele mostra, guarda e até compara. O que quebra é a conta — e a comparação de ordem. Quando o defeito aparece, já está longe da linha que o causou. Se o valor vai ser somado, comparado por tamanho ou usado em conta, ele tem de ser número desde o começo.</p>
+</div>
+
+<hr>
+
+<h2>9. Ler texto do teclado</h2>
+
+<p>O comando <code>leia()</code> lê uma linha e guarda na variável. O que ele lê é <strong>sempre texto</strong>, porque no teclado tudo é caractere — inclusive os dígitos. Quem decide se aquilo vai virar número é a variável que recebe: se ela já era número, o programa converte na hora e para com erro se não conseguir.</p>
+
+<pre class="file" data-file="nome.alg">nome = ""
+leia(nome)
+escreval("Olá, ", nome)
+escreval("Seu nome tem ", tamanho(nome), " letras")</pre>
+
+<pre class="term">$ logica nome.alg --digitar "Ana"
+Olá, Ana
+Seu nome tem 3 letras</pre>
+
+<p>Repare em dois detalhes. Primeiro, a variável nasceu com <code>""</code>, um texto vazio, para deixar claro que ali vai texto. Segundo, no terminal de verdade a resposta ao <code>leia()</code> é digitada quando o programa pede; aqui no guia, a resposta vai no fim do comando, depois de <code>--digitar</code>, para você conseguir repetir o teste do mesmo jeito sempre.</p>
+
+<p>Se a pessoa digitar espaços em volta do nome — <code> Ana </code>, com um espaço de cada lado —, o texto guardado tem cinco caracteres, e <code>tamanho()</code> devolve 5 em vez de 3. Rodando o mesmo programa com essa entrada, a saída é <code>Seu nome tem 5 letras</code>. Espaço é caractere, e essa é a razão de metade dos “nomes compridos” que aparecem em relatório.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Quatro mensagens reais, copiadas do interpretador. Três param o programa; a quarta não para, e é a mais perigosa.</p>
+
+<div class="cenario">
+<strong>Erro 1 — aspas que não fecham</strong>
+<p>O texto começa com aspas e a linha termina sem a aspa de fechamento.</p>
+<pre class="file" data-file="aspas.alg">nome = "Ana
+escreval(nome)</pre>
+<pre class="out">Erro de sintaxe na linha 1: faltou fechar as aspas</pre>
+<p>“Erro de <em>sintaxe</em>” quer dizer erro de forma: o programa nem chegou a executar. Repare que a mensagem aponta a linha 1, onde a aspa foi aberta. Quando o programa tem várias linhas, essa é a linha que você deve abrir — não a última do arquivo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — variável escrita entre aspas</strong>
+<p>Aqui não há erro nenhum: o programa roda e mostra a coisa errada. A aspa antes do nome da variável transformou o conteúdo em palavra.</p>
+<pre class="file" data-file="entre-aspas.alg">nome = "Ana"
+escreval("Olá, " + "nome")</pre>
+<pre class="term">$ logica entre-aspas.alg
+Olá, nome</pre>
+<p>A Ana esperava <code>Olá, Ana</code> e recebeu <code>Olá, nome</code>. O programa fez exatamente o que estava escrito: juntou o texto <code>"Olá, "</code> com o texto <code>"nome"</code>. Para usar o conteúdo da variável, escreva o nome <strong>sem aspas</strong>. Compare com o programa da seção 2 para ver a diferença de uma aspa só.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o texto não é número</strong>
+<p>Conversão pedida com <code>numero()</code> e o texto tem cifrão, unidade ou palavra.</p>
+<pre class="file" data-file="cifrao.alg">valor = "R$ 42"
+escreval(numero(valor) + 1)</pre>
+<pre class="out">Erro na linha 2: "R$ 42" não é um número</pre>
+<p>A mensagem mostra o valor inteiro entre aspas, o que ajuda a achar o caractere intruso. O conserto é limpar antes de converter, ou nunca guardar o cifrão junto do número — deixe o “R$” só na hora de mostrar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — multiplicar texto</strong>
+<p>O <code>+</code> junta textos; os outros sinais não. <code>-</code>, <code>*</code>, <code>/</code> e <code>%</code> só trabalham com números.</p>
+<pre class="file" data-file="multiplicar.alg">total = "3"
+escreval(total * 2)</pre>
+<pre class="out">Erro na linha 2: não dá para multiplicar "3" com 2</pre>
+<p>As aspas na mensagem entregam o diagnóstico: <code>"3"</code> é texto. Nesse caso o conserto pode ser na origem (<code>total = 3</code>) ou na conta (<code>numero(total) * 2</code>). Prefira consertar na origem: é onde o defeito nasceu.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Sai na tela</th><th>O que aconteceu</th></tr>
+<tr><td><code>escreval("Ana")</code></td><td><code>Ana</code></td><td>texto entre aspas, sem as aspas na tela</td></tr>
+<tr><td><code>escreval("")</code></td><td>uma linha vazia</td><td>texto de zero caracteres</td></tr>
+<tr><td><code>tamanho("Ana")</code></td><td><code>3</code></td><td>conta caracteres, acento conta como um</td></tr>
+<tr><td><code>"Olá, " + nome</code></td><td><code>Olá, Ana</code></td><td>junta; o espaço foi escrito à mão</td></tr>
+<tr><td><code>escreval("Olá, ", nome)</code></td><td><code>Olá, Ana</code></td><td>dois pedaços, um atrás do outro</td></tr>
+<tr><td><code>"Total: " + 5</code></td><td><code>Total: 5</code></td><td>número vira texto para juntar</td></tr>
+<tr><td><code>texto(5) + texto(5)</code></td><td><code>55</code></td><td>conversão explícita e junção</td></tr>
+<tr><td><code>numero("42")</code></td><td><code>42</code></td><td>texto vira número; erro se não for número</td></tr>
+<tr><td><code>"Ana\nBia"</code></td><td>duas linhas</td><td><code>\n</code> vira quebra de linha</td></tr>
+<tr><td><code>"Ana" == "ana"</code></td><td><code>falso</code></td><td>maiúscula e minúscula são diferentes</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é o tamanho do texto <code>"Ana "</code>?</p><label><input type="radio" name="q1"> 3</label><label><input type="radio" name="q1"> 4</label><label><input type="radio" name="q1"> 5</label><label><input type="radio" name="q1"> 0, porque termina em espaço</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. O que aparece na tela com <code>escreval("2" + "3")</code>?</p><label><input type="radio" name="q2"> <code>5</code></label><label><input type="radio" name="q2"> um erro, porque são textos</label><label><input type="radio" name="q2"> <code>2 + 3</code></label><label><input type="radio" name="q2"> <code>23</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">3. Como se faz a saída de dois <code>escreval</code> virar uma linha só?</p><label><input type="radio" name="q3"> usando <code>escreval()</code> vazio no meio</label><label><input type="radio" name="q3"> trocando as aspas duplas por simples</label><label><input type="radio" name="q3"> escrevendo <code>\n</code> no fim do primeiro texto</label><label><input type="radio" name="q3"> é impossível: cada <code>escreval</code> pula linha</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nome = "Ana"
+escreval("Olá, " + <input data-answer="&quot;Ana&quot;">) &nbsp;// mostre Olá, Ana juntando um texto</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Texto é uma <strong>fila de caracteres</strong> entre aspas duplas; as aspas não aparecem na tela.</li>
+  <li>Espaço é caractere: <code>"Ana"</code> tem 3, <code>"Ana "</code> tem 4, e <code>""</code> tem 0.</li>
+  <li><code>tamanho()</code> conta caracteres de texto e itens de lista; com número, dá erro.</li>
+  <li><code>+</code> entre textos <strong>junta</strong> e não coloca espaço: quem quer espaço escreve espaço.</li>
+  <li>Número com texto no <code>+</code> vira texto: <code>"Total: " + 5</code> dá <code>Total: 5</code>, e <code>"5" + 5</code> dá <code>55</code>.</li>
+  <li><code>\n</code> quebra a linha, <code>\"</code> mostra uma aspa e <code>\\</code> mostra uma barra.</li>
+  <li>Maiúscula importa: <code>"Ana"</code> e <code>"ana"</code> são textos diferentes, e <code>"10" &lt; "9"</code> é verdadeiro porque a comparação é alfabética.</li>
+  <li>Guardar número como texto não dá erro na hora: dá erro (ou resultado errado) na conta. Converta com <code>numero()</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

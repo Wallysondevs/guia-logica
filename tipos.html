@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipos de Valor — texto, número, lógico e lista | Guia Lógica</title>
+<meta name="description" content="Tipos de valor na lógica para quem nunca programou: texto, número, lógico, lista e nulo, por que o + soma ou junta, conversões e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Tipos de Valor</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem um caderno na padaria com três colunas: o nome do cliente, quanto ele gastou e se já pagou. Ela nunca escreve o nome na coluna do dinheiro — seria uma bagunça na hora de somar o dia. Um programa funciona do mesmo jeito: cada informação que ele guarda tem um <strong>tipo</strong>, e o tipo decide o que dá para fazer com ela. Nesta aula você conhece os seis tipos desta linguagem, vê o que acontece quando eles se misturam e aprende a converter um no outro de propósito, sem depender da sorte.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é o <strong>tipo</strong> de um valor e por que o computador se importa com isso.</li>
+  <li>Os seis tipos da linguagem do guia: texto, número inteiro, número real, lógico, lista e nulo.</li>
+  <li>Como se escreve cada um: aspas para texto, nada para número, <code>verdadeiro</code>/<code>falso</code> para lógico.</li>
+  <li>Por que <code>49.90</code> aparece como <code>49.9</code> na tela e por que a vírgula decimal não existe no código.</li>
+  <li>O que o sinal <code>+</code> faz com números e o que ele faz com textos — a mesma tecla, dois trabalhos.</li>
+  <li>Como descobrir o tipo de um valor na prática, mesmo sem um comando que diga o tipo.</li>
+  <li>Converter de propósito com <code>texto()</code>, <code>numero()</code> e <code>inteiro()</code>.</li>
+  <li>O que é o <code>nulo</code> e por que ele aparece quando falta alguma coisa.</li>
+  <li>Os erros reais desta aula: pedir o tamanho de um número, converter "abc" e subtrair texto.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, o mesmo que executa as caixas “Experimente” na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code> e o comando <code>logica</code> para executar. A saída que você vê abaixo foi copiada da tela, sem enfeite.</p>
+
+<hr>
+
+<h2>1. A ideia: cada valor tem um tipo</h2>
+
+<p>Pense nas fichas de uma loja de conserto de sapatos. Existe ficha para o nome do freguês, ficha para o valor do conserto e uma caixinha com duas posições: “pago” e “não pago”. Se o atendente escrevesse o preço numa ficha de nome, ninguém conseguiria somar o faturamento no fim do mês. A ficha não é só um pedaço de papel: ela diz <em>que tipo de coisa</em> está escrita ali.</p>
+
+<p>No programa é igual. Todo valor que circula dentro de um programa tem um tipo, e o tipo responde a três perguntas: <strong>como esse valor se escreve</strong>, <strong>como ele aparece na tela</strong> e <strong>quais operações fazem sentido com ele</strong>. Somar dois números faz sentido. Somar o nome de um cliente com o preço de um pão não faz — e o programa precisa de uma regra para decidir o que fazer nesse caso.</p>
+
+<p>O detalhe importante é que o tipo vem do <strong>valor</strong>, não do nome da variável. A variável é só a caixa com etiqueta (a aula <a href="variavel.html">Variáveis</a> mostrou isso); o que define o comportamento é o que está dentro da caixa naquele momento. Uma caixa chamada <code>total</code> pode guardar o número <code>30</code> hoje e o texto <code>"trinta"</code> amanhã — e o programa vai se comportar de forma diferente nos dois casos.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno da Ana</th><th>No programa</th><th>Tipo</th></tr>
+<tr><td>O nome do cliente, escrito por extenso</td><td><code>"Ana"</code></td><td>texto</td></tr>
+<tr><td>A quantidade de pães, contada em unidades</td><td><code>12</code></td><td>número inteiro</td></tr>
+<tr><td>O preço do quilo, com centavos</td><td><code>18.9</code></td><td>número real</td></tr>
+<tr><td>A caixinha “já pagou?” marcada ou vazia</td><td><code>verdadeiro</code></td><td>lógico</td></tr>
+<tr><td>A lista de compras do dia, item por item</td><td><code>["pão", "leite"]</code></td><td>lista</td></tr>
+<tr><td>O campo em branco porque o cliente não deixou telefone</td><td><code>nulo</code></td><td>nulo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Os seis tipos desta linguagem</h2>
+
+<p>A linguagem do guia tem seis tipos. Seis é pouco de propósito: a ideia é que você consiga olhar para qualquer valor e dizer de que tipo ele é sem consultar nada. A tabela abaixo é a lista completa — você vai usar quatro deles o tempo todo e os outros dois de vez em quando.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tipo</th><th>Como se escreve</th><th>Exemplos</th><th>Na tela aparece</th></tr>
+<tr><td>número inteiro</td><td>só dígitos, sem aspas</td><td><code>0</code>, <code>7</code>, <code>-3</code></td><td><code>7</code></td></tr>
+<tr><td>número real</td><td>dígitos com <strong>ponto</strong></td><td><code>3.5</code>, <code>-0.25</code>, <code>49.90</code></td><td><code>3.5</code>, <code>49.9</code></td></tr>
+<tr><td>texto</td><td>entre <strong>aspas duplas</strong></td><td><code>"Ana"</code>, <code>"São Paulo"</code></td><td><code>Ana</code> (sem as aspas)</td></tr>
+<tr><td>lógico</td><td>a palavra <code>verdadeiro</code> ou <code>falso</code></td><td><code>verdadeiro</code>, <code>falso</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td>lista</td><td>valores entre <strong>colchetes</strong></td><td><code>[1, 2, 3]</code>, <code>["pão"]</code></td><td><code>[1, 2, 3]</code></td></tr>
+<tr><td>nulo</td><td>a palavra <code>nulo</code></td><td><code>nulo</code></td><td><code>nulo</code></td></tr>
+</table>
+</div>
+
+<p>Repare no que a tabela tem de chato e no que ela tem de útil. Chato: são seis linhas para decorar. Útil: olhando para o valor, você já sabe o tipo, porque a forma de escrever entrega. Tem aspas? É texto. Tem ponto sem aspas? É número real. É uma das duas palavras <code>verdadeiro</code> e <code>falso</code>? É lógico.</p>
+
+<p>Uma coisa que confunde no começo: <code>"7"</code> e <code>7</code> não são a mesma coisa. O primeiro é um texto de um caractere, como se fosse uma etiqueta escrita “7”. O segundo é o número sete, com o qual se faz conta. Na tela os dois podem sair iguais — mas o comportamento é diferente, e você vai ver a diferença na seção 7.</p>
+
+<hr>
+
+<h2>3. Texto: tudo o que está entre aspas</h2>
+
+<p>Texto é a sequência de caracteres entre aspas duplas. Serve para nome de pessoa, endereço, mensagem, código de produto, placa de carro, telefone — qualquer coisa que você <em>lê</em> em vez de <em>calcular</em>.</p>
+
+<pre class="file" data-file="tipos.alg">nome = "Ana"
+idade = 28
+preco = 49.90
+pago = falso
+escreval(nome)
+escreval(idade)
+escreval(preco)
+escreval(pago)</pre>
+
+<pre class="term">$ logica tipos.alg
+Ana
+28
+49.9
+falso</pre>
+
+<p>Quatro variáveis, quatro tipos diferentes, uma linha de saída para cada. Note o preço: foi escrito <code>49.90</code> e saiu <code>49.9</code>. O zero à direita não muda o número, então o programa não guarda enfeite. E note também o que <strong>não</strong> saiu: as aspas. Elas marcam onde o texto começa e onde termina; não fazem parte do conteúdo. É por isso que dizemos que as aspas são para o programador, não para a tela.</p>
+
+<p>O texto pode ter espaço, acento, vírgula, ponto, cifrão — tudo o que estiver entre as aspas sai igualzinho. Um espaço dentro das aspas é um caractere de verdade: <code>"Ana "</code> tem quatro caracteres, e o último é um espaço. Essa diferença parece boba e é a causa de muitos defeitos, porque <code>"Ana"</code> e <code>"Ana "</code> são textos diferentes.</p>
+
+<div class="tip">
+<strong>Quem decide o tipo é o valor, não a etiqueta</strong>
+<p>Uma variável chamada <code>preco</code> guardando o texto <code>"49.90"</code> é uma armadilha: o nome promete um número e o conteúdo entrega um texto. Na hora de somar, o programa vai juntar em vez de somar, e você vai ficar olhando para a tela sem entender. Escolher o tipo certo é parte de escolher o nome certo.</p>
+</div>
+
+<hr>
+
+<h2>4. Números: inteiro e real</h2>
+
+<p>Número se escreve sem aspas, do jeito que você escreveria num papel — com uma diferença que pega todo mundo: a <strong>casa decimal usa ponto</strong>, nunca vírgula. No código, a vírgula tem outro trabalho: ela separa os pedaços de um <code>escreval</code>. Se você escrever <code>escreval(18,9)</code> querendo dezoito e noventa, o programa entende <strong>dois</strong> números, 18 e 9, e imprime os dois colados: <code>189</code>.</p>
+
+<p>Inteiro e real são o mesmo tipo de coisa — número — com um detalhe de escrita: o inteiro não tem casa decimal (<code>12</code>), o real tem (<code>18.9</code>). Você não precisa decidir antes: escrever <code>12</code> cria um inteiro, escrever <code>12.0</code> cria um real. E o programa não guarda a diferença na tela: <code>12.0</code> aparece como <code>12</code>, porque o zero à direita não muda o valor.</p>
+
+<pre class="file" data-file="troco.alg">pago = 50
+preco = 18.50
+troco = pago - preco
+escreval("troco: ", troco)
+escreval("metade do troco: ", troco / 2)</pre>
+
+<pre class="term">$ logica troco.alg
+troco: 31.5
+metade do troco: 15.75</pre>
+
+<p>A conta misturou um inteiro (50) com um real (18.50) e o resultado foi real, como você esperava. Essa mistura é permitida e é o caso normal do dia a dia. O que não é permitido é misturar número com texto em uma conta — e a seção 7 mostra o que acontece.</p>
+
+<p>O número real tem limites que valem a pena conhecer desde já. A máquina guarda os números com um número fixo de algarismos significativos, então contas com muitas casas saem arredondadas: <code>1 / 3</code> aparece como <code>0.333333333333333</code>, com quinze algarismos e nenhum aviso. A aula <a href="numeros.html">Números</a> entra nesse assunto com calma; aqui basta saber que “real” não significa “infinitamente preciso”.</p>
+
+<hr>
+
+<h2>5. Lógico: verdadeiro e falso</h2>
+
+<p>O tipo lógico guarda uma resposta de sim ou não. Ele se escreve com as palavras <code>verdadeiro</code> e <code>falso</code>, sem aspas e em minúsculas. Serve para a caixinha “já pagou?” do caderno da Ana: não é um valor para somar, é um valor para <em>decidir</em>.</p>
+
+<pre class="file" data-file="pago.alg">pago = falso
+escreval("pagou? ", pago)
+pago = verdadeiro
+escreval("pagou? ", pago)</pre>
+
+<pre class="term">$ logica pago.alg
+pagou? falso
+pagou? verdadeiro</pre>
+
+<p>Também é lógico o resultado de qualquer comparação: <code>7 &gt; 3</code> vale <code>verdadeiro</code>, <code>7 &lt; 3</code> vale <code>falso</code>. Isso é o que liga os tipos às decisões do programa: o <code>se</code> espera um valor lógico e escolhe o caminho por ele. A aula <a href="logico.html">Lógico (verdadeiro/falso)</a> é toda sobre isso.</p>
+
+<p>O erro clássico de quem começa é escrever <code>pago = "falso"</code>, com aspas. Isso não é o lógico falso: é um texto de cinco letras. O programa aceita, guarda e continua — só que, na hora de decidir, o texto conta como “tem conteúdo”, e o caminho escolhido é o do verdadeiro. Erro silencioso, do tipo que dá vontade de arrancar o cabelo.</p>
+
+<hr>
+
+<h2>6. Lista e nulo: os dois tipos que aparecem quando falta ou sobra</h2>
+
+<p>A <strong>lista</strong> é uma fila de valores entre colchetes, separados por vírgula. Serve para a lista de compras, as notas da turma, os itens de um pedido. Uma lista pode misturar tipos, embora no começo seja mais fácil manter tudo do mesmo tipo dentro dela.</p>
+
+<pre class="file" data-file="compras.alg">compras = ["pão", "leite", 2]
+escreval(compras)
+escreval(tamanho(compras))
+escreval(compras[0])</pre>
+
+<pre class="term">$ logica compras.alg
+["pão", "leite", 2]
+3
+pão</pre>
+
+<p>Repare em duas coisas. Primeiro, a lista é mostrada com os colchetes e com as aspas dos textos: é a forma dela, não um enfeite — mostra que você está vendo uma lista, e não um texto com vírgulas. Segundo, <code>compras[0]</code> pegou o <strong>primeiro</strong> item: a contagem dos índices começa em zero, e não em um. Isso é assunto da aula de listas, mais adiante; guarde só a surpresa.</p>
+
+<p>O <strong>nulo</strong> é o tipo do “aqui não tem valor”. Não é zero, não é texto vazio, não é falso: é ausência. Ele aparece quando o programa procura uma coisa e não acha, e é o valor que o <code>leia()</code> devolve quando a entrada acaba.</p>
+
+<pre class="file" data-file="sem-telefone.alg">telefone = nulo
+escreval(telefone)
+escreval(telefone == nulo)</pre>
+
+<pre class="term">$ logica sem-telefone.alg
+nulo
+verdadeiro</pre>
+
+<p>Comparar com <code>nulo</code> usando <code>==</code> é a forma de perguntar “está vazio?”. E cuidado com o que vem depois: quase toda operação com <code>nulo</code> dá erro, porque não há valor nenhum para operar. É um tipo que existe para você <em>testar</em>, não para calcular.</p>
+
+<hr>
+
+<h2>7. O tipo decide o que o <code>+</code> faz</h2>
+
+<p>Aqui está o motivo de a aula existir. O sinal <code>+</code> tem dois trabalhos: <strong>somar</strong> números e <strong>juntar</strong> textos. O programa escolhe o trabalho pelo tipo dos valores dos lados. Se os dois lados são números, ele soma. Se pelo menos um lado é texto, ele junta — e converte o outro lado em texto sem avisar.</p>
+
+<pre class="file" data-file="soma-junta.alg">a = 2 + 3
+b = "2" + "3"
+escreval(a)
+escreval(b)</pre>
+
+<pre class="term">$ logica soma-junta.alg
+5
+23</pre>
+
+<p>Mesma tecla, resultados diferentes: <code>5</code> e <code>23</code>. Não é capricho da linguagem — é o que permite escrever <code>"Olá, " + nome</code> e receber uma frase pronta. O preço dessa comodidade é que a mistura errada não dá erro: ela dá um resultado sem sentido, e você só descobre olhando a tela.</p>
+
+<pre class="file" data-file="mistura.alg">nota1 = "7"
+nota2 = 9
+escreval("Total: ", nota1 + nota2)</pre>
+
+<pre class="term">$ logica mistura.alg
+Total: 79</pre>
+
+<p>A Ana queria 16 e recebeu 79. O <code>"7"</code> com aspas é texto, então o <code>+</code> juntou: <code>"7"</code> grudado em <code>9</code> dá o texto <code>"79"</code>. Nenhuma mensagem de erro, nenhum aviso em amarelo — o programa fez exatamente o que foi mandado fazer, e é justamente por isso que esse defeito é traiçoeiro. Quando um total sai estranho, a primeira coisa a conferir é o tipo dos valores que entraram na conta.</p>
+
+<div class="trylogica" data-goal="out:Total: 16 semerro">
+<p class="try-task"><strong>Missão:</strong> a Ana somou as notas 7 e 9 e o programa mostrou <code>Total: 79</code>. Descubra o que está errado no tipo e faça sair <code>Total: 16</code>. Clique em Rodar e compare com o que você previu.</p>
+<pre class="script" data-file="programa.alg">nota1 = "7"
+nota2 = 9
+escreval("Total: ", nota1 + nota2)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 7
+nota2 = 9
+escreval("Total: ", nota1 + nota2)</pre>
+</div>
+
+<p>Repare que a solução não mexeu no <code>escreval</code>: o problema estava no <em>valor</em> guardado, não na hora de mostrar. Consertar no lugar certo é metade do trabalho de programar.</p>
+
+<hr>
+
+<h2>8. Converter de propósito: <code>texto()</code>, <code>numero()</code> e <code>inteiro()</code></h2>
+
+<p>Se o tipo vem do valor, como mudar o tipo de um valor? Com uma <strong>função de conversão</strong>: você entrega o valor e recebe outro, de outro tipo. A linguagem do guia tem três que você vai usar toda hora.</p>
+
+<dl class="anatomy">
+  <dt>numero(</dt><dd>a função que <strong>lê o texto como número</strong>. Recebe um texto e devolve o número correspondente. Se o texto não for um número de verdade (por exemplo <code>"abc"</code>), o programa para com erro — o que é bom: melhor parar do que continuar com um valor inventado.</dd>
+  <dt>texto_idade</dt><dd>a variável que está sendo convertida. Aqui ela guarda o texto <code>"42"</code>. Repare que o nome dela já avisa que é texto: quem lê o programa entende antes de executar.</dd>
+  <dt>) + 8</dt><dd>depois de converter, o valor volta a ser número e o <code>+</code> volta a somar. Sem a conversão, o mesmo <code>+ 8</code> juntaria, como na seção anterior.</dd>
+  <dt>texto(</dt><dd>o caminho contrário: transforma número em texto. Serve quando você precisa <em>juntar</em> um número a uma frase e quer deixar claro no código que aquilo é intencional.</dd>
+  <dt>inteiro(</dt><dd>corta a parte decimal e devolve o inteiro: <code>inteiro(3.9)</code> é <code>3</code>. Não é arredondar — é jogar fora a parte de baixo. A aula <a href="numeros.html">Números</a> mostra a diferença entre <code>inteiro()</code> e <code>arredonde()</code>.</dd>
+</dl>
+
+<pre class="file" data-file="conversao.alg">texto_idade = "42"
+escreval(texto_idade + 8)
+escreval(numero(texto_idade) + 8)
+escreval(texto(42), tamanho(texto(42)))</pre>
+
+<pre class="term">$ logica conversao.alg
+428
+50
+422</pre>
+
+<p>Vamos ler a saída com calma, porque ela é uma aula em três linhas. A primeira mostrou <code>428</code>: o <code>+</code> juntou o texto <code>"42"</code> com o número 8 e converteu o 8 em texto. A segunda mostrou <code>50</code>: o <code>numero()</code> transformou <code>"42"</code> em número e a conta foi soma de verdade. A terceira mostrou <code>422</code> — e essa é de propósito para assustar: dois pedaços no mesmo <code>escreval</code>, sem nada entre eles, saem <strong>colados</strong>. O <code>texto(42)</code> virou <code>"42"</code> e o <code>tamanho("42")</code> virou <code>2</code>, e o resultado foi <code>422</code>. Se a intenção era mostrar os dois separados, faltou um <code>", "</code> no meio.</p>
+
+<div class="trylogica" data-goal="out:Em 8 anos: 50 cmd:numero\(">
+<p class="try-task"><strong>Missão:</strong> a idade da Ana está guardada como texto e o programa mostrou <code>Em 8 anos: 428</code>. Converta o valor com <code>numero()</code> para a conta somar de verdade e sair <code>Em 8 anos: 50</code>.</p>
+<pre class="script" data-file="programa.alg">idade = "42"
+escreval("Em 8 anos: ", idade + 8)</pre>
+<pre class="solucao" data-file="programa.alg">idade = "42"
+escreval("Em 8 anos: ", numero(idade) + 8)</pre>
+</div>
+
+<div class="warning">
+<strong>Converter não é adivinhar</strong>
+<p><code>numero()</code> só aceita texto que seja número de verdade: dígitos, sinal e ponto decimal. Espaço em volta é tolerado. <code>"42"</code> vira 42; <code>"4 2"</code> não; <code>"quarenta"</code> não; <code>"R$ 42"</code> não. Quando não dá, o programa para com <code>"R$ 42" não é um número</code> — e você tira o cifrão antes de converter, em vez de esperar mágica.</p>
+</div>
+
+<hr>
+
+<h2>9. Como descobrir o tipo sem um comando de tipo</h2>
+
+<p>Esta linguagem não tem um comando que responda “qual é o tipo disto?”. Isso não é um problema, porque o tipo se revela no comportamento. Três perguntas resolvem quase todos os casos:</p>
+
+<ol>
+  <li><strong>Ele tem aspas?</strong> Olhe o código, não a tela. Se o valor foi escrito entre aspas — ou veio de um <code>leia()</code>, que sempre lê texto — é texto.</li>
+  <li><strong>A conta somou ou juntou?</strong> Some 1: se o resultado cresceu, era número; se cresceu um caractere no fim, era texto.</li>
+  <li><strong>O que as funções prontas aceitam?</strong> <code>tamanho()</code> só funciona com texto e lista. Se <code>tamanho(x)</code> dá erro, <code>x</code> não é nenhum dos dois.</li>
+</ol>
+
+<pre class="file" data-file="detetive.alg">a = "7"
+b = 7
+escreval(a + 1)
+escreval(b + 1)
+escreval(tamanho(a))
+escreval(tamanho(b))</pre>
+
+<pre class="term">$ logica detetive.alg
+71
+8
+1
+Erro na linha 6: tamanho espera uma lista ou um texto, e recebeu 7</pre>
+
+<p>A saída conta a história inteira: <code>a + 1</code> deu <code>71</code> (juntou, logo <code>a</code> é texto), <code>b + 1</code> deu <code>8</code> (somou, logo <code>b</code> é número), <code>tamanho(a)</code> deu 1 (um caractere) e <code>tamanho(b)</code> parou o programa dizendo que esperava lista ou texto e recebeu 7. Repare que o erro cita a linha 6 e o valor recebido: é o tipo do problema que a mensagem resolve sozinha, se você ler até o fim.</p>
+
+<div class="trylogica" data-goal="out:73 cmd:texto\(">
+<p class="try-task"><strong>Missão:</strong> faça o programa mostrar <code>73</code> — o sete e o três <strong>colados</strong>, como texto, e não a soma 10. Use <code>texto()</code> para deixar a intenção clara.</p>
+<pre class="script" data-file="programa.alg">escreval(7 + 3)</pre>
+<pre class="solucao" data-file="programa.alg">escreval(texto(7) + texto(3))</pre>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>As quatro mensagens abaixo foram copiadas do interpretador, com o número da linha. Duas param o programa e duas… não param, o que é pior. Aprender a diferenciar os dois casos economiza horas.</p>
+
+<div class="cenario">
+<strong>Erro 1 — pedir o tamanho de um número</strong>
+<p>A Ana quis saber quantos algarismos tem o preço e passou o número direto para <code>tamanho()</code>, que só entende texto e lista.</p>
+<pre class="file" data-file="tamanho-numero.alg">preco = 49.90
+escreval(tamanho(preco))</pre>
+<pre class="out">Erro na linha 2: tamanho espera uma lista ou um texto, e recebeu 49.9</pre>
+<p>A mensagem diz o que a função queria e o que ela recebeu. O conserto é converter primeiro: <code>tamanho(texto(preco))</code>. Repare também que o valor apareceu como <code>49.9</code> e não <code>49.90</code>: a mensagem mostra o valor de verdade, não o que você digitou.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — converter um texto que não é número</strong>
+<p>Quase sempre é um cifrão, um “R$”, um “kg” ou uma letra grudada no número.</p>
+<pre class="file" data-file="numero-texto.alg">valor = "abc"
+escreval(numero(valor) + 1)</pre>
+<pre class="out">Erro na linha 2: "abc" não é um número</pre>
+<p>O programa parou antes de mostrar qualquer coisa. Isso é bom: melhor parar com uma mensagem clara do que continuar com um número inventado. O conserto é limpar o texto antes de converter — e, se o texto vem de fora (digitado por alguém), testar antes, como a aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a> ensina.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — subtrair texto</strong>
+<p>O <code>+</code> junta textos, mas os outros sinais não têm essa paciência: <code>-</code>, <code>*</code>, <code>/</code> e <code>%</code> só trabalham com números.</p>
+<pre class="file" data-file="subtrair-texto.alg">nome = "Ana"
+escreval(nome - 1)</pre>
+<pre class="out">Erro na linha 2: não dá para subtrair "Ana" com 1</pre>
+<p>Note as aspas em volta de <code>"Ana"</code> na mensagem: é assim que o interpretador mostra que aquilo é texto. Se a mensagem mostrasse <code>Ana</code> sem aspas, seria outra coisa. Esse detalhe é uma dica de leitura que vale para todas as mensagens do guia.</p>
+</div>
+
+<div class="cenario">
+<strong>O caso pior — misturar sem erro nenhum</strong>
+<p>Este não gera mensagem: gera um resultado errado. É o que você viu na seção 7.</p>
+<pre class="file" data-file="sem-erro.alg">total = "0"
+total = total + 5
+escreval(troco_final = total)</pre>
+<pre class="out">Erro de sintaxe na linha 3: falta ")" no fim de "escreval"</pre>
+<p>Errei de propósito nesta caixa para mostrar duas coisas. A primeira: guardar <code>"0"</code> como texto faz o <code>+ 5</code> juntar, e <code>total</code> vira <code>"05"</code> — sem aviso. A segunda: o <code>=</code> não pode aparecer dentro de um <code>escreval</code>. Ali dentro só cabem <em>valores</em>; o <code>=</code> é uma ordem de guardar e vive na linha dele. Quando o programa encontra o <code>=</code> no meio dos argumentos, ele conclui que a lista de valores terminou cedo e pede o parêntese que falta — daí a mensagem falar de parêntese em vez de falar do <code>=</code>. Consertando as duas coisas, o programa fica assim e mostra <code>05</code>:</p>
+<pre class="file" data-file="sem-erro2.alg">total = "0"
+total = total + 5
+escreval(total)</pre>
+<pre class="term">$ logica sem-erro2.alg
+05</pre>
+<p>Um zero na frente, nenhuma reclamação. Se a intenção era o número zero, o certo era <code>total = 0</code>, sem aspas.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Tipo do valor</th><th>O que o programa faz</th></tr>
+<tr><td><code>nome = "Ana"</code></td><td>texto</td><td>guarda o texto; as aspas não aparecem na tela</td></tr>
+<tr><td><code>idade = 28</code></td><td>número inteiro</td><td>guarda o número; dá para somar, dividir, comparar</td></tr>
+<tr><td><code>preco = 49.90</code></td><td>número real</td><td>guarda 49,9; o ponto é o separador decimal</td></tr>
+<tr><td><code>pago = verdadeiro</code></td><td>lógico</td><td>guarda sim; use <code>falso</code> para não</td></tr>
+<tr><td><code>compras = ["pão", 2]</code></td><td>lista</td><td>guarda uma fila de valores; <code>compras[0]</code> é o primeiro</td></tr>
+<tr><td><code>achado = nulo</code></td><td>nulo</td><td>guarda “não tem valor”; teste com <code>== nulo</code></td></tr>
+<tr><td><code>texto(42)</code></td><td>texto</td><td>converte número em texto: <code>"42"</code></td></tr>
+<tr><td><code>numero("42")</code></td><td>número</td><td>converte texto em número; erro se o texto não for número</td></tr>
+<tr><td><code>inteiro(3.9)</code></td><td>número inteiro</td><td>corta a parte decimal: <code>3</code></td></tr>
+<tr><td><code>tamanho("Ana")</code></td><td>número inteiro</td><td>conta caracteres (3) ou itens de uma lista</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Resultado</th><th>Por quê</th></tr>
+<tr><td><code>2 + 3</code></td><td><code>5</code></td><td>dois números: soma</td></tr>
+<tr><td><code>"2" + "3"</code></td><td><code>23</code></td><td>dois textos: junta</td></tr>
+<tr><td><code>"Total: " + 5</code></td><td><code>Total: 5</code></td><td>um lado é texto: junta e converte o número</td></tr>
+<tr><td><code>"5" - 1</code></td><td>erro</td><td><code>-</code> só trabalha com números</td></tr>
+<tr><td><code>7 / 2</code></td><td><code>3.5</code></td><td>divisão dá real, mesmo quando exata</td></tr>
+<tr><td><code>49.90</code></td><td><code>49.9</code></td><td>zero à direita não muda o valor</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é o tipo do valor <code>"28"</code>?</p><label><input type="radio" name="q1"> número inteiro</label><label><input type="radio" name="q1"> número real</label><label><input type="radio" name="q1"> texto</label><label><input type="radio" name="q1"> lógico</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que aparece na tela com <code>escreval("Total: " + 5)</code>?</p><label><input type="radio" name="q2"> um erro, porque mistura texto e número</label><label><input type="radio" name="q2"> <code>Total: 5</code></label><label><input type="radio" name="q2"> <code>Total: 10</code></label><label><input type="radio" name="q2"> <code>Total: "5"</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. A variável <code>idade</code> guarda o texto <code>"42"</code>. Qual linha faz a conta <strong>somar</strong> 8 em vez de juntar?</p><label><input type="radio" name="q3"> <code>escreval(numero(idade) + 8)</code></label><label><input type="radio" name="q3"> <code>escreval(idade + 8)</code></label><label><input type="radio" name="q3"> <code>escreval(texto(idade) + 8)</code></label><label><input type="radio" name="q3"> <code>escreval(idade &gt; 8)</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">preco = 18.50
+escreval("Preço: " + <input data-answer="texto(preco)">) &nbsp;// junte o número à frase</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Todo valor tem um <strong>tipo</strong>, e o tipo vem do valor, não do nome da variável.</li>
+  <li>Os seis tipos: <strong>texto</strong> (entre aspas), <strong>número inteiro</strong>, <strong>número real</strong> (com ponto), <strong>lógico</strong> (<code>verdadeiro</code>/<code>falso</code>), <strong>lista</strong> (colchetes) e <strong>nulo</strong> (ausência de valor).</li>
+  <li>Texto com <code>+</code> <strong>junta</strong>; número com <code>+</code> <strong>soma</strong>. A mistura não dá erro: dá um resultado errado, e é o defeito mais difícil de achar.</li>
+  <li><code>numero()</code> converte texto em número (e para com erro se o texto não for número); <code>texto()</code> faz o contrário; <code>inteiro()</code> corta a parte decimal.</li>
+  <li><code>tamanho()</code> só aceita texto e lista — usá-la com número dá o erro “espera uma lista ou um texto”.</li>
+  <li><code>nulo</code> é “não tem valor”: não é zero nem texto vazio. Teste com <code>== nulo</code>.</li>
+  <li>Para descobrir o tipo na prática, olhe as aspas no código e experimente somar 1: somar cresce o número, juntar acrescenta um caractere.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

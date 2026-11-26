@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Números — inteiro, real, contas e o resto % | Guia Lógica</title>
+<meta name="description" content="Números na lógica para quem nunca programou: inteiro e real, o ponto no lugar da vírgula, as cinco operações, divisão que dá 3.5, o resto %, arredondar e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Números</span></h1>
+
+<p class="intro">No fim do dia a <strong>Ana</strong> fecha o caixa da padaria com lápis e papel: soma o que entrou, desconta o troco, confere se o total bate. Cada conta errada custa dinheiro de verdade, e é por isso que a padaria comprou um computador. Nesta aula você aprende como os números se escrevem no programa, quais contas existem, por que a divisão dá <code>3.5</code> em vez de <code>3</code>, para que serve o resto <code>%</code> e onde a máquina começa a errar sozinha.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A diferença entre número inteiro e número real, e como cada um se escreve.</li>
+  <li>Por que a casa decimal usa <strong>ponto</strong> e nunca vírgula — e o que acontece se você usar vírgula.</li>
+  <li>As cinco operações: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> e <code>%</code>.</li>
+  <li>Por que <code>7 / 2</code> dá <code>3.5</code> e como pedir só a parte inteira.</li>
+  <li>Para que serve o resto de uma divisão (troco, grupos, par ou ímpar).</li>
+  <li>A ordem em que as contas acontecem e como os parênteses mudam tudo.</li>
+  <li>As funções prontas: <code>inteiro()</code>, <code>arredonde()</code>, <code>abs()</code>, <code>max()</code>, <code>min()</code> e <code>numero()</code>.</li>
+  <li>Os limites da máquina: dízima que vira <code>0.333333333333333</code> e número grande que perde algarismos.</li>
+  <li>Os erros reais: divisão por zero, potência que não existe e texto que não é número.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (usuária <code>ana</code>, computador <code>notebook</code>), com o comando <code>logica</code>. As saídas abaixo foram copiadas da tela, e as mensagens de erro também. As caixas “Experimente” usam esse mesmo interpretador dentro do navegador.</p>
+
+<hr>
+
+<h2>1. A ideia: número serve para calcular</h2>
+
+<p>Um texto serve para ler; um número serve para calcular. Essa é a divisão de trabalho mais importante desta parte do guia. Quando a Ana escreve “PÃO” no letreiro, aquilo é texto: ela não soma dois letreiros. Quando ela anota 3 pães a 4,50 cada, aquilo é número: ela multiplica e chega a 13,50.</p>
+
+<p>No programa, número se escreve sem aspas, do jeito que você escreveria num papel — com uma diferença que pega todo mundo: as casas decimais usam <strong>ponto</strong>, não vírgula. A razão é histórica e prática: o computador precisa de um sinal que não se confunda com outra coisa, e a vírgula já tem um trabalho reservado no código — ela separa os pedaços de um <code>escreval</code> e os argumentos de uma função.</p>
+
+<p>Número também é o tipo do resultado de toda conta. Some dois números, o resultado é número. Compare dois números com <code>&gt;</code>, e o resultado é lógico — mas isso é assunto da aula <a href="logico.html">Lógico (verdadeiro/falso)</a>. Aqui ficamos com as contas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>“3 pães” anotado na comanda</td><td><code>quantos = 3</code> (número inteiro)</td></tr>
+<tr><td>“R$ 4,50” escrito com vírgula no papel</td><td><code>preco = 4.50</code> (ponto, não vírgula)</td></tr>
+<tr><td>Multiplicar a quantidade pelo preço</td><td><code>total = preco * quantos</code></td></tr>
+<tr><td>Recebeu 20 e quer o troco</td><td><code>20 - total</code></td></tr>
+<tr><td>Repartir o total entre 3 pessoas</td><td><code>total / 3</code></td></tr>
+<tr><td>Ver quanto sobra na divisão</td><td><code>total % 3</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Inteiro e real: dois jeitos de escrever número</h2>
+
+<p>Um número <strong>inteiro</strong> é escrito só com dígitos: <code>0</code>, <code>7</code>, <code>28</code>, <code>-3</code>. Um número <strong>real</strong> tem uma parte depois do ponto: <code>3.5</code>, <code>-0.25</code>, <code>49.90</code>. O programa trata os dois como números para efeito de conta, e essa é a boa notícia: você pode somar um inteiro com um real sem fazer nada de especial.</p>
+
+<pre class="file" data-file="soma.alg">preco = 4.50
+quantos = 3
+total = preco * quantos
+escreval("total: ", total)
+troco = 20 - total
+escreval("troco: ", troco)</pre>
+
+<dl class="anatomy">
+  <dt>total</dt><dd>o nome da variável. Poderia ser <code>t</code>, mas <code>total</code> diz o que está dentro — e você vai reler esse programa na semana que vem.</dd>
+  <dt>=</dt><dd>a atribuição: calcule o que está à direita e guarde na caixa da esquerda. Não é “é igual a” da matemática; é uma ordem.</dd>
+  <dt>preco</dt><dd>a variável que guarda <code>4.5</code>. Repare que ela foi escrita <code>4.50</code> e o programa guardou <code>4.5</code>: o zero à direita não muda o número.</dd>
+  <dt>*</dt><dd>o sinal de <strong>multiplicar</strong>. É o asterisco, e não o <code>x</code> — o <code>x</code> é uma letra, e letra no código pode ser nome de variável. O asterisco é o sinal universal da multiplicação em programação.</dd>
+  <dt>20 - total</dt><dd>uma conta com dois números. O programa busca o conteúdo de <code>total</code> (13.5) e subtrai de 20, chegando a 6.5. O resultado é guardado em <code>troco</code>, não em <code>total</code>.</dd>
+</dl>
+
+<pre class="term">$ logica soma.alg
+total: 13.5
+troco: 6.5</pre>
+
+<p>Repare que o total saiu <code>13.5</code> e não <code>13.50</code>. O programa não guarda a formatação de dinheiro: ele guarda o valor. Se você precisa que apareça com dois decimais, isso é trabalho de formatação de saída, e tem aula própria mais adiante no guia. Aqui o importante é que a conta está certa.</p>
+
+<p>Repare também que o <code>20</code> é inteiro e o <code>total</code> é real, e a conta funcionou. Misturar inteiro com real é normal e sempre dá real. O que não é normal é misturar número com texto — e isso a próxima seção mostra.</p>
+
+<hr>
+
+<h2>3. A vírgula decimal não existe no código</h2>
+
+<p>Este é o erro de escrita mais comum de quem vem do papel. No papel a Ana escreve <code>4,50</code>. No código, a vírgula separa valores, então <code>escreval(18,9)</code> não significa “dezoito e nove décimos”: significa “mostre o 18 e o 9”.</p>
+
+<pre class="file" data-file="virgula.alg">escreval(18, 9)
+escreval(18.9)</pre>
+
+<pre class="term">$ logica virgula.alg
+189
+18.9</pre>
+
+<p>A primeira linha saiu <code>189</code> — dois números mostrados um atrás do outro, sem separador, como o <code>escreval</code> sempre faz. A segunda saiu <code>18.9</code>, porque ali há <strong>um</strong> número. Nenhuma das duas deu erro: a primeira é um programa perfeitamente válido que mostra a coisa errada. É o tipo de defeito que passa despercebido em revisão, porque a tela não acusa nada.</p>
+
+<div class="warning">
+<strong>O teste do ponto</strong>
+<p>Antes de reclamar que uma conta saiu errada, procure vírgulas dentro dos números no seu programa. <code>4,50</code> vira dois valores; <code>4.50</code> é um. O mesmo vale para milhar: <code>1.500</code> em código é um e meio, e não mil e quinhentos. Em código não se usa ponto de milhar.</p>
+</div>
+
+<hr>
+
+<h2>4. Negativos e o sinal de menos</h2>
+
+<p>Número negativo se escreve com o sinal de menos na frente, sem espaço: <code>-3</code>. O mesmo sinal serve para subtrair. Isso gera expressões que parecem estranhas e funcionam: <code>-3 - -2</code> quer dizer “menos três, menos, menos dois”, e o resultado é <code>-1</code>.</p>
+
+<pre class="file" data-file="negativos.alg">escreval(-3 * -2)
+escreval(-3 - -2)
+escreval(0 - 5)
+escreval(abs(-7))</pre>
+
+<pre class="term">$ logica negativos.alg
+6
+-1
+-5
+7</pre>
+
+<p>Multiplicar dois negativos dá positivo (a primeira linha). Subtrair um negativo é o mesmo que somar (a segunda). E <code>abs()</code>, na última linha, devolve o valor sem sinal — o “módulo”, ou valor absoluto: <code>abs(-7)</code> é <code>7</code>. Serve para medir distância entre dois valores sem se importar com a direção.</p>
+
+<p>Um cuidado prático: quando a conta é longa, o sinal de menos colado em parênteses engana a leitura. <code>10 - (3 - 5)</code> é mais fácil de ler do que <code>10 - 3 - 5</code>, mesmo quando os dois dão resultados diferentes por motivos que a seção 7 explica. Parênteses são de graça; use sem medo.</p>
+
+<hr>
+
+<h2>5. As cinco operações</h2>
+
+<p>A linguagem tem cinco operações com números. Cinco mesmo: não existe potência, não existe raiz quadrada pronta, não existe “porcentagem”. Quem precisa de raiz ou potência monta com multiplicação ou espera as funções de nível 2.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal</th><th>Nome</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>+</code></td><td>soma</td><td><code>7 + 2</code></td><td><code>9</code></td></tr>
+<tr><td><code>-</code></td><td>subtração</td><td><code>7 - 2</code></td><td><code>5</code></td></tr>
+<tr><td><code>*</code></td><td>multiplicação</td><td><code>7 * 2</code></td><td><code>14</code></td></tr>
+<tr><td><code>/</code></td><td>divisão</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr>
+<tr><td><code>%</code></td><td>resto da divisão</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+</table>
+</div>
+
+<p>O <code>*</code> é o asterisco, e ele existe porque o <code>x</code> já é uma letra. O <code>%</code> é o “por cento” do teclado, mas aqui ele não tem nada a ver com porcentagem: ele devolve o <strong>resto</strong> da divisão inteira. Você vai ver o motivo na seção 6.</p>
+
+<pre class="file" data-file="contas.alg">a = 7
+b = 2
+escreval(a + b)
+escreval(a - b)
+escreval(a * b)
+escreval(a / b)
+escreval(a % b)</pre>
+
+<pre class="term">$ logica contas.alg
+9
+5
+14
+3.5
+1</pre>
+
+<p>Cinco linhas, cinco operações, os mesmos dois números. Vale a pena rodar esse programa com outros valores — 10 e 4, 9 e 3, 1 e 3 — para ver como cada operação se comporta. É o tipo de experimento de dois minutos que economiza uma hora de dúvida depois.</p>
+
+<div class="trylogica" data-goal="outre:^2\s*$ cmd:inteiro">
+<p class="try-task"><strong>Missão:</strong> a Ana tem 10 pães e quer embalar de 4 em 4. O programa mostrou <code>2.5</code>, que não é número de embalagem nenhuma. Faça aparecer <code>2</code> — a quantidade de grupos <strong>inteiros</strong> que cabem.</p>
+<pre class="script" data-file="programa.alg">escreval(10 / 4)</pre>
+<pre class="solucao" data-file="programa.alg">escreval(inteiro(10 / 4))</pre>
+</div>
+
+<hr>
+
+<h2>6. Divisão sempre real e o resto <code>%</code></h2>
+
+<p>A divisão com <code>/</code> nesta linguagem <strong>nunca</strong> é inteira. <code>7 / 2</code> dá <code>3.5</code>, e <code>10 / 2</code> dá <code>5</code> — mas esse 5 é um número real que por acaso não tem casas decimais, e o programa mostra <code>5</code> porque zero à direita não aparece. Isso é uma escolha da linguagem, e ela evita uma confusão clássica: em outras linguagens, <code>7 / 2</code> dá <code>3</code>, e o iniciante perde a metade que sumiu.</p>
+
+<pre class="file" data-file="divisao.alg">escreval(7 / 2)
+escreval(10 / 2)
+escreval(10 / 4)
+escreval(inteiro(7 / 2))</pre>
+
+<pre class="term">$ logica divisao.alg
+3.5
+5
+2.5
+3</pre>
+
+<p>Quando você quer <strong>só a parte inteira</strong> — quantos grupos completos, quantas viagens inteiras, quantos meses completos —, envolva a divisão em <code>inteiro()</code>. A última linha mostrou <code>3</code>: o <code>inteiro()</code> cortou o <code>.5</code>. Atenção: ele <strong>corta</strong>, não arredonda. <code>inteiro(3.9)</code> é <code>3</code>, e <code>inteiro(-3.9)</code> é <code>-3</code>.</p>
+
+<p>Para arredondar de verdade existe <code>arredonde()</code>: <code>arredonde(3.9)</code> dá <code>4</code>, e <code>arredonde(3.4)</code> dá <code>3</code>. Em caso de empate, como <code>3.5</code>, o programa arredonda para cima: <code>4</code>. Escolha a função pela pergunta que você quer responder: “quantos cabem inteiros” pede <code>inteiro()</code>; “qual é o valor mais próximo” pede <code>arredonde()</code>.</p>
+
+<p>E o resto? O <code>%</code> devolve o que sobra de uma divisão inteira. <code>9 % 4</code> é <code>1</code>, porque 9 dividido por 4 dá 2 e sobra 1. Ele é a ferramenta certa para três perguntas do dia a dia:</p>
+
+<ul>
+  <li><strong>Par ou ímpar?</strong> <code>n % 2</code> é <code>0</code> quando o número é par. Sempre.</li>
+  <li><strong>Quanto sobra?</strong> Repartir 10 pães em grupos de 4 deixa <code>10 % 4 = 2</code> pães fora dos grupos.</li>
+  <li><strong>De quanto em quanto?</strong> Uma regra que vale a cada 5 linhas de relatório testa <code>i % 5 == 0</code>.</li>
+</ul>
+
+<pre class="file" data-file="resto.alg">escreval(7 % 2)
+escreval(10 % 4)
+escreval(8 % 2)
+escreval(10 % 5)</pre>
+
+<pre class="term">$ logica resto.alg
+1
+2
+0
+0</pre>
+
+<div class="trylogica" data-goal="outre:^1\s*$ cmd:%">
+<p class="try-task"><strong>Missão:</strong> a Ana tem 9 pães e embala de 4 em 4. Quantos pães ficam <strong>fora</strong> das embalagens? Use o resto da divisão para mostrar <code>1</code>.</p>
+<pre class="script" data-file="programa.alg">escreval(9 / 4)</pre>
+<pre class="solucao" data-file="programa.alg">escreval(9 % 4)</pre>
+</div>
+
+<hr>
+
+<h2>7. A ordem das contas e os parênteses</h2>
+
+<p>O programa calcula na mesma ordem que você aprendeu na escola: primeiro multiplicação e divisão, depois soma e subtração; quando há operadores iguais, da esquerda para a direita. Parênteses furam a fila: o que está dentro deles é calculado antes.</p>
+
+<pre class="file" data-file="precedencia.alg">escreval(2 + 3 * 4)
+escreval((2 + 3) * 4)
+escreval(10 - 2 - 3)
+escreval(10 - (2 - 3))</pre>
+
+<pre class="term">$ logica precedencia.alg
+14
+20
+5
+11</pre>
+
+<p>A primeira linha deu <code>14</code>, e não <code>20</code>: a multiplicação aconteceu antes da soma, como na matemática. A segunda usou parênteses e deu <code>20</code>. A terceira deu <code>5</code>: <code>10 - 2</code> primeiro, <code>8 - 3</code> depois. A quarta deu <code>11</code>, e é a que mais surpreende: <code>2 - 3</code> dá <code>-1</code>, e <code>10 - (-1)</code> dá <code>11</code>.</p>
+
+<p>Você pode decorar a tabela de precedência ou fazer uma escolha mais prática: <strong>use parênteses quando houver dúvida</strong>. Parênteses não custam nada, não deixam o programa mais lento e não mudam o resultado quando são desnecessários. O que eles fazem é dizer a quem lê — inclusive a você mesmo, daqui a um mês — qual era a sua intenção.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ordem</th><th>Operação</th><th>Exemplo</th></tr>
+<tr><td>1º</td><td>parênteses, de dentro para fora</td><td><code>(2 + 3) * 4</code></td></tr>
+<tr><td>2º</td><td><code>*</code>, <code>/</code> e <code>%</code></td><td><code>2 * 3 + 1</code> → <code>7</code></td></tr>
+<tr><td>3º</td><td><code>+</code> e <code>-</code></td><td><code>2 + 3 * 4</code> → <code>14</code></td></tr>
+<tr><td>4º</td><td>da esquerda para a direita, entre iguais</td><td><code>10 - 2 - 3</code> → <code>5</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. As funções prontas de número</h2>
+
+<p>Seis funções resolvem a maior parte das contas chatas. Todas recebem número (ou texto, no caso de <code>numero()</code>) e devolvem número.</p>
+
+<pre class="file" data-file="funcoes.alg">escreval(inteiro(3.9))
+escreval(arredonde(3.5))
+escreval(abs(-7))
+escreval(max(3, 9))
+escreval(min(3, 9))
+escreval(numero("3.5") * 2)</pre>
+
+<pre class="term">$ logica funcoes.alg
+3
+4
+7
+9
+3
+7</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Função</th><th>Devolve</th><th>Exemplo</th><th>Cuidado</th></tr>
+<tr><td><code>inteiro(x)</code></td><td>a parte inteira, cortando o resto</td><td><code>inteiro(3.9)</code> → <code>3</code></td><td>não arredonda; <code>-3.9</code> vira <code>-3</code></td></tr>
+<tr><td><code>arredonde(x)</code></td><td>o inteiro mais próximo</td><td><code>arredonde(3.5)</code> → <code>4</code></td><td>empate vai para cima, inclusive no negativo</td></tr>
+<tr><td><code>abs(x)</code></td><td>o valor sem sinal</td><td><code>abs(-7)</code> → <code>7</code></td><td>serve para distância, não para “consertar” conta</td></tr>
+<tr><td><code>max(a, b)</code></td><td>o maior dos dois</td><td><code>max(3, 9)</code> → <code>9</code></td><td>só dois valores por vez</td></tr>
+<tr><td><code>min(a, b)</code></td><td>o menor dos dois</td><td><code>min(3, 9)</code> → <code>3</code></td><td>só dois valores por vez</td></tr>
+<tr><td><code>numero(t)</code></td><td>o texto lido como número</td><td><code>numero("3.5")</code> → <code>3.5</code></td><td>para com erro se o texto não for número</td></tr>
+</table>
+</div>
+
+<p>Repare no último exemplo do programa: <code>numero("3.5") * 2</code> deu <code>7</code>, e não <code>3.53.5</code>. A conversão aconteceu antes da multiplicação, e por isso a conta foi conta. Sem o <code>numero()</code>, o <code>*</code> nem funcionaria: multiplicar texto dá erro, como a seção 10 mostra.</p>
+
+<hr>
+
+<h2>9. Os limites da máquina</h2>
+
+<p>Número real não é “infinitamente preciso”. A máquina guarda uma quantidade fixa de algarismos significativos, e o que não cabe é arredondado ou cortado. Quase sempre isso é invisível; às vezes aparece na tela e assusta.</p>
+
+<pre class="file" data-file="limites.alg">escreval(1 / 3)
+escreval(0.1 + 0.2)
+escreval(1 / 3 == 0.333333333333333)
+escreval(12345678901234567890)</pre>
+
+<pre class="term">$ logica limites.alg
+0.333333333333333
+0.3
+falso
+12345678901234567000</pre>
+
+<p>Quatro lições em quatro linhas. A primeira: <code>1 / 3</code> é uma dízima, e o programa mostra quinze algarismos — o resto não cabe. A segunda: <code>0.1 + 0.2</code> saiu <code>0.3</code> porque o interpretador do guia limpa o lixo da conta antes de mostrar; em outras linguagens você veria <code>0.30000000000000004</code>. A terceira é a consequência mais importante: comparar dois reais com <code>==</code> costuma dar <code>falso</code>, porque os dois chegaram ao mesmo lugar por caminhos diferentes e guardam restos diferentes. A quarta: um número maior do que a máquina aguenta perde algarismos no fim — <code>...890</code> virou <code>...000</code> — sem nenhuma mensagem de erro.</p>
+
+<div class="tip">
+<strong>Como comparar dinheiro</strong>
+<p>Se você precisa comparar valores com centavos, compare <strong>centavos inteiros</strong>: guarde <code>1350</code> em vez de <code>13.50</code> e divida por 100 só na hora de mostrar. Essa é a prática usada em sistema de caixa de verdade, e ela existe justamente por causa dos limites acima.</p>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Quatro mensagens reais do interpretador. Todas param o programa — e isso é bom, porque conta errada em silêncio custa mais caro.</p>
+
+<div class="cenario">
+<strong>Erro 1 — divisão por zero</strong>
+<p>A divisão não tem resposta: não existe número que, multiplicado por zero, dê 7. O programa recusa em vez de inventar.</p>
+<pre class="file" data-file="por-zero.alg">total = 10
+pessoas = 0
+escreval(total / pessoas)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>Antes de dividir por um valor que veio de fora (digitado, lido de arquivo), teste se ele não é zero. Nesse caso a mensagem aponta a linha 3, onde a conta aconteceu — e não a linha 2, onde o zero foi guardado. Você vai aprender a testar com <code>se</code> na aula de decisões.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o resto de uma divisão por zero</strong>
+<p>Mesma coisa com <code>%</code>, porque o resto também vem de uma divisão.</p>
+<pre class="file" data-file="resto-zero.alg">escreval(10 % 0)</pre>
+<pre class="out">Erro na linha 1: divisão por zero</pre>
+<p>A mensagem fala de divisão, e não de resto, porque por baixo é a mesma operação. Não se preocupe com o nome: o conserto é o mesmo — não deixar o divisor chegar a zero.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — potência que não existe</strong>
+<p>Quem vem de outra linguagem tenta <code>^</code> ou <code>**</code>. Aqui não existe operador de potência.</p>
+<pre class="file" data-file="potencia.alg">escreval(2 ^ 3)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi o símbolo "^"</pre>
+<p>“Erro de sintaxe” quer dizer que o programa nem começou a rodar: ele tropeçou na forma do código. Para elevar ao quadrado, multiplique por si mesmo: <code>2 * 2</code>, <code>x * x</code>. Para o cubo, <code>2 * 2 * 2</code>. É mais chato de escrever, e não tem surpresa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — texto que deveria ser número</strong>
+<p>O valor veio de fora com uma palavra dentro. A conversão falha e o programa diz exatamente qual texto recusou.</p>
+<pre class="file" data-file="dez.alg">valor = "dez"
+escreval(numero(valor) + 1)</pre>
+<pre class="out">Erro na linha 2: "dez" não é um número</pre>
+<p>Se a mensagem mostrasse o valor sem aspas, seria outra coisa; com aspas, é texto. Converta só o que é número de verdade, e trate o caso de a pessoa digitar palavra no lugar de número — a aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a> é toda sobre isso.</p>
+</div>
+
+<hr>
+
+<h2>11. Três jeitos de responder “quantos grupos inteiros”</h2>
+
+<p>A mesma pergunta — “quantos grupos de 4 cabem em 10?” — tem mais de uma resposta escrita de formas diferentes. Vale conhecer as três, porque você vai encontrar as três em código dos outros.</p>
+
+<pre class="file" data-file="grupos.alg">a = 10
+b = 4
+
+// 1) cortar a parte decimal
+escreval(inteiro(a / b))
+
+// 2) tirar o resto e dividir (a conta que o inteiro() faz)
+escreval((a - a % b) / b)
+
+// 3) descontar o resto antes de dividir
+escreval((a - a % b) / b)</pre>
+
+<pre class="term">$ logica grupos.alg
+2
+2
+2</pre>
+
+<p>A primeira é a mais legível e a que o guia usa. A segunda mostra o que acontece por baixo: tirar o resto faz a divisão sobrar exata, e o resultado é inteiro. A terceira é idêntica à segunda — coloquei de propósito para você ver que escrever de outro jeito não muda o resultado, mas muda o trabalho de quem lê. Prefira a forma mais direta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Forma recomendada</th></tr>
+<tr><td>Quantos grupos inteiros cabem?</td><td><code>inteiro(a / b)</code></td></tr>
+<tr><td>Quanto sobra fora dos grupos?</td><td><code>a % b</code></td></tr>
+<tr><td>Qual é o valor mais próximo?</td><td><code>arredonde(a / b)</code></td></tr>
+<tr><td>Um valor é múltiplo de outro?</td><td><code>a % b == 0</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^8\s*$ cmd:/">
+<p class="try-task"><strong>Missão:</strong> a Ana tirou 7, 9 e 8 e quer a média das três notas. O programa somou tudo e mostrou <code>24</code>. Divida a soma por 3 para aparecer <code>8</code> — e cuide de onde ficam os parênteses.</p>
+<pre class="script" data-file="programa.alg">escreval(7 + 9 + 8)</pre>
+<pre class="solucao" data-file="programa.alg">escreval((7 + 9 + 8) / 3)</pre>
+</div>
+
+<p>Se você escrevesse <code>7 + 9 + 8 / 3</code>, sem parênteses, só o 8 seria dividido — a multiplicação e a divisão acontecem antes da soma, como na seção 7. O resultado seria <code>18.6666666666667</code> e a Ana ia desconfiar da sua formação.</p>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>Por quê</th></tr>
+<tr><td><code>7 + 2</code></td><td><code>9</code></td><td>soma</td></tr>
+<tr><td><code>7 * 2</code></td><td><code>14</code></td><td>o asterisco multiplica</td></tr>
+<tr><td><code>7 / 2</code></td><td><code>3.5</code></td><td>divisão sempre real</td></tr>
+<tr><td><code>inteiro(7 / 2)</code></td><td><code>3</code></td><td>corta a parte decimal</td></tr>
+<tr><td><code>7 % 2</code></td><td><code>1</code></td><td>resto da divisão</td></tr>
+<tr><td><code>49.90</code></td><td><code>49.9</code></td><td>ponto decimal; zero à direita não aparece</td></tr>
+<tr><td><code>escreval(18, 9)</code></td><td><code>189</code></td><td>vírgula separa dois valores, não é decimal</td></tr>
+<tr><td><code>10 / 0</code></td><td>erro</td><td>divisão por zero não existe</td></tr>
+<tr><td><code>2 ^ 3</code></td><td>erro</td><td>potência não existe nesta linguagem</td></tr>
+<tr><td><code>numero("3.5")</code></td><td><code>3.5</code></td><td>texto vira número; erro se não for número</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Quanto é <code>7 / 2</code> nesta linguagem?</p><label><input type="radio" name="q1"> <code>3</code></label><label><input type="radio" name="q1"> <code>3.5</code></label><label><input type="radio" name="q1"> <code>4</code></label><label><input type="radio" name="q1"> dá erro, porque 7 não é par</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. Qual expressão diz se um número <code>n</code> é par?</p><label><input type="radio" name="q2"> <code>n / 2</code></label><label><input type="radio" name="q2"> <code>n % 2</code></label><label><input type="radio" name="q2"> <code>n == 2</code></label><label><input type="radio" name="q2"> <code>n % 2 == 0</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">3. O que aparece na tela com <code>escreval(4, 50)</code>?</p><label><input type="radio" name="q3"> <code>4.5</code></label><label><input type="radio" name="q3"> <code>4,50</code></label><label><input type="radio" name="q3"> <code>450</code></label><label><input type="radio" name="q3"> um erro de sintaxe</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">preco = 4.50
+quantos = 3
+total = preco <input data-answer="*"> quantos &nbsp;// multiplique o preço pela quantidade</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Número se escreve <strong>sem aspas</strong>, e a casa decimal usa <strong>ponto</strong>: <code>4.50</code>, nunca <code>4,50</code>.</li>
+  <li>Inteiro e real podem ser misturados na conta; o resultado sai real quando tem casas decimais.</li>
+  <li>As cinco operações: <code>+</code>, <code>-</code>, <code>*</code> (asterisco, não <code>x</code>), <code>/</code> e <code>%</code> (resto).</li>
+  <li><code>/</code> sempre dá real: <code>7 / 2</code> é <code>3.5</code>. Para grupos inteiros, <code>inteiro(7 / 2)</code>.</li>
+  <li><code>a % b</code> é o que sobra: <code>0</code> quer dizer que <code>a</code> é múltiplo de <code>b</code>.</li>
+  <li>Multiplicação e divisão acontecem antes de soma e subtração; parênteses furam a fila e não custam nada.</li>
+  <li>Funções úteis: <code>inteiro()</code> corta, <code>arredonde()</code> arredonda, <code>abs()</code> tira o sinal, <code>max()</code>/<code>min()</code> comparam dois, <code>numero()</code> converte texto.</li>
+  <li>Real tem limite de precisão: comparar dois reais com <code>==</code> pode dar <code>falso</code>. Para dinheiro, trabalhe com centavos inteiros.</li>
+  <li>Divisão ou resto por zero param o programa com <code>divisão por zero</code>. Potência (<code>^</code>) não existe aqui.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
