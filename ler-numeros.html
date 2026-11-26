@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lendo Números — quando o leia() precisa virar conta | Guia Lógica</title>
+<meta name="description" content="Ler números com leia() para quem nunca programou: por que a variável decide o tipo, o que o programa aceita como número, a mensagem de erro da conversão e o uso de numero().">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Lendo Números</span></h1>
+
+<p class="intro">A <strong>Ana</strong> quis fazer o programa calcular o troco. Pediu o valor da compra, leu <code>37.50</code>, pediu o valor pago, leu <code>50</code> — e o programa respondeu <code>37.5050</code>. O troco veio como uma colagem de números, não como uma conta. O motivo é simples e pega todo mundo: o <code>leia()</code> traz <strong>texto</strong>, sempre, e conta não se faz com texto. Nesta aula você aprende a ler números de verdade — e a reconhecer o instante exato em que o número vira letra.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que o <code>leia()</code> entrega texto mesmo quando a pessoa digita um número.</li>
+  <li>Como a variável decide o tipo do valor lido — e por que <code>n = 0</code> muda tudo.</li>
+  <li>A diferença entre criar com <code>0</code> e criar com <code>0.0</code>.</li>
+  <li>O que o programa aceita como número: <code>007</code>, <code>+7</code>, <code>-3.5</code>, espaços em volta.</li>
+  <li>O que ele recusa: <code>7,5</code> com vírgula, <code>1e3</code>, <code>abc</code>, linha vazia.</li>
+  <li>Como ler a mensagem <code>Erro de entrada na linha N</code> pedaço por pedaço.</li>
+  <li>Quando usar <code>numero()</code> em vez de confiar na conversão do <code>leia()</code>.</li>
+  <li>Ler vários números e fazer a média sem perder precisão.</li>
+  <li>Um teste de mesa com números, feito antes de rodar.</li>
+  <li>Os erros reais: a letra no lugar do número, a vírgula brasileira e o <code>"71"</code> que aparece quando a caixa é de texto.</li>
+</ul>
+</div>
+
+<p>As sessões abaixo foram colhidas no <strong>interpretador do guia</strong>. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas <code>.alg</code> rodando com o comando <code>logica</code>. O que vem depois do pedido, na mesma linha, é o que a Ana digitou — o eco do terminal.</p>
+
+<hr>
+
+<h2>1. A ideia: o balcão recebe letras</h2>
+
+<p>Volte ao balcão da padaria. O que chega até o atendente são <strong>sons</strong>: alguém diz "três pães". O atendente transforma o som em uma anotação — e é aí que ele decide se aquilo é uma quantidade (3) ou um nome ("três pães"). O teclado funciona do mesmo jeito: cada tecla produz um caractere, e o que chega ao programa é uma fileira de caracteres, não um número.</p>
+
+<p>Converter essa fileira em número é uma decisão do programa, não um automatismo. E a decisão não é feita pelo <code>leia()</code>: é feita pela <strong>variável</strong> que recebe o valor. Se a caixa já tem um número dentro, o programa interpreta a linha digitada como número; se tem texto (ou está vazia, ou nem existe), a linha continua texto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No balcão</th><th>No programa</th></tr>
+<tr><td>O cliente fala "três"</td><td>Chega a linha <code>3</code></td></tr>
+<tr><td>O atendente anota numa ficha de <em>quantidade</em></td><td><code>qtd = 0</code> antes do <code>leia(qtd)</code></td></tr>
+<tr><td>O atendente anota numa ficha de <em>nome</em></td><td><code>nome = ""</code> antes do <code>leia(nome)</code></td></tr>
+<tr><td>Anotar "três" na ficha de quantidade e tentar somar</td><td>Texto com <code>+</code>: o programa cola em vez de somar</td></tr>
+</table>
+</div>
+
+<p>O custo de errar essa decisão é alto justamente porque não aparece: o programa roda, mostra um resultado e o resultado está errado. Um erro que para o programa é um presente — você conserta em um minuto. Um erro silencioso pode ir para o caixa e ninguém vê.</p>
+
+<hr>
+
+<h2>2. O primeiro número lido de verdade</h2>
+
+<pre class="file" data-file="soma.alg">a = 0
+b = 0
+escreva("Primeiro número: ")
+leia(a)
+escreva("Segundo número: ")
+leia(b)
+escreval("Soma: ", a + b)</pre>
+
+<dl class="anatomy">
+  <dt>a = 0</dt><dd>Cria a caixa com um <strong>número</strong> dentro. O zero é jogado fora no instante seguinte — ele não serve como valor, serve como <strong>etiqueta de tipo</strong>: "aqui guardo número".</dd>
+  <dt>escreva("Primeiro número: ")</dt><dd>O pedido, sem pular linha, para a resposta aparecer depois dos dois-pontos.</dd>
+  <dt>leia(a)</dt><dd>Pega a próxima linha digitada. Como <code>a</code> é número, o texto é <strong>convertido</strong> antes de ser guardado. Se não der para converter, o programa para (seção 7).</dd>
+  <dt>a + b</dt><dd>Agora sim, soma de verdade: os dois lados são números. Se uma das caixas fosse texto, este <code>+</code> colaria em vez de somar.</dd>
+</dl>
+
+<pre class="term">$ logica soma.alg
+Primeiro número: 7
+Segundo número: 9
+Soma: 16</pre>
+
+<p>Repare que o programa não ficou "mais inteligente": ele ficou mais bem <strong>avisado</strong>. As duas linhas <code>a = 0</code> e <code>b = 0</code> são a única diferença em relação a um programa que cola. Toda a conversão mora nelas.</p>
+
+<div class="trylogica" data-goal="out:Número: 8" data-entrada="7">
+<p class="try-task"><strong>Missão:</strong> o programa deveria somar 1 ao número digitado, mas a caixa foi criada como texto e ele colou: <code>Número: 71</code>. Troque a criação da variável para que, digitando <code>7</code>, a saída seja <code>Número: 8</code>.</p>
+<pre class="script" data-file="programa.alg">escreva("Número: ")
+n = ""
+leia(n)
+escreval(n + 1)</pre>
+<pre class="solucao" data-file="programa.alg">escreva("Número: ")
+n = 0
+leia(n)
+escreval(n + 1)</pre>
+</div>
+
+<hr>
+
+<h2>3. A prova: a mesma entrada, dois resultados</h2>
+
+<p>Vale ver os dois programas lado a lado, porque a diferença de uma linha muda o resultado de forma dramática. À esquerda, a caixa nasce texto; à direita, nasce número.</p>
+
+<pre class="file" data-file="dois-tipos.alg">// caixa de texto
+t = ""
+leia(t)
+escreval("texto: ", t + 1)
+
+// caixa de número
+n = 0
+leia(n)
+escreval("número: ", n + 1)</pre>
+
+<pre class="term">$ logica dois-tipos.alg
+texto: 71
+número: 8</pre>
+
+<p>A entrada foi a mesma (<code>7</code> duas vezes, uma linha para cada <code>leia()</code>). O que mudou foi a etiqueta da caixa. No primeiro caso, <code>"7" + 1</code> colou e saiu <code>71</code>; no segundo, <code>7 + 1</code> somou e saiu <code>8</code>. Nenhuma mensagem de erro em nenhum dos dois.</p>
+
+<p>É por isso que o guia repete a regra em três aulas diferentes: <strong>crie a variável com o tipo do valor que você espera</strong>. Escrever <code>t = ""</code> quando você quer um número não é um detalhe de estilo — é o que decide se o programa soma ou cola.</p>
+
+<hr>
+
+<h2>4. <code>0</code> ou <code>0.0</code>: qual usar?</h2>
+
+<p>Para o programa, os dois são números. A diferença aparece no que você espera receber. <code>0</code> é um número inteiro; <code>0.0</code> é um número com casas decimais. Na leitura, os dois aceitam qualquer número — inclusive com ponto:</p>
+
+<pre class="file" data-file="real.alg">inteiro_ = 0
+real_ = 0.0
+leia(inteiro_)
+leia(real_)
+escreval("primeiro: ", inteiro_)
+escreval("segundo: ", real_)</pre>
+
+<pre class="term">$ logica real.alg
+primeiro: 7.5
+segundo: 7.5</pre>
+
+<p>Os dois leram <code>7.5</code> sem reclamar. Então para que escolher? Pela <strong>intenção</strong>, que fica registrada no código: quem lê <code>preco = 0.0</code> sabe que aquele valor tem centavos; quem lê <code>qtd = 0</code> sabe que é uma contagem de unidades. Você também evita surpresas ao dividir e ao mostrar o resultado — em algumas linguagens, a divisão de inteiros descarta a parte decimal, e embora aqui isso não aconteça, o hábito de marcar o tipo certo vale para todas.</p>
+
+<div class="tip">
+<strong>Uma convenção que economiza dúvida</strong>
+<p>Dinheiro, médias e medidas: <code>0.0</code>. Contagens, idades, quantidades de itens: <code>0</code>. O programa aceita os dois em qualquer caso, mas quem lê o código entende o seu plano em um segundo.</p>
+</div>
+
+<hr>
+
+<h2>5. O que conta como número</h2>
+
+<p>A conversão é generosa com formatos e rígida com o que não é número. Testamos cada caso no interpretador; a tabela é o resultado real:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Digitado</th><th>Resultado</th><th>Por quê</th></tr>
+<tr><td><code>7</code></td><td><code>7</code></td><td>o caso normal</td></tr>
+<tr><td><code>-3.5</code></td><td><code>-3.5</code></td><td>o sinal de menos é aceito</td></tr>
+<tr><td><code>+7</code></td><td><code>7</code></td><td>o mais é aceito e ignorado</td></tr>
+<tr><td><code>007</code></td><td><code>7</code></td><td>zeros à esquerda não mudam o valor</td></tr>
+<tr><td><code>  7  </code></td><td><code>7</code></td><td>espaços em volta são ignorados na conversão</td></tr>
+<tr><td><code>7,5</code></td><td>erro: <code>"7,5" não é um número</code></td><td>a vírgula decimal não existe no código</td></tr>
+<tr><td><code>1e3</code></td><td>erro: <code>"1e3" não é um número</code></td><td>notação científica não é aceita na leitura</td></tr>
+<tr><td><code>abc</code></td><td>erro: <code>"abc" não é um número</code></td><td>não há número nenhum ali</td></tr>
+<tr><td>linha em branco</td><td>erro: <code>"" não é um número</code></td><td>texto vazio não é número</td></tr>
+</table>
+</div>
+
+<p>Note a linha dos espaços: <code>"  7  "</code> é aceito porque espaços em volta não fazem parte do número. Isso não quer dizer que o programa limpa tudo — em texto (aula <a href="leia.html">leia()</a>) os espaços ficam; na conversão para número, eles são descartados.</p>
+
+<p>E note a linha da vírgula, que é a que mais dói no Brasil: <strong>ninguém digita ponto decimal por vontade própria</strong>. O teclado numérico do celular mostra vírgula, o mercado escreve vírgula, a nota fiscal usa vírgula. Se o programa só aceita ponto, ele precisa avisar — ou aceitar a vírgula e converter. Avisar é o que este guia faz por enquanto; a aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a> mostra como lidar com isso sem que o programa morra.</p>
+
+<hr>
+
+<h2>6. O acidente do <code>"71"</code></h2>
+
+<p>Vale insistir neste ponto, porque ele é o defeito mais comum de toda a parte inicial do guia. Comece com o troco da padaria, do jeito que a Ana escreveu na primeira tentativa:</p>
+
+<pre class="file" data-file="troco.alg">compra = ""
+pago = ""
+escreva("Compra: ")
+leia(compra)
+escreva("Pago: ")
+leia(pago)
+escreval("Troco: ", pago - compra)</pre>
+
+<pre class="term">$ logica troco.alg
+Compra: 37.5
+Pago: 50
+Erro na linha 7: não dá para subtrair "50" com "37.5"</pre>
+
+<p>O programa parou. Parece ruim, e na verdade é <strong>ótimo</strong>: o <code>-</code> não sabe colar, então ele denuncia o problema na hora, mostrando os dois valores com aspas para você ver que são textos. Erro com mensagem é presente — você conserta em um minuto. Agora troque o <code>-</code> por <code>+</code>, que é o que a maioria escreve primeiro:</p>
+
+<pre class="file" data-file="troco2.alg">compra = ""
+pago = ""
+leia(compra)
+leia(pago)
+escreval("Total: ", compra + pago)</pre>
+
+<pre class="term">$ logica troco2.alg
+Total: 37.550</pre>
+
+<p><code>37.550</code>. O programa não somou nada: escreveu o primeiro texto e colou o segundo no fim. Nenhuma mensagem, nenhum aviso, e o valor tem cara de número. É a diferença entre os dois operadores que a aula <a href="concatenar.html">Juntando Textos</a> explica: o <code>+</code> tem dois empregos e escolhe em silêncio; o <code>-</code> tem um só e reclama quando não dá.</p>
+
+<p>A correção é a de sempre — criar as duas caixas como número:</p>
+
+<pre class="file" data-file="troco3.alg">compra = 0.0
+pago = 0.0
+leia(compra)
+leia(pago)
+escreval("Troco: ", pago - compra)</pre>
+
+<pre class="term">$ logica troco3.alg
+Troco: 12.5</pre>
+
+<div class="warning">
+<strong>Sinal de alerta</strong>
+<p>Sempre que um resultado aparecer com os dois números "grudados" (<code>37.550</code>, <code>125</code>, <code>71</code>), a causa é quase sempre a mesma: uma das variáveis é texto. Olhe a linha que criou a variável antes de olhar a conta.</p>
+</div>
+
+<hr>
+
+<h2>7. Quando a conversão falha</h2>
+
+<p>Se a caixa é numérica e a linha digitada não é número, o programa <strong>para</strong>. A mensagem tem um formato próprio, diferente dos outros erros do guia: começa com "Erro de entrada".</p>
+
+<pre class="file" data-file="letra.alg">n = 0
+escreva("Nota: ")
+leia(n)
+escreval("Nota lida: ", n)</pre>
+
+<pre class="term">$ logica letra.alg
+Nota: abc
+Erro de entrada na linha 3: "abc" não é um número</pre>
+
+<dl class="anatomy">
+  <dt>Erro de entrada</dt><dd>O <strong>tipo</strong> do erro. Não é sintaxe (o programa está escrito certo) nem erro de conta: é um problema com o que <em>chegou de fora</em>. Você vai ver essa expressão em outros lugares; aqui ela é a pista de que a culpa não está no código, está na entrada.</dd>
+  <dt>na linha 3</dt><dd>A linha do <code>leia()</code>, não a da conta. É o ponto exato onde a conversão foi tentada.</dd>
+  <dt>"abc"</dt><dd>O texto que veio, entre aspas, exatamente como foi digitado. É a informação mais útil da mensagem: mostra o que o programa recebeu — inclusive espaços e maiúsculas.</dd>
+  <dt>não é um número</dt><dd>O motivo. Compare com as outras mensagens do guia: elas dizem o que fazer; esta diz o que <em>não</em> deu certo, porque a solução depende de você (pedir de novo? aceitar zero? avisar?).</dd>
+</dl>
+
+<p>Repare no que apareceu antes da mensagem: o pedido <code>Nota: </code> e o eco <code>abc</code>. O programa não desfaz o que já imprimiu; ele só para de executar. Se houvesse um <code>escreval</code> antes da leitura, ele teria saído também.</p>
+
+<hr>
+
+<h2>8. <code>numero()</code>: convertendo na hora</h2>
+
+<p>Às vezes você recebe o valor como texto e só depois decide que precisa de número. A função <code>numero()</code> faz essa conversão onde você mandar.</p>
+
+<pre class="file" data-file="numero.alg">preco = ""
+leia(preco)
+total = numero(preco) * 3
+escreval("Três unidades: ", total)</pre>
+
+<pre class="term">$ logica numero.alg
+Três unidades: 37.5</pre>
+
+<p>Digitando <code>12.5</code>, o programa multiplicou de verdade. A diferença em relação ao <code>leia()</code> numa caixa numérica é o <strong>momento</strong> da conversão e a <strong>mensagem de erro</strong>: com <code>numero()</code>, o erro é <code>Erro na linha 1: "12,5" não é um número</code> — sem o "de entrada", porque para o motor aquilo é uma chamada de função como outra qualquer.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Erro quando o texto não é número</th><th>Quando usar</th></tr>
+<tr><td><code>n = 0</code> + <code>leia(n)</code></td><td><code>Erro de entrada na linha N</code></td><td>o caso normal: você já sabe que quer número</td></tr>
+<tr><td><code>texto = ""</code> + <code>leia(texto)</code> + <code>numero(texto)</code></td><td><code>Erro na linha N</code></td><td>quando você guarda o que a pessoa digitou e converte só na hora da conta</td></tr>
+</table>
+</div>
+
+<p>Por que alguém escolheria a segunda forma? Porque ela permite guardar o texto original — útil quando você quer mostrar exatamente o que a pessoa escreveu no aviso de erro. O custo é ter duas variáveis e uma conversão a mais para lembrar. Para começar, prefira a primeira.</p>
+
+<div class="trylogica" data-goal="out:Média: 8" data-entrada="7&#10;9">
+<p class="try-task"><strong>Missão:</strong> a entrada tem duas notas, <code>7</code> e <code>9</code>, mas o programa lê só a primeira e imprime <code>Média: 3.5</code>. Acrescente a leitura da segunda nota para a saída ser <code>Média: 8</code>.</p>
+<pre class="script" data-file="programa.alg">a = 0
+b = 0
+leia(a)
+escreval("Média: ", (a + b) / 2)</pre>
+<pre class="solucao" data-file="programa.alg">a = 0
+b = 0
+leia(a)
+leia(b)
+escreval("Média: ", (a + b) / 2)</pre>
+</div>
+
+<hr>
+
+<h2>9. Lendo vários números: a média de três notas</h2>
+
+<p>Cada <code>leia()</code> consome uma linha, e cada variável precisa nascer com o tipo certo. Com três notas, são três pares de linhas:</p>
+
+<pre class="file" data-file="media.alg">n1 = 0
+n2 = 0
+n3 = 0
+escreva("Nota 1: ")
+leia(n1)
+escreva("Nota 2: ")
+leia(n2)
+escreva("Nota 3: ")
+leia(n3)
+escreval("Média: ", (n1 + n2 + n3) / 3)</pre>
+
+<pre class="term">$ logica media.alg
+Nota 1: 7
+Nota 2: 9
+Nota 3: 6
+Média: 7.33333333333333</pre>
+
+<p>A média saiu com catorze casas depois do ponto, porque a divisão é real e o resultado não é exato. Isso é o comportamento normal da linguagem: ela mostra o que a conta deu. Para exibir com uma casa, arredonde na hora de mostrar (aula <a href="formatar-saida.html">Formatando a Saída</a>):</p>
+
+<pre class="file" data-file="media-arredondada.alg">n1 = 0
+n2 = 0
+n3 = 0
+leia(n1)
+leia(n2)
+leia(n3)
+media = (n1 + n2 + n3) / 3
+escreval("Média: ", arredonde(media * 10) / 10)</pre>
+
+<pre class="term">$ logica media-arredondada.alg
+Média: 7.3</pre>
+
+<p>Duas escolhas aqui, e as duas têm consequência. A primeira é dividir por 3, um número fixo: funciona enquanto forem sempre três notas; no dia em que a turma tiver quatro avaliações, você edita o programa. A segunda é guardar a média completa e arredondar só na saída: assim, se precisar usar a média em outra conta, você usa o valor cheio, sem o erro do arredondamento.</p>
+
+<div class="trylogica" data-goal="out:Total: R$ 37,50 cmd:arredonde" data-entrada="12.5&#10;3">
+<p class="try-task"><strong>Missão:</strong> a Ana vendeu 3 pães de queijo a <code>12.5</code> cada. A entrada traz <code>12.5</code> e <code>3</code>; o programa calcula certo, mas mostra <code>Total: 37.5</code>. Formate o total como dinheiro, com vírgula e dois dígitos: <code>Total: R$ 37,50</code>. Use <code>arredonde</code> para chegar aos centavos.</p>
+<pre class="script" data-file="programa.alg">preco = 0.0
+qtd = 0
+leia(preco)
+leia(qtd)
+escreval("Total: ", preco * qtd)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 0.0
+qtd = 0
+leia(preco)
+leia(qtd)
+total = preco * qtd
+c = arredonde(total * 100)
+escreval("Total: R$ ", inteiro(c / 100), ",", c % 100)</pre>
+</div>
+
+<hr>
+
+<h2>10. Teste de mesa com números</h2>
+
+<p>O teste de mesa vale ainda mais quando há conversão no meio, porque é fácil esquecer qual caixa é texto e qual é número. Anote o tipo junto do valor:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>a</code></th><th><code>b</code></th><th>Fila de entrada</th></tr>
+<tr><td><code>a = 0</code></td><td>0 (número)</td><td>—</td><td><code>7</code>, <code>9</code></td></tr>
+<tr><td><code>b = 0</code></td><td>0 (número)</td><td>0 (número)</td><td><code>7</code>, <code>9</code></td></tr>
+<tr><td><code>leia(a)</code></td><td>7 (número)</td><td>0 (número)</td><td><code>9</code></td></tr>
+<tr><td><code>leia(b)</code></td><td>7 (número)</td><td>9 (número)</td><td>vazia</td></tr>
+<tr><td><code>escreval("Soma: ", a + b)</code></td><td>7</td><td>9</td><td>sai <code>Soma: 16</code></td></tr>
+</table>
+</div>
+
+<p>Agora o mesmo programa com a caixa <code>a</code> criada como texto (<code>a = ""</code>). A linha <code>a = ""</code> registra "texto vazio"; depois do <code>leia(a)</code>, <code>a</code> vale o <strong>texto</strong> <code>"7"</code>. Na última linha, <code>"7" + 9</code> cola, e sai <code>Soma: 79</code>. Se você tivesse feito essa coluna no papel antes de rodar, teria descoberto o defeito em trinta segundos.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>As mensagens abaixo foram copiadas do interpretador, com a linha exata.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a letra no lugar do número</strong>
+<p>O caso mais comum: a pessoa digita o nome onde o programa esperava a idade.</p>
+<pre class="file" data-file="idade.alg">idade = 0
+escreva("Idade: ")
+leia(idade)
+escreval("ano que vem: ", idade + 1)</pre>
+<pre class="out">Erro de entrada na linha 3: "Ana" não é um número</pre>
+<p>O programa para na linha do <code>leia()</code> e não executa mais nada. É um erro de <em>entrada</em>: o código está certo, o dado é que não serviu. A solução não é mexer no <code>leia()</code>, é conferir antes — o assunto da aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a vírgula brasileira</strong>
+<p>A pessoa digita o preço do jeito que está na etiqueta da padaria.</p>
+<pre class="file" data-file="preco.alg">preco = 0.0
+escreva("Preço: ")
+leia(preco)</pre>
+<pre class="out">Erro de entrada na linha 3: "7,5" não é um número</pre>
+<p>A mensagem mostra a vírgula entre aspas: é o dado que veio, não um erro de digitação do seu programa. Enquanto o guia não ensina a tratar a vírgula, a saída honesta é avisar no pedido: <code>escreva("Preço (use ponto): ")</code>. Um pedido claro vale mais que uma tentativa de adivinhar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o número guardado como texto</strong>
+<p>Este não dá mensagem: dá resultado errado.</p>
+<pre class="file" data-file="soma-texto.alg">a = ""
+leia(a)
+escreval(a + 5)</pre>
+<pre class="out">75</pre>
+<p>Digitando <code>7</code>, saiu <code>75</code>. A caixa era texto, então o <code>+</code> colou. Não há erro para ler: a única pista é o resultado absurdo. O conserto é <code>a = 0</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a linha em branco</strong>
+<p>A pessoa aperta Enter sem digitar nada. Em texto, isso é um texto vazio; em número, não é número nenhum.</p>
+<pre class="file" data-file="vazio.alg">n = 0
+leia(n)
+escreval("dobro: ", n * 2)</pre>
+<pre class="out">Erro de entrada na linha 2: "" não é um número</pre>
+<p>Repare nas duas aspas vazias no meio da mensagem: é assim que o programa mostra "não veio nada". Guarde essa imagem — ela é a mesma do texto vazio que você viu na aula <a href="leia.html">leia()</a>.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>n = 0</code></td><td>caixa de número inteiro, antes do <code>leia()</code></td></tr>
+<tr><td><code>x = 0.0</code></td><td>caixa de número com casas</td></tr>
+<tr><td><code>leia(n)</code> com caixa numérica</td><td>converte a linha em número; erro se não der</td></tr>
+<tr><td><code>leia(t)</code> com caixa de texto</td><td>guarda o texto como veio; o <code>+</code> vai colar</td></tr>
+<tr><td><code>numero(t)</code></td><td>converte texto em número na hora que você mandar</td></tr>
+<tr><td><code>texto(n)</code></td><td>o caminho inverso, para colar números em frases</td></tr>
+<tr><td><code>inteiro(7.9)</code></td><td><code>7</code> — descarta a parte decimal</td></tr>
+<tr><td><code>arredonde(7.9)</code></td><td><code>8</code> — arredonda</td></tr>
+<tr><td><code>arredonde(m * 10) / 10</code></td><td>a média com uma casa decimal</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>O que fazer</th></tr>
+<tr><td><code>Erro de entrada na linha N: "abc" não é um número</code></td><td>o dado lido não é número; confira a entrada ou avise no pedido</td></tr>
+<tr><td><code>Erro de entrada na linha N: "7,5" não é um número</code></td><td>vírgula decimal; peça para digitar com ponto</td></tr>
+<tr><td><code>Erro de entrada na linha N: "" não é um número</code></td><td>linha em branco numa caixa numérica</td></tr>
+<tr><td><code>Erro na linha N: "7,5" não é um número</code></td><td>o mesmo, mas vindo de <code>numero()</code></td></tr>
+<tr><td>Saiu <code>75</code> no lugar de <code>12</code></td><td>a variável é texto: crie com <code>0</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. A variável <code>t</code> foi criada com <code>t = ""</code> e recebeu <code>7</code> pelo <code>leia()</code>. O que <code>t + 1</code> devolve?</p><label><input type="radio" name="q1"> <code>8</code></label><label><input type="radio" name="q1"> <code>71</code></label><label><input type="radio" name="q1"> <code>"8"</code>, com aspas na tela</label><label><input type="radio" name="q1"> erro, porque texto não pode ser somado</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual destas linhas digitadas o programa <strong>recusa</strong> numa variável numérica?</p><label><input type="radio" name="q2"> <code>-3.5</code></label><label><input type="radio" name="q2"> <code>007</code></label><label><input type="radio" name="q2"> <code>7,5</code></label><label><input type="radio" name="q2"> <code>+7</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Para que serve a linha <code>n = 0</code> logo antes de <code>leia(n)</code>?</p><label><input type="radio" name="q3"> para a caixa ser numérica, e o texto lido ser convertido em número</label><label><input type="radio" name="q3"> para apagar o que a pessoa vai digitar</label><label><input type="radio" name="q3"> para o <code>leia()</code> aceitar qualquer texto sem erro</label><label><input type="radio" name="q3"> para mostrar um zero na tela antes do pedido</label></div>
+
+<div class="exercise">
+<h3>Complete o código</h3>
+<p>O texto lido está em <code>t</code> e você precisa multiplicá-lo por 3. Complete a conversão:</p>
+<div class="ex-code">t = ""<br>leia(t)<br>escreval(<input data-answer="numero(t)|numero(t) * 3" aria-label="conversão para número"> * 3)</div>
+</div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O <code>leia()</code> traz <strong>texto</strong>; quem decide se aquilo vira número é a variável que recebe.</li>
+  <li>Crie a caixa com número antes de ler: <code>n = 0</code> (contagens) ou <code>x = 0.0</code> (dinheiro e médias).</li>
+  <li>Se a caixa é texto, o <code>+</code> <strong>cola</strong>: <code>"7" + 1</code> dá <code>71</code>, sem erro nenhum.</li>
+  <li>Aceitos na leitura: <code>7</code>, <code>-3.5</code>, <code>+7</code>, <code>007</code>, <code>  7  </code>. Recusados: <code>7,5</code>, <code>1e3</code>, <code>abc</code>, linha em branco.</li>
+  <li>Conversão que falha para o programa com <code>Erro de entrada na linha N</code> e mostra o texto recebido.</li>
+  <li><code>numero()</code> converte na hora que você mandar, com mensagem <code>Erro na linha N</code>.</li>
+  <li>Um <code>leia()</code> por linha de entrada, na ordem — para três notas, três leituras e três variáveis numéricas.</li>
+  <li>Guarde o valor completo e arredonde só na saída: <code>arredonde(media * 10) / 10</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

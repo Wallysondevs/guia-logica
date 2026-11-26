@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quando a Entrada Vem Errada — nulo, vazio e número inválido | Guia Lógica</title>
+<meta name="description" content="Entrada inválida na lógica de programação para quem nunca programou: nulo, linha em branco, letra no lugar de número, espaços sobrando e como proteger o programa com se.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Quando a Entrada Vem Errada</span></h1>
+
+<p class="intro">A <strong>Ana</strong> atendeu uma cliente apressada: em vez da quantidade de pães, a cliente apertou Enter sem digitar nada. O programa, obediente, anotou <code>nulo</code>, multiplicou e imprimiu <code>Total: nulo</code> no cupom. A cliente levou o papel e perguntou o que era aquilo. O programa não errou a conta: ele usou um dado que não existia. Nesta aula você aprende as <strong>quatro caras</strong> que uma entrada errada tem, e a primeira ferramenta para impedir que o erro chegue ao cliente.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que a entrada é a única parte do programa que você não controla.</li>
+  <li>As quatro formas de vir errado: <code>nulo</code>, texto vazio, texto que não é número e espaços sobrando.</li>
+  <li>Como conferir o valor antes de usar, com um <code>se … entao … senao … fimse</code>.</li>
+  <li>Que <code>==</code> é a pergunta "são iguais?" e <code>=</code> é a ordem "guarde".</li>
+  <li>Que texto vazio (<code>""</code>) e <code>nulo</code> são coisas diferentes — e por que confundir os dois estraga o aviso.</li>
+  <li>O que acontece quando a conversão de número falha: o programa para, e não há como "pegar" o erro.</li>
+  <li>A estratégia de ler como texto e converter só no fim, para o programa parar antes de estragar alguma coisa.</li>
+  <li>Que o dado pode ser ruim mesmo sendo válido: preço zero, quantidade negativa.</li>
+  <li>Por que pedir de novo exige uma repetição, e por que isso fica para a próxima parte.</li>
+  <li>Os erros reais: o <code>nulo</code> que vaza para o cliente, o <code>se</code> sem <code>fimse</code> e o <code>=</code> no lugar do <code>==</code>.</li>
+</ul>
+</div>
+
+<p>Os programas abaixo foram executados no <strong>interpretador do guia</strong>, na máquina da Ana (usuária <code>ana</code>, computador <code>notebook</code>, comando <code>logica</code>). Toda mensagem de erro foi copiada do que o motor respondeu, com a linha exata.</p>
+
+<hr>
+
+<h2>1. A ideia: a porta que você não controla</h2>
+
+<p>Um programa tem duas fronteiras. De um lado, o código, que você escreve e revisa. Do outro, a entrada, que vem do mundo: do teclado, de um arquivo, de um formulário. Você não vê o que vai chegar, não pode impedir que a pessoa digite errado e não pode corrigir o passado. É a mesma situação do balcão da padaria: você pode treinar o atendente, mas não pode garantir que o cliente fale devagar e diga o que quer.</p>
+
+<p>A diferença é que o atendente tem bom senso e o programa não tem nenhum. Se a cliente fala "três", o atendente entende; o programa guarda a palavra e segue em frente. Se a cliente não fala nada, o atendente pergunta de novo; o programa guarda <code>nulo</code> e continua a conta. Programas não desconfiam — <strong>quem desconfia é você</strong>, escrevendo as conferências.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No balcão</th><th>No programa</th></tr>
+<tr><td>O cliente não diz nada</td><td><code>leia()</code> guarda <code>nulo</code></td></tr>
+<tr><td>O cliente responde só "ahn"</td><td>chega uma linha em branco: <code>""</code></td></tr>
+<tr><td>O cliente diz "três" onde se esperava 3</td><td><code>Erro de entrada: "três" não é um número</code></td></tr>
+<tr><td>O atendente confere antes de anotar</td><td><code>se valor == nulo entao … fimse</code></td></tr>
+<tr><td>O atendente pergunta de novo</td><td>um laço <code>enquanto</code> (próxima parte do guia)</td></tr>
+</table>
+</div>
+
+<p>Há um custo embutido nessa conversa: cada conferência é código a mais, e código a mais é oportunidade de defeito novo. Por isso a regra não é "confira tudo sempre", e sim <strong>"confira o que pode chegar errado e estragar o resultado"</strong>. Numa calculadora de troco, a quantidade de pães é crítica. Numa mensagem de bom dia, o nome vazio não estraga nada.</p>
+
+<hr>
+
+<h2>2. As quatro caras de uma entrada errada</h2>
+
+<p>Antes de proteger, é preciso reconhecer. São quatro casos diferentes, e cada um se comporta de um jeito.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso</th><th>O que chega</th><th>O que o programa faz</th></tr>
+<tr><td><strong>nada</strong></td><td>nenhuma linha (a entrada acabou)</td><td>guarda <code>nulo</code> e continua</td></tr>
+<tr><td><strong>vazio</strong></td><td>uma linha só com Enter</td><td>em texto, guarda <code>""</code>; em número, para com erro</td></tr>
+<tr><td><strong>não é número</strong></td><td><code>abc</code>, <code>7,5</code>, <code>1e3</code></td><td>para com <code>Erro de entrada</code></td></tr>
+<tr><td><strong>número válido, valor ruim</strong></td><td><code>0</code> num preço, <code>-3</code> numa quantidade</td><td>nada: calcula e entrega um resultado sem sentido</td></tr>
+</table>
+</div>
+
+<p>O primeiro caso é o mais traiçoeiro para quem começa, porque não há mensagem de erro nenhuma. Veja o cupom da Ana:</p>
+
+<pre class="file" data-file="cupom.alg">nome = ""
+qtd = 0
+leia(nome)
+leia(qtd)
+escreval("Pedido de ", nome, ": ", qtd, " itens")</pre>
+
+<pre class="term">$ logica cupom.alg
+Pedido de Ana: nulo itens</pre>
+
+<p>A entrada tinha só o nome. O segundo <code>leia()</code> encontrou a fila vazia, guardou <code>nulo</code> e o <code>escreval</code> imprimiu a palavra <code>nulo</code> no cupom — o valor interno do programa vazando para o cliente. Isso nunca deve acontecer num programa de verdade: se o dado não veio, o cupom precisa dizer outra coisa, ou não precisa sair.</p>
+
+<hr>
+
+<h2>3. O primeiro guarda: <code>se</code> o valor é <code>nulo</code></h2>
+
+<p>Para impedir o vazamento, o programa precisa <strong>perguntar</strong> antes de usar. Essa pergunta é o <code>se</code>, uma ferramenta que tem aula própria mais adiante (a <a href="se.html">se … entao</a>) — aqui você aprende só o formato mínimo, porque sem ela não há como tratar entrada errada.</p>
+
+<pre class="file" data-file="guarda.alg">nome = ""
+idade = 0
+leia(nome)
+leia(idade)
+se idade == nulo entao
+  escreval("Idade não informada para ", nome)
+senao
+  escreval(nome, " tem ", idade, " anos")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>se</dt><dd>A palavra que abre a <strong>decisão</strong> ("if", em inglês — aqui é português). Tudo o que vem depois dela até o <code>entao</code> é uma pergunta de sim ou não.</dd>
+  <dt>idade == nulo</dt><dd>A pergunta: "o conteúdo de <code>idade</code> é <code>nulo</code>?". O sinal <code>==</code> (dois iguais) é a <strong>comparação</strong>; não confunda com o <code>=</code> sozinho, que guarda (seção 10, erro 3).</dd>
+  <dt>entao</dt><dd>Fecha a pergunta. É obrigatório — sem ele, o programa nem roda (a mensagem é <code>falta "entao" no fim do "se"</code>).</dd>
+  <dt>escreval("Idade não informada…")</dt><dd>O que acontece quando a resposta é <strong>sim</strong>. Este bloco está indentado com dois espaços: é só para os olhos, mas o guia usa sempre, porque mostra onde o bloco começa e termina.</dd>
+  <dt>senao</dt><dd>O caminho de quando a resposta é <strong>não</strong>. É opcional, e aqui é o que faz o programa seguir normalmente quando o dado veio certo.</dd>
+  <dt>fimse</dt><dd>Fecha a decisão. Sem ele: <code>falta "fimse" para fechar o "se"</code>.</dd>
+</dl>
+
+<pre class="term">$ logica guarda.alg
+Idade não informada para Ana</pre>
+
+<p>Leia o resultado com atenção: o programa não mostrou <code>nulo</code> para ninguém. Ele percebeu a falta e <strong>disse o que faltou</strong>, com o nome que tinha. É a diferença entre um sistema que trava e um que conversa.</p>
+
+<div class="trylogica" data-goal="out:Idade não informada para Ana" data-entrada="Ana">
+<p class="try-task"><strong>Missão:</strong> a entrada traz só o nome, <code>Ana</code>. O programa lê a idade, recebe <code>nulo</code> e imprime <code>Ana tem nulo anos</code>. Envolva a resposta num <code>se idade == nulo … senao … fimse</code> para, nesse caso, sair <code>Idade não informada para Ana</code>.</p>
+<pre class="script" data-file="programa.alg">nome = ""
+idade = 0
+leia(nome)
+leia(idade)
+escreval(nome, " tem ", idade, " anos")</pre>
+<pre class="solucao" data-file="programa.alg">nome = ""
+idade = 0
+leia(nome)
+leia(idade)
+se idade == nulo entao
+  escreval("Idade não informada para ", nome)
+senao
+  escreval(nome, " tem ", idade, " anos")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>4. Vazio não é nulo</h2>
+
+<p>Aqui está a distinção que separa quem já apanhou de quem vai apanhar. <code>nulo</code> é "não veio nada". <code>""</code> é "veio uma linha, e ela não tem letra nenhuma" — a pessoa apertou Enter de propósito. São dois casos diferentes, e um teste não cobre o outro.</p>
+
+<pre class="file" data-file="vazio.alg">nome = ""
+leia(nome)
+se nome == "" entao
+  escreval("Nome em branco")
+senao
+  escreval("Nome: ", nome)
+fimse</pre>
+
+<pre class="term">$ logica vazio.alg
+Nome em branco</pre>
+
+<p>Nesse programa a entrada tinha uma linha em branco, e o <code>se</code> a reconheceu. Se a entrada estivesse totalmente vazia (nenhuma linha), o mesmo teste daria <code>falso</code> — porque <code>nulo</code> não é <code>""</code> —, e o programa cairia no <code>senao</code> mostrando <code>Nome: nulo</code>. Para cobrir os dois casos seria preciso perguntar duas vezes, ligadas por <code>ou</code> (aula <a href="e-ou-nao.html">e, ou, nao</a>).</p>
+
+<p>Em número a diferença é mais dura: uma linha em branco numa variável numérica não vira <code>nulo</code>, vira erro — o programa para antes de qualquer conferência sua:</p>
+
+<pre class="term">$ logica vazio-numero.alg
+Erro de entrada na linha 2: "" não é um número</pre>
+
+<p>Duas aspas sem nada entre elas: é assim que o motor mostra o texto vazio na mensagem. Guarde essa imagem, porque ela vai aparecer de novo na seção 5.</p>
+
+<hr>
+
+<h2>5. Quando o número é inválido, o programa para</h2>
+
+<p>Este é o limite duro desta parte do guia, e é melhor saber dele agora: <strong>não existe como pegar o erro de conversão</strong>. A linguagem não tem uma construção de "tente isto e, se falhar, faça aquilo". Se a conversão falhar, o programa termina ali.</p>
+
+<pre class="file" data-file="letra.alg">t = ""
+escreva("Idade: ")
+leia(t)
+se t == nulo entao
+  escreval("Sem idade.")
+senao
+  escreval("Ano que vem: ", numero(t) + 1)
+fimse</pre>
+
+<pre class="term">$ logica letra.alg
+Idade: abc
+Erro na linha 7: "abc" não é um número</pre>
+
+<p>Repare no caminho: o <code>se</code> conferiu <code>nulo</code> e passou (havia texto). A conversão com <code>numero()</code> é que falhou, na linha 7. O programa não voltou atrás, não mostrou o aviso que você escreveu no <code>senao</code> e não pediu o dado de novo: parou.</p>
+
+<p>Então por que ler como texto e converter no fim, se o resultado é o mesmo erro? Por causa do <strong>momento</strong>. Quando você lê direto numa variável numérica, o erro acontece na primeira linha de leitura e o programa pode já ter impresso metade do cupom. Lendo como texto e convertendo na última hora, você concentra a conversão num ponto só — e, quando ela falha, nada de importante foi impresso ainda. É a diferença entre o cupom sair pela metade e o cupom não sair.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Estratégia</th><th>Protege contra</th><th>Não protege contra</th></tr>
+<tr><td>ler direto em variável numérica</td><td>nada</td><td><code>abc</code>, <code>7,5</code>, linha em branco</td></tr>
+<tr><td>ler como texto, conferir <code>nulo</code></td><td>entrada que acabou</td><td>texto que não é número</td></tr>
+<tr><td>ler como texto, conferir <code>""</code> e <code>nulo</code></td><td>falta de dado e linha em branco</td><td>texto que não é número</td></tr>
+<tr><td>converter com <code>numero()</code> no fim</td><td>que o cupom saia pela metade</td><td>o programa parar (ele ainda para)</td></tr>
+</table>
+</div>
+
+<p>Verificar se um texto <em>é</em> número, caractere por caractere, exige ferramentas de texto que o guia ensina na parte de textos (<a href="tamanho-texto.html">Tamanho e Posições</a>, <a href="dividir-juntar.html">Dividindo e Juntando</a>). Até lá, a proteção honesta é: peça com clareza, confira o que dá para conferir e saiba exatamente onde o programa vai parar.</p>
+
+<hr>
+
+<h2>6. O valor pode ser ruim mesmo sendo válido</h2>
+
+<p>Nem todo problema é de forma. <code>0</code> é um número perfeitamente válido, e um preço de zero reais é um erro de negócio. <code>-3</code> também é válido, e três pães negativos não existem. A conferência aqui é sobre o <strong>valor</strong>, não sobre o tipo.</p>
+
+<pre class="file" data-file="preco.alg">preco = 0.0
+escreva("Preço: ")
+leia(preco)
+se preco &lt;= 0 entao
+  escreval("Preço inválido: ", preco)
+senao
+  escreval("Preço anotado: ", preco)
+fimse</pre>
+
+<pre class="term">$ logica preco.alg
+Preço: 0
+Preço inválido: 0</pre>
+
+<p>O <code>&lt;=</code> quer dizer "menor ou igual". Ele está explicado na aula <a href="comparacao.html">Comparações</a>, junto com <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code> e <code>!=</code> (diferente). A escolha do limite não é técnica, é do negócio: <strong>qual é o menor preço aceitável nesta padaria?</strong> Se for um centavo, o teste é <code>preco &lt; 0.01</code>; se for um real, <code>preco &lt; 1</code>. O programa não sabe — quem sabe é a Ana.</p>
+
+<div class="trylogica" data-goal="out:Preço inválido: 0" data-entrada="0">
+<p class="try-task"><strong>Missão:</strong> a entrada traz <code>0</code> e o programa anota o preço como se estivesse tudo bem. Use um <code>se … entao … senao … fimse</code> para recusar preço menor ou igual a zero, imprimindo <code>Preço inválido: 0</code>.</p>
+<pre class="script" data-file="programa.alg">preco = 0.0
+escreva("Preço: ")
+leia(preco)
+escreval("Preço anotado: ", preco)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 0.0
+escreva("Preço: ")
+leia(preco)
+se preco &lt;= 0 entao
+  escreval("Preço inválido: ", preco)
+senao
+  escreval("Preço anotado: ", preco)
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Pedir de novo exige repetição</h2>
+
+<p>Um aviso resolve metade do problema; a outra metade é conseguir a resposta certa. No balcão, o atendente insiste: "desculpe, quantos pães?". No programa, insistir significa <strong>repetir a leitura</strong> até o valor servir — e repetição é um <code>enquanto</code>, que tem parte própria no guia (<a href="enquanto.html">enquanto … faca</a>). Ainda assim, vale ver a forma, porque é curta e explica por que as aulas estão nessa ordem:</p>
+
+<pre class="file" data-file="insiste.alg">nome = ""
+leia(nome)
+enquanto nome == "" faca
+  escreva("O nome não pode ficar em branco. De novo: ")
+  leia(nome)
+fimenquanto
+escreval("Olá, ", nome)</pre>
+
+<pre class="term">$ logica insiste.alg
+O nome não pode ficar em branco. De novo: Olá, Ana</pre>
+
+<p>O programa leu uma linha em branco, entrou no laço, pediu de novo e recebeu <code>Ana</code> — e aí saiu. Funciona, e tem um defeito embutido que você precisa enxergar: o laço só repete enquanto o valor for <code>""</code>. Se a entrada acabar de vez, o segundo <code>leia()</code> devolve <code>nulo</code>, o teste dá <code>falso</code> e o programa segue com <code>Olá, nulo</code>. Para cobrir os dois casos, o teste teria de ser <code>nome == "" ou nome == nulo</code>.</p>
+
+<p>Atenção ao detalhe que mais causa problema em programa de verdade: se a entrada nunca trouxer um valor aceitável, o laço <strong>nunca termina</strong>. Isso se chama laço infinito e tem aula própria (<a href="loop-infinito.html">Loop Infinito</a>). Por isso todo laço de insistência precisa de uma saída: um número máximo de tentativas, ou uma opção de desistir.</p>
+
+<hr>
+
+<h2>8. Espaços e maiúsculas: o texto que parece certo</h2>
+
+<p>Nem todo dado errado é chocante. Às vezes é o nome da cliente com um espaço na frente:</p>
+
+<pre class="file" data-file="espaco.alg">nome = ""
+leia(nome)
+se nome == "Ana" entao
+  escreval("achou")
+senao
+  escreval("nao achou [", nome, "]")
+fimse</pre>
+
+<pre class="term">$ logica espaco.alg
+nao achou [ Ana]</pre>
+
+<p>A cliente digitou <code> Ana</code>, com um espaço antes, e o programa não achou. Não há função de limpeza nesta parte do guia; o que há é a escolha de projeto: <strong>pedir com clareza</strong> (<code>escreva("Nome (sem espaços antes): ")</code>) e <strong>não comparar texto digitado com texto fixo</strong> quando não for necessário. Maiúsculas seguem a mesma regra: <code>ana</code>, <code>Ana</code> e <code>ANA</code> são três textos diferentes — a comparação exata é o que a linguagem faz, sempre.</p>
+
+<div class="trylogica" data-goal="out:Pedido de Ana: quantidade não informada" data-entrada="Ana">
+<p class="try-task"><strong>Missão final:</strong> este é o cupom da seção 2, ainda sem guarda. A entrada traz só <code>Ana</code>, então a quantidade chega como <code>nulo</code>. Use um <code>se … entao … senao … fimse</code> para o cupom nunca mostrar a palavra <code>nulo</code>: quando a quantidade faltar, a saída deve ser <code>Pedido de Ana: quantidade não informada</code>.</p>
+<pre class="script" data-file="programa.alg">nome = ""
+qtd = 0
+leia(nome)
+leia(qtd)
+escreval("Pedido de ", nome, ": ", qtd, " itens")</pre>
+<pre class="solucao" data-file="programa.alg">nome = ""
+qtd = 0
+leia(nome)
+leia(qtd)
+se qtd == nulo entao
+  escreval("Pedido de ", nome, ": quantidade não informada")
+senao
+  escreval("Pedido de ", nome, ": ", qtd, " itens")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>9. Teste de mesa com entrada errada</h2>
+
+<p>Testar só com dados bons é o erro de teste mais comum. Monte uma tabela com um caso feliz e três casos ruins, e anote o que o programa faz em cada um:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso</th><th>Entrada</th><th>O programa faz</th><th>Deveria fazer</th></tr>
+<tr><td>feliz</td><td><code>Ana</code> e <code>28</code></td><td>mostra a idade</td><td>mostra a idade</td></tr>
+<tr><td>sem idade</td><td>só <code>Ana</code></td><td>mostra <code>Ana tem nulo anos</code></td><td>avisa que falta a idade</td></tr>
+<tr><td>linha em branco</td><td><code>Ana</code> e uma linha vazia</td><td>para com <code>Erro de entrada</code></td><td>avisa antes de parar</td></tr>
+<tr><td>texto no número</td><td><code>Ana</code> e <code>abc</code></td><td>para com <code>Erro de entrada</code></td><td>idem — não há como converter</td></tr>
+</table>
+</div>
+
+<p>Repare que a coluna "deveria fazer" tem uma linha em que o programa <em>não consegue</em> melhorar com as ferramentas desta parte do guia. Reconhecer esse limite faz parte do trabalho: um programador honesto diz "aqui eu ainda não consigo", em vez de fingir que tratou.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o <code>nulo</code> que vaza para o cliente</strong>
+<p>Não há mensagem: há um cupom errado na mão de alguém.</p>
+<pre class="file" data-file="cupom2.alg">nome = ""
+qtd = 0
+leia(nome)
+leia(qtd)
+escreval("Pedido de ", nome, ": ", qtd, " itens")</pre>
+<pre class="out">Pedido de Ana: nulo itens</pre>
+<p>O conserto é o <code>se qtd == nulo</code> da seção 3. Enquanto ele não existir, o programa só está certo quando a entrada está completa — e entrada completa não é a regra, é o caso feliz.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o <code>se</code> sem <code>fimse</code></strong>
+<p>O bloco da decisão precisa ser fechado. O interpretador conta as aberturas e os fechamentos antes de rodar:</p>
+<pre class="file" data-file="sem-fimse.alg">n = 0
+se n == nulo entao
+  escreval("vazio")</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+<p>Note que a mensagem aponta a linha do <code>se</code>, não a última linha do arquivo. É a linha onde o bloco abriu que precisa ser fechada — e é lá que você vai olhar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — <code>=</code> no lugar de <code>==</code></strong>
+<p>A comparação tem dois sinais. Com um só, o programa tenta guardar e não entende o resto:</p>
+<pre class="file" data-file="igual.alg">n = 0
+se n = nulo entao
+  escreval("vazio")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "= nulo entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem fala de <code>entao</code>, e não de <code>=</code>: o motor leu <code>n = nulo</code> como uma atribuição e depois não encontrou o <code>entao</code> no lugar esperado. Nem toda mensagem aponta a causa direta — mas sempre aponta a linha, e é por ela que você começa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — testar <code>nulo</code> com o texto vazio</strong>
+<p>O contrário do erro 3: o programa roda, mas o teste não pega o caso.</p>
+<pre class="file" data-file="teste-errado.alg">nome = ""
+leia(nome)
+se nome == "" entao
+  escreval("falta o nome")
+senao
+  escreval("Olá, ", nome)
+fimse</pre>
+<pre class="out">Olá, nulo</pre>
+<p>A entrada estava vazia (nenhuma linha), então <code>nome</code> valia <code>nulo</code>, e <code>nulo == ""</code> é falso. O programa caiu no <code>senao</code> e cumprimentou o nada. Este é o defeito mais silencioso desta aula: a conferência existe, parece certa, e não cobre o caso real.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Teste que pega</th><th>Observação</th></tr>
+<tr><td>a entrada acabou</td><td><code>valor == nulo</code></td><td>o caso mais comum em programa de leitura</td></tr>
+<tr><td>linha em branco, em texto</td><td><code>texto == ""</code></td><td>não pega <code>nulo</code></td></tr>
+<tr><td>linha em branco, em número</td><td>nenhum</td><td>o programa para com <code>Erro de entrada</code></td></tr>
+<tr><td>texto onde se espera número</td><td>nenhum nesta parte</td><td>converter com <code>numero()</code> só no fim</td></tr>
+<tr><td>preço zerado ou negativo</td><td><code>preco &lt;= 0</code></td><td>o limite é decisão do negócio</td></tr>
+<tr><td>quantidade negativa</td><td><code>qtd &lt; 0</code></td><td>número válido, valor absurdo</td></tr>
+<tr><td>espaço sobrando no nome</td><td>—</td><td>peça sem espaços no enunciado; limpar exige funções de texto</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Causa provável</th></tr>
+<tr><td><code>Erro de entrada na linha N: "abc" não é um número</code></td><td>letra numa variável numérica</td></tr>
+<tr><td><code>Erro de entrada na linha N: "" não é um número</code></td><td>linha em branco numa variável numérica</td></tr>
+<tr><td><code>falta "entao" no fim do "se"</code></td><td>esqueceu o <code>entao</code>, ou usou <code>=</code> no lugar de <code>==</code></td></tr>
+<tr><td><code>falta "fimse" para fechar o "se"</code></td><td>bloco aberto e não fechado</td></tr>
+<tr><td><code>"fimse" sem um "se" para fechar</code></td><td><code>fimse</code> sobrando</td></tr>
+<tr><td>Saiu <code>nulo</code> na tela</td><td>o valor não foi conferido antes de usar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. A entrada tem só uma linha, e o programa faz dois <code>leia()</code>. O que o segundo recebe?</p><label><input type="radio" name="q1"> uma linha em branco, <code>""</code></label><label><input type="radio" name="q1"> <code>nulo</code></label><label><input type="radio" name="q1"> zero</label><label><input type="radio" name="q1"> o programa para com erro</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual teste pega a linha em branco digitada numa variável de <strong>texto</strong>?</p><label><input type="radio" name="q2"> <code>texto == nulo</code></label><label><input type="radio" name="q2"> <code>texto == 0</code></label><label><input type="radio" name="q2"> <code>texto == ""</code></label><label><input type="radio" name="q2"> nenhum: linha em branco sempre para o programa</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que acontece se a pessoa digitar <code>abc</code> numa variável criada com <code>preco = 0.0</code>?</p><label><input type="radio" name="q3"> o programa para com <code>Erro de entrada … "abc" não é um número</code></label><label><input type="radio" name="q3"> o programa guarda zero e continua</label><label><input type="radio" name="q3"> o programa guarda <code>nulo</code> e continua</label><label><input type="radio" name="q3"> o programa pede o dado de novo, sozinho</label></div>
+
+<div class="exercise">
+<h3>Complete o código</h3>
+<p>A variável <code>qtd</code> já foi lida. Complete a condição que detecta a entrada que acabou:</p>
+<div class="ex-code">se qtd <input data-answer="== nulo|==nulo" aria-label="comparação com nulo"> entao<br>&nbsp;&nbsp;escreval("quantidade não informada")<br>fimse</div>
+</div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A entrada é a parte do programa que você <strong>não controla</strong>: o programa não desconfia, quem desconfia é você.</li>
+  <li>Quatro casos: <code>nulo</code> (nada veio), <code>""</code> (linha em branco), texto que não é número (para o programa) e número válido com valor ruim.</li>
+  <li><code>se valor == nulo entao … senao … fimse</code> é o guarda mínimo — a aula completa é <a href="se.html">se … entao</a>.</li>
+  <li><code>==</code> pergunta, <code>=</code> guarda. Trocar um pelo outro dá erro de sintaxe, e a mensagem fala de <code>entao</code>.</li>
+  <li><code>nulo</code> e <code>""</code> são diferentes: um teste não cobre o outro, e confundir os dois deixa o <code>nulo</code> vazar para o cliente.</li>
+  <li>Conversão de número que falha <strong>para o programa</strong>: não há como pegar o erro, só como escolher onde ele acontece.</li>
+  <li>Confira também o valor: preço <code>&lt;= 0</code> e quantidade negativa são números válidos e dados errados.</li>
+  <li>Insistir com a pessoa exige <code>enquanto</code> (próxima parte), e todo laço de insistência precisa de saída.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

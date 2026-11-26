@@ -62,7 +62,7 @@
 
 <p>Repare no que muda de tamanho. Sem o <code>leia()</code>, um programa que atende dez clientes é dez programas (ou um programa editado dez vezes). Com o <code>leia()</code>, é um programa só, rodado dez vezes. O custo dessa escolha é pequeno e aparece depois: como o texto vem de fora, você não controla o que chega. Pode vir vazio, pode vir com espaço sobrando, pode vir uma letra onde você esperava um número. Boa parte desta aula e a seguinte existem para você lidar com isso sem se assustar.</p>
 
-<p>Antes de seguir, uma palavra sobre onde a entrada mora. Quando o programa roda no terminal, a entrada vem do <strong>teclado</strong>. Quando roda dentro desta página, nas caixas "Experimente", a entrada é a lista de linhas que a caixa declara em <code>data-entrada</code> — é a mesma ideia, só que sem teclado de verdade. Nos dois casos o programa lê uma linha por vez.</p>
+<p>Uma palavra sobre onde a entrada mora: no terminal ela vem do <strong>teclado</strong>; nas caixas "Experimente" desta página, é a lista de linhas que a caixa declara. Nos dois casos, uma linha por vez.</p>
 
 <hr>
 
@@ -213,7 +213,7 @@ letras: 7</pre>
 
 <p>Tem duas saídas, e cada uma tem seu preço. A primeira é o programa limpar o texto antes de usar (tirar os espaços das pontas); a segunda é pedir com clareza e confiar que ninguém vai digitar espaço à toa. A limpeza é mais segura; confiar é mais curto de escrever, e por isso é o que a maioria faz — até o dia em que um cliente digita espaço sem perceber. Nesta altura do guia, o importante é saber que o espaço está lá: quando um programa "não acha" um nome que existe, essa é a primeira suspeita.</p>
 
-<p>Maiúsculas e minúsculas também não são mexidas: <code>ana</code>, <code>Ana</code> e <code>ANA</code> são três textos diferentes para o programa. E acentos passam inteiros, porque o arquivo é UTF-8 — o mesmo padrão que guarda as letras acentuadas do português.</p>
+<p>Maiúsculas e minúsculas também não são mexidas: <code>ana</code>, <code>Ana</code> e <code>ANA</code> são três textos diferentes. E acentos passam inteiros.</p>
 
 <hr>
 

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercício: a Média — da conta à mão ao boletim na tela | Guia Lógica</title>
+<meta name="description" content="Exercício completo de média na lógica de programação para quem nunca programou: quatro versões do mesmo programa, parênteses, leia com números, arredondamento e erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Exercício: a Média</span></h1>
+
+<p class="intro">A <strong>Ana</strong> ficou responsável pelo mural de notas da turma do bairro. Ela soma as quatro notas de cada aluno, divide por quatro e escreve o resultado num papel — sempre com a mesma conta, sempre à mão, quarenta vezes por bimestre. É o tipo de trabalho que um programa faz em um segundo, sem errar. Nesta aula você vai montar esse programa em <strong>quatro versões</strong>, cada uma resolvendo um problema da anterior: começa com duas notas fixas e termina com um boletim lido do teclado, alinhado e arredondado.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A montar a média passo a passo, começando com valores fixos no código.</li>
+  <li>Por que a <strong>ordem das contas</strong> muda o resultado e para que servem os parênteses.</li>
+  <li>Como crescer o programa de duas para quatro notas sem trocar o raciocínio.</li>
+  <li>Como ler as notas com <code>leia()</code> e por que elas precisam nascer como número.</li>
+  <li>Como guardar a soma e a média em variáveis com nome, em vez de uma conta gigante.</li>
+  <li>Como arredondar só na hora de mostrar, sem perder precisão nas contas.</li>
+  <li>Como montar um boletim com título, notas alinhadas e média.</li>
+  <li>Quais casos testar: todos 10, todos 0, notas com casas decimais e uma nota faltando.</li>
+  <li>Os quatro erros clássicos: parêntese esquecido, divisor errado, nota guardada como texto e letra no lugar de número.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi executado no <strong>interpretador do guia</strong> — o mesmo que roda as caixas "Experimente". A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>. O que aparece depois de um pedido, na mesma linha, é o que foi digitado.</p>
+
+<hr>
+
+<h2>1. A ideia: uma conta, quatro versões</h2>
+
+<p>Média é soma dividida pela quantidade: <code>(7 + 9) / 2 = 8</code>. A parte difícil não é a conta, é <strong>onde os números ficam</strong>. Na primeira versão, eles ficam escritos dentro do programa. Depois, ficam em variáveis. Depois, vêm do teclado. No fim, vêm do teclado e a saída é formatada.</p>
+
+<p>Essa progressão não é enfeite de didática: é assim que se constrói programa de verdade. Você faz a versão mais simples que funciona, confere o resultado, e só então acrescenta a próxima peça. Se algo quebrar, você sabe exatamente qual peça acabou de entrar. Quem tenta escrever a versão final de uma vez passa a tarde procurando um defeito entre vinte linhas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão</th><th>O que acrescenta</th><th>Problema que resolve</th></tr>
+<tr><td>v1</td><td>duas notas fixas e a conta</td><td>provar que a conta e a saída funcionam</td></tr>
+<tr><td>v2</td><td>quatro notas</td><td>a turma tem quatro avaliações, não duas</td></tr>
+<tr><td>v3</td><td><code>leia()</code> com variáveis numéricas</td><td>não editar o programa a cada aluno</td></tr>
+<tr><td>v4</td><td>boletim e arredondamento</td><td>o resultado precisa ser legível no mural</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Versão 1: duas notas escritas no programa</h2>
+
+<pre class="file" data-file="media-v1.alg">n1 = 7
+n2 = 9
+escreval("Média: ", (n1 + n2) / 2)</pre>
+
+<dl class="anatomy">
+  <dt>n1 = 7</dt><dd>Guarda a primeira nota numa variável. O nome <code>n1</code> é curto porque a lista é curta; numa turma de verdade, <code>nota_matematica</code> diria mais.</dd>
+  <dt>(n1 + n2)</dt><dd>Os parênteses mandam somar <strong>antes</strong> de dividir. Sem eles, a divisão aconteceria primeiro e a média sairia errada (seção 5).</dd>
+  <dt>/ 2</dt><dd>Divide pela quantidade de notas. Aqui é o número fixo 2; na v2 vira 4, e é esse número que costuma ser esquecido.</dd>
+  <dt>escreval("Média: ", …)</dt><dd>Mostra a etiqueta e o resultado. A vírgula separa os pedaços; o espaço depois dos dois-pontos está dentro das aspas.</dd>
+</dl>
+
+<pre class="term">$ logica media-v1.alg
+Média: 8</pre>
+
+<p>Duas notas que dão um número exato — o caso mais fácil. Repare que o programa não mostra <code>8.0</code>: quando a divisão dá inteiro, o resultado sai inteiro. Isso é conveniente para conferir a conta e ruim para um boletim, que normalmente mostra uma casa decimal. A v4 resolve.</p>
+
+<div class="trylogica" data-goal="out:Média: 8">
+<p class="try-task"><strong>Missão:</strong> o programa deveria calcular a média de 7 e 9, mas esqueceu os parênteses e mostra <code>Média: 11.5</code>. Conserte a conta para sair <code>Média: 8</code>.</p>
+<pre class="script" data-file="programa.alg">n1 = 7
+n2 = 9
+escreval("Média: ", n1 + n2 / 2)</pre>
+<pre class="solucao" data-file="programa.alg">n1 = 7
+n2 = 9
+escreval("Média: ", (n1 + n2) / 2)</pre>
+</div>
+
+<hr>
+
+<h2>3. Versão 2: quatro notas</h2>
+
+<p>A turma faz quatro avaliações. O raciocínio é o mesmo; o que muda é o tamanho da soma e o divisor.</p>
+
+<pre class="file" data-file="media-v2.alg">n1 = 7
+n2 = 9
+n3 = 6
+n4 = 8
+escreval("Média: ", (n1 + n2 + n3 + n4) / 4)</pre>
+
+<pre class="term">$ logica media-v2.alg
+Média: 7.5</pre>
+
+<p>Aqui aparece o primeiro resultado com casa decimal, e ele está certo: 30 dividido por 4 é 7,5. Note também que a soma dentro dos parênteses cresceu, mas o padrão continua visível: <code>(a + b + c + d) / quantidade</code>.</p>
+
+<p>O custo dessa versão é o que vem depois. Cada nota nova é uma variável nova e mais um pedaço na soma; com trinta alunos, o programa vira uma parede de <code>n1</code> a <code>n120</code>. A solução de verdade é guardar as notas numa <strong>lista</strong> e somar com um laço — assunto da parte de listas (<a href="lista.html">Listas</a>) e do projeto <a href="projeto-media-escolar.html">Média Escolar</a>. Para quatro notas, a versão de variáveis separadas é mais simples e mais fácil de ler; para trinta, ela é insustentável.</p>
+
+<hr>
+
+<h2>4. Versão 3: lendo as notas do teclado</h2>
+
+<p>Agora o programa serve para qualquer aluno. Cada nota vem de um <code>leia()</code>, e cada variável nasce com <code>0</code> para o programa saber que ali vai número (aula <a href="ler-numeros.html">Lendo Números</a>).</p>
+
+<pre class="file" data-file="media-v3.alg">n1 = 0
+n2 = 0
+n3 = 0
+n4 = 0
+escreva("Nota 1: ")
+leia(n1)
+escreva("Nota 2: ")
+leia(n2)
+escreva("Nota 3: ")
+leia(n3)
+escreva("Nota 4: ")
+leia(n4)
+escreval("Média: ", (n1 + n2 + n3 + n4) / 4)</pre>
+
+<pre class="term">$ logica media-v3.alg
+Nota 1: 7
+Nota 2: 9
+Nota 3: 6
+Nota 4: 8
+Média: 7.5</pre>
+
+<p>Antes de rodar, responda: se a Ana digitar as notas fora de ordem, o que acontece? Nada de aviso — o programa acredita no que chega. A primeira linha digitada vira <code>n1</code>, a segunda vira <code>n2</code>, e assim por diante. Uma nota trocada de lugar muda a média de um jeito que ninguém consegue explicar depois. É por isso que o pedido (<code>escreva("Nota 2: ")</code>) precisa dizer exatamente qual nota ele quer.</p>
+
+<p>Três detalhes que valem a leitura atenta. Primeiro: o <code>escreva</code> (sem o <strong>l</strong>) mantém o cursor no fim do pedido, e por isso a nota aparece logo depois dos dois-pontos. Segundo: a ordem dos <code>leia()</code> é a ordem das linhas digitadas — trocar dois deles troca as notas de lugar sem nenhum aviso. Terceiro: as quatro variáveis são criadas antes de qualquer leitura; se você criar no meio, entre um <code>leia()</code> e outro, funciona também, mas fica mais difícil de conferir.</p>
+
+<div class="trylogica" data-goal="out:Média: 7.5" data-entrada="7&#10;9&#10;6&#10;8">
+<p class="try-task"><strong>Missão:</strong> a entrada traz as quatro notas (<code>7</code>, <code>9</code>, <code>6</code>, <code>8</code>), mas o programa lê só três — e imprime <code>Média: 5.5</code>. Acrescente a leitura que falta, depois do pedido da nota 4, para sair <code>Média: 7.5</code>.</p>
+<pre class="script" data-file="programa.alg">n1 = 0
+n2 = 0
+n3 = 0
+n4 = 0
+leia(n1)
+leia(n2)
+leia(n3)
+escreval("Média: ", (n1 + n2 + n3 + n4) / 4)</pre>
+<pre class="solucao" data-file="programa.alg">n1 = 0
+n2 = 0
+n3 = 0
+n4 = 0
+leia(n1)
+leia(n2)
+leia(n3)
+leia(n4)
+escreval("Média: ", (n1 + n2 + n3 + n4) / 4)</pre>
+</div>
+
+<hr>
+
+<h2>5. A conta certa: por que os parênteses</h2>
+
+<p>Este é o erro que mais aparece em prova de lógica e em programa de verdade. Sem parênteses, a divisão acontece antes da soma, porque <code>/</code> tem prioridade sobre <code>+</code>:</p>
+
+<pre class="file" data-file="errado-precedencia.alg">n1 = 7
+n2 = 9
+n3 = 6
+n4 = 8
+escreval("Total: ", n1 + n2 + n3 + n4 / 4)</pre>
+
+<pre class="term">$ logica errado-precedencia.alg
+Total: 24</pre>
+
+<p>O programa calculou <code>8 / 4 = 2</code> e depois somou <code>7 + 9 + 6 + 2 = 24</code>. Nenhuma mensagem de erro: só um número sem sentido. Com os parênteses, ele soma primeiro (<code>30</code>) e divide depois (<code>7.5</code>).</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Conta</th><th>Como o programa resolve</th><th>Resultado</th></tr>
+<tr><td><code>n1 + n2 + n3 + n4 / 4</code></td><td>divide <code>n4</code>, depois soma tudo</td><td><code>24</code></td></tr>
+<tr><td><code>(n1 + n2 + n3 + n4) / 4</code></td><td>soma tudo, depois divide</td><td><code>7.5</code></td></tr>
+<tr><td><code>n1 + n2 + (n3 + n4) / 4</code></td><td>soma <code>n3</code> e <code>n4</code>, divide, soma o resto</td><td><code>19.5</code></td></tr>
+</table>
+</div>
+
+<p>A regra prática: <strong>toda média leva parênteses na soma</strong>. Não é preciosismo, é a diferença entre 7,5 e 24. A aula <a href="precedencia.html">Precedência</a> mostra a ordem completa dos operadores.</p>
+
+<hr>
+
+<h2>6. Arredondando só na saída</h2>
+
+<p>Quando a média não é exata, o programa mostra todas as casas que a conta produziu. Duas notas 7 e 8 dão <code>7.5</code>; três notas 7, 9 e 6 dão uma dízima:</p>
+
+<pre class="file" data-file="tres.alg">a = 7
+b = 9
+c = 6
+media = (a + b + c) / 3
+escreval("Média: ", media)
+escreval("Média: ", arredonde(media * 10) / 10)</pre>
+
+<pre class="term">$ logica tres.alg
+Média: 7.33333333333333
+Média: 7.3</pre>
+
+<p>A segunda linha multiplica por 10 (empurra a vírgula uma casa), arredonda e divide por 10 (traz de volta). O resultado é a média com uma casa decimal — <code>7.3</code>, e não <code>7.33333…</code>, que ninguém escreve no mural.</p>
+
+<p>Repare que a variável <code>media</code> guarda o valor completo. Isso é de propósito: se outra conta usar a média depois, ela usa o valor cheio, sem o erro de arredondamento. <strong>Arredonde para mostrar, não para calcular</strong> — é a mesma regra da aula <a href="formatar-saida.html">Formatando a Saída</a>, aplicada a um caso concreto.</p>
+
+<div class="tip">
+<strong>Confira a média de cabeça</strong>
+<p>Antes de acreditar no número da tela, estime: se as quatro notas estão entre <code>6</code> e <code>9</code>, a média tem de estar entre <code>6</code> e <code>9</code>. Fora dessa faixa, o defeito é de conta, não de digitação. Essa conferência de dez segundos pega parêntese esquecido, divisor errado e nota lida como texto — os três defeitos desta aula.</p>
+</div>
+
+<div class="trylogica" data-goal="outre:Média: 7\.3\s*$" data-entrada="7&#10;9&#10;6">
+<p class="try-task"><strong>Missão:</strong> a média de <code>7</code>, <code>9</code> e <code>6</code> sai com catorze casas: <code>Média: 7.33333333333333</code>. Arredonde a <strong>saída</strong> para uma casa decimal, sem estragar o valor guardado em <code>media</code>.</p>
+<pre class="script" data-file="programa.alg">a = 0
+b = 0
+c = 0
+leia(a)
+leia(b)
+leia(c)
+media = (a + b + c) / 3
+escreval("Média: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">a = 0
+b = 0
+c = 0
+leia(a)
+leia(b)
+leia(c)
+media = (a + b + c) / 3
+escreval("Média: ", arredonde(media * 10) / 10)</pre>
+</div>
+
+<hr>
+
+<h2>7. Versão 4: o boletim</h2>
+
+<p>A última versão não muda a conta: muda a apresentação. A Ana precisa de um papel que ela consiga ler de longe e conferir nota por nota. Para isso, o programa guarda a soma e a média em variáveis com nome e monta o bloco de saída.</p>
+
+<pre class="file" data-file="media-v4.alg">n1 = 0
+n2 = 0
+n3 = 0
+n4 = 0
+escreva("Nota 1: ")
+leia(n1)
+escreva("Nota 2: ")
+leia(n2)
+escreva("Nota 3: ")
+leia(n3)
+escreva("Nota 4: ")
+leia(n4)
+soma = n1 + n2 + n3 + n4
+media = soma / 4
+escreval("---")
+escreval("BOLETIM")
+escreval(n1)
+escreval(n2)
+escreval(n3)
+escreval(n4)
+escreval("Média: ", arredonde(media * 10) / 10)</pre>
+
+<pre class="term">$ logica media-v4.alg
+Nota 1: 7
+Nota 2: 9
+Nota 3: 6
+Nota 4: 8
+Média: 7.5</pre>
+
+<p>Ao rodar, você vê o boletim depois das quatro notas. Separar <code>soma</code> e <code>media</code> em variáveis tem um custo (duas linhas a mais) e um benefício grande: se a média sair errada, você imprime a soma e descobre na hora se o problema foi na leitura ou na divisão. É o mesmo raciocínio do teste de mesa, aplicado dentro do programa.</p>
+
+<p>Se você quiser o boletim todo alinhado, com as notas à direita do nome de cada avaliação, é só acrescentar texto e espaços — a técnica está em <a href="formatar-saida.html">Formatando a Saída</a>. Aqui o objetivo era a conta, e ela está pronta.</p>
+
+<hr>
+
+<h2>8. Formas diferentes: a média com pesos</h2>
+
+<p>Nem toda média divide pelo mesmo número. Na escola do bairro, a prova vale 2 e o trabalho vale 3 — a nota final é a soma dos valores dividida pela soma dos pesos, e não por dois. O raciocínio é o mesmo; muda só o que fica em cima e embaixo da fração.</p>
+
+<pre class="file" data-file="pesos.alg">prova = 7
+trabalho = 9
+peso_prova = 2
+peso_trabalho = 3
+total = prova * peso_prova + trabalho * peso_trabalho
+soma_pesos = peso_prova + peso_trabalho
+media = total / soma_pesos
+escreval("Média ponderada: ", media)</pre>
+
+<pre class="term">$ logica pesos.alg
+Média ponderada: 8.2</pre>
+
+<p>A conta foi <code>(7 × 2 + 9 × 3) / (2 + 3)</code>: <code>14 + 27 = 41</code>, dividido por <code>5</code>, dá <code>8.2</code>. Repare que a média ponderada (<code>8.2</code>) é diferente da média simples dos dois valores (<code>8</code>) — e é a ponderada que vale no boletim, porque o trabalho pesa mais.</p>
+
+<p>Guardar os pesos em variáveis, em vez de escrever <code>2</code> e <code>3</code> no meio da conta, tem um custo (duas linhas) e uma vantagem concreta: no dia em que a escola mudar os pesos, você altera um número em um lugar só, e não corre o risco de trocar um deles e esquecer o outro. É a mesma ideia de guardar <code>soma</code> e <code>media</code> na v4.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tipo de média</th><th>Conta</th><th>Quando se usa</th></tr>
+<tr><td>simples</td><td><code>(n1 + n2 + n3 + n4) / 4</code></td><td>quando todas as avaliações valem o mesmo</td></tr>
+<tr><td>ponderada</td><td><code>(n1 * p1 + n2 * p2) / (p1 + p2)</code></td><td>quando as avaliações têm pesos diferentes</td></tr>
+<tr><td>com o divisor em variável</td><td><code>soma / quantidade</code></td><td>quando a quantidade pode mudar (turma variável)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. Os casos que você precisa testar</h2>
+
+<p>Um programa de média que só foi testado com notas boas não está testado. Estes quatro casos cobrem quase tudo o que pode dar errado:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso</th><th>Entrada</th><th>Saída esperada</th><th>O que ele testa</th></tr>
+<tr><td>bem comum</td><td><code>7</code>, <code>9</code>, <code>6</code>, <code>8</code></td><td><code>Média: 7.5</code></td><td>o caminho normal</td></tr>
+<tr><td>todas iguais</td><td><code>10</code>, <code>10</code>, <code>10</code>, <code>10</code></td><td><code>Média: 10</code></td><td>que a média não passa do máximo</td></tr>
+<tr><td>todas zero</td><td><code>0</code>, <code>0</code>, <code>0</code>, <code>0</code></td><td><code>Média: 0</code></td><td>que zero não é tratado como "sem valor"</td></tr>
+<tr><td>com casas</td><td><code>7.5</code>, <code>8.5</code>, <code>9</code>, <code>7</code></td><td><code>Média: 8</code></td><td>que a leitura aceita ponto decimal</td></tr>
+<tr><td>nota faltando</td><td>só <code>7</code>, <code>9</code>, <code>6</code></td><td>—</td><td>o programa para ou calcula errado: é o caso da <a href="validar-entrada.html">entrada errada</a></td></tr>
+</table>
+</div>
+
+<p>O caso "nota faltando" é o mais instrutivo. Com três linhas na entrada e quatro <code>leia()</code>, a quarta variável recebe <code>nulo</code>, e a soma <code>n1 + n2 + n3 + n4</code> tenta somar um número com <code>nulo</code> — o programa para com <code>não dá para somar 22 com nulo</code>. Sem a conferência ensinada na aula de entrada errada, isso chega no mural como erro para a Ana descobrir sozinha.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o parêntese esquecido</strong>
+<p>O campeão de frequência, e o mais difícil de ver, porque não gera mensagem.</p>
+<pre class="file" data-file="sem-parenteses.alg">n1 = 7
+n2 = 9
+escreval("Média: ", n1 + n2 / 2)</pre>
+<pre class="out">Média: 11.5</pre>
+<p>A conta saiu <code>7 + (9 / 2)</code>. O resultado <code>11.5</code> é maior que a maior nota — um bom sinal de alerta: uma média nunca pode passar do maior valor somado. Sempre que a média vier acima do esperado, olhe os parênteses primeiro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — dividir pela quantidade errada</strong>
+<p>Quatro notas, divisor três. Não há erro: há um número inflado.</p>
+<pre class="file" data-file="divisor.alg">n1 = 7
+n2 = 9
+n3 = 6
+n4 = 8
+escreval("Média: ", (n1 + n2 + n3 + n4) / 3)</pre>
+<pre class="out">Média: 10</pre>
+<p>Trinta dividido por três dá dez. O defeito é de digitação, não de lógica, e o sintoma é uma média alta demais. Quando você acrescentar uma nota ao programa, acrescente também ao divisor — e confira os dois na mesma olhada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — as notas guardadas como texto</strong>
+<p>A caixa nasceu com <code>""</code>, então o <code>leia()</code> guardou texto e o <code>+</code> colou antes de dividir.</p>
+<pre class="file" data-file="texto.alg">n1 = ""
+n2 = ""
+leia(n1)
+leia(n2)
+escreval("Média: ", (n1 + n2) / 2)</pre>
+<pre class="out">Erro na linha 5: não dá para dividir "79" com 2</pre>
+<p>A mensagem mostra <code>"79"</code> entre aspas: é o texto colado, e as aspas são a pista de que ele não é número. O conserto é criar as variáveis com <code>0</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — letra no lugar da nota</strong>
+<p>A pessoa digita o nome do aluno na linha da nota, ou usa vírgula decimal.</p>
+<pre class="file" data-file="letra.alg">n1 = 0
+leia(n1)
+escreval("Dobro: ", n1 * 2)</pre>
+<pre class="out">Erro de entrada na linha 2: "7,5" não é um número</pre>
+<p>O programa para na leitura, antes de qualquer conta. Não há como "pegar" esse erro nesta parte do guia: o que dá para fazer é pedir com clareza (<code>escreva("Nota 1 (use ponto): ")</code>) e conferir o que vem antes de usar, como mostra a aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a>.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Como se escreve</th></tr>
+<tr><td>somar duas notas</td><td><code>n1 + n2</code></td></tr>
+<tr><td>média de duas notas</td><td><code>(n1 + n2) / 2</code></td></tr>
+<tr><td>média de quatro notas</td><td><code>(n1 + n2 + n3 + n4) / 4</code></td></tr>
+<tr><td>guardar a soma</td><td><code>soma = n1 + n2 + n3 + n4</code></td></tr>
+<tr><td>guardar a média completa</td><td><code>media = soma / 4</code></td></tr>
+<tr><td>média com uma casa</td><td><code>arredonde(media * 10) / 10</code></td></tr>
+<tr><td>média com duas casas</td><td><code>arredonde(media * 100) / 100</code></td></tr>
+<tr><td>criar a nota para leitura</td><td><code>n1 = 0</code> (número) antes de <code>leia(n1)</code></td></tr>
+<tr><td>mostrar com etiqueta</td><td><code>escreval("Média: ", media)</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Suspeita</th></tr>
+<tr><td>média maior que a maior nota</td><td>parêntese esquecido ou divisor errado</td></tr>
+<tr><td>número com as notas “grudadas”</td><td>variável de texto: crie com <code>0</code></td></tr>
+<tr><td><code>não dá para dividir "79" com 2</code></td><td>as notas vieram como texto</td></tr>
+<tr><td><code>Erro de entrada … não é um número</code></td><td>letra ou vírgula decimal na leitura</td></tr>
+<tr><td><code>não dá para somar 22 com nulo</code></td><td>faltou uma linha na entrada</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual conta dá a média certa de quatro notas?</p><label><input type="radio" name="q1"> <code>n1 + n2 + n3 + n4 / 4</code></label><label><input type="radio" name="q1"> <code>(n1 + n2 + n3 + n4) / 4</code></label><label><input type="radio" name="q1"> <code>n1 + n2 + n3 + n4 * 4</code></label><label><input type="radio" name="q1"> <code>(n1 + n2) / (n3 + n4)</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. A média completa é <code>7.33333333333333</code>. O que <code>arredonde(media * 10) / 10</code> devolve?</p><label><input type="radio" name="q2"> <code>7</code></label><label><input type="radio" name="q2"> <code>73</code></label><label><input type="radio" name="q2"> <code>7.3</code></label><label><input type="radio" name="q2"> <code>7.33</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Quatro notas, entrada com apenas três linhas. O que acontece na soma?</p><label><input type="radio" name="q3"> a quarta nota vale <code>nulo</code> e o programa para ao tentar somar</label><label><input type="radio" name="q3"> a quarta nota vale 0 e a média sai menor</label><label><input type="radio" name="q3"> o programa pede a nota de novo, sozinho</label><label><input type="radio" name="q3"> a média sai certa, ignorando a nota que falta</label></div>
+
+<div class="exercise">
+<h3>Complete o código</h3>
+<p>Falta dividir a soma pela quantidade de notas. Complete para a média de quatro notas:</p>
+<div class="ex-code">soma = n1 + n2 + n3 + n4<br>media = soma <input data-answer="/ 4|/4" aria-label="divisão pela quantidade de notas"></div>
+</div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Média é <strong>soma dividida pela quantidade</strong> — e a soma precisa de parênteses.</li>
+  <li>Construa em versões: valores fixos, depois mais notas, depois <code>leia()</code>, depois formatação.</li>
+  <li>Sem parênteses, <code>n1 + n2 + n3 + n4 / 4</code> dá <code>24</code> em vez de <code>7.5</code>, sem nenhuma mensagem de erro.</li>
+  <li>Para ler notas, crie as variáveis com <code>0</code> antes do <code>leia()</code>; com <code>""</code> o <code>+</code> cola e a divisão dá erro.</li>
+  <li>Guarde <code>soma</code> e <code>media</code> em variáveis com nome: fica mais fácil achar defeito.</li>
+  <li>Arredonde só na saída: <code>arredonde(media * 10) / 10</code>.</li>
+  <li>Teste com todos 10, todos 0, notas com casas e uma nota faltando.</li>
+  <li>Média maior que a maior nota é sinal de divisor errado ou parêntese esquecido.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

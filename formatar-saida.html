@@ -165,7 +165,12 @@ escreval("Café  ", 3)</pre>
 
 <p>E aqui está o custo dessa técnica, que você precisa conhecer antes de se apaixonar por ela: o alinhamento vale só para <strong>esta</strong> lista. Se entrar um produto de nome comprido, a coluna quebra:</p>
 
-<pre class="term">$ logica alinhado.alg
+<pre class="file" data-file="quatro-itens.alg">escreval("Pão   ", 12)
+escreval("Leite ", 7)
+escreval("Café  ", 3)
+escreval("Pão de queijo ", 4)</pre>
+
+<pre class="term">$ logica quatro-itens.alg
 Pão   12
 Leite 7
 Café  3
@@ -232,12 +237,12 @@ escreval(arredonde(x * 100) / 100)</pre>
 
 <p>O <code>arredonde(x)</code> sozinho corta tudo depois do ponto — mas arredondando, não cortando: <code>2.5</code> vira <code>3</code> e <code>-2.5</code> vira <code>-3</code> (empata para longe do zero). Para <strong>uma</strong> casa decimal, multiplica por 10, arredonda e divide por 10: <code>123.4567 → 1234.567 → 1235 → 123.5</code>. Para duas casas, multiplique e divida por 100.</p>
 
-<dl class="anatomy">
-  <dt>arredonde(x * 100)</dt><dd>Empurra a vírgula duas casas para a direita (<code>12345.67</code>) e arredonda para o inteiro mais próximo (<code>12346</code>). Agora as duas casas que interessam estão à esquerda do ponto.</dd>
-  <dt>/ 100</dt><dd>Traz a vírgula de volta (<code>123.46</code>). É a divisão real do guia: se sobrar casa, ela aparece; se não sobrar, o número sai inteiro.</dd>
-  <dt>inteiro(x)</dt><dd>Diferente de <code>arredonde</code>: este <strong>descarta</strong> a parte decimal, sem arredondar. <code>inteiro(7.9)</code> é <code>7</code>. É a ferramenta certa para separar reais de centavos, já já.</dd>
-  <dt>texto(x)</dt><dd>Converte o número em texto quando você precisa juntar pedaços com <code>+</code>. Na vírgula do <code>escreval</code> isso não é necessário.</dd>
-</dl>
+<ul>
+  <li><code>arredonde(x * 100)</code> empurra a vírgula duas casas para a direita (<code>12345.67</code>) e arredonda para o inteiro mais próximo (<code>12346</code>). Agora as duas casas que interessam estão à esquerda do ponto.</li>
+  <li><code>/ 100</code> traz a vírgula de volta (<code>123.46</code>). É a divisão real do guia: se sobrar casa, ela aparece; se não sobrar, o número sai inteiro.</li>
+  <li><code>inteiro(x)</code> é diferente de <code>arredonde</code>: ele <strong>descarta</strong> a parte decimal, sem arredondar. <code>inteiro(7.9)</code> é <code>7</code>. É a ferramenta certa para separar reais de centavos (seção 7).</li>
+  <li><code>texto(x)</code> converte o número em texto quando você precisa juntar pedaços com <code>+</code>. Na vírgula do <code>escreval</code> isso não é necessário.</li>
+</ul>
 
 <p>A escolha tem custo. Arredondar para mostrar é uma coisa; arredondar para <strong>guardar</strong> é outra. Se você guarda <code>7.67</code> no lugar de <code>7.6666...</code> e depois soma dez dessas médias, o erro de arredondamento aparece no total. Regra prática: guarde o valor completo, formate só na hora de mostrar.</p>
 
