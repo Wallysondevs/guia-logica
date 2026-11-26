@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listas — vários valores guardados num nome só | Guia Lógica</title>
+<meta name="description" content="Listas na lógica de programação para quem nunca programou: criar com colchetes, contar com tamanho(), acrescentar, remover e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Listas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> vai à feira com um papel na mão. No papel está escrito: pão, leite, café. Três coisas, uma folha, um título no topo. Quando ela volta para casa e decide programar a padaria, tenta fazer o mesmo com variáveis: <code>item1</code>, <code>item2</code>, <code>item3</code>. Funciona para três. No dia em que a lista tem quarenta produtos, o programa vira quarenta linhas escritas à mão — e a pergunta mais simples do mundo, "quantos itens tem a lista?", não tem resposta. Esta aula resolve isso com uma <strong>lista</strong>: um único nome que guarda vários valores, na ordem em que você colocou.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>lista</strong> e por que ela substitui dez variáveis soltas.</li>
+  <li>Como criar uma lista com colchetes e vírgulas: <code>["pão", "leite"]</code>.</li>
+  <li>Que a lista guarda os itens <strong>em ordem</strong>, e que cada item tem uma casa numerada.</li>
+  <li>Como perguntar quantos itens existem com <code>tamanho()</code>.</li>
+  <li>Como pôr um item no fim com <code>acrescente()</code>.</li>
+  <li>Como tirar um item pela posição com <code>remova()</code>.</li>
+  <li>Como ler e mostrar um item só, com <code>compras[0]</code>.</li>
+  <li>Que uma lista pode ter números, textos ou os dois — e o custo de misturar.</li>
+  <li>Que <code>b = a</code> <strong>não copia</strong> uma lista: cria um segundo apelido para a mesma lista.</li>
+  <li>Os erros reais de hoje: índice fora da lista, nome com espaço e número somado a uma lista.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code> e o comando <code>logica</code> para executar.</p>
+
+<hr>
+
+<h2>1. A ideia: uma folha de papel com um título</h2>
+
+<p>Pense na lista de compras da Ana. Ela não escreve "<em>o item número um é pão</em>". Ela escreve o título <strong>compras</strong> no topo da folha e, embaixo, os itens um por linha. A folha inteira é uma coisa só: você dobra, guarda no bolso, entrega para outra pessoa. E dentro dela existe uma ordem — pão primeiro, leite depois, café no fim.</p>
+
+<p>Uma lista num programa é exatamente essa folha. Ela tem <strong>um nome</strong> (o título), guarda <strong>vários valores</strong> (as linhas) e mantém a <strong>ordem</strong> em que você escreveu. Os valores ficam entre colchetes, separados por vírgula: os colchetes são as bordas da folha, e a vírgula é a dobra entre uma linha e outra.</p>
+
+<p>Repare no que muda. Sem lista, cada item precisa de um nome próprio, e o programa nunca "sabe" que aqueles nomes formam um conjunto. Com lista, existe <strong>um</strong> nome e uma quantidade. Você pode perguntar "quantos itens?", pode pedir "o terceiro", pode mandar "mostre todos" — e essa última pergunta, sozinha, é o que torna a lista valiosa: com um laço (aula <strong>Percorrendo uma Lista</strong>), uma linha de código visita quarenta itens.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na folha de papel</th><th>No programa</th></tr>
+<tr><td>O título "compras" no alto</td><td>O nome da variável: <code>compras</code></td></tr>
+<tr><td>Os itens escritos um embaixo do outro</td><td>Os valores entre colchetes, separados por vírgula</td></tr>
+<tr><td>A ordem das linhas</td><td>A ordem dos itens — e a casa de cada um</td></tr>
+<tr><td>Contar as linhas com o dedo</td><td><code>tamanho(compras)</code></td></tr>
+<tr><td>Escrever um item novo no fim</td><td><code>acrescente(compras, "manteiga")</code></td></tr>
+<tr><td>Riscar a segunda linha</td><td><code>remova(compras, 1)</code></td></tr>
+<tr><td>Apontar para a primeira linha</td><td><code>compras[0]</code></td></tr>
+</table>
+</div>
+
+<p>Tem uma diferença importante entre o papel e o programa, e ela aparece já na primeira posição: no papel, a primeira linha é "a linha 1". No programa, a primeira casa é a <strong>0</strong>. Guarde isso por enquanto; a aula <strong>Índices</strong> explica o motivo com calma.</p>
+
+<hr>
+
+<h2>2. O problema que a lista resolve</h2>
+
+<p>Antes de ver a solução, veja o tamanho do problema. A Ana quer mostrar a lista de compras na tela do caixa, numerada. Sem listas, ela escreve assim:</p>
+
+<pre class="file" data-file="sem-lista.alg">item1 = "pão"
+item2 = "leite"
+item3 = "café"
+escreval("1. ", item1)
+escreval("2. ", item2)
+escreval("3. ", item3)</pre>
+
+<pre class="term">$ logica sem-lista.alg
+1. pão
+2. leite
+3. café</pre>
+
+<p>Funciona. Agora conte o custo de manter isso. Cada produto novo exige <strong>duas</strong> linhas: uma para criar a variável, outra para mostrar. Quarenta produtos são oitenta linhas. Se a Ana esquecer de mostrar o <code>item27</code>, ninguém percebe até o cliente reclamar. Se ela quiser mudar a ordem dos itens, precisa renomear tudo — porque a ordem está escrita nos nomes, não nos dados.</p>
+
+<p>E tem a pergunta que mata: <em>quantos itens tem a lista?</em> O programa não sabe. Não existe uma função que conte variáveis soltas, porque para o computador <code>item1</code>, <code>item2</code> e <code>item3</code> não têm relação nenhuma entre si. São três caixas separadas, como três potes em prateleiras diferentes. A informação "são três" só existe na cabeça de quem escreveu.</p>
+
+<p>Com uma lista, as mesmas informações ficam juntas e a quantidade passa a ser um fato que o programa pode consultar:</p>
+
+<pre class="file" data-file="compras.alg">compras = ["pão", "leite", "café"]
+escreval(compras)
+escreval(tamanho(compras))</pre>
+
+<pre class="term">$ logica compras.alg
+["pão", "leite", "café"]
+3</pre>
+
+<p>Duas linhas no lugar de seis, e a terceira informação (a quantidade) aparece sozinha. Se amanhã forem quarenta itens, o programa continua com duas linhas: só o conteúdo da lista muda.</p>
+
+<hr>
+
+<h2>3. A primeira lista: colchetes e vírgulas</h2>
+
+<p>Criar uma lista é criar uma variável — mesmo sinal de igual, mesmo nome —, só que do lado direito vêm os colchetes. Dentro deles, os valores separados por vírgula.</p>
+
+<pre class="file" data-file="feira.alg">compras = ["pão", "leite", "café"]
+escreval("lista: ", compras)
+escreval("itens: ", tamanho(compras))</pre>
+
+<dl class="anatomy">
+  <dt>compras</dt><dd>o <strong>nome</strong> da lista, igual ao nome de qualquer variável: minúsculas, sem espaço, sem acento. É o título da folha.</dd>
+  <dt>=</dt><dd>a <strong>atribuição</strong>: guarde o que está à direita dentro da caixa da esquerda. A lista inteira é guardada de uma vez.</dd>
+  <dt>[ ]</dt><dd>os <strong>colchetes</strong> dizem "isto é uma lista, não um número nem um texto". Sem eles, <code>compras = "pão", "leite"</code> seria lido como duas coisas soltas e o programa reclamaria.</dd>
+  <dt>"pão", "leite", "café"</dt><dd>os <strong>itens</strong>, separados por vírgula. Cada texto entre aspas; números entrariam sem aspas. A vírgula aqui separa itens — ela não faz parte do valor.</dd>
+  <dt>tamanho(compras)</dt><dd>a função que <strong>conta</strong> quantos itens a lista tem. Devolve um número, e o número pode ser mostrado ou guardado.</dd>
+  <dt>escreval(compras)</dt><dd>mostra a lista <strong>inteira</strong>, com colchetes e aspas. É diferente de mostrar um item só (seção 5).</dd>
+</dl>
+
+<pre class="term">$ logica feira.alg
+lista: ["pão", "leite", "café"]
+itens: 3</pre>
+
+<p>Você já tinha visto aspas em textos. Agora elas aparecem <strong>na saída</strong>, em volta de cada item. Isso não é enfeite: quando o programa mostra uma lista, ele precisa deixar claro onde cada texto começa e termina. Um item que já é texto sai entre aspas; um número sai sem elas; um lógico sai como <code>verdadeiro</code> ou <code>falso</code>. É por isso que a lista aparece assim, com colchetes por fora e aspas por dentro.</p>
+
+<div class="tip">
+<strong>Lista com um item só também é lista</strong>
+<p><code>["pão"]</code> é uma lista de um item. <code>"pão"</code>, sem colchetes, é um texto. Parecem parentes, mas o programa trata diferente: a primeira aceita <code>tamanho()</code>, <code>acrescente()</code> e índice; a segunda não. Na dúvida, conte os colchetes.</p>
+</div>
+
+<div class="trylogica" data-goal="out:3 itens;;cmd:\[&quot;pão&quot;.*&quot;leite&quot;.*&quot;café&quot;\]">
+<p class="try-task"><strong>Missão:</strong> a lista só tem pão. Complete com <strong>leite</strong> e <strong>café</strong> (nessa ordem) para o programa mostrar <code>3 itens</code>.</p>
+<pre class="script" data-file="programa.alg">compras = ["pão"]
+escreval(tamanho(compras), " itens")</pre>
+<pre class="solucao" data-file="programa.alg">compras = ["pão", "leite", "café"]
+escreval(tamanho(compras), " itens")</pre>
+</div>
+
+<hr>
+
+<h2>4. Lista de números, de textos, e misturada</h2>
+
+<p>A lista de compras guarda textos. Uma lista de preços guarda números. A regra é a mesma dos valores soltos: texto entre aspas, número sem aspas, e o ponto é o separador decimal.</p>
+
+<pre class="file" data-file="precos.alg">precos = [0.5, 4.2, 18.9]
+escreval(precos)
+escreval("soma: ", precos[0] + precos[1] + precos[2])</pre>
+
+<pre class="term">$ logica precos.alg
+[0.5, 4.2, 18.9]
+soma: 23.6</pre>
+
+<p>Repare que a soma foi feita item por item, escrevendo três posições à mão. Isso funciona para três preços; para quarenta, ninguém faz. Na aula <strong>Somando uma Lista</strong> você soma tudo com um laço de três linhas. Por enquanto, o que importa é: <strong>cada item é um valor normal</strong>, e você pode somá-lo, compará-lo, mostrá-lo.</p>
+
+<p>E dá para misturar tipos na mesma lista. O programa aceita:</p>
+
+<pre class="file" data-file="ficha.alg">ficha = ["Ana", 28, verdadeiro]
+escreval(ficha)</pre>
+
+<pre class="term">$ logica ficha.alg
+["Ana", 28, verdadeiro]</pre>
+
+<p>Aceita, mas tenha consciência do preço: para percorrer essa lista e fazer algo com cada item, você precisa saber <em>qual</em> item é texto e qual é número. Um laço que soma todos os itens quebra no primeiro texto. Quando os dados são de tipos diferentes, o mais comum é usar <strong>duas listas paralelas</strong>, uma para cada informação, na mesma ordem:</p>
+
+<pre class="file" data-file="paralelas.alg">itens = ["pão", "leite", "café"]
+precos = [0.5, 4.2, 18.9]
+escreval("primeiro item: ", itens[0])
+escreval("primeiro preço: ", precos[0])
+escreval("total: ", precos[0] + precos[1] + precos[2])</pre>
+
+<pre class="term">$ logica paralelas.alg
+primeiro item: pão
+primeiro preço: 0.5
+total: 23.6</pre>
+
+<p>Listas paralelas funcionam pelo acordo de que <code>itens[2]</code> e <code>precos[2]</code> falam do mesmo produto. O acordo é frágil: se você remover um item de uma lista e esquecer a outra, os preços passam a pertencer aos produtos errados, e o programa continua rodando sem avisar. O custo de duas listas é esse; o benefício é poder somar todos os preços sem tropeçar em textos.</p>
+
+<div class="tip">
+<strong>O defeito silencioso do <code>+</code></strong>
+<p><code>escreval("Total: " + 5 + 5)</code> mostra <code>Total: 55</code>, não <code>Total: 10</code>. O primeiro <code>+</code> tem um texto de um lado, então <em>junta</em>: <code>"Total: 5"</code>. Depois junta o outro 5. Para somar de verdade, use vírgula — <code>escreval("Total: ", 5 + 5)</code> — ou parênteses: <code>escreval("Total: " + texto(5 + 5))</code>.</p>
+</div>
+
+<hr>
+
+<h2>5. Cada item mora numa casa numerada</h2>
+
+<p>Dentro da lista, os itens têm posição. Você pede um item pelo <strong>número da casa</strong>, entre colchetes, colado no nome da lista:</p>
+
+<pre class="file" data-file="casa.alg">compras = ["pão", "leite", "café"]
+escreval(compras[0])
+escreval(compras[1])
+escreval(compras[2])</pre>
+
+<pre class="term">$ logica casa.alg
+pão
+leite
+café</pre>
+
+<p>Três itens, três casas: 0, 1 e 2. A primeira casa é zero, e por isso a última é <code>tamanho(compras) - 1</code> — com três itens, a última casa é 2. Essa é a conta que mais aparece em programas com listas, e a que mais gente erra no começo. A aula <strong>Índices</strong> é toda sobre ela.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Casa</th><th>Item</th><th>Como pedir</th></tr>
+<tr><td>0</td><td>pão</td><td><code>compras[0]</code></td></tr>
+<tr><td>1</td><td>leite</td><td><code>compras[1]</code></td></tr>
+<tr><td>2</td><td>café</td><td><code>compras[2]</code></td></tr>
+<tr><td>3</td><td>— não existe —</td><td><code>compras[3]</code> dá erro</td></tr>
+</table>
+</div>
+
+<p>Pedir um item é <strong>barato</strong>: o programa vai direto na casa, sem procurar. Isso vale para a casa 0 e para a casa 999. É diferente de procurar um valor (aula <strong>Procurando um Item</strong>), em que o programa precisa olhar uma por uma até achar. Guarde a diferença: <em>índice</em> é "vá na casa 7"; <em>busca</em> é "onde está o pão?".</p>
+
+<hr>
+
+<h2>6. Quantos itens: <code>tamanho()</code></h2>
+
+<p><code>tamanho()</code> conta. Para lista, conta itens; para texto, conta letras (isso volta na aula <strong>Listas de Texto</strong>). O resultado é um número comum, que você pode mostrar, guardar numa variável ou usar numa conta.</p>
+
+<pre class="file" data-file="contando.alg">compras = ["pão", "leite", "café"]
+quantos = tamanho(compras)
+escreval("antes: ", quantos)
+acrescente(compras, "manteiga")
+escreval("depois: ", tamanho(compras))</pre>
+
+<pre class="term">$ logica contando.alg
+antes: 3
+depois: 4</pre>
+
+<p>A lista vazia é uma lista de verdade, com zero itens. Ela é o ponto de partida natural quando você não sabe quantos itens virão — do teclado, de um arquivo, de um cálculo:</p>
+
+<pre class="file" data-file="vazia.alg">carrinho = []
+escreval("itens: ", tamanho(carrinho))
+acrescente(carrinho, "sabão")
+escreval("itens: ", tamanho(carrinho))
+escreval(carrinho)</pre>
+
+<pre class="term">$ logica vazia.alg
+itens: 0
+itens: 1
+["sabão"]</pre>
+
+<p>Não confunda <strong>quantidade</strong> com <strong>última casa</strong>. Com três itens, a quantidade é 3 e a última casa é 2. Quem escreve <code>compras[tamanho(compras)]</code> pede a casa 3 de uma lista de três casas — e recebe um erro. A casa válida mais alta é sempre <code>tamanho(...) - 1</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Lista</th><th><code>tamanho()</code></th><th>Casas válidas</th></tr>
+<tr><td><code>[]</code></td><td>0</td><td>nenhuma</td></tr>
+<tr><td><code>["pão"]</code></td><td>1</td><td>0</td></tr>
+<tr><td><code>["pão", "leite"]</code></td><td>2</td><td>0 e 1</td></tr>
+<tr><td><code>["pão", "leite", "café"]</code></td><td>3</td><td>0, 1 e 2</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Acrescentar no fim: <code>acrescente()</code></h2>
+
+<p>A lista cresce com <code>acrescente(lista, valor)</code>. O item novo entra <strong>no fim</strong>, e a quantidade sobe um. É o comando que você usa quando não sabe quantos itens vão chegar.</p>
+
+<pre class="file" data-file="acrescentar.alg">compras = ["pão", "leite"]
+acrescente(compras, "café")
+acrescente(compras, "manteiga")
+escreval(compras)
+escreval("itens: ", tamanho(compras))</pre>
+
+<dl class="anatomy">
+  <dt>acrescente</dt><dd>o comando que <strong>põe no fim</strong>. Não é uma conta: ele altera a lista que você entregou.</dd>
+  <dt>compras</dt><dd>a lista que vai crescer. Note que <strong>não</strong> se escreve <code>compras = acrescente(...)</code>; a lista é alterada no lugar.</dd>
+  <dt>, "café"</dt><dd>o valor novo, do tipo que você quiser. Texto entre aspas, número sem aspas. A vírgula separa a lista do valor.</dd>
+  <dt>tamanho(compras)</dt><dd>agora conta um a mais — o crescimento é imediato, não precisa "salvar".</dd>
+</dl>
+
+<pre class="term">$ logica acrescentar.alg
+["pão", "leite", "café", "manteiga"]
+itens: 4</pre>
+
+<p>O comando também <strong>devolve</strong> a própria lista. Isso permite mostrar o resultado na hora: <code>escreval(acrescente(compras, "manteiga"))</code> mostra a lista já com o item novo. É prático, mas o guia prefere a forma separada, em uma linha só para o comando — fica mais fácil de ler e de achar quando algo dá errado.</p>
+
+<p>Acrescentar é barato, e é barato mesmo com a lista grande: o item entra no fim, nada precisa ser empurrado. Você vai usar <code>acrescente()</code> em quase todo programa que lê dados do teclado.</p>
+
+<div class="trylogica" data-goal="out:[&quot;pão&quot;, &quot;leite&quot;, &quot;manteiga&quot;]">
+<p class="try-task"><strong>Missão:</strong> a lista deve terminar com <strong>manteiga</strong> no lugar do café. Troque o item acrescentado e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">compras = ["pão", "leite"]
+acrescente(compras, "café")
+escreval(compras)</pre>
+<pre class="solucao" data-file="programa.alg">compras = ["pão", "leite"]
+acrescente(compras, "manteiga")
+escreval(compras)</pre>
+</div>
+
+<hr>
+
+<h2>8. Remover um item: <code>remova()</code></h2>
+
+<p>Para tirar um item, você diz <strong>qual casa</strong> sai: <code>remova(lista, indice)</code>. O item desaparece e os outros <strong>fecham o buraco</strong> — quem estava na casa 2 passa para a casa 1, e assim por diante. A lista nunca fica com buraco no meio.</p>
+
+<pre class="file" data-file="remover.alg">compras = ["pão", "leite", "café"]
+remova(compras, 1)
+escreval(compras)
+escreval("itens: ", tamanho(compras))</pre>
+
+<pre class="term">$ logica remover.alg
+["pão", "café"]
+itens: 2</pre>
+
+<p>Saíram "leite" (casa 1) e o café escorregou para a casa 1. Esse escorregão é a origem de muitos defeitos: se você estiver percorrendo a lista com um contador e remover um item no meio, o próximo item "pula" para a casa que você acabou de visitar — e o laço passa por ele sem ver. A regra prática: <strong>remova depois</strong> de percorrer, ou percorra de trás para frente quando for remover durante a visita.</p>
+
+<p>O custo é o inverso do <code>acrescente()</code>. Tirar o último item é barato. Tirar o primeiro de uma lista de mil itens obriga o programa a mover os outros 999 uma casa para a esquerda. Em listas pequenas, nada disso é problema; em listas enormes, é a diferença entre instantâneo e lento.</p>
+
+<p>E atenção a um detalhe que confunde: <code>remova()</code> quer a <strong>posição</strong>, não o valor. <code>remova(compras, "leite")</code> não remove o leite — dá erro, porque "leite" não é um número de casa. Para remover pelo valor, primeiro descubra a posição (aula <strong>Procurando um Item</strong>) e só então remova.</p>
+
+<hr>
+
+<h2>9. Duas etiquetas, uma lista só</h2>
+
+<p>Este é o ponto em que a lista se comporta diferente de um número, e vale ler devagar. Quando você escreve <code>b = a</code> e <code>a</code> é uma lista, o programa <strong>não copia</strong> a lista. Ele coloca um segundo apelido na mesma lista.</p>
+
+<pre class="file" data-file="apelido.alg">a = [1, 2]
+b = a
+acrescente(b, 3)
+escreval("a: ", a)
+escreval("b: ", b)</pre>
+
+<pre class="term">$ logica apelido.alg
+a: [1, 2, 3]
+b: [1, 2, 3]</pre>
+
+<p>Você acrescentou em <code>b</code> e o <code>a</code> cresceu. Não é bug: é assim que listas funcionam. A variável guarda a <em>folha de papel</em>, não o texto escrito nela. Duas variáveis apontando para a mesma folha veem a mesma escrita. Números e textos são diferentes: <code>x = 5</code> e <code>y = x</code> copiam o valor, e mudar <code>y</code> não mexe em <code>x</code>.</p>
+
+<p>O custo dessa escolha aparece quando você quer guardar "a lista antes da mudança" para comparar depois. Escrever <code>antes = compras</code> não guarda nada: as duas mudam juntas. Para ter uma lista independente, é preciso construir outra — copiando item por item num laço, o que você aprende na próxima aula. Em troca dessa surpresa, o programa não gasta memória duplicando listas grandes a cada atribuição.</p>
+
+<div class="tip">
+<strong>Regra prática</strong>
+<p>Antes de escrever <code>b = a</code>, pergunte-se: "quero a mesma lista com outro nome, ou uma cópia?". Se for a mesma, siga em frente. Se for cópia, construa outra lista.</p>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>As três mensagens abaixo foram copiadas do interpretador. Todas dizem a linha e o motivo.</p>
+
+<div class="cenario">
+<strong>Erro 1 — pedir uma casa que não existe</strong>
+<p>É o erro número um de quem começa com listas. A lista tem duas casas (0 e 1) e o programa pede a casa 2.</p>
+<pre class="file" data-file="fora.alg">nomes = ["Ana", "Bia"]
+escreval(nomes[2])</pre>
+<pre class="out">Erro na linha 2: índice 2 fora da lista (tamanho 2)</pre>
+<p>A mensagem entrega os dois números: o índice pedido e o tamanho da lista. Se o índice é igual ao tamanho, você esqueceu o <code>- 1</code>. Se é maior, o laço passou do fim.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — nome de variável com espaço</strong>
+<p>O nome da lista segue as mesmas regras de qualquer variável: sem espaço, sem acento, sem hífen.</p>
+<pre class="file" data-file="espaco.alg">lista de compras = ["pão"]</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "lista de compras = ["pão"]" — para guardar um valor use nome = valor</pre>
+<p>O erro é de <strong>sintaxe</strong>: o programa nem chegou a executar. A correção é juntar com sublinhado — <code>lista_de_compras</code> — ou encurtar para <code>compras</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — somar uma lista com um número</strong>
+<p>Lista não entra em conta. <code>+</code> soma números ou junta textos; com lista de um lado, o programa para.</p>
+<pre class="file" data-file="somar.alg">v = [1, 2, 3] + 4</pre>
+<pre class="out">Erro na linha 1: não dá para somar [1, 2, 3] com 4</pre>
+<p>Para somar os itens de uma lista, você soma <strong>item por item</strong> dentro de um laço (aula <strong>Somando uma Lista</strong>). Não existe atalho <code>soma(lista)</code> nesta linguagem — e o guia prefere assim: você vê a conta acontecendo.</p>
+</div>
+
+<p>Há ainda um erro que não aparece na tela: <code>acrescente(compras)</code>, sem o valor, para o programa na hora — <code>Erro na linha 2: a função acrescente espera 2 valores, mas recebeu 1</code>. A mensagem diz quantos valores a função espera, o que resolve metade dos casos de cara.</p>
+
+<hr>
+
+<h2>11. Três jeitos de montar a mesma lista</h2>
+
+<p>Nem toda lista nasce pronta entre colchetes. Conheça as três formas e o custo de cada uma.</p>
+
+<pre class="file" data-file="formas.alg">// 1) tudo de uma vez, quando você já sabe os itens
+fixa = ["pão", "leite", "café"]
+
+// 2) vazia e crescendo, quando os itens chegam depois
+crescente = []
+acrescente(crescente, "pão")
+acrescente(crescente, "leite")
+acrescente(crescente, "café")
+
+// 3) vazia e preenchida por um laço (aula Percorrendo)
+escreval(tamanho(fixa), " ", tamanho(crescente))</pre>
+
+<pre class="term">$ logica formas.alg
+3 3</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Quando usar</th><th>Custo</th></tr>
+<tr><td><code>["a", "b", "c"]</code></td><td>os itens são conhecidos na hora de escrever o programa</td><td>nada; é a mais legível</td></tr>
+<tr><td><code>[]</code> + <code>acrescente()</code></td><td>os itens vêm do teclado, de um arquivo ou de um cálculo</td><td>uma linha por item</td></tr>
+<tr><td><code>[]</code> + laço com <code>acrescente()</code></td><td>a quantidade é grande ou desconhecida</td><td>três linhas, independente da quantidade</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>compras = ["pão", "leite"]</code></td><td>cria a lista com dois itens, nesta ordem</td></tr>
+<tr><td><code>vazio = []</code></td><td>cria uma lista com zero itens</td></tr>
+<tr><td><code>tamanho(compras)</code></td><td>devolve a quantidade de itens (3, 4…)</td></tr>
+<tr><td><code>compras[0]</code></td><td>devolve o primeiro item</td></tr>
+<tr><td><code>compras[tamanho(compras) - 1]</code></td><td>devolve o último item</td></tr>
+<tr><td><code>acrescente(compras, "manteiga")</code></td><td>põe o valor no fim e devolve a lista</td></tr>
+<tr><td><code>remova(compras, 1)</code></td><td>tira o item da casa 1; os seguintes descem</td></tr>
+<tr><td><code>escreval(compras)</code></td><td>mostra a lista inteira, com colchetes e aspas</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:2 itens: [&quot;pão&quot;, &quot;café&quot;]">
+<p class="try-task"><strong>Missão final:</strong> comece com o carrinho vazio, tire o sabão e deixe a lista com <strong>dois</strong> itens: pão e café, nessa ordem.</p>
+<pre class="script" data-file="carrinho.alg">carrinho = []
+acrescente(carrinho, "sabão")
+acrescente(carrinho, "pão")
+escreval(carrinho)</pre>
+<pre class="solucao" data-file="carrinho.alg">carrinho = []
+acrescente(carrinho, "sabão")
+acrescente(carrinho, "pão")
+remova(carrinho, 0)
+acrescente(carrinho, "café")
+escreval(tamanho(carrinho), " itens: ", carrinho)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que <code>tamanho(["pão", "leite", "café"])</code> devolve?</p><label><input type="radio" name="q1"> 2</label><label><input type="radio" name="q1"> 3</label><label><input type="radio" name="q1"> 4</label><label><input type="radio" name="q1"> o texto "pão"</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual linha põe "manteiga" no fim da lista <code>compras</code>?</p><label><input type="radio" name="q2"> <code>compras = compras + "manteiga"</code></label><label><input type="radio" name="q2"> <code>tamanho(compras, "manteiga")</code></label><label><input type="radio" name="q2"> <code>acrescente(compras, "manteiga")</code></label><label><input type="radio" name="q2"> <code>remova(compras, "manteiga")</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. A lista <code>["pão", "leite", "café"]</code> recebe <code>remova(compras, 0)</code>. Como ela fica?</p><label><input type="radio" name="q3"> <code>["leite", "café"]</code></label><label><input type="radio" name="q3"> <code>["pão", "café"]</code></label><label><input type="radio" name="q3"> <code>["pão", "leite"]</code></label><label><input type="radio" name="q3"> <code>["café", "leite"]</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">compras = [<input data-answer="&quot;pão&quot;">, <input data-answer="&quot;leite&quot;">]<br>escreval(<input data-answer="tamanho(compras)">) &nbsp;// deve mostrar 2</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Uma <strong>lista</strong> guarda vários valores sob um nome só, na ordem em que foram escritos.</li>
+  <li>A lista se escreve entre <strong>colchetes</strong>, com os itens separados por vírgula: <code>["pão", "leite"]</code>.</li>
+  <li>O <strong>primeiro item é a casa 0</strong>; com três itens, a última casa é 2.</li>
+  <li><code>tamanho(lista)</code> conta os itens — e a lista vazia <code>[]</code> tem zero.</li>
+  <li><code>acrescente(lista, valor)</code> põe no fim; <code>remova(lista, indice)</code> tira pela posição e os seguintes descem uma casa.</li>
+  <li><code>escreval(lista)</code> mostra a lista inteira com colchetes e aspas; <code>escreval(lista[0])</code> mostra só um item.</li>
+  <li><code>b = a</code> com listas <strong>não copia</strong>: cria um segundo nome para a mesma lista.</li>
+  <li>Pedir uma casa que não existe para o programa com <code>índice N fora da lista</code> — leia o tamanho na mensagem e confira o <code>- 1</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
