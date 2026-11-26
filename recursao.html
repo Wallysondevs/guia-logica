@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursão — quando a função chama ela mesma | Guia Lógica</title>
+<meta name="description" content="Recursão para quem nunca programou: a função que chama a si mesma, o caso base que faz parar, o caminho de ida e volta, o limite de mil chamadas e a comparação com o laço.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Recursão</span></h1>
+
+<p class="intro">A <strong>Ana</strong> precisava contar as caixas empilhadas no depósito da padaria — mas havia caixas dentro de caixas, e dentro delas outras. Contar de fora não resolvia: cada caixa só podia ser contada depois de contar o que havia dentro. A solução que ela encontrou sem saber o nome: "para contar uma caixa, conte 1 e depois conte o que está dentro dela; se estiver vazia, pare". Essa frase é uma <strong>função que chama a si mesma</strong>. Chama-se <strong>recursão</strong>, e é a ferramenta certa para problemas que se repetem dentro de si mesmos. Também é a mais fácil de escrever errado — por isso esta aula insiste tanto em duas coisas: o <strong>caso base</strong> e o valor que diminui a cada chamada.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é <strong>recursão</strong>: uma função que chama ela mesma.</li>
+  <li>O que é <strong>caso base</strong> e por que sem ele o programa não para.</li>
+  <li>Que o argumento precisa <strong>diminuir</strong> a cada chamada, senão o caso base nunca chega.</li>
+  <li>O caminho de <strong>ida e volta</strong>: as linhas depois da chamada rodam na ordem inversa.</li>
+  <li>Como uma função recursiva devolve valor somando o resultado das camadas.</li>
+  <li>Como fazer teste de mesa com camadas em vez de linhas.</li>
+  <li>O erro real quando o caso base nunca é alcançado.</li>
+  <li>O limite de <strong>1.000 chamadas</strong> do motor e a mensagem que aparece.</li>
+  <li>Quando a recursão ganha do laço e quando o laço ganha da recursão.</li>
+  <li>Uma recursão com texto, usando <code>pedaco</code> e <code>tamanho</code>.</li>
+</ul>
+</div>
+
+<p>Programas rodados no motor do guia, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: as bonecas russas</h2>
+
+<p>Existe um brinquedo chamado matrioska: uma boneca de madeira que, aberta, tem outra dentro; essa outra tem outra; e assim por diante, até uma última que não abre. Para saber quantas bonecas existem, você não tenta adivinhar: você abre a primeira, conta 1 e repete o mesmo procedimento com a de dentro. O procedimento é sempre o mesmo, aplicado a um objeto menor. A última não abre — e é aí que a contagem para.</p>
+
+<p>Recursão é exatamente esse procedimento. A função resolve um caso do mesmo jeito que resolve os menores: chamando a si mesma com um pedaço reduzido do problema. E precisa de uma condição de parada, a boneca que não abre: o <strong>caso base</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na matrioska</th><th>No programa</th></tr>
+<tr><td>Abrir a boneca e achar outra dentro</td><td>a função chamando ela mesma</td></tr>
+<tr><td>A boneca menor</td><td>o argumento diminuído: <code>n - 1</code></td></tr>
+<tr><td>A última boneca, que não abre</td><td>o caso base: <code>se n == 0 entao</code></td></tr>
+<tr><td>Contar 1 e somar com o que veio de dentro</td><td><code>retorne 1 + conta(n - 1)</code></td></tr>
+<tr><td>Boneca que abre para sempre</td><td>recursão sem caso base: o programa estoura</td></tr>
+</table>
+</div>
+
+<p>O detalhe que faz a diferença entre funcionar e travar está na terceira linha e na quarta. Toda chamada precisa se aproximar do caso base. Se a função chama a si mesma com o mesmo valor, ou com um valor que se afasta de zero, o caso base nunca chega — e o programa tenta abrir bonecas até o computador desistir.</p>
+
+<hr>
+
+<h2>2. A primeira recursão: contagem regressiva</h2>
+
+<p>Um programa que conta de 5 até 1 e escreve "fim!". Com laço seria trivial; vamos fazer com recursão para ver a mecânica.</p>
+
+<pre class="file" data-file="contagem.alg">funcao contagem(n)
+  se n == 0 entao
+    escreval("fim!")
+    retorne
+  fimse
+  escreval(n)
+  contagem(n - 1)
+fimfuncao
+
+contagem(5)</pre>
+
+<dl class="anatomy">
+  <dt>funcao contagem(n)</dt><dd>uma função comum. O que a torna recursiva não é uma palavra especial: é o fato de o nome dela aparecer no próprio corpo, mais abaixo.</dd>
+  <dt>se n == 0 entao</dt><dd>o <strong>caso base</strong>. É a pergunta que decide "chegou ao fim". Sem ela, a função não tem onde parar.</dd>
+  <dt>retorne</dt><dd>a saída do caso base. Aqui não há valor para devolver: a função só precisava encerrar. Um <code>retorne</code> sozinho devolve <code>nulo</code> e sai.</dd>
+  <dt>escreval(n)</dt><dd>o trabalho de cada camada, feito <strong>antes</strong> da chamada. Por isso a saída sai em ordem decrescente.</dd>
+  <dt>contagem(n - 1)</dt><dd>a chamada recursiva. O argumento diminui de 1, então cada camada está mais perto de zero. Essa é a garantia de que a conta acaba.</dd>
+  <dt>contagem(5)</dt><dd>a chamada inicial, de fora. Todo o resto acontece dentro.</dd>
+</dl>
+
+<pre class="term">$ logica contagem.alg
+5
+4
+3
+2
+1
+fim!</pre>
+
+<p>O programa imprimiu na ordem esperada e parou. Mas repare no que aconteceu por baixo: quando a linha <code>contagem(n - 1)</code> rodou com <code>n = 5</code>, a função não tinha terminado — ela ficou "esperando" a próxima chamada acabar para continuar. Enquanto isso, cinco cópias da função existiam ao mesmo tempo, cada uma com o seu próprio <code>n</code>. Esse empilhamento é o coração da recursão.</p>
+
+<div class="trylogica" data-goal="semerro out:acabou a contagem">
+<p class="try-task"><strong>Missão:</strong> o programa abaixo não tem caso base, então ele conta para sempre e termina com erro. Acrescente o caso base que para em 0 e escreve <code>acabou a contagem</code>.</p>
+<pre class="script" data-file="programa.alg">funcao contagem(n)
+  escreval(n)
+  contagem(n - 1)
+fimfuncao
+
+contagem(3)</pre>
+<pre class="solucao" data-file="programa.alg">funcao contagem(n)
+  se n == 0 entao
+    escreval("acabou a contagem")
+    retorne
+  fimse
+  escreval(n)
+  contagem(n - 1)
+fimfuncao
+
+contagem(3)</pre>
+</div>
+
+<hr>
+
+<h2>3. O caso base: o freio</h2>
+
+<p>Todo problema recursivo tem pelo menos um caso que se resolve <strong>sem</strong> chamar a função de novo. Na contagem, é o zero: não há o que contar, é só avisar. Em outras funções, o caso base pode ser uma lista vazia, um item só, um texto de um caractere.</p>
+
+<p>Escrever o caso base é o primeiro passo, não o último. Quem escreve a chamada recursiva primeiro e o caso base depois costuma esquecer o segundo — e o programa estoura. A ordem de raciocínio que funciona é:</p>
+
+<ol>
+  <li>Qual é o caso tão pequeno que eu sei resolver sem repetir? (o caso base)</li>
+  <li>Como eu diminuo o problema para chegar nele? (o argumento da chamada)</li>
+  <li>Como eu junto o resultado da camada menor com o trabalho desta camada? (o <code>retorne</code>)</li>
+</ol>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Problema</th><th>Caso base</th><th>Diminuição</th></tr>
+<tr><td>contar de n até 1</td><td><code>n == 0</code></td><td><code>n - 1</code></td></tr>
+<tr><td>somar de 1 até n</td><td><code>n == 0</code></td><td><code>n - 1</code></td></tr>
+<tr><td>percorrer uma lista</td><td>índice igual ao tamanho</td><td>índice + 1</td></tr>
+<tr><td>saber se um texto é palíndromo</td><td>texto com 0 ou 1 letra</td><td>tirar a primeira e a última</td></tr>
+<tr><td>contar caixas dentro de caixas</td><td>caixa vazia</td><td>olhar o conteúdo</td></tr>
+</table>
+</div>
+
+<p>Essa tabela é o seu mapa. Antes de escrever qualquer recursão, responda as três colunas. Se você não consegue dizer qual é o caso base, o problema provavelmente não é recursivo — e um laço resolve melhor.</p>
+
+<hr>
+
+<h2>4. O caminho de ida e volta</h2>
+
+<p>Aqui está a parte que separa quem entendeu de quem decorou. Uma chamada recursiva tem <strong>dois momentos</strong>: a ida, quando a função entra na camada seguinte, e a volta, quando a camada seguinte devolve o controle. As linhas escritas <em>depois</em> da chamada só rodam na volta — e rodam em ordem inversa.</p>
+
+<pre class="file" data-file="ida_volta.alg">funcao desce(n)
+  se n == 0 entao
+    retorne
+  fimse
+  escreval("ida: ", n)
+  desce(n - 1)
+  escreval("volta: ", n)
+fimfuncao
+
+desce(3)</pre>
+
+<pre class="term">$ logica ida_volta.alg
+ida: 3
+ida: 2
+ida: 1
+volta: 1
+volta: 2
+volta: 3</pre>
+
+<p>Três "ida" descendo e três "volta" subindo, na ordem contrária. Vale acompanhar com o dedo: a camada 3 imprime "ida: 3", chama a camada 2 e <strong>espera</strong>. A camada 2 imprime "ida: 2", chama a 1 e espera. A camada 1 imprime "ida: 1", chama a 0, que bate no caso base e retorna. Aí a 1 continua e imprime "volta: 1"; devolve o controle para a 2, que imprime "volta: 2"; e assim por diante.</p>
+
+<p>É esse vaivém que permite somar, multiplicar, inverter texto ou montar listas: o trabalho da volta combina o resultado das camadas menores. Sem entender a volta, você escreve a linha no lugar errado e a saída sai invertida sem nenhum erro.</p>
+
+<div class="trylogica" data-goal="outre:^1\n2\n3">
+<p class="try-task"><strong>Missão:</strong> o programa imprime 3, 2, 1 — decrescente. Mova a linha do <code>escreval(n)</code> para <strong>depois</strong> da chamada recursiva, para a saída ficar crescente: 1, 2, 3.</p>
+<pre class="script" data-file="programa.alg">funcao desce(n)
+  se n == 0 entao
+    retorne
+  fimse
+  escreval(n)
+  desce(n - 1)
+fimfuncao
+
+desce(3)</pre>
+<pre class="solucao" data-file="programa.alg">funcao desce(n)
+  se n == 0 entao
+    retorne
+  fimse
+  desce(n - 1)
+  escreval(n)
+fimfuncao
+
+desce(3)</pre>
+</div>
+
+<hr>
+
+<h2>5. Recursão que devolve valor</h2>
+
+<p>A contagem só imprime. A recursão de verdade brilha quando cada camada devolve um valor que a camada de cima usa. O exemplo clássico: somar de 1 até n.</p>
+
+<pre class="file" data-file="soma_ate.alg">funcao soma_ate(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne n + soma_ate(n - 1)
+fimfuncao
+
+escreval("soma de 1 a 5: ", soma_ate(5))
+escreval("soma de 1 a 10: ", soma_ate(10))</pre>
+
+<pre class="term">$ logica soma_ate.alg
+soma de 1 a 5: 15
+soma de 1 a 10: 55</pre>
+
+<p>Leia a linha do <code>retorne</code> devagar: "devolva n <strong>mais</strong> o que a camada de baixo devolver". Com <code>n = 5</code>, ela devolve 5 + (o que <code>soma_ate(4)</code> devolver). E <code>soma_ate(4)</code> devolve 4 + (o que <code>soma_ate(3)</code> devolver). A conta só fecha na volta, de baixo para cima: 0, depois 1 + 0 = 1, depois 2 + 1 = 3, depois 3 + 3 = 6, 4 + 6 = 10, 5 + 10 = 15.</p>
+
+<p>Se a linha fosse <code>retorne soma_ate(n - 1) + n</code>, o resultado seria o mesmo — a soma é comutativa. Mas em problemas não comutativos (como montar texto na ordem certa) a posição importa. Prefira a forma que lê como a conta que você faria no papel.</p>
+
+<div class="trylogica" data-goal="semerro out:soma de 1 a 5: 15">
+<p class="try-task"><strong>Missão:</strong> a função esqueceu o valor do caso base e o programa para com erro ao somar <code>nulo</code>. Faça o caso base devolver o número que falta para a saída ser <code>soma de 1 a 5: 15</code>.</p>
+<pre class="script" data-file="programa.alg">funcao soma_ate(n)
+  se n == 0 entao
+    retorne
+  fimse
+  retorne n + soma_ate(n - 1)
+fimfuncao
+
+escreval("soma de 1 a 5: ", soma_ate(5))</pre>
+<pre class="solucao" data-file="programa.alg">funcao soma_ate(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne n + soma_ate(n - 1)
+fimfuncao
+
+escreval("soma de 1 a 5: ", soma_ate(5))</pre>
+</div>
+
+<hr>
+
+<h2>6. Teste de mesa com camadas</h2>
+
+<p>Com recursão, uma tabela de linhas não funciona: o programa não caminha em linha reta, ele desce e sobe. O jeito é fazer uma tabela de <strong>camadas</strong>, uma linha por chamada, na ordem em que acontecem.</p>
+
+<p>Para <code>soma_ate(3)</code>, a tabela fica assim:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ordem</th><th>Camada</th><th><code>n</code></th><th>O que acontece</th><th>Devolve</th></tr>
+<tr><td>1</td><td><code>soma_ate(3)</code></td><td>3</td><td>não é 0; chama <code>soma_ate(2)</code> e espera</td><td>—</td></tr>
+<tr><td>2</td><td><code>soma_ate(2)</code></td><td>2</td><td>não é 0; chama <code>soma_ate(1)</code> e espera</td><td>—</td></tr>
+<tr><td>3</td><td><code>soma_ate(1)</code></td><td>1</td><td>não é 0; chama <code>soma_ate(0)</code> e espera</td><td>—</td></tr>
+<tr><td>4</td><td><code>soma_ate(0)</code></td><td>0</td><td>caso base: devolve sem chamar mais ninguém</td><td>0</td></tr>
+<tr><td>5</td><td><code>soma_ate(1)</code> volta</td><td>1</td><td>1 + 0</td><td>1</td></tr>
+<tr><td>6</td><td><code>soma_ate(2)</code> volta</td><td>2</td><td>2 + 1</td><td>3</td></tr>
+<tr><td>7</td><td><code>soma_ate(3)</code> volta</td><td>3</td><td>3 + 3</td><td>6</td></tr>
+</table>
+</div>
+
+<p>Três linhas de descida, uma do caso base e três de subida — sete no total, para um resultado 6. A tabela mostra por que a recursão "sabe" o resultado: cada camada guardou o seu <code>n</code> enquanto esperava. Ela mostra também por que a memória é gasta: todas as camadas ficam abertas até a volta.</p>
+
+<div class="tip">
+<strong>Faça a tabela de camadas antes de rodar</strong>
+<p>Ela custa cinco minutos e revela dois erros de uma vez: se o <code>n</code> não está se aproximando do caso base, e se a conta da volta está com o sinal trocado. Rodar sem prever só confirma.</p>
+</div>
+
+<hr>
+
+<h2>7. Quando o caso base nunca é alcançado</h2>
+
+<p>Este é o defeito mais comum. A função tem caso base, tem chamada recursiva, mas o argumento não chega lá. No exemplo abaixo, <code>n</code> diminui de 2 em 2: partindo de 5, os valores são 5, 3, 1, −1, −3… e o zero nunca aparece.</p>
+
+<pre class="file" data-file="nunca_chega.alg">funcao desce(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne desce(n - 2)
+fimfuncao
+
+escreval(desce(5))</pre>
+
+<pre class="term">$ logica nunca_chega.alg
+Erro na linha 5: chamadas demais (mais de 1.000)</pre>
+
+<p>O programa não imprimiu nada antes do erro, porque a impressão só aconteceria na volta — e não houve volta. A mensagem fala de "chamadas demais", não de "caso base": o motor não tem como saber a sua intenção. Ele só vê que a função se chamou mil vezes.</p>
+
+<p>Duas correções possíveis. A primeira é mudar a diminuição para <code>n - 1</code>. A segunda é mudar o caso base para <code>se n &lt;= 0 entao</code>, que captura qualquer valor zero ou negativo. A segunda é mais defensiva: funciona mesmo se alguém chamar <code>desce(4)</code> com passo 2. Em geral, prefira o caso base com <code>&lt;=</code> ou <code>&gt;=</code>, que cobre os valores que passaram do ponto.</p>
+
+<hr>
+
+<h2>8. O limite de mil chamadas</h2>
+
+<p>O motor do guia permite até <strong>1.000 chamadas empilhadas</strong>. Acima disso, o programa para com a mensagem que você viu. Esse limite existe para proteger a sua máquina: sem ele, uma recursão infinita comeria a memória e travaria o navegador.</p>
+
+<pre class="file" data-file="limite.alg">funcao desce(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne desce(n - 1)
+fimfuncao
+
+escreval("999 desce até o fim: ", desce(999))
+escreval("1000: ", desce(1000))</pre>
+
+<pre class="term">$ logica limite.alg
+999 desce até o fim: 0
+Erro na linha 5: chamadas demais (mais de 1.000)</pre>
+
+<p>A primeira linha funciona, a segunda não. Isso dá uma noção concreta do limite: 999 camadas cabem, 1.000 não. Em linguagens de produção o limite é maior (milhares ou dezenas de milhares), mas o conceito é o mesmo — e o conselho também: <strong>se a sua recursão pode passar de algumas centenas de camadas, use um laço</strong>.</p>
+
+<p>Vale distinguir <strong>profundidade</strong> de <strong>quantidade</strong>. O limite é de chamadas empilhadas ao mesmo tempo, não do total de chamadas durante o programa. Um laço que chama uma função 10.000 vezes seguidas funciona, porque cada chamada termina antes da próxima começar. Já uma recursão de 1.500 camadas estoura, mesmo tendo sido chamada uma vez só.</p>
+
+<hr>
+
+<h2>9. Recursão × repetição: quem ganha</h2>
+
+<p>Todo problema recursivo pode ser escrito com laço, e todo laço pode ser escrito com recursão. A escolha é de legibilidade e de custo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Critério</th><th>Recursão</th><th>Laço (<code>para</code>, <code>enquanto</code>)</th></tr>
+<tr><td>Leitura quando o problema é "dentro de si mesmo"</td><td>natural: árvore, caixa dentro de caixa</td><td>confusa: precisa simular a pilha</td></tr>
+<tr><td>Leitura quando o problema é uma lista simples</td><td>mais difícil do que precisa</td><td>natural</td></tr>
+<tr><td>Memória</td><td>uma camada por chamada</td><td>constante</td></tr>
+<tr><td>Limite</td><td>1.000 chamadas empilhadas</td><td>nenhum prático</td></tr>
+<tr><td>Risco de laço infinito</td><td>caso base errado ou ausente</td><td>condição que nunca fica falsa</td></tr>
+<tr><td>Depuração</td><td>exige tabela de camadas</td><td>basta acompanhar o contador</td></tr>
+</table>
+</div>
+
+<p>A regra prática do guia: <strong>use recursão quando o problema for definido em termos de si mesmo</strong> (uma pasta que contém pastas, uma árvore, "o fatorial de n é n vezes o fatorial de n − 1") e <strong>use laço quando for uma sequência</strong> (somar uma lista, percorrer as notas, contar de 1 a 100). Somar de 1 a 10 com recursão é bonito na aula e desnecessário no programa. Na aula de <a href="fatorial.html">Fatorial e Fibonacci</a> você vê os dois lados dessa balança com números medidos.</p>
+
+<p>O custo da recursão é real: cada camada guarda os parâmetros e o ponto de retorno. Para n = 900, são 900 blocos de memória. O laço usa um contador e mais nada. Em troca, a recursão deixa o código mais curto e mais próximo da definição matemática — e é isso que a torna didática.</p>
+
+<hr>
+
+<h2>10. Uma recursão com texto</h2>
+
+<p>Nem só de número vive a recursão. Este exemplo verifica se um texto é palíndromo (lê igual de trás para frente), usando <code>tamanho</code> e <code>pedaco</code> — duas funções prontas do motor.</p>
+
+<pre class="file" data-file="palindromo.alg">funcao eh_palindromo(t)
+  se tamanho(t) &lt;= 1 entao
+    retorne verdadeiro
+  fimse
+  se pedaco(t, 0, 1) != pedaco(t, tamanho(t) - 1, tamanho(t)) entao
+    retorne falso
+  fimse
+  retorne eh_palindromo(pedaco(t, 1, tamanho(t) - 1))
+fimfuncao
+
+escreval("arara: ", eh_palindromo("arara"))
+escreval("casa: ", eh_palindromo("casa"))
+escreval("ovo: ", eh_palindromo("ovo"))</pre>
+
+<pre class="term">$ logica palindromo.alg
+arara: verdadeiro
+casa: falso
+ovo: verdadeiro</pre>
+
+<p>Três casos base e um recursivo, na verdade. O primeiro é o texto com zero ou uma letra: é palíndromo por definição. O segundo é a comparação das pontas: se a primeira letra difere da última, não é palíndromo — e a função devolve falso <strong>sem</strong> continuar. O terceiro é a chamada recursiva com o miolo: <code>pedaco(t, 1, tamanho(t) - 1)</code> tira a primeira e a última letra, e o problema fica menor.</p>
+
+<p>Repare que <code>pedaco</code> usa o índice final <em>exclusivo</em>: <code>pedaco("arara", 0, 1)</code> devolve a letra do índice 0, que é "a"; e <code>pedaco("arara", 4, 5)</code> devolve a última. Se você errar esse detalhe, o programa não avisa — ele simplesmente compara letras diferentes e responde "falso" para tudo.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — falta o caso base</strong>
+<p>A função chama a si mesma indefinidamente. O motor interrompe depois de mil camadas.</p>
+<pre class="file" data-file="sem_base.alg">funcao contagem(n)
+  escreval(n)
+  contagem(n - 1)
+fimfuncao
+
+contagem(3)</pre>
+<pre class="out">Erro na linha 3: chamadas demais (mais de 1.000)</pre>
+<p>Antes do erro, o programa imprime de 3 para baixo até passar dos milhares de linhas negativas. A correção é o <code>se n == 0 entao retorne fimse</code> no começo do corpo. Note que a mensagem aponta a linha da chamada — e não o lugar onde falta o caso base.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — caso base existe, mas o argumento não chega nele</strong>
+<p>Aqui a função tem caso base; o problema é a diminuição.</p>
+<pre class="file" data-file="nunca_chega.alg">funcao desce(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne desce(n - 2)
+fimfuncao
+
+escreval(desce(5))</pre>
+<pre class="out">Erro na linha 5: chamadas demais (mais de 1.000)</pre>
+<p>Partindo de 5 e subtraindo 2, os valores são ímpares e nunca chegam a zero. Duas correções: usar <code>n - 1</code> ou trocar o caso base por <code>se n &lt;= 0 entao</code>. Teste mentalmente com 4 também: com passo 2, o 4 chega a 0 e o 5 não — o defeito aparece só em metade das entradas, o que é pior.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — caso base sem valor de retorno</strong>
+<p>O <code>retorne</code> vazio devolve <code>nulo</code>, e a soma da volta derruba o programa.</p>
+<pre class="file" data-file="soma_nulo.alg">funcao soma_ate(n)
+  se n == 0 entao
+    retorne
+  fimse
+  retorne n + soma_ate(n - 1)
+fimfuncao
+
+escreval(soma_ate(5))</pre>
+<pre class="out">Erro na linha 5: não dá para somar 1 com nulo</pre>
+<p>A mensagem fala de 1 com nulo porque a camada mais funda devolveu nulo e a camada de cima tentou somar o seu 1. O caso base de uma função que devolve número <strong>precisa</strong> devolver número: <code>retorne 0</code>.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Como se escreve</th><th>Para que serve</th></tr>
+<tr><td>chamada recursiva</td><td><code>retorne f(n - 1)</code></td><td>resolver a camada menor</td></tr>
+<tr><td>caso base</td><td><code>se n == 0 entao retorne 0 fimse</code></td><td>parar a descida</td></tr>
+<tr><td>caso base defensivo</td><td><code>se n &lt;= 0 entao</code></td><td>cobre valores que passaram do ponto</td></tr>
+<tr><td>trabalho na ida</td><td>linha antes da chamada</td><td>saída em ordem decrescente</td></tr>
+<tr><td>trabalho na volta</td><td>linha depois da chamada</td><td>saída em ordem crescente</td></tr>
+<tr><td>combinar camadas</td><td><code>retorne n + f(n - 1)</code></td><td>somar, multiplicar, montar texto</td></tr>
+<tr><td>limite do motor</td><td>1.000 chamadas empilhadas</td><td>acima disso: <code>chamadas demais</code></td></tr>
+<tr><td>texto em pedaços</td><td><code>pedaco(t, 1, tamanho(t) - 1)</code></td><td>tirar a primeira e a última letra</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que é o caso base de uma função recursiva?</p><label><input type="radio" name="p7q1"> a primeira chamada feita de fora</label><label><input type="radio" name="p7q1"> a condição em que a função para de chamar a si mesma</label><label><input type="radio" name="p7q1"> o valor que a função devolve no fim</label><label><input type="radio" name="p7q1"> o nome da função</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Numa função que imprime antes da chamada recursiva, a saída sai em que ordem?</p><label><input type="radio" name="p7q2"> crescente, sempre</label><label><input type="radio" name="p7q2"> aleatória</label><label><input type="radio" name="p7q2"> decrescente: cada camada imprime antes de descer</label><label><input type="radio" name="p7q2"> não sai nada até a volta</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que <code>desce(n - 2)</code> com <code>n = 5</code> termina em erro de chamadas demais?</p><label><input type="radio" name="p7q3"> porque 5 − 2 − 2 … nunca chega a zero</label><label><input type="radio" name="p7q3"> porque o motor não aceita subtração em recursão</label><label><input type="radio" name="p7q3"> porque falta <code>fimfuncao</code></label><label><input type="radio" name="p7q3"> porque cada chamada precisa de dois parâmetros</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao soma_ate(n)
+  se n == 0 entao
+    <input data-answer="retorne 0">   // caso base: a soma até 0 é zero
+  fimse
+  retorne n + soma_ate(n - 1)
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Recursão</strong> é uma função que chama a si mesma com um problema menor.</li>
+  <li>Todo caso recursivo precisa de um <strong>caso base</strong>: a situação que se resolve sem chamar de novo.</li>
+  <li>O argumento tem de se aproximar do caso base; <code>n - 2</code> partindo de 5 nunca chega a zero.</li>
+  <li>Há dois momentos: a <strong>ida</strong> (antes da chamada) e a <strong>volta</strong> (depois), em ordem inversa.</li>
+  <li><code>retorne n + f(n - 1)</code> combina o trabalho da camada com o resultado da menor.</li>
+  <li>O teste de mesa vira uma tabela de camadas: descida, caso base e subida.</li>
+  <li>O motor permite <strong>1.000 chamadas empilhadas</strong>; acima disso: <code>chamadas demais</code>.</li>
+  <li>Limite é de profundidade, não de quantidade total de chamadas.</li>
+  <li>Use recursão quando o problema se define em termos de si mesmo; use laço para sequências.</li>
+  <li>O caso base de uma função que devolve número precisa devolver número, não <code>nulo</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

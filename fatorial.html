@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fatorial e Fibonacci — os dois clássicos da recursão | Guia Lógica</title>
+<meta name="description" content="Fatorial e Fibonacci na lógica de programação: a definição recursiva e a versão com laço, a tabela de fatorial, o crescimento explosivo, a contagem de chamadas e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Fatorial e Fibonacci</span></h1>
+
+<p class="intro">A <strong>Ana</strong> ficou intrigada com um problema do caderno da padaria: de quantas maneiras diferentes ela pode arrumar cinco potes numa prateleira? E quantos pares de coelhos existiriam no fim de um ano se cada casal gerasse um casal novo por mês? Parecem passatempos, mas são os dois exemplos mais usados do mundo para ensinar recursão — e são justamente os que mostram onde a recursão brilha e onde ela custa caro. Nesta aula você vai escrever o <strong>fatorial</strong> e o <strong>Fibonacci</strong> nas duas versões, recursiva e com laço, e medir a diferença com números que saíram do interpretador.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é o <strong>fatorial</strong> e por que ele é definido em termos de si mesmo.</li>
+  <li>Como escrever o fatorial recursivo e como lê-lo linha por linha.</li>
+  <li>O mesmo fatorial com <code>para</code> — mais chato de ler, mais barato de rodar.</li>
+  <li>A tabela real de 1! a 12! e o que significa <strong>crescimento explosivo</strong>.</li>
+  <li>O que acontece quando o número passa do que o computador aguenta: <code>infinito</code>.</li>
+  <li>O que é a <strong>sequência de Fibonacci</strong> e por que duas sementes bastam.</li>
+  <li>O Fibonacci recursivo, curto e elegante — e lento.</li>
+  <li>Como <strong>contar chamadas</strong> para provar que ele é lento.</li>
+  <li>O Fibonacci com laço, que resolve o mesmo problema em poucos passos.</li>
+  <li>Os erros reais: caso base que não cobre negativo, recursão sem base e número grande demais.</li>
+</ul>
+</div>
+
+<p>Programas rodados no motor do guia, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: arrumar potes e criar coelhos</h2>
+
+<p>O fatorial nasce de uma pergunta de arrumação. Com um pote, só há uma ordem possível. Com dois, há duas: AB ou BA. Com três, são seis. Com quatro, vinte e quatro. Esse número — a quantidade de ordens diferentes de n objetos — se chama <strong>fatorial de n</strong> e se escreve <code>n!</code>. A conta é uma multiplicação em cadeia: 4! = 4 × 3 × 2 × 1 = 24.</p>
+
+<p>O Fibonacci nasce de outra pergunta, contada por Leonardo de Pisa no século XIII: se um casal de coelhos gera um casal novo a cada mês e os novos passam a gerar a partir do segundo mês, quantos casais existirão? A resposta é uma sequência em que cada número é a soma dos dois anteriores: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55…</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Problema</th><th>Ideia</th><th>Conta</th></tr>
+<tr><td>ordens de 4 potes</td><td>fatorial</td><td>4 × 3 × 2 × 1 = 24</td></tr>
+<tr><td>ordens de 5 potes</td><td>fatorial</td><td>5 × 4 × 3 × 2 × 1 = 120</td></tr>
+<tr><td>coelhos no mês 6</td><td>Fibonacci</td><td>5 + 3 = 8</td></tr>
+<tr><td>coelhos no mês 10</td><td>Fibonacci</td><td>34 + 21 = 55</td></tr>
+<tr><td>o que os dois têm em comum</td><td>cada termo depende dos anteriores</td><td>é a definição de recursão</td></tr>
+</table>
+</div>
+
+<p>É essa última linha que explica por que os dois aparecem juntos em toda aula de recursão: tanto o fatorial quanto o Fibonacci são definidos em termos de si mesmos. "O fatorial de 5 é 5 vezes o fatorial de 4." "O Fibonacci de 6 é o de 5 mais o de 4." Traduzir essas frases para código é quase automático — e é aí que a recursão mostra a sua graça e o seu preço.</p>
+
+<hr>
+
+<h2>2. Fatorial: a definição que se olha no espelho</h2>
+
+<p>Antes do código, a definição, do jeito que está no caderno da Ana:</p>
+
+<pre class="file" data-file="definicao.txt">0! = 1
+n! = n * (n - 1)!    para n maior que 0</pre>
+
+<p>Duas linhas. A primeira é o <strong>caso base</strong>: o fatorial de zero é 1 (uma prateleira vazia tem exatamente uma arrumação: ficar vazia). A segunda é o <strong>caso recursivo</strong>: o fatorial de n usa o fatorial de n − 1. Note que a segunda linha só vale para n maior que 0 — sem essa condição, ela se aplicaria a 0 e pediria o fatorial de −1, que não existe nessa definição.</p>
+
+<p>Quem nunca viu isso pode achar que a definição é trapaça: como calcular o fatorial de 5 usando o fatorial de 4, se eu não sei o fatorial de 4? A resposta é que a conta desce até o caso base: 5! depende de 4!, que depende de 3!, que depende de 2!, que depende de 1!, que depende de 0! — e 0! está dado. Aí a conta volta, multiplicando.</p>
+
+<div class="trylogica" data-goal="out:5! = 120">
+<p class="try-task"><strong>Missão:</strong> a função soma em vez de multiplicar e imprime <code>5! = 15</code>. Troque a operação para a saída ser <code>5! = 120</code>.</p>
+<pre class="script" data-file="programa.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n + fatorial(n - 1)
+fimfuncao
+
+escreval("5! = ", fatorial(5))</pre>
+<pre class="solucao" data-file="programa.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval("5! = ", fatorial(5))</pre>
+</div>
+
+<hr>
+
+<h2>3. O fatorial recursivo</h2>
+
+<pre class="file" data-file="fatorial_rec.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval("5! = ", fatorial(5))
+escreval("10! = ", fatorial(10))</pre>
+
+<dl class="anatomy">
+  <dt>funcao fatorial(n)</dt><dd>o nome é a própria operação, e o parâmetro é o número do qual se quer o fatorial.</dd>
+  <dt>se n &lt;= 1 entao</dt><dd>o <strong>caso base</strong>. Usei <code>&lt;=</code> e não <code>== 0</code> de propósito: assim a função também responde 1 para qualquer valor negativo, em vez de descer para sempre. É a diferença entre um programa que para e um que estoura (seção 12).</dd>
+  <dt>retorne 1</dt><dd>o valor do caso base. Não pode ser <code>retorne</code> vazio nem <code>retorne 0</code>: a multiplicação da volta depende deste 1.</dd>
+  <dt>retorne n * fatorial(n - 1)</dt><dd>o caso recursivo, lido como a definição: n vezes o fatorial do anterior. A chamada diminui o argumento, então cada camada está mais perto do caso base.</dd>
+</dl>
+
+<pre class="term">$ logica fatorial_rec.alg
+5! = 120
+10! = 3628800</pre>
+
+<p>Cinco camadas para o 5!, dez para o 10!. O programa não guarda nada em variável: o resultado vai sendo montado na volta, de baixo para cima. Se você fizer o teste de mesa, verá que as multiplicações acontecem na ordem 1 × 2 × 3 × 4 × 5 — embora o pedido tenha sido 5 × 4 × 3 × 2 × 1. A multiplicação é comutativa, então o resultado é o mesmo.</p>
+
+<hr>
+
+<h2>4. O mesmo fatorial com laço</h2>
+
+<p>Nada obriga a usar recursão. O fatorial é uma multiplicação em cadeia, e uma cadeia se faz com <code>para</code>.</p>
+
+<pre class="file" data-file="fatorial_laco.alg">funcao fatorial(n)
+  resultado = 1
+  para i de 2 ate n faca
+    resultado = resultado * i
+  fimpara
+  retorne resultado
+fimfuncao
+
+escreval("5! = ", fatorial(5))
+escreval("10! = ", fatorial(10))</pre>
+
+<pre class="term">$ logica fatorial_laco.alg
+5! = 120
+10! = 3628800</pre>
+
+<p>Mesmo resultado, caminho diferente. O laço começa com <code>resultado = 1</code> e multiplica por 2, 3, 4, 5 — exatamente as camadas da volta da versão recursiva, mas sem empilhar função nenhuma. O contador <code>i</code> e o acumulador <code>resultado</code> são as duas únicas variáveis.</p>
+
+<p>Curiosidade que ajuda a entender: começar em <code>resultado = 1</code> é o mesmo papel do <code>retorne 1</code> do caso base. O "um" é o elemento neutro da multiplicação — o valor que não muda o resultado. Se você começar com 0, tudo dá 0.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Critério</th><th>Recursivo</th><th>Com laço</th></tr>
+<tr><td>Linhas de código</td><td>6</td><td>7</td></tr>
+<tr><td>Parece com a definição matemática</td><td>sim, quase igual</td><td>não: é uma receita de acumular</td></tr>
+<tr><td>Memória usada</td><td>uma camada por número</td><td>duas variáveis</td></tr>
+<tr><td>Funciona para n = 900</td><td>sim, no limite</td><td>sim, sem esforço</td></tr>
+<tr><td>Risco de erro</td><td>esquecer o caso base</td><td>esquecer de começar em 1</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. O crescimento explosivo: a tabela real</h2>
+
+<p>Aqui o fatorial mostra a sua personalidade. Some 1 a mais no n e o resultado não aumenta um pouco: multiplica. Veja a tabela que o próprio programa gerou, de 1! a 12!:</p>
+
+<pre class="file" data-file="tabela_fat.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+para i de 1 ate 12 faca
+  escreval(i, "! = ", fatorial(i))
+fimpara</pre>
+
+<pre class="term">$ logica tabela_fat.alg
+1! = 1
+2! = 2
+3! = 6
+4! = 24
+5! = 120
+6! = 720
+7! = 5040
+8! = 40320
+9! = 362880
+10! = 3628800
+11! = 39916800
+12! = 479001600</pre>
+
+<p>Até 5! o número cabe numa folha de caderno. Em 10! já são quase quatro milhões; em 12!, quase meio bilhão. Isso é o que se chama de <strong>crescimento explosivo</strong>: cada passo multiplica, não soma. Para a Ana, a consequência prática é direta: 12 potes podem ser arrumados de 479 milhões de maneiras diferentes — e nenhum programa precisa testar todas para saber disso.</p>
+
+<p>Esse tipo de número aparece em problemas de contagem, em probabilidade e em senhas. Também aparece nos limites do computador, como você vê na próxima seção.</p>
+
+<hr>
+
+<h2>6. Quando o número foge do computador</h2>
+
+<p>Todo computador guarda números com um tamanho máximo. Passou disso, o valor vira <code>infinito</code> — uma resposta educada para "não cabe".</p>
+
+<pre class="file" data-file="grande.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval("20! = ", fatorial(20))
+escreval("170! = ", fatorial(170))
+escreval("171! = ", fatorial(171))</pre>
+
+<pre class="term">$ logica grande.alg
+20! = 2432902008176640000
+170! = 7.257415615307994e+306
+171! = infinito</pre>
+
+<p>Três coisas para observar. Primeiro, 20! ainda é exato, embora já tenha 19 dígitos. Segundo, 170! aparece em <strong>notação científica</strong> — <code>7.257415615307994e+306</code> quer dizer 7,257… vezes 10 elevado a 306; o motor troca o formato quando o número fica grande demais para caber confortavelmente na tela. Terceiro, 171! é <code>infinito</code>: passou do máximo que o tipo de número suporta.</p>
+
+<p>Detalhe importante: a partir de um certo ponto, os números grandes deixam de ser exatos, mesmo antes de virarem infinito. O computador guarda uma quantidade limitada de dígitos significativos, então 20! é exato por sorte (cabe na precisão), mas fatoriais maiores perdem os últimos algarismos. Se você precisar de fatorial exato de números grandes, vai precisar de outra técnica — assunto de outra etapa.</p>
+
+<hr>
+
+<h2>7. Fibonacci: cada termo é a soma dos dois anteriores</h2>
+
+<p>A definição, do jeito que a Ana anotaria:</p>
+
+<pre class="file" data-file="fib_definicao.txt">fib(0) = 0
+fib(1) = 1
+fib(n) = fib(n - 1) + fib(n - 2)    para n maior que 1</pre>
+
+<p>Dois casos base, não um. É a primeira diferença em relação ao fatorial: aqui a sequência precisa de duas sementes para começar. Com <code>fib(0) = 0</code> e <code>fib(1) = 1</code>, o resto sai sozinho: 0 + 1 = 1, 1 + 1 = 2, 1 + 2 = 3, 2 + 3 = 5, e assim por diante.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+<tr><td><code>fib(n)</code></td><td>0</td><td>1</td><td>1</td><td>2</td><td>3</td><td>5</td><td>8</td><td>13</td><td>21</td><td>34</td><td>55</td></tr>
+</table>
+</div>
+
+<p>A sequência é famosa por aparecer na natureza (na disposição das sementes de girassol, nas espirais de caracol) e por ter uma razão entre termos vizinhos que se aproxima de 1,618 — o número áureo. Nada disso é necessário para programar; o que importa aqui é a estrutura: cada termo depende de dois anteriores, e é isso que faz a recursão parecer natural.</p>
+
+<hr>
+
+<h2>8. O Fibonacci recursivo</h2>
+
+<pre class="file" data-file="fib_rec.alg">funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+
+para i de 0 ate 10 faca
+  escreva(fib(i), " ")
+fimpara
+escreval()</pre>
+
+<pre class="term">$ logica fib_rec.alg
+0 1 1 2 3 5 8 13 21 34 55</pre>
+
+<p>Seis linhas, contando a declaração e o fechamento. O caso base <code>n &lt; 2</code> cobre os dois valores iniciais de uma vez: para 0 devolve 0, para 1 devolve 1. O <code>retorne</code> final é a definição copiada: a soma das duas chamadas anteriores.</p>
+
+<p>Note o uso de <code>escreva</code> (sem o "l") dentro do laço, para os números saírem na mesma linha, e do <code>escreval()</code> vazio depois, só para pular a linha no fim. É um detalhe de formatação, não de lógica — mas deixa a saída muito mais legível.</p>
+
+<div class="trylogica" data-goal="out:fib(10) = 55">
+<p class="try-task"><strong>Missão:</strong> a função devolve 1 no caso base para 0 e para 1, o que desloca a sequência inteira: <code>fib(10)</code> sai 89. Faça o caso base devolver o próprio <code>n</code>, para a saída ser <code>fib(10) = 55</code>.</p>
+<pre class="script" data-file="programa.alg">funcao fib(n)
+  se n &lt; 2 entao
+    retorne 1
+  fimse
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+
+escreval("fib(10) = ", fib(10))</pre>
+<pre class="solucao" data-file="programa.alg">funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+
+escreval("fib(10) = ", fib(10))</pre>
+</div>
+
+<hr>
+
+<h2>9. Por que o recursivo é lento: contando chamadas</h2>
+
+<p>O Fibonacci recursivo tem um defeito escondido: ele refaz o mesmo trabalho muitas vezes. Para calcular <code>fib(5)</code>, ele chama <code>fib(4)</code> e <code>fib(3)</code>; mas <code>fib(4)</code> também chama <code>fib(3)</code>. O mesmo valor é calculado duas, três, cinco vezes.</p>
+
+<p>Não é preciso acreditar: dá para contar. Basta uma variável global que aumenta a cada chamada. O programa abaixo faz isso e imprime o resultado junto com o número de chamadas.</p>
+
+<pre class="file" data-file="conta_chamadas.alg">chamadas = 0
+
+funcao fib(n)
+  chamadas = chamadas + 1
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+
+para n de 10 ate 20 passo 5 faca
+  chamadas = 0
+  resultado = fib(n)
+  escreval("fib(", n, ") = ", resultado, " com ", chamadas, " chamadas")
+fimpara</pre>
+
+<pre class="term">$ logica conta_chamadas.alg
+fib(10) = 55 com 177 chamadas
+fib(15) = 610 com 1973 chamadas
+fib(20) = 6765 com 21891 chamadas</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pedido</th><th>Resultado</th><th>Chamadas</th><th>Comparação</th></tr>
+<tr><td><code>fib(10)</code></td><td>55</td><td>177</td><td>—</td></tr>
+<tr><td><code>fib(15)</code></td><td>610</td><td>1.973</td><td>11 vezes mais que o anterior</td></tr>
+<tr><td><code>fib(20)</code></td><td>6.765</td><td>21.891</td><td>11 vezes mais que o anterior</td></tr>
+<tr><td><code>fib(30)</code></td><td>832.040</td><td>2.692.537</td><td>123 vezes mais que o de 20</td></tr>
+</table>
+</div>
+
+<p>Cada aumento de 5 no n multiplica as chamadas por cerca de 11. Medido aqui, <code>fib(30)</code> gastou quase nove segundos para devolver 832.040 — e a versão com laço faz o mesmo em um piscar de olhos. Esse é o custo real da elegância: o código é curto para quem lê e caro para quem executa.</p>
+
+<p>Repare também no uso da global <code>chamadas</code>: é um caso em que o efeito colateral é intencional. A função <code>fib</code> faz o trabalho dela e, de quebra, incrementa o contador. Funciona porque a aula de Escopo mostrou que atribuir a um nome global existente altera o de fora. Em código de produção, o mais comum é passar um contador por parâmetro — mas para medir, a global serve.</p>
+
+<hr>
+
+<h2>10. Fibonacci com laço: rápido e pequeno</h2>
+
+<p>O laço evita o retrabalho guardando os dois últimos valores. A cada volta, calcula o próximo e empurra os antigos: o que era <code>b</code> vira <code>a</code>, e o novo vira <code>b</code>.</p>
+
+<pre class="file" data-file="fib_laco.alg">funcao fib(n)
+  a = 0
+  b = 1
+  para i de 1 ate n faca
+    proximo = a + b
+    a = b
+    b = proximo
+  fimpara
+  retorne a
+fimfuncao
+
+escreval("fib(10) = ", fib(10))
+escreval("fib(30) = ", fib(30))
+escreval("fib(40) = ", fib(40))</pre>
+
+<pre class="term">$ logica fib_laco.alg
+fib(10) = 55
+fib(30) = 832040
+fib(40) = 102334155</pre>
+
+<p>O teste de mesa de <code>fib(5)</code> deixa o mecanismo claro. Antes do laço: <code>a = 0</code>, <code>b = 1</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>proximo</code></th><th><code>a</code> depois</th><th><code>b</code> depois</th><th>O que a dupla representa</th></tr>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>fib(1) e fib(2)</td></tr>
+<tr><td>2</td><td>2</td><td>1</td><td>2</td><td>fib(2) e fib(3)</td></tr>
+<tr><td>3</td><td>3</td><td>2</td><td>3</td><td>fib(3) e fib(4)</td></tr>
+<tr><td>4</td><td>5</td><td>3</td><td>5</td><td>fib(4) e fib(5)</td></tr>
+<tr><td>5</td><td>8</td><td>5</td><td>8</td><td>fib(5) e fib(6)</td></tr>
+</table>
+</div>
+
+<p>Depois de cinco voltas, <code>a</code> vale 5 — o <code>fib(5)</code> pedido. A ordem das duas atribuições é essencial: primeiro <code>a = b</code>, depois <code>b = proximo</code>. Se você inverter, o <code>b</code> novo é perdido e a sequência trava. É exatamente o erro da caixa abaixo.</p>
+
+<div class="trylogica" data-goal="out:fib(10) = 55">
+<p class="try-task"><strong>Missão:</strong> a versão com laço esqueceu de empurrar o valor de <code>b</code> para <code>a</code>, então <code>a</code> fica sempre em 0 e a saída é <code>fib(10) = 0</code>. Acrescente a linha que falta para a saída ser <code>fib(10) = 55</code>.</p>
+<pre class="script" data-file="programa.alg">funcao fib(n)
+  a = 0
+  b = 1
+  para i de 1 ate n faca
+    proximo = a + b
+    b = proximo
+  fimpara
+  retorne a
+fimfuncao
+
+escreval("fib(10) = ", fib(10))</pre>
+<pre class="solucao" data-file="programa.alg">funcao fib(n)
+  a = 0
+  b = 1
+  para i de 1 ate n faca
+    proximo = a + b
+    a = b
+    b = proximo
+  fimpara
+  retorne a
+fimfuncao
+
+escreval("fib(10) = ", fib(10))</pre>
+</div>
+
+<hr>
+
+<h2>11. Qual versão usar</h2>
+
+<p>As duas versões calculam a mesma coisa. A escolha depende de três perguntas: o número é grande? o programa precisa ser rápido? alguém vai ler o código?</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Versão</th><th>Porque</th></tr>
+<tr><td>n até 15, para estudar</td><td>recursiva</td><td>lê como a definição; o custo é irrelevante</td></tr>
+<tr><td>n até 20, num relatório</td><td>recursiva</td><td>21 mil chamadas ainda é rápido</td></tr>
+<tr><td>n maior que 25</td><td>com laço</td><td>a recursiva fica lenta de forma perceptível</td></tr>
+<tr><td>fatorial de n até 170</td><td>qualquer uma</td><td>170 camadas cabem no limite de 1.000</td></tr>
+<tr><td>fatorial de n maior que 170</td><td>nenhuma: dá infinito</td><td>o limite é do tipo de número, não do algoritmo</td></tr>
+<tr><td>código que outra pessoa vai manter</td><td>com laço</td><td>não exige entender pilha de chamadas</td></tr>
+</table>
+</div>
+
+<p>Há um terceiro caminho, que você vai ver no nível avançado: guardar os resultados já calculados para não repetir. Chama-se <strong>memoização</strong>, e transforma o Fibonacci recursivo de lento em rápido sem mudar a estrutura da função. Fica a dica: o problema do Fibonacci recursivo não é a recursão, é o retrabalho. Se quiser revisar o mecanismo das camadas, volte à aula de <a href="recursao.html">Recursão</a>.</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — caso base que não cobre número negativo</strong>
+<p>A definição usa <code>se n == 0</code>. Chamando com −1, o argumento desce para −2, −3… e nunca chega a zero.</p>
+<pre class="file" data-file="negativo.alg">funcao fatorial(n)
+  se n == 0 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval(fatorial(-1))</pre>
+<pre class="out">Erro na linha 8: o programa ficou fundo demais (contas ou chamadas em excesso)</pre>
+<p>A mensagem é diferente de <code>chamadas demais</code>: aqui o motor avisa que ficou "fundo demais" e nem chega a falar em mil chamadas. E note a linha apontada: <strong>8</strong>, a chamada de fora, não a linha da recursão. A correção é trocar por <code>se n &lt;= 1 entao</code>, que cobre zero e negativos.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — recursão sem caso base nenhum</strong>
+<p>O caso base não foi esquecido numa condição: não existe.</p>
+<pre class="file" data-file="sem_base.alg">funcao fatorial(n)
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval(fatorial(5))</pre>
+<pre class="out">Erro na linha 5: o programa ficou fundo demais (contas ou chamadas em excesso)</pre>
+<p>Sem nenhuma condição de parada, a função desce até o motor desistir. A correção é acrescentar as três linhas do caso base no começo do corpo. Sempre que a mensagem falar de profundidade, procure o <code>se</code> que deveria parar a descida.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o resultado vira <code>infinito</code></strong>
+<p>Não há erro de sintaxe nem de lógica: o número simplesmente não cabe.</p>
+<pre class="file" data-file="grande_171.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval("171! = ", fatorial(171))</pre>
+<pre class="term">$ logica grande_171.alg
+171! = infinito</pre>
+<p><code>infinito</code> é um valor especial; somar 1 a ele continua <code>infinito</code>, e subtrair <code>infinito</code> de <code>infinito</code> imprime <code>não é número</code>. O limite não está no seu algoritmo: está no tamanho do número que o computador guarda. Para fatoriais gigantes, seria preciso outra representação.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Escreva</th><th>Observação</th></tr>
+<tr><td>fatorial recursivo</td><td><code>se n &lt;= 1 entao retorne 1</code></td><td>o 1 é o elemento neutro</td></tr>
+<tr><td>fatorial com laço</td><td><code>resultado = 1</code> e <code>para i de 2 ate n</code></td><td>não empilha chamadas</td></tr>
+<tr><td>sequência de Fibonacci</td><td><code>fib(n) = fib(n-1) + fib(n-2)</code></td><td>dois casos base: 0 e 1</td></tr>
+<tr><td>Fibonacci rápido</td><td><code>a = 0</code>, <code>b = 1</code>, <code>a = b</code>, <code>b = proximo</code></td><td>ordem das atribuições importa</td></tr>
+<tr><td>contar chamadas</td><td>global <code>chamadas</code> e <code>chamadas = chamadas + 1</code></td><td>efeito colateral intencional</td></tr>
+<tr><td>tabela de fatoriais</td><td><code>para i de 1 ate 12</code></td><td>12! = 479001600</td></tr>
+<tr><td>número grande demais</td><td><code>infinito</code></td><td>170! já sai em notação científica</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é o caso base do fatorial e por que ele devolve 1?</p><label><input type="radio" name="p8q1"> <code>n == 1</code> porque não existe fatorial de zero</label><label><input type="radio" name="p8q1"> <code>n == 0</code> devolvendo 0, para a conta fechar</label><label><input type="radio" name="p8q1"> <code>n &lt;= 1</code> devolvendo 1, o valor que não muda a multiplicação</label><label><input type="radio" name="p8q1"> não tem caso base: a conta desce sozinha</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Quantos casos base a sequência de Fibonacci precisa na definição usada na aula?</p><label><input type="radio" name="p8q2"> nenhum</label><label><input type="radio" name="p8q2"> dois: <code>fib(0) = 0</code> e <code>fib(1) = 1</code></label><label><input type="radio" name="p8q2"> um: <code>fib(0) = 0</code></label><label><input type="radio" name="p8q2"> três, um para cada caso</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que o Fibonacci recursivo é lento para n = 30?</p><label><input type="radio" name="p8q3"> porque recalcula os mesmos valores muitas vezes: 2.692.537 chamadas</label><label><input type="radio" name="p8q3"> porque o motor tem um limite de 1.000 chamadas e trava</label><label><input type="radio" name="p8q3"> porque a soma é mais lenta que a multiplicação</label><label><input type="radio" name="p8q3"> porque <code>n</code> é grande demais para o tipo de número</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne <input data-answer="n * fatorial(n - 1)">   // o caso recursivo
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Fatorial</strong>: <code>n! = n × (n−1)!</code>, com <code>0! = 1</code>. A definição já é recursiva.</li>
+  <li>Use <code>se n &lt;= 1</code> como caso base para cobrir zero e negativos.</li>
+  <li>A versão com laço dá o mesmo resultado com duas variáveis e sem empilhar chamadas.</li>
+  <li>Fatorial cresce de forma explosiva: 12! = 479.001.600; 20! tem 19 dígitos.</li>
+  <li>Acima de 170! o resultado vira <code>infinito</code> — limite do tipo de número, não do algoritmo.</li>
+  <li><strong>Fibonacci</strong>: <code>fib(n) = fib(n−1) + fib(n−2)</code>, com dois casos base (0 e 1).</li>
+  <li>A versão recursiva é curta e lenta: <code>fib(20)</code> faz 21.891 chamadas; <code>fib(30)</code>, 2.692.537.</li>
+  <li>A versão com laço guarda os dois últimos valores e resolve <code>fib(40)</code> na hora.</li>
+  <li>Contar chamadas com uma variável global é a prova concreta do retrabalho.</li>
+  <li>Recursão sem caso base termina em <code>fundo demais</code> ou <code>chamadas demais</code>, com a linha apontada.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
