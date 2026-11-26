@@ -29,6 +29,7 @@
   <li>Guardar <strong>texto</strong> (entre aspas) e <strong>número</strong> (sem aspas) — e por que a diferença importa.</li>
   <li>Usar a variável dentro de <code>escreval()</code> para mostrar o valor guardado.</li>
   <li>Trocar o valor de uma variável depois de criada, inclusive usando ela mesma na conta.</li>
+  <li>Que <code>b = a</code> <strong>copia</strong> o valor: mudar <code>a</code> depois não muda <code>b</code>.</li>
   <li>Que <code>saldo</code> e <code>Saldo</code> são <strong>duas variáveis diferentes</strong>.</li>
   <li>Juntar texto com número e o que o programa faz nesse caso.</li>
   <li>Os três erros reais desta aula: variável que não existe, aspas que não fecham e o <code>print</code> que não existe aqui.</li>
@@ -45,7 +46,7 @@
 
 <p>Uma variável é exatamente isso: um pote com etiqueta. A <strong>etiqueta</strong> é o nome que você escolhe (<code>saldo</code>, <code>nome</code>, <code>total</code>). O <strong>conteúdo</strong> é o valor guardado, e ele pode mudar a qualquer momento — por isso se chama "variável": o que varia é o conteúdo, não a etiqueta.</p>
 
-<p>E tem uma coisa que a analogia do pote explica bem: se você mandar "pegue o pote de <em>saldo</em>" e não existir pote com essa etiqueta, a resposta não é "zero" — é "não tem esse pote aqui". O computador faz igual: usa um nome que não existe e o programa para com erro. Você vai ver isso na seção 7.</p>
+<p>E tem uma coisa que a analogia do pote explica bem: se você mandar "pegue o pote de <em>saldo</em>" e não existir pote com essa etiqueta, a resposta não é "zero" — é "não tem esse pote aqui". O computador faz igual: usa um nome que não existe e o programa para com erro. Você vai ver isso na seção 9.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -182,7 +183,76 @@ escreval(saldo)</pre>
 
 <hr>
 
-<h2>6. Texto com número: o programa junta</h2>
+<h2>6. Copiar não é apontar: cada caixa guarda um valor</h2>
+
+<p>Uma dúvida que pega quase todo mundo no começo: se eu escrevo <code>b = a</code>, as duas caixas ficam <strong>ligadas</strong>? A resposta é não. O sinal de igual <strong>copia</strong> o conteúdo naquele instante — é como passar o açúcar de um pote para outro: os potes continuam separados, e mexer num não mexe no outro.</p>
+
+<pre class="file" data-file="copia.alg">a = 5
+b = a
+a = 9
+escreval("a: ", a)
+escreval("b: ", b)</pre>
+
+<pre class="term">$ logica copia.alg
+a: 9
+b: 5</pre>
+
+<p>Se as caixas fossem ligadas, a segunda linha da saída mostraria <code>9</code>. Mostrou <code>5</code> porque <code>b</code> recebeu uma <em>cópia</em> do que havia em <code>a</code> na linha 2 — e a linha 3 mudou só <code>a</code>. Guarde a regra em uma frase: <strong>o valor é copiado no momento da atribuição, e depois cada caixa segue a vida dela</strong>.</p>
+
+<p>Isso tem uma consequência prática que aparece toda hora: para lembrar "como estava antes", você precisa de outra caixa guardando o valor <strong>antes</strong> da mudança.</p>
+
+<pre class="file" data-file="antes.alg">saldo = 100
+saldo_inicial = saldo
+saldo = saldo - 30
+escreval("começou com ", saldo_inicial, " e agora tem ", saldo)</pre>
+
+<pre class="term">$ logica antes.alg
+começou com 100 e agora tem 70</pre>
+
+<p>Repare no que a segunda linha fez: ela não "apontou" para <code>saldo</code>, ela copiou o <code>100</code> que estava lá. Depois disso, a linha 3 pôde mudar <code>saldo</code> à vontade sem estragar o registro.</p>
+
+<div class="cenario">
+<strong>O erro clássico — guardar depois de mudar</strong>
+<p>A pressa é escrever a conta primeiro e só depois "anotar" o valor inicial. Aí a caixa nova copia o valor <em>já alterado</em>, e as duas mostram a mesma coisa:</p>
+<pre class="file" data-file="tarde.alg">saldo = 100
+saldo = saldo - 30
+saldo_inicial = saldo
+escreval("começou com ", saldo_inicial, " e agora tem ", saldo)</pre>
+<pre class="out">começou com 70 e agora tem 70</pre>
+<p>Não é erro do programa — é a ordem que está errada. Se você precisa do valor de antes, copie <strong>antes</strong>.</p>
+</div>
+
+<div class="trylogica" data-goal="out:100">
+<p class="try-task"><strong>Missão:</strong> o programa desconta 30 e mostra <code>70</code>. Faça ele mostrar o saldo de <em>antes</em> do desconto — <code>100</code> — usando uma segunda caixa, sem apagar a conta.</p>
+<pre class="script" data-file="programa.alg">saldo = 100
+saldo = saldo - 30
+escreval(saldo)</pre>
+<pre class="solucao" data-file="programa.alg">saldo = 100
+anterior = saldo
+saldo = saldo - 30
+escreval(anterior)</pre>
+</div>
+
+<p>E é por isso que a linha <code>x = x + 1</code> funciona, apesar de parecer equação impossível. Na matemática, <code>x = x + 1</code> não tem solução; no programa, ela é uma <em>ordem</em>: leia o conteúdo de <code>x</code>, some 1, guarde o resultado no mesmo lugar. Rodando com <code>x</code> valendo 10, sai 11.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Escrita</th><th>Na matemática</th><th>No programa</th></tr>
+<tr><td><code>x = 10</code></td><td>“x vale 10”</td><td>guarde 10 na caixa x</td></tr>
+<tr><td><code>y = x</code></td><td>y e x valem o mesmo</td><td>copie o valor de x para y; são caixas separadas</td></tr>
+<tr><td><code>x = x + 1</code></td><td>impossível</td><td>some 1 ao valor atual e regrave na caixa</td></tr>
+<tr><td><code>x = 9</code> (com x = 10)</td><td>uma afirmação falsa</td><td>o 10 é apagado e o 9 toma o lugar</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Quando precisar de duas caixas</strong>
+<p>Se o programa vai mudar um valor e você ainda vai precisar do antigo — para mostrar "antes e depois", calcular desconto ou comparar com o mês passado — crie a segunda caixa <strong>antes</strong> da conta, com um nome que diga o que ela guarda: <code>saldo_inicial</code>, <code>preco_antigo</code>, <code>media_anterior</code>.</p>
+</div>
+
+<hr>
+
+<h2>7. Texto com número: o programa junta</h2>
 
 <p>Quando um dos lados do <code>+</code> é texto, o programa <strong>junta</strong> em vez de somar. O número vira texto e entra na fila.</p>
 
@@ -211,7 +281,7 @@ Ana5</pre>
 
 <hr>
 
-<h2>7. Teste de mesa: acompanhar a caixa linha por linha</h2>
+<h2>8. Teste de mesa: acompanhar a caixa linha por linha</h2>
 
 <p>Existe uma técnica que parece boba e resolve a maior parte dos problemas de quem está começando: o <strong>teste de mesa</strong>. Você desenha uma coluna para cada variável do programa e vai anotando o conteúdo depois de cada linha, com lápis e papel. Se o programa fizer algo diferente do que está no papel, o defeito está na linha onde os dois se separaram.</p>
 
@@ -247,7 +317,7 @@ sobrou: 234.5</pre>
 
 <hr>
 
-<h2>8. Quando dá errado</h2>
+<h2>9. Quando dá errado</h2>
 
 <p>As três mensagens abaixo são as que você mais vai encontrar no começo. Todas foram copiadas do interpretador, com o número da linha.</p>
 
@@ -278,7 +348,7 @@ escreval(nome)</pre>
 
 <hr>
 
-<h2>9. Três jeitos de mostrar o mesmo valor</h2>
+<h2>10. Três jeitos de mostrar o mesmo valor</h2>
 
 <pre class="file" data-file="formas.alg">produto = "café"
 preco = 18.5
@@ -309,7 +379,7 @@ café custa 18.5</pre>
 
 <hr>
 
-<h2>10. Referência rápida</h2>
+<h2>11. Referência rápida</h2>
 
 <div class="table-wrap">
 <table class="ref">
