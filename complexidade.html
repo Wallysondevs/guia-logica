@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complexidade — quanto o programa cresce quando a lista cresce | Guia Lógica</title>
+<meta name="description" content="Complexidade sem notação assustadora: medir passos no interpretador para ver as curvas constante, linear, quadrática e logarítmica, com números reais de 10, 100 e 1.000 itens.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Complexidade (O(n))</span></h1>
+
+<p class="intro">A <strong>Ana</strong> embala pão de queijo em caixinhas. Com dez caixinhas, ela termina em dois minutos. Com cem, leva vinte. Com mil, a manhã inteira — e aí ela contrata alguém. Essa relação entre "quantos itens" e "quanto trabalho" é o que programadores chamam de <strong>complexidade</strong>, e é o assunto mais mal explicado da programação: enchem de letras gregas e símbolos algo que é, no fundo, uma pergunta simples. Quantas vezes o trabalho cresce quando a lista dobra? Nesta aula a resposta não vem de teoria: vem de medições no interpretador, com o número de passos de cada programa impresso na tela. Você vai ver as quatro curvas que importam, saber reconhecê-las no seu código e descobrir por que, para listas pequenas, a curva nem sempre é o que decide.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Que complexidade é <strong>contar passos</strong>, não decorar símbolos.</li>
+  <li>A medir o trabalho de um programa com o contador do interpretador (<code>--json</code>).</li>
+  <li>A curva <strong>constante</strong>: um passo, não importa o tamanho.</li>
+  <li>A curva <strong>linear</strong>: um passo por item.</li>
+  <li>A curva <strong>quadrática</strong>: dois laços aninhados, o dobro de itens custa quatro vezes mais.</li>
+  <li>A curva <strong>logarítmica</strong>: cortar ao meio, 10 passos para mil itens.</li>
+  <li>A tabela das quatro curvas com os números medidos de 10, 100 e 1.000 itens.</li>
+  <li>A descobrir a curva do seu programa rodando com três tamanhos e comparando.</li>
+  <li>Que as funções prontas também custam: <code>remova(lista, 0)</code> é caro, <code>lista[i]</code> é barato.</li>
+  <li>Quando a curva não importa porque a lista é pequena — e a conta que prova isso.</li>
+</ul>
+</div>
+
+<p>Os números desta aula saíram do <strong>interpretador do guia</strong>, rodando na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>). O contador que aparece nas medições é o mesmo <code>--json</code> usado nas aulas anteriores. Se você ainda não leu <a href="busca-binaria.html">Busca Binária</a>, comece por ela: metade dos exemplos daqui vem de lá.</p>
+
+<hr>
+
+<h2>1. A ideia: caixinhas de pão de queijo</h2>
+
+<p>Dez caixinhas, dois minutos. Cem caixinhas, vinte minutos. Mil caixinhas, duzentos minutos. O trabalho da Ana cresce <strong>na mesma proporção</strong> que a quantidade de caixinhas: dez vezes mais caixas, dez vezes mais tempo. Isso é uma relação <strong>linear</strong>.</p>
+
+<p>Agora imagine outra tarefa: colocar etiqueta em cada caixinha e, antes de fechar, conferir se ela combina com todas as outras (para não misturar sabores). Com dez caixinhas, são dez conferências por caixinha: cem no total. Com cem caixinhas, cem por caixinha: dez mil. A quantidade de caixinhas cresceu dez vezes, e o trabalho cresceu <strong>cem</strong>. Isso é uma relação <strong>quadrática</strong> — e é o tipo de coisa que transforma um programa de dois segundos em um de duas horas.</p>
+
+<p>Complexidade é isso: <strong>o formato da curva</strong> que liga "tamanho da entrada" a "quantidade de trabalho". Não é sobre quanto tempo o seu computador leva; é sobre como o trabalho cresce. Um computador duas vezes mais rápido resolve qualquer coisa duas vezes mais rápido — mas não muda a curva.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>quantas caixinhas</td><td>o tamanho da lista: <code>n</code></td></tr>
+<tr><td>quantas ações a Ana faz</td><td>quantas linhas o programa executa</td></tr>
+<tr><td>"dez vezes mais caixas, dez vezes mais tempo"</td><td>curva linear</td></tr>
+<tr><td>"dez vezes mais caixas, cem vezes mais tempo"</td><td>curva quadrática</td></tr>
+<tr><td>contratar uma ajudante</td><td>usar um algoritmo melhor (mudar a curva)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Medir, não adivinhar: o contador do motor</h2>
+
+<p>Antes de qualquer teoria, a ferramenta. O interpretador do guia conta quantas linhas executou e mostra esse número quando você pede <code>--json</code>:</p>
+
+<pre class="term">$ logica oi.alg
+Olá, Ana
+
+$ logica oi.alg --json
+{"ok":true,"saida":"Olá, Ana\n","erro":"","linhasExecutadas":2,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Duas linhas: a atribuição e o <code>escreval</code>. Esse contador é grosseiro — ele conta <em>linhas</em>, não "operações elementares" —, mas é honesto e está disponível para qualquer programa. E é suficiente para ver a diferença entre as curvas, porque o formato do crescimento aparece mesmo com uma medida grosseira.</p>
+
+<p>O contador também tem limites, e é bom conhecê-los antes de confiar nele: uma linha com um laço de mil voltas conta como <strong>uma</strong> linha por volta, não como mil operações internas. Então o número de linhas é uma <em>aproximação por baixo</em> do trabalho real. Para comparar dois programas que fazem a mesma coisa, porém, ele serve muito bem.</p>
+
+<div class="tip">
+<strong>Conte também por dentro</strong>
+<p>Além do <code>--json</code>, existe o contador que você mesmo escreve: uma variável que soma 1 a cada comparação ou a cada item visitado. Ele é mais preciso para o que você quer medir (foi assim que a busca binária mostrou 10 contra 1.000). O <code>--json</code> mede o programa inteiro; o contador mede o pedaço que interessa.</p>
+</div>
+
+<hr>
+
+<h2>3. A curva constante: um passo, sempre</h2>
+
+<p>Algumas operações custam o mesmo com uma lista de 10 ou de 10 milhões de itens. Ler o item do meio, pegar o primeiro, saber o tamanho: nada disso percorre a lista.</p>
+
+<pre class="file" data-file="constante.alg">numeros = [10, 20, 30, 40, 50]
+primeiro = numeros[0]
+meio = numeros[2]
+ultimo = numeros[tamanho(numeros) - 1]
+escreval(primeiro, " ", meio, " ", ultimo)</pre>
+
+<pre class="term">$ logica constante.alg
+10 30 50</pre>
+
+<p>Três acessos, três valores, e o programa não olhou para os outros itens. Se a lista tivesse mil itens, continuariam sendo três acessos. Essa é a curva <strong>constante</strong>: o trabalho não muda quando o tamanho muda. Em notação, escreve-se <code>O(1)</code> — leia-se "cresce como 1", ou seja, não cresce.</p>
+
+<p>O caso mais útil de curva constante é o acesso por índice: <code>lista[7]</code> custa o mesmo que <code>lista[0]</code>. É por isso que a lista comum é a estrutura preferida quando o programa precisa ler posições variadas — e é exatamente o que a lista encadeada perde (lá, chegar ao item 7 custa sete passos, como você viu na aula <a href="lista-encadeada.html">Lista Encadeada</a>).</p>
+
+<hr>
+
+<h2>4. A curva linear: um passo por item</h2>
+
+<p>Percorrer a lista é o caso mais comum de todos: uma volta por item. Some os valores, conte os aprovados, procure o nome. O trabalho cresce junto com a lista, na mesma proporção.</p>
+
+<pre class="file" data-file="linear.alg">numeros = [10, 20, 30, 40, 50]
+total = 0
+passos = 0
+para i de 0 ate tamanho(numeros) - 1 faca
+  total = total + numeros[i]
+  passos = passos + 1
+fimpara
+escreval("total: ", total, " em ", passos, " passos")</pre>
+
+<pre class="term">$ logica linear.alg
+total: 150 em 5 passos</pre>
+
+<p>Cinco itens, cinco passos. Com 1.000 itens, 1.000 passos — e o programa da seção 7 vai mostrar isso medido. Essa é a curva <strong>linear</strong>, escrita <code>O(n)</code>: o trabalho cresce como o tamanho.</p>
+
+<p>Linear não é ruim. É o melhor que se pode fazer quando é preciso olhar todos os itens: para somar uma lista, alguém tem de visitar cada item. O problema não é a curva linear; é quando você <strong>achava</strong> que era linear e descobriu, medindo, que era quadrática.</p>
+
+<hr>
+
+<h2>5. A curva quadrática: o dobro de itens, quatro vezes o trabalho</h2>
+
+<p>Aqui o programa começa a doer. Dois laços aninhados significam: para cada item, olhe todos os outros. Comparar todos os pares, procurar duplicatas, testar "cada aluno contra cada aluno".</p>
+
+<pre class="file" data-file="quadratica.alg">numeros = [10, 20, 30, 40, 50]
+pares = 0
+passos = 0
+para i de 0 ate tamanho(numeros) - 1 faca
+  para j de 0 ate tamanho(numeros) - 1 faca
+    pares = pares + 1
+    passos = passos + 1
+  fimpara
+fimpara
+escreval("pares olhados: ", pares)</pre>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate tamanho(numeros) - 1</dt><dd>o laço de <strong>fora</strong>: uma volta por item da lista.</dd>
+  <dt>para j de 0 ate tamanho(numeros) - 1</dt><dd>o laço de <strong>dentro</strong>: para cada volta do de fora, ele percorre a lista inteira de novo.</dd>
+  <dt>pares = pares + 1</dt><dd>a linha que roda <code>n × n</code> vezes. É essa multiplicação que define a curva quadrática.</dd>
+  <dt>tamanho(numeros) - 1</dt><dd>o último índice válido. Sem o <code>- 1</code>, o laço lê uma posição que não existe (seção 12).</dd>
+  <dt>escreval("pares olhados: ", pares)</dt><dd>o contador é o instrumento: sem ele, o programa ficaria igual e você não teria como comparar tamanhos.</dd>
+</dl>
+
+<pre class="term">$ logica quadratica.alg
+pares olhados: 25</pre>
+
+<p>Cinco itens, vinte e cinco pares — e não cinco vezes cinco por acaso: é a definição de <code>n × n</code>. Com 1.000 itens, <strong>um milhão</strong> de pares. Com 10.000, cem milhões. A curva quadrática, <code>O(n²)</code>, é a razão pela qual um relatório que "funcionava com 50 clientes" congela com 5.000.</p>
+
+<p>Reconhecer é fácil: <strong>um laço dentro do outro, cada um indo até o tamanho da lista</strong>. Se os dois laços percorrem a mesma lista inteira, você tem <code>n²</code>. Se o de dentro vai só até o índice do de fora (como na bolha), tem metade disso — que ainda é quadrático.</p>
+
+<div class="trylogica" data-goal="out:passos: 5">
+<p class="try-task"><strong>Missão:</strong> o programa conta 25 passos para cinco itens porque tem um laço dentro do outro. Deixe só <strong>um</strong> laço, para a contagem dar <code>passos: 5</code>, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">n = 5
+passos = 0
+para i de 1 ate n faca
+  para j de 1 ate n faca
+    passos = passos + 1
+  fimpara
+fimpara
+escreval("passos: ", passos)</pre>
+<pre class="solucao" data-file="programa.alg">n = 5
+passos = 0
+para i de 1 ate n faca
+  passos = passos + 1
+fimpara
+escreval("passos: ", passos)</pre>
+</div>
+
+<p>Esse é o conserto mais valioso de toda a programação: transformar um laço duplo num laço simples. Às vezes é possível (somar em vez de comparar), às vezes é preciso uma estrutura auxiliar (uma lista de "já vistos"), e às vezes não é possível — mas vale sempre a pergunta: <em>eu realmente preciso olhar todos contra todos?</em></p>
+
+<hr>
+
+<h2>6. A curva logarítmica: cortar ao meio</h2>
+
+<p>A quarta curva é a que parece mágica: o trabalho cresce tão devagar que quase não cresce. É o caso da busca binária — a cada passo, metade dos candidatos é descartada.</p>
+
+<p>Com 2 itens, no máximo 2 olhadas. Com 4, 3. Com 8, 4. Com 16, 5. Cada vez que a lista <strong>dobra</strong>, o trabalho aumenta <strong>um</strong>. Com 1.000 itens são 10 olhadas; com 1.000.000, 20. Essa é a curva <strong>logarítmica</strong>, <code>O(log n)</code> — "cresce como o número de vezes que dá para dividir n por 2".</p>
+
+<pre class="file" data-file="log.alg">numeros = [1, 2, 3, 4, 5, 6, 7, 8]
+alvo = 8
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+passos = 0
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  passos = passos + 1
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " em ", passos, " passos")</pre>
+
+<pre class="term">$ logica log.alg
+posição: 7 em 4 passos</pre>
+
+<p>Oito itens, quatro passos — e o pior caso para oito itens é justamente quatro. Vale a pena comparar com a busca linear no mesmo problema: oito passos. A vantagem ainda é pequena com oito; com um milhão, é a diferença entre 20 passos e um milhão deles.</p>
+
+<hr>
+
+<h2>7. As quatro curvas, medidas</h2>
+
+<p>Agora o quadro completo, com números que saíram do interpretador. O programa faz quatro medições na mesma lista: um acesso ao meio (constante), uma soma de todos (linear), todos contra todos (quadrático) e uma busca binária (logarítmica). Rodei com três tamanhos:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tamanho da lista</th><th>constante</th><th>linear</th><th>quadrática</th><th>logarítmica</th></tr>
+<tr><td>10 itens</td><td>1 passo</td><td>10 passos</td><td>100 passos</td><td>4 passos</td></tr>
+<tr><td>100 itens</td><td>1 passo</td><td>100 passos</td><td>10.000 passos</td><td>7 passos</td></tr>
+<tr><td>1.000 itens</td><td>1 passo</td><td>1.000 passos</td><td>1.000.000 passos</td><td>10 passos</td></tr>
+</table>
+</div>
+
+<p>Leia a tabela por coluna, não por linha. A coluna <strong>constante</strong> não muda: 1, 1, 1. A <strong>linear</strong> acompanha o tamanho: 10, 100, 1.000. A <strong>quadrática</strong> explode: 100, 10.000, 1.000.000 — cada salto de tamanho multiplica o trabalho por cem. A <strong>logarítmica</strong> quase não anda: 4, 7, 10.</p>
+
+<p>E o mesmo aparece no contador do motor, medindo o programa inteiro (que inclui montar a lista, o que já é linear):</p>
+
+<pre class="term">$ logica quatro-curvas.alg --json      « com n = 10
+{"ok":true,"saida":"…","erro":"","linhasExecutadas":169,"linha":null,"versao":"1.0.0"}
+
+$ logica quatro-curvas.alg --json      « com n = 100
+{"ok":true,"saida":"…","erro":"","linhasExecutadas":10354,"linha":null,"versao":"1.0.0"}
+
+$ logica quatro-curvas.alg --json      « com n = 1.000
+{"ok":true,"saida":"…","erro":"","linhasExecutadas":1003069,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Trezentas e sessenta e nove linhas no primeiro caso; dez mil no segundo; <strong>um milhão</strong> no terceiro. O salto de 169 para 10.354 é de sessenta vezes, com o tamanho crescendo dez — porque a parte quadrática já domina. É assim que um programa "que funcionava" vira um programa "que travou": não é o computador que ficou lento, é a curva que cobrou.</p>
+
+<hr>
+
+<h2>8. Como descobrir a curva do seu programa</h2>
+
+<p>Você não precisa de teoria para saber a curva do seu código. Precisa de três execuções e uma tabela. A receita:</p>
+
+<p><strong>1.</strong> Escolha o que mede: linhas executadas (<code>--json</code>) ou um contador seu (comparações, passos).</p>
+<p><strong>2.</strong> Rode com <code>n = 10</code>, <code>n = 100</code> e <code>n = 1.000</code>.</p>
+<p><strong>3.</strong> Compare os números. De 10 para 100, o tamanho cresceu dez vezes. Se o trabalho cresceu perto de dez vezes, é <strong>linear</strong>. Se cresceu perto de cem, é <strong>quadrática</strong>. Se quase não cresceu, é <strong>logarítmica</strong> (ou constante).</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>De 10 para 100 itens, o trabalho…</th><th>Curva provável</th><th>Como confirmar</th></tr>
+<tr><td>ficou igual</td><td>constante</td><td>testar com 1.000 e ver que continua igual</td></tr>
+<tr><td>cresceu um pouco (4 → 7)</td><td>logarítmica</td><td>cada dobra do tamanho soma 1 passo</td></tr>
+<tr><td>cresceu 10 vezes</td><td>linear</td><td>dobrar o tamanho dobra o trabalho</td></tr>
+<tr><td>cresceu 100 vezes</td><td>quadrática</td><td>dobrar o tamanho quadruplica o trabalho</td></tr>
+</table>
+</div>
+
+<p>Uma armadilha: medir uma vez só não diz nada. O número 1.000 pode vir de um laço de mil voltas ou de um único acesso numa lista de mil. O que informa é a <strong>variação</strong> entre dois tamanhos. Sempre dois, de preferência três.</p>
+
+<div class="trylogica" data-goal="out:passos: 5">
+<p class="try-task"><strong>Missão:</strong> a busca linear gasta 16 passos para achar o último item de 16. Troque por uma <strong>busca binária</strong> (a lista já está em ordem) para o programa mostrar <code>passos: 5</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">numeros = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+alvo = 16
+passos = 0
+pos = -1
+i = 0
+enquanto i &lt; tamanho(numeros) e pos == -1 faca
+  passos = passos + 1
+  se numeros[i] == alvo entao
+    pos = i
+  senao
+    i = i + 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " passos: ", passos)</pre>
+<pre class="solucao" data-file="programa.alg">numeros = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+alvo = 16
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+passos = 0
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  passos = passos + 1
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " passos: ", passos)</pre>
+</div>
+
+<div class="trylogica" data-goal="out:passos: 100">
+<p class="try-task"><strong>Missão:</strong> o programa soma de 1 a 100, mas o contador de passos nunca conta. Faça ele mostrar <code>passos: 100</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = 0
+passos = 0
+para i de 1 ate 100 faca
+  total = total + i
+fimpara
+escreval("total: ", total, " passos: ", passos)</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+passos = 0
+para i de 1 ate 100 faca
+  total = total + i
+  passos = passos + 1
+fimpara
+escreval("total: ", total, " passos: ", passos)</pre>
+</div>
+
+<hr>
+
+<h2>9. "O(n)" não é bicho de sete cabeças</h2>
+
+<p>A notação assusta porque é escrita como matemática. Mas ela só diz uma coisa: <strong>o formato do crescimento, ignorando os detalhes pequenos</strong>. Nada mais.</p>
+
+<p>Quando alguém diz que um programa é <code>O(n)</code>, quer dizer "o trabalho cresce proporcionalmente ao tamanho da lista". Quando diz <code>O(n²)</code>, "cresce com o quadrado". Quando diz <code>O(log n)</code>, "cresce com o número de divisões por dois". Quando diz <code>O(1)</code>, "não cresce".</p>
+
+<p>O parêntese é uma <strong>escala</strong>, não uma medida exata. Um programa <code>O(n)</code> pode fazer 10 passos ou 10.000 por item — a letra não diz quantos, só diz que, dobrando a lista, o trabalho dobra. É por isso que duas buscas lineares diferentes são ambas <code>O(n)</code>, mesmo que uma seja duas vezes mais rápida que a outra: a curva é a mesma.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você lê</th><th>Quer dizer</th><th>Exemplo desta aula</th></tr>
+<tr><td><code>O(1)</code></td><td>não cresce com o tamanho</td><td><code>lista[7]</code></td></tr>
+<tr><td><code>O(log n)</code></td><td>cresce com as divisões por dois</td><td>busca binária</td></tr>
+<tr><td><code>O(n)</code></td><td>cresce junto com o tamanho</td><td>somar a lista</td></tr>
+<tr><td><code>O(n²)</code></td><td>cresce com o quadrado do tamanho</td><td>dois laços aninhados</td></tr>
+</table>
+</div>
+
+<p>Repare no que <em>não</em> está nessa tabela: tempo em segundos. Complexidade não fala de segundos, porque segundos dependem do computador. Fala de passos, que dependem do programa. É uma medida mais justa e mais útil — e, como você viu, dá para contar com o interpretador.</p>
+
+<hr>
+
+<h2>10. As funções prontas também custam</h2>
+
+<p>Um erro comum de quem começa a medir é achar que só os laços custam. As funções prontas do guia fazem trabalho por dentro, e algumas custam caro:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Quanto custa</th><th>Por quê</th></tr>
+<tr><td><code>lista[i]</code></td><td>1 passo</td><td>acesso direto por índice</td></tr>
+<tr><td><code>tamanho(lista)</code></td><td>1 passo</td><td>o motor já sabe o tamanho</td></tr>
+<tr><td><code>acrescente(lista, x)</code></td><td>1 passo</td><td>escreve no fim</td></tr>
+<tr><td><code>remova(lista, 0)</code></td><td>cresce com o tamanho</td><td>todos os outros itens andam uma posição</td></tr>
+<tr><td><code>remova(lista, tamanho - 1)</code></td><td>1 passo</td><td>tira do fim, ninguém anda</td></tr>
+<tr><td><code>contem(texto, pedaco)</code></td><td>cresce com o texto</td><td>procura o pedaço de ponta a ponta</td></tr>
+<tr><td><code>separa(texto, " ")</code></td><td>cresce com o texto</td><td>percorre e monta uma lista nova</td></tr>
+<tr><td><code>junta(lista, " ")</code></td><td>cresce com a lista</td><td>percorre e monta um texto novo</td></tr>
+</table>
+</div>
+
+<p>A linha do <code>remova(lista, 0)</code> é a mais importante da tabela: ela é <strong>linear</strong> escondida dentro de uma chamada de uma linha. Um laço que remove do começo a cada volta vira <strong>quadrático</strong> sem que você tenha escrito dois laços. Foi exatamente isso que a aula <a href="fila.html">Fila</a> mostrou com números: 999 movimentos por atendimento numa fila de mil clientes.</p>
+
+<p>Ler a tabela de dentro das funções prontas é o que separa "meu programa tem dois laços, então é quadrático" de "meu programa tem um laço, mas chama uma função linear dentro dele, então é quadrático do mesmo jeito".</p>
+
+<hr>
+
+<h2>11. Quando a curva não importa</h2>
+
+<p>Falta a parte que os livros esquecem: para listas pequenas, a curva não decide nada. O que decide é a <strong>constante</strong> — o trabalho fixo que cada abordagem carrega.</p>
+
+<p>Faça a conta com números desta aula. A Ana tem dez fichas de preço para ordenar. Opção 1: bolha, 45 comparações, sem preparação nenhuma. Opção 2: ordenação por intercalação, 25 comparações — mas ela divide a lista em listas novas, cria as auxiliares, e o programa é três vezes mais longo. Para dez fichas, a diferença de 20 comparações é invisível: ninguém percebe. Para dez mil fichas, é a diferença entre um programa que termina e um que não termina.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tamanho</th><th>Bolha (n²)</th><th>Intercalação</th><th>Vale a pena complicar?</th></tr>
+<tr><td>10</td><td>45 comparações</td><td>25 comparações</td><td>não: 20 de diferença não se sente</td></tr>
+<tr><td>100</td><td>4.950</td><td>cerca de 600</td><td>talvez</td></tr>
+<tr><td>1.000</td><td>499.500</td><td>cerca de 9.000</td><td>sim</td></tr>
+<tr><td>10.000</td><td>49.995.000</td><td>cerca de 130.000</td><td>sem dúvida</td></tr>
+</table>
+</div>
+
+<p>A regra prática: abaixo de algumas dezenas de itens, escolha o código mais simples de ler. Acima de alguns milhares, escolha a curva melhor. No meio, meça. E lembre que "medir" não é opinião: são duas execuções com <code>--json</code> em tamanhos diferentes, como você já sabe fazer.</p>
+
+<div class="tip">
+<strong>O pior cenário é o que ninguém mediu</strong>
+<p>Um programa quadrático com 50 itens é instantâneo. O mesmo programa com 5.000 é uma eternidade — e o defeito só aparece no cliente grande, no último dia do mês, no relatório anual. Medir com o tamanho <em>que vai existir daqui a um ano</em> é mais útil que medir com o tamanho de hoje.</p>
+</div>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o laço que vai um passo além</strong>
+<p>Este é o erro de complexidade mais comum, e não tem nada a ver com velocidade: o laço percorre <code>n + 1</code> posições.</p>
+<pre class="file" data-file="alem.alg">lista = [10, 20, 30]
+para i de 0 ate tamanho(lista) faca
+  escreval(lista[i])
+fimpara</pre>
+<pre class="out">Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<p>O <code>para</code> inclui os dois extremos, então <code>0 ate tamanho(lista)</code> vai de 0 a 3 numa lista de três itens. O correto é <code>ate tamanho(lista) - 1</code>. A mensagem entrega os dois números e não deixa dúvida.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o laço que não termina</strong>
+<p>A condição nunca fica falsa, e o programa roda até o teto de voltas do interpretador.</p>
+<pre class="file" data-file="infinito.alg">i = 0
+enquanto i &gt;= 0 faca
+  i = i + 1
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>Dez milhões de voltas é o limite do guia, para a sua página não travar. Numa linguagem de verdade, o programa rodaria para sempre. Note que o contador de linhas do <code>--json</code> mostraria um número enorme aqui — é outro sinal de que algo saiu da curva esperada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a saída que cresce demais</strong>
+<p>Um laço que escreve na tela dentro de outro laço gera uma saída gigante, mesmo que cada linha seja curta.</p>
+<pre class="file" data-file="demais.alg">linha = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+para i de 1 ate 20000 faca
+  escreval(linha)
+fimpara</pre>
+<pre class="out">Erro na linha 3: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+<p>Escrever também custa, e o custo é proporcional ao tamanho do que se escreve. O limite de um milhão de caracteres é o teto do guia; num programa real, a saída enorme enche o disco ou trava o navegador. Sempre que puder, escreva totais em vez de listas — é a mesma economia de 1.000 linhas para 1.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal no código</th><th>Curva</th><th>Dobrar a lista…</th></tr>
+<tr><td><code>lista[i]</code>, <code>tamanho(x)</code></td><td>constante</td><td>não muda nada</td></tr>
+<tr><td>cortar ao meio a cada passo</td><td>logarítmica</td><td>soma 1 passo</td></tr>
+<tr><td>um <code>para</code> percorrendo a lista</td><td>linear</td><td>dobra o trabalho</td></tr>
+<tr><td>um <code>para</code> dentro de outro</td><td>quadrática</td><td>quadruplica o trabalho</td></tr>
+<tr><td><code>remova(lista, 0)</code> dentro de laço</td><td>quadrática</td><td>quadruplica (escondido!)</td></tr>
+<tr><td><code>--json</code></td><td>—</td><td>mostra <code>linhasExecutadas</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Um programa com dois laços aninhados, cada um percorrendo a lista inteira, tem que curva?</p><label><input type="radio" name="q1"> constante</label><label><input type="radio" name="q1"> quadrática</label><label><input type="radio" name="q1"> logarítmica</label><label><input type="radio" name="q1"> linear</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Numa lista de 1.000 itens, quantos passos a busca binária faz no máximo?</p><label><input type="radio" name="q2"> 10</label><label><input type="radio" name="q2"> 1.000</label><label><input type="radio" name="q2"> 500</label><label><input type="radio" name="q2"> 1</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">3. De 100 para 1.000 itens, o trabalho de um programa quadrático cresce…</p><label><input type="radio" name="q3"> 10 vezes</label><label><input type="radio" name="q3"> 2 vezes</label><label><input type="radio" name="q3"> 100 vezes</label><label><input type="radio" name="q3"> não cresce</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 0 ate <input data-answer="tamanho(lista) - 1"> faca &nbsp;// percorre todos os itens</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Complexidade é o <strong>formato da curva</strong> entre o tamanho da entrada e a quantidade de trabalho — não é tempo em segundos.</li>
+  <li>Dá para medir: o <code>--json</code> mostra <code>linhasExecutadas</code>, e um contador seu mostra as comparações.</li>
+  <li><strong>Constante</strong>: 1 passo sempre (<code>lista[i]</code>, <code>tamanho</code>).</li>
+  <li><strong>Linear</strong>: um passo por item (percorrer a lista). Dobrar a lista dobra o trabalho.</li>
+  <li><strong>Quadrática</strong>: um laço dentro do outro. Dobrar a lista quadruplica o trabalho; medido, 1.000 itens custaram 1.000.000 de passos.</li>
+  <li><strong>Logarítmica</strong>: cortar ao meio. 1.000 itens custam 10 passos, e cada dobra do tamanho soma 1.</li>
+  <li>Para descobrir a curva do seu programa: rode com 10, 100 e 1.000 e compare a variação.</li>
+  <li>Funções prontas custam: <code>remova(lista, 0)</code> é linear por dentro e transforma um laço simples em quadrático.</li>
+  <li>Para listas pequenas, a curva não decide: escolha o código mais simples. Para listas grandes, ela decide tudo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

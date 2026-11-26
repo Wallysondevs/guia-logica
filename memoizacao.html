@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memoização — anotar a resposta para não calcular de novo | Guia Lógica</title>
+<meta name="description" content="Memoização para quem nunca programou: guardar o resultado de uma função numa lista para não repetir a conta. O mesmo fib(20) cai de 43.784 para 193 linhas executadas.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Memoização</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem uma caderneta atrás do balcão onde anota o total de cada pedido já calculado: "12 pães + 4 sonhos = 18,50". Quando o mesmo cliente volta e pede a mesma coisa, ela não refaz a conta — abre a caderneta e copia. Economiza tempo, papel e erro. Em programa, essa ideia tem nome: <strong>memoização</strong> (de "memorando", o bilhete que lembra). Você guarda a resposta de uma função numa lista, e na próxima vez que a mesma pergunta aparecer, responde de memória. Nesta aula você vai aplicar isso ao Fibonacci, que sem caderneta gasta 43.784 linhas para calcular um número, e com caderneta gasta 193 — o mesmo resultado, com 227 vezes menos trabalho.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é <strong>memoização</strong> e por que ela não muda a resposta, só o custo.</li>
+  <li>Por que o Fibonacci recursivo recalcula a mesma coisa milhares de vezes.</li>
+  <li>A construir a caderneta com uma <strong>lista</strong>, consultando antes de calcular.</li>
+  <li>Por que o marcador de "ainda não calculei" é <code>-1</code> e não <code>0</code>.</li>
+  <li>Como a caderneta fica por dentro, índice por índice.</li>
+  <li>O ganho medido: 43.784 linhas contra 193, e o que muda com <code>fib(30)</code>.</li>
+  <li>A usar memoização em outro problema: a soma acumulada de vendas (4.950 somas contra 99).</li>
+  <li>As quatro regras para memoizar sem estragar o programa.</li>
+  <li>Quando a caderneta não ajuda e quando ela atrapalha (o cache compartilhado entre listas).</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>), com o contador de linhas do <code>--json</code>. Esta aula continua <a href="recursao-avancada.html">Recursão Avançada</a>: se você ainda não sabe o que é caso base, comece por lá.</p>
+
+<hr>
+
+<h2>1. A ideia: a caderneta atrás do balcão</h2>
+
+<p>Todo dia a Ana calcula os mesmos totais: "doze pães a 0,50 mais quatro sonhos a 1,20". Ela pode refazer a conta a cada pedido, ou anotar o resultado num caderno. A segunda opção é mais rápida e mais segura — desde que a pergunta seja <strong>a mesma</strong>.</p>
+
+<p>Memoização é exatamente isso, com duas regras que a caderneta de papel também tem: <strong>consultar antes de calcular</strong> e <strong>anotar depois de calcular</strong>. Se faltar a primeira, você calcula e joga fora. Se faltar a segunda, a caderneta fica vazia e não serve para nada.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na caderneta da Ana</th><th>No programa</th></tr>
+<tr><td>O caderno em branco</td><td><code>memoria = []</code></td></tr>
+<tr><td>A pergunta ("12 pães + 4 sonhos")</td><td>o argumento da função: <code>n</code></td></tr>
+<tr><td>A resposta anotada</td><td><code>memoria[n]</code></td></tr>
+<tr><td>Procurar antes de calcular</td><td><code>se memoria[n] != -1 entao retorne memoria[n]</code></td></tr>
+<tr><td>Anotar a resposta</td><td><code>memoria[n] = …</code></td></tr>
+<tr><td>A página ainda em branco</td><td>o marcador <code>-1</code></td></tr>
+</table>
+</div>
+
+<p>Uma coisa importante antes de começar: memoização <strong>não é</strong> um algoritmo novo. É uma otimização que se pendura num algoritmo que já funciona. O Fibonacci recursivo continua sendo o mesmo; ele só para de fazer a mesma conta duas vezes.</p>
+
+<hr>
+
+<h2>2. O desperdício, medido</h2>
+
+<p>O Fibonacci recursivo é o exemplo perfeito de desperdício, porque a repetição é fácil de ver. Para calcular <code>fib(5)</code>, a função precisa de <code>fib(4)</code> e <code>fib(3)</code>. Para calcular <code>fib(4)</code>, precisa de <code>fib(3)</code> de novo — e assim por diante, com os mesmos valores reaparecendo em ramos diferentes.</p>
+
+<pre class="file" data-file="fib.alg">funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+
+escreval("fib(10) = ", fib(10))</pre>
+
+<pre class="term">$ logica fib.alg
+fib(10) = 55</pre>
+
+<p>O resultado sai em milissegundos e não parece haver problema. O problema aparece quando você conta as chamadas — e a aula anterior já contou:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>n</th><th>Resultado</th><th>Chamadas da função</th><th>Linhas executadas</th></tr>
+<tr><td>10</td><td>55</td><td>177</td><td>356</td></tr>
+<tr><td>20</td><td>6.765</td><td>21.891</td><td>43.784</td></tr>
+<tr><td>30</td><td>832.040</td><td>cerca de 2,7 milhões</td><td>não terminaria no limite do guia</td></tr>
+</table>
+</div>
+
+<p>Para um resultado de quatro dígitos, 43.784 linhas. E o pior: as mesmas contas são refeitas. <code>fib(15)</code> é calculado 2 vezes, <code>fib(12)</code> 13 vezes, <code>fib(5)</code> centenas de vezes. A caderneta existe para isso.</p>
+
+<hr>
+
+<h2>3. Versão 1: a caderneta como lista</h2>
+
+<p>A implementação tem três pedaços: a lista que guarda, a consulta antes de calcular e a anotação depois. O programa abaixo é o Fibonacci de sempre com a caderneta acoplada:</p>
+
+<pre class="file" data-file="memo.alg">memoria = []
+
+funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  enquanto tamanho(memoria) &lt;= n faca
+    acrescente(memoria, -1)
+  fimenquanto
+  se memoria[n] != -1 entao
+    retorne memoria[n]
+  fimse
+  memoria[n] = fib(n - 1) + fib(n - 2)
+  retorne memoria[n]
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>memoria = []</dt><dd>a caderneta, criada <strong>fora</strong> da função. Se ficasse dentro, cada chamada começaria com uma caderneta em branco — e não haveria memória nenhuma entre uma chamada e outra.</dd>
+  <dt>se n &lt; 2 entao retorne n</dt><dd>o caso base de sempre. Repare que ele vem <strong>antes</strong> da consulta: para 0 e 1 a resposta é imediata e não vale a pena gastar caderneta.</dd>
+  <dt>enquanto tamanho(memoria) &lt;= n faca</dt><dd>garante que a página <code>n</code> exista antes de ser lida. Sem esse cuidado, pedir <code>fib(30)</code> numa caderneta de 20 páginas dá erro de índice.</dd>
+  <dt>acrescente(memoria, -1)</dt><dd>cria as páginas em branco. Cada <code>-1</code> significa "ainda não calculei este".</dd>
+  <dt>se memoria[n] != -1 entao</dt><dd>a <strong>consulta</strong>: já está anotado? Então devolve de lá e pronto. É essa linha que evita o recálculo.</dd>
+  <dt>memoria[n] = …</dt><dd>a <strong>anotação</strong>: guarda o resultado antes de devolver. Sem essa linha, você calcula e joga fora.</dd>
+</dl>
+
+<pre class="file" data-file="memo.alg">escreval("fib(20) = ", fib(20))
+escreval("fib(30) = ", fib(30))</pre>
+
+<pre class="term">$ logica memo.alg
+fib(20) = 6765
+fib(30) = 832040</pre>
+
+<p>Sessenta e três mil linhas de trabalho, antes, para chegar a 6.765. Agora, o mesmo resultado em 193 linhas — e o <code>fib(30)</code>, que antes não terminaria dentro do limite do interpretador, sai na mesma execução.</p>
+
+<div class="trylogica" data-goal="out:calculos: 9">
+<p class="try-task"><strong>Missão:</strong> a caderneta é consultada mas nunca preenchida, então a função recalcula tudo (88 cálculos). Anote o resultado na caderneta antes de devolver, para o contador cair a <code>calculos: 9</code>.</p>
+<pre class="script" data-file="programa.alg">memoria = []
+calculos = 0
+funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  enquanto tamanho(memoria) &lt;= n faca
+    acrescente(memoria, -1)
+  fimenquanto
+  se memoria[n] != -1 entao
+    retorne memoria[n]
+  fimse
+  calculos = calculos + 1
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+escreval("fib(10) = ", fib(10))
+escreval("calculos: ", calculos)</pre>
+<pre class="solucao" data-file="programa.alg">memoria = []
+calculos = 0
+funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  enquanto tamanho(memoria) &lt;= n faca
+    acrescente(memoria, -1)
+  fimenquanto
+  se memoria[n] != -1 entao
+    retorne memoria[n]
+  fimse
+  calculos = calculos + 1
+  memoria[n] = fib(n - 1) + fib(n - 2)
+  retorne memoria[n]
+fimfuncao
+escreval("fib(10) = ", fib(10))
+escreval("calculos: ", calculos)</pre>
+</div>
+
+<p>O contador de cálculos é o juiz: sem anotação, 88 cálculos para <code>fib(10)</code>; com anotação, 9 — um por valor de 2 a 10. O resultado é o mesmo 55 nos dois casos, e é por isso que esse defeito passa despercebido: o programa está certo, só está trabalhando à toa.</p>
+
+<hr>
+
+<h2>4. O marcador: por que <code>-1</code> e não <code>0</code></h2>
+
+<p>A página em branco precisa de um valor que signifique "aqui não tem nada". Qualquer valor serve — desde que <strong>não possa ser uma resposta legítima</strong>. No Fibonacci, <code>fib(0)</code> vale 0, então usar 0 como marcador é perigoso.</p>
+
+<p>Veja o que acontece quando a caderneta é preenchida com <code>-1</code> mas a consulta procura por <code>0</code>:</p>
+
+<pre class="file" data-file="marcador.alg">memoria = []
+para i de 0 ate 10 faca
+  acrescente(memoria, -1)
+fimpara
+
+funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  se memoria[n] != 0 entao
+    retorne memoria[n]
+  fimse
+  memoria[n] = fib(n - 1) + fib(n - 2)
+  retorne memoria[n]
+fimfuncao
+
+escreval("fib(6) = ", fib(6))</pre>
+
+<pre class="term">$ logica marcador.alg
+fib(6) = -1</pre>
+
+<p>A função consulta "já calculei?" comparando com 0, mas a caderneta está cheia de -1. A comparação dá verdadeiro, e ela devolve <code>-1</code> como se fosse a resposta. Nenhum erro, um resultado absurdo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Marcador</th><th>Funciona quando…</th><th>Risco</th></tr>
+<tr><td><code>-1</code></td><td>a resposta nunca é negativa (contagens, somas de positivos)</td><td>zero problemas se a resposta nunca for -1</td></tr>
+<tr><td><code>0</code></td><td>a resposta nunca é zero</td><td>perigoso: zero é resposta comum</td></tr>
+<tr><td><code>nulo</code></td><td>a resposta nunca é nulo</td><td>bom para respostas de texto</td></tr>
+</table>
+</div>
+
+<p>A regra é sempre a mesma: <strong>o marcador precisa ser impossível como resposta</strong>. Se a sua função pode devolver -1 de verdade, use outra coisa — uma segunda lista de "já calculei" com verdadeiro e falso, por exemplo. É mais uma lista, mas não há como confundir.</p>
+
+<hr>
+
+<h2>5. A caderneta por dentro</h2>
+
+<p>Ver a lista depois de algumas chamadas é o melhor jeito de entender o que a memoização guarda. O programa abaixo calcula <code>fib(6)</code> e imprime a caderneta inteira:</p>
+
+<pre class="file" data-file="dentro.alg">memoria = []
+funcao fib(n)
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  enquanto tamanho(memoria) &lt;= n faca
+    acrescente(memoria, -1)
+  fimenquanto
+  se memoria[n] != -1 entao
+    retorne memoria[n]
+  fimse
+  memoria[n] = fib(n - 1) + fib(n - 2)
+  retorne memoria[n]
+fimfuncao
+
+escreval("fib(6) = ", fib(6))
+escreval("memoria: ", memoria)</pre>
+
+<pre class="term">$ logica dentro.alg
+fib(6) = 8
+memoria: [-1, -1, 1, 2, 3, 5, 8]</pre>
+
+<p>Leia a lista com o índice em cima: posição 0 vale -1, posição 1 vale -1, posição 2 vale 1, posição 3 vale 2… até a posição 6 valendo 8. Cada posição é uma página da caderneta com a resposta de <code>fib</code> daquele número.</p>
+
+<p>E as duas primeiras continuam em <code>-1</code>. Isso não é defeito: o caso base responde <strong>antes</strong> da consulta, então <code>fib(0)</code> e <code>fib(1)</code> nunca chegam a ser anotados. É uma economia pequena e proposital — e um bom lembrete de que o caso base fica fora da caderneta.</p>
+
+<hr>
+
+<h2>6. O ganho, medido no motor</h2>
+
+<p>Duas execuções do mesmo <code>fib(20)</code>, uma sem caderneta e outra com ela:</p>
+
+<pre class="term">$ logica fib-sem-memo.alg --json
+{"ok":true,"saida":"fib(20) = 6765\n","erro":"","linhasExecutadas":43784,"linha":null,"versao":"1.0.0"}
+
+$ logica fib-com-memo.alg --json
+{"ok":true,"saida":"fib(20) = 6765\n","erro":"","linhasExecutadas":193,"linha":null,"versao":"1.0.0"}</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Programa</th><th>Resultado</th><th>Linhas executadas</th><th>Diferença</th></tr>
+<tr><td>Fibonacci sem caderneta</td><td>6765</td><td>43.784</td><td>—</td></tr>
+<tr><td>Fibonacci com caderneta</td><td>6765</td><td>193</td><td><strong>227× menos trabalho</strong></td></tr>
+</table>
+</div>
+
+<p>Duzentas e vinte e sete vezes menos trabalho para a mesma resposta. E a diferença <strong>cresce</strong> com n: sem caderneta o custo dobra a cada número; com caderneta, cresce uma linha por número. É a troca de uma curva exponencial por uma curva linear — o assunto da aula <a href="complexidade.html">Complexidade (O(n))</a>, resolvido na prática com uma lista e três linhas de código.</p>
+
+<div class="tip">
+<strong>A conta que vale a pena fazer</strong>
+<p>Antes de memoizar, pergunte: "esta função é chamada muitas vezes com os mesmos argumentos?". Se a resposta for não, a caderneta só gasta memória. Memoização é para <strong>repetição</strong>, e repetição é o que a recursão em árvore produz de sobra.</p>
+</div>
+
+<hr>
+
+<h2>7. Outro problema: a soma acumulada</h2>
+
+<p>Memoização não é coisa de Fibonacci. Vale para qualquer função cara chamada com argumentos repetidos. Imagine o relatório de vendas da padaria: para cada dia do mês, a Ana quer o total acumulado até aquele dia. A função recursiva natural soma do dia atual para trás:</p>
+
+<pre class="file" data-file="acumulado.alg">vendas = []
+para i de 1 ate 100 faca
+  acrescente(vendas, i)
+fimpara
+
+som = 0
+funcao soma_ate(i)
+  se i == 0 entao
+    retorne vendas[0]
+  fimse
+  som = som + 1
+  retorne soma_ate(i - 1) + vendas[i]
+fimfuncao
+
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + soma_ate(i)
+fimpara
+escreval("somatorios: ", som)</pre>
+
+<pre class="term">$ logica acumulado.alg
+somatorios: 4950</pre>
+
+<p>Quatro mil novecentas e cinquenta somas para responder cem perguntas — porque cada pergunta refaz a soma do zero. É o formato <code>n²</code> que a aula de complexidade mostrou: 100 perguntas, cada uma somando até 100 itens.</p>
+
+<p>Com a caderneta, cada dia é somado <strong>uma vez só</strong>:</p>
+
+<pre class="file" data-file="acumulado-memo.alg">vendas = []
+para i de 1 ate 100 faca
+  acrescente(vendas, i)
+fimpara
+
+cache = []
+som = 0
+funcao soma_ate(i)
+  enquanto tamanho(cache) &lt;= i faca
+    acrescente(cache, -1)
+  fimenquanto
+  se cache[i] != -1 entao
+    retorne cache[i]
+  fimse
+  se i == 0 entao
+    cache[0] = vendas[0]
+  senao
+    som = som + 1
+    cache[i] = soma_ate(i - 1) + vendas[i]
+  fimse
+  retorne cache[i]
+fimfuncao
+
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + soma_ate(i)
+fimpara
+escreval("somatorios: ", som)</pre>
+
+<pre class="term">$ logica acumulado-memo.alg
+somatorios: 99</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Sem caderneta</th><th>Com caderneta</th></tr>
+<tr><td>somas feitas</td><td>4.950</td><td>99</td></tr>
+<tr><td>linhas executadas</td><td>15.257</td><td>1.204</td></tr>
+<tr><td>curva</td><td>quadrática</td><td>linear</td></tr>
+</table>
+</div>
+
+<p>Quinze mil linhas caíram para mil e duzentas, e a explicação cabe numa frase: <em>cada dia é somado uma vez, e os outros totais saem da soma do dia anterior</em>. A caderneta transformou "refaça a conta para cada pergunta" em "aproveite a conta anterior".</p>
+
+<hr>
+
+<h2>8. As quatro regras</h2>
+
+<p>Se você seguir estas quatro regras, a memoização funciona. Se quebrar uma, o programa devolve resultado errado — e quase sempre sem aviso.</p>
+
+<p><strong>1. A mesma pergunta, a mesma resposta.</strong> A função não pode depender de nada que mude entre chamadas. Se ela usa a hora do dia ou um número sorteado, a caderneta mente.</p>
+
+<p><strong>2. A caderneta vive fora da função.</strong> Criada dentro, nasce em branco a cada chamada.</p>
+
+<p><strong>3. Consultar antes, anotar depois.</strong> Faltar a consulta desperdiça; faltar a anotação desperdiça também — e é o erro mais comum.</p>
+
+<p><strong>4. O marcador não pode ser resposta.</strong> <code>-1</code> só serve se a função nunca devolve <code>-1</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>No código</th><th>Se faltar</th></tr>
+<tr><td>mesma pergunta, mesma resposta</td><td>função sem estado externo</td><td>resposta errada</td></tr>
+<tr><td>caderneta fora</td><td><code>memoria = []</code> antes da função</td><td>nunca há memória</td></tr>
+<tr><td>consultar antes</td><td><code>se memoria[n] != -1 entao retorne</code></td><td>recalcula sempre</td></tr>
+<tr><td>anotar depois</td><td><code>memoria[n] = …</code></td><td>recalcula sempre (sem erro visível)</td></tr>
+<tr><td>marcador impossível</td><td><code>-1</code> com respostas positivas</td><td>devolve o marcador como resposta</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. Quando a caderneta atrapalha</h2>
+
+<p>Memoização custa memória e custa uma comparação por chamada. Ela só compensa quando a repetição existe e o número de respostas diferentes é <strong>pequeno</strong>.</p>
+
+<p>Um caso em que ela atrapalha: uma função chamada uma vez só para cada argumento diferente. Aí a caderneta guarda tudo, nunca reusa nada e ocupa memória à toa. Uma função que recebe uma lista inteira como argumento (e não um número) tem o mesmo problema: as respostas são todas diferentes, e a "chave" seria a lista toda.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Memoizar?</th><th>Por quê</th></tr>
+<tr><td>Fibonacci, degraus, caminhos</td><td><strong>sim</strong></td><td>as mesmas perguntas voltam muitas vezes</td></tr>
+<tr><td>soma acumulada de uma lista</td><td><strong>sim</strong></td><td>as perguntas são prefixos, e cada um é reaproveitado</td></tr>
+<tr><td>função chamada uma vez</td><td>não</td><td>nada se repete</td></tr>
+<tr><td>função que usa <code>sorteie</code></td><td>não</td><td>a resposta não é sempre a mesma</td></tr>
+<tr><td>cálculo que depende de um valor que muda</td><td>não</td><td>a caderneta ficaria velha</td></tr>
+</table>
+</div>
+
+<p>E existe um custo que não é de memória: <strong>o cache pode ficar desatualizado</strong>. Se a lista de vendas muda e a caderneta não é zerada, o relatório passa a mostrar números do passado. Num programa de verdade, isso tem nome — <em>cache inválido</em> — e é uma das fontes de defeito mais difíceis de achar. Aqui, a saída é simples: zere a caderneta quando o dado de base mudar.</p>
+
+<div class="trylogica" data-goal="out:lista B ate 3: 3">
+<p class="try-task"><strong>Missão:</strong> a caderneta foi usada para a lista A e reaproveitada para a lista B — a segunda resposta saiu igual à primeira. Zere a caderneta antes de calcular a lista B e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">vendas_a = [10, 20, 30]
+vendas_b = [1, 1, 1]
+cache = []
+
+funcao soma_ate(vendas, i)
+  enquanto tamanho(cache) &lt;= i faca
+    acrescente(cache, -1)
+  fimenquanto
+  se cache[i] != -1 entao
+    retorne cache[i]
+  fimse
+  se i == 0 entao
+    cache[0] = vendas[0]
+  senao
+    cache[i] = soma_ate(vendas, i - 1) + vendas[i]
+  fimse
+  retorne cache[i]
+fimfuncao
+
+escreval("lista A ate 3: ", soma_ate(vendas_a, 2))
+escreval("lista B ate 3: ", soma_ate(vendas_b, 2))</pre>
+<pre class="solucao" data-file="programa.alg">vendas_a = [10, 20, 30]
+vendas_b = [1, 1, 1]
+cache = []
+
+funcao soma_ate(vendas, i)
+  enquanto tamanho(cache) &lt;= i faca
+    acrescente(cache, -1)
+  fimenquanto
+  se cache[i] != -1 entao
+    retorne cache[i]
+  fimse
+  se i == 0 entao
+    cache[0] = vendas[0]
+  senao
+    cache[i] = soma_ate(vendas, i - 1) + vendas[i]
+  fimse
+  retorne cache[i]
+fimfuncao
+
+escreval("lista A ate 3: ", soma_ate(vendas_a, 2))
+cache = []
+escreval("lista B ate 3: ", soma_ate(vendas_b, 2))</pre>
+</div>
+
+<p>A lista B somou 1 + 1 + 1 = 3, e o programa respondeu 60 — o total da lista A. A caderneta estava "certa" para a pergunta do dia anterior, e é isso que a torna perigosa: ela não sabe que o mundo mudou. Uma linha resolve, e o preço é perder as respostas antigas.</p>
+
+<hr>
+
+<h2>10. A caderneta dentro da função não serve</h2>
+
+<p>Um erro sutil, que parece uma solução elegante: criar a caderneta dentro da função, para "não poluir o programa com variável global".</p>
+
+<pre class="file" data-file="cache-local.alg">som = 0
+funcao soma_ate(i)
+  cache = []
+  enquanto tamanho(cache) &lt;= i faca
+    acrescente(cache, -1)
+  fimenquanto
+  se i == 0 entao
+    retorne vendas[0]
+  fimse
+  som = som + 1
+  retorne soma_ate(i - 1) + vendas[i]
+fimfuncao</pre>
+
+<pre class="term">$ logica cache-local.alg
+somatorios: 4950</pre>
+
+<p>Quatro mil novecentas e cinquenta somas — exatamente o número da versão sem caderneta. Cada chamada cria uma lista nova, e a memória morre quando a função termina. Não houve erro; houve trabalho perdido.</p>
+
+<div class="trylogica" data-goal="out:somatorios: 99">
+<p class="try-task"><strong>Missão:</strong> a caderneta é criada dentro da função, então cada chamada começa do zero e o programa faz 4.950 somas. Mova a caderneta para fora e faça a contagem cair para <code>somatorios: 99</code>.</p>
+<pre class="script" data-file="programa.alg">vendas = []
+para i de 1 ate 100 faca
+  acrescente(vendas, i)
+fimpara
+som = 0
+funcao soma_ate(i)
+  cache = []
+  enquanto tamanho(cache) &lt;= i faca
+    acrescente(cache, -1)
+  fimenquanto
+  se i == 0 entao
+    retorne vendas[0]
+  fimse
+  som = som + 1
+  retorne soma_ate(i - 1) + vendas[i]
+fimfuncao
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + soma_ate(i)
+fimpara
+escreval("somatorios: ", som)</pre>
+<pre class="solucao" data-file="programa.alg">vendas = []
+para i de 1 ate 100 faca
+  acrescente(vendas, i)
+fimpara
+cache = []
+som = 0
+funcao soma_ate(i)
+  enquanto tamanho(cache) &lt;= i faca
+    acrescente(cache, -1)
+  fimenquanto
+  se cache[i] != -1 entao
+    retorne cache[i]
+  fimse
+  se i == 0 entao
+    cache[0] = vendas[0]
+  senao
+    som = som + 1
+    cache[i] = soma_ate(i - 1) + vendas[i]
+  fimse
+  retorne cache[i]
+fimfuncao
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + soma_ate(i)
+fimpara
+escreval("somatorios: ", som)</pre>
+</div>
+
+<p>É a mesma armadilha da aula de variáveis (<code>ultima = 0</code> dentro da função de senha). Variável que nasce e morre dentro da função não serve de memória entre chamadas — para isso existe o escopo de fora.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a caderneta menor que a pergunta</strong>
+<p>A lista foi criada com 21 páginas e a função pede a página 30.</p>
+<pre class="file" data-file="curta.alg">memoria = []
+para i de 0 ate 20 faca
+  acrescente(memoria, -1)
+fimpara
+// ... fib com "se memoria[n] != -1 entao retorne memoria[n]" ...
+escreval("fib(30) = ", fib(30))</pre>
+<pre class="out">Erro na linha 9: índice 30 fora da lista (tamanho 21)</pre>
+<p>A mensagem diz o índice pedido e o tamanho real — os dois números que você precisa para consertar. A correção é o <code>enquanto tamanho(memoria) &lt;= n</code> que cresce a caderneta sob demanda, ou criar a lista já com o tamanho máximo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o marcador que não bate</strong>
+<p>A consulta procura por 0, mas a caderneta está cheia de -1.</p>
+<pre class="file" data-file="marcador.alg">memoria = []
+para i de 0 ate 10 faca
+  acrescente(memoria, -1)
+fimpara
+// ... se memoria[n] != 0 entao retorne memoria[n] ...
+escreval("fib(6) = ", fib(6))</pre>
+<pre class="out">fib(6) = -1</pre>
+<p>Nenhum erro, resposta absurda. É o tipo de defeito que o teste de mesa pega na primeira linha: a caderneta vale -1, a comparação com 0 dá verdadeiro, e a função devolve o marcador. Sempre confira se o valor de preenchimento e o da comparação são o mesmo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a caderneta reaproveitada</strong>
+<p>Duas listas diferentes usando a mesma caderneta, sem zerar entre elas.</p>
+<pre class="file" data-file="reuso.alg">vendas_a = [10, 20, 30]
+vendas_b = [1, 1, 1]
+// ... soma_ate com cache global ...
+escreval("lista A: ", soma_ate(vendas_a, 2))
+escreval("lista B: ", soma_ate(vendas_b, 2))</pre>
+<pre class="out">lista A: 60
+lista B: 60</pre>
+<p>A lista B tem total 3. O programa respondeu 60 porque a resposta da lista A estava guardada. A correção é <code>cache = []</code> antes de começar a segunda lista — ou, melhor, uma caderneta por lista. Cache sem invalidação é a receita do número velho.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>memoria = []</code> (fora da função)</td><td>cria a caderneta</td></tr>
+<tr><td><code>enquanto tamanho(memoria) &lt;= n</code></td><td>cresce a caderneta até a página pedida</td></tr>
+<tr><td><code>acrescente(memoria, -1)</code></td><td>cria a página em branco</td></tr>
+<tr><td><code>se memoria[n] != -1 entao retorne memoria[n]</code></td><td>consulta antes de calcular</td></tr>
+<tr><td><code>memoria[n] = resultado</code></td><td>anota depois de calcular</td></tr>
+<tr><td><code>memoria = []</code> (antes de trocar de dado)</td><td>invalida a caderneta</td></tr>
+<tr><td><code>calculos = calculos + 1</code></td><td>conta os cálculos de verdade e denuncia a caderneta inútil</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="1"><p class="mc-q">1. O que a memoização muda num programa?</p><label><input type="radio" name="q1"> o custo: evita recalcular a mesma pergunta</label><label><input type="radio" name="q1"> o resultado, que fica mais preciso</label><label><input type="radio" name="q1"> a linguagem usada</label><label><input type="radio" name="q1"> a ordem dos argumentos</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que a caderneta precisa ser criada fora da função?</p><label><input type="radio" name="q2"> porque dentro da função ela é mais lenta</label><label><input type="radio" name="q2"> porque a linguagem proíbe listas dentro de funções</label><label><input type="radio" name="q2"> porque uma lista criada dentro da função nasce vazia a cada chamada e não guarda nada entre elas</label><label><input type="radio" name="q2"> porque assim o programa fica mais curto</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. Quando a memoização <strong>não</strong> vale a pena?</p><label><input type="radio" name="q3"> em Fibonacci</label><label><input type="radio" name="q3"> quando a função é chamada uma vez só para cada argumento e nada se repete</label><label><input type="radio" name="q3"> em somas acumuladas</label><label><input type="radio" name="q3"> quando a função é recursiva</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se memoria[n] <input data-answer="!="> -1 entao
+  retorne memoria[n]
+fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Memoização é guardar a resposta de uma função numa lista para não calcular a mesma coisa duas vezes.</li>
+  <li>Só funciona quando a mesma pergunta volta: função sem estado externo, resposta sempre igual.</li>
+  <li>A caderneta vive <strong>fora</strong> da função; dentro, ela nasce em branco a cada chamada.</li>
+  <li>São quatro passos: crescer a caderneta, consultar, calcular, anotar.</li>
+  <li>O marcador de "vazio" não pode ser uma resposta possível: <code>-1</code> serve para contagens, <code>0</code> raramente serve.</li>
+  <li>Medido: <code>fib(20)</code> cai de 43.784 para 193 linhas executadas — 227 vezes menos trabalho; <code>fib(30)</code> passa a ser possível.</li>
+  <li>Na soma acumulada, 100 perguntas caem de 4.950 para 99 somas.</li>
+  <li>Cache sem invalidação devolve número velho: zere a caderneta quando o dado de base mudar.</li>
+  <li>Se nada se repete, a caderneta só ocupa memória: meça com um contador antes de comemorar.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

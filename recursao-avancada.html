@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recursão Avançada — a pilha de chamadas e o custo de descer | Guia Lógica</title>
+<meta name="description" content="Recursão avançada para quem já sabe o básico: a pilha de chamadas, as três regras, recursão em listas, duas chamadas na mesma função e o limite de profundidade do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Recursão Avançada</span></h1>
+
+<p class="intro">A <strong>Ana</strong> abriu a boneca russa que a filha trouxe da feira. Dentro havia outra, menor; dentro dela, outra; e assim por diante, até a última, que não abre mais. Para saber quantas bonecas há no conjunto, ela não precisa desmontar tudo de uma vez: conta a de fora (<em>uma</em>), e pergunta à de dentro quantas há dentro dela. Cada boneca faz a mesma pergunta à próxima, e a resposta sobe de volta somando um. Isso é <strong>recursão</strong>, e você já viu o bê-a-bá na aula de <a href="pilha.html">Pilha</a>. Agora vamos fundo: o que acontece na memória quando uma função chama a si mesma, por que algumas recursões custam 65 mil linhas para calcular um número pequeno, e qual é o limite de verdade que faz o programa parar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é a <strong>pilha de chamadas</strong> e por que ela é o coração da recursão.</li>
+  <li>As <strong>três regras</strong> de toda recursão que funciona: caso base, progresso e confiança.</li>
+  <li>Recursão em listas: somar, contar e <strong>inverter</strong> sem laço.</li>
+  <li>O que muda quando a função faz <strong>duas</strong> chamadas a si mesma.</li>
+  <li>A explosão medida: <code>fib(20)</code> custa <strong>21.891 chamadas</strong> e 65.677 linhas.</li>
+  <li>Como medir a <strong>profundidade</strong> e por que 999 funciona mas 1.000 não.</li>
+  <li>As duas mensagens reais de estouro de pilha do interpretador.</li>
+  <li>Quando usar recursão e quando usar laço — a regra de decisão, com números.</li>
+  <li>Os erros reais: base errada por um, chamada recursiva esquecida e base que devolve zero.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>), com o contador de linhas do <code>--json</code>. Antes desta aula, leia <a href="divisao-e-conquista.html">Divisão e Conquista</a>: metade dos exemplos de lá é recursiva, e aqui a gente abre o capô.</p>
+
+<hr>
+
+<h2>1. A ideia: bonecas russas</h2>
+
+<p>Uma função recursiva é uma função que resolve <strong>um pedacinho</strong> do problema e delega o resto a uma cópia de si mesma, menor. A cópia faz a mesma coisa: resolve um pedacinho e delega. Quando o pedaço fica pequeno o bastante para ser resolvido sem ajuda, a corrente para e as respostas voltam somando.</p>
+
+<p>O ponto que confunde é o "voltar". Enquanto a boneca de fora espera a resposta da de dentro, ela fica <strong>parada, no meio da sua tarefa</strong>. O computador guarda esse estado — as variáveis daquela chamada, a linha onde ela parou — numa estrutura de pilha. É literalmente a pilha da aula anterior, só que gerenciada pelo próprio interpretador.</p>
+
+<pre class="file" data-file="bonecas.txt">desce(3)
+  desce(2)          &lt;- fica esperando aqui
+    desce(1)        &lt;- fica esperando aqui
+      desce(0)      &lt;- caso base: devolve 0 e volta
+    devolve 1 + 0 = 1
+  devolve 1 + 1 = 2
+devolve 1 + 2 = 3</pre>
+
+<p>Quatro chamadas para descer três níveis, porque o caso base também é uma chamada. Essa contagem — "uma a mais do que você pensa" — aparece em todo programa recursivo e é a origem de muitos erros por um.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na boneca russa</th><th>No programa</th></tr>
+<tr><td>A boneca que você abriu</td><td>a chamada da função</td></tr>
+<tr><td>A boneca de dentro</td><td>a chamada recursiva</td></tr>
+<tr><td>A menor, que não abre</td><td>o caso base</td></tr>
+<tr><td>A resposta voltando para fora</td><td>o <code>retorne</code></td></tr>
+<tr><td>As bonecas abertas esperando na mesa</td><td>a pilha de chamadas</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A pilha de chamadas</h2>
+
+<p>Cada chamada em andamento ocupa um espaço na pilha, com suas variáveis e o ponto de retorno. Uma função que soma uma lista de seis itens com recursão tem, no fundo da descida, <strong>sete</strong> chamadas empilhadas: a do índice 0, a do 1, e assim por diante até a do índice 6, que é o caso base.</p>
+
+<pre class="file" data-file="pilha-de-chamadas.txt">soma(lista, 0)   espera o resultado de soma(lista, 1)
+soma(lista, 1)   espera o resultado de soma(lista, 2)
+soma(lista, 2)   espera o resultado de soma(lista, 3)
+...
+soma(lista, 6)   caso base: devolve 0   &lt;- o fundo da pilha</pre>
+
+<p>É por isso que recursão consome memória proporcional à profundidade. Se a descida tem mil níveis, há mil estados guardados. Um laço, na mesma tarefa, guarda um: o índice. Essa é a diferença estrutural entre as duas abordagens, e ela não aparece no resultado — aparece quando a lista é grande.</p>
+
+<div class="tip">
+<strong>Quando pensar em pilha, pense em recursão</strong>
+<p>As duas coisas são a mesma: a recursão usa uma pilha que você não escreveu. Saber disso resolve dois problemas de uma vez: entender por que a recursão tem limite (a pilha é finita) e entender por que a versão com laço de uma função recursiva costuma ser mais econômica (você passa a controlar a pilha).</p>
+</div>
+
+<hr>
+
+<h2>3. As três regras de toda recursão</h2>
+
+<p>Se você seguir estas três regras, o programa funciona. Se quebrar uma, o programa erra ou trava — não existe quarta opção.</p>
+
+<p><strong>1. Caso base.</strong> Existe uma situação em que a função responde <em>sem</em> chamar a si mesma. Sem isso, não há fim.</p>
+
+<p><strong>2. Progresso.</strong> Toda chamada recursiva recebe um problema <strong>menor</strong> que o atual: um índice maior, um número menor, uma lista mais curta. Se o problema não diminui, o caso base nunca chega.</p>
+
+<p><strong>3. Confiança.</strong> Você supõe que a chamada menor funciona e usa o resultado dela. Não tente "seguir a recursão na cabeça" além de um nível — essa é a parte que faz o programador iniciante desistir, e não é necessária.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>Como se escreve</th><th>O que acontece se faltar</th></tr>
+<tr><td>caso base</td><td><code>se n == 0 entao retorne 0</code></td><td>recursão infinita até o limite</td></tr>
+<tr><td>progresso</td><td><code>desce(n - 1)</code>, <code>soma(lista, i + 1)</code></td><td>o mesmo caso para sempre</td></tr>
+<tr><td>confiança</td><td><code>retorne 1 + desce(n - 1)</code></td><td>resultado errado, sem erro nenhum</td></tr>
+</table>
+</div>
+
+<p>Repare que a terceira regra é a única que não dá mensagem de erro quando falha — ela só produz um número errado. Por isso vale testar a função com três tamanhos diferentes antes de confiar: se com 1, com 2 e com 3 funciona, é bem provável que com 100 funcione.</p>
+
+<hr>
+
+<h2>4. Recursão em lista: somar e contar</h2>
+
+<p>Em listas, a recursão costuma andar por um <strong>índice</strong> em vez de fatiar a lista. O caso base é o índice chegar ao fim; o progresso é <code>i + 1</code>.</p>
+
+<pre class="file" data-file="lista.alg">funcao soma(lista, i)
+  se i == tamanho(lista) entao
+    retorne 0
+  fimse
+  retorne lista[i] + soma(lista, i + 1)
+fimfuncao
+
+funcao conta(lista, i)
+  se i == tamanho(lista) entao
+    retorne 0
+  fimse
+  retorne 1 + conta(lista, i + 1)
+fimfuncao
+
+numeros = [4, 8, 15, 16, 23, 42]
+escreval("soma: ", soma(numeros, 0))
+escreval("itens: ", conta(numeros, 0))</pre>
+
+<dl class="anatomy">
+  <dt>se i == tamanho(lista) entao</dt><dd>o caso base: o índice passou do último item. Note que é <strong>igual ao tamanho</strong>, e não ao último índice: quando <code>i</code> chega a 6 numa lista de 6 itens, acabou.</dd>
+  <dt>retorne 0</dt><dd>a resposta neutra. Zero para a soma (não atrapalha) e zero para a contagem (não conta nada). Cada problema tem o seu neutro.</dd>
+  <dt>lista[i] + soma(lista, i + 1)</dt><dd>o pedacinho (o item atual) mais o resto, delegado. A ordem da soma não importa aqui, mas a ordem da <em>chamada</em> importa: <code>i + 1</code> é o progresso.</dd>
+  <dt>1 + conta(lista, i + 1)</dt><dd>a mesma forma para contar: um item, mais quantos há no resto. Repare que a função não pergunta "quantos faltam"; pergunta "quantos há no resto" e soma 1.</dd>
+</dl>
+
+<pre class="term">$ logica lista.alg
+soma: 108
+itens: 6</pre>
+
+<p>Nenhum laço, nenhum acumulador. O acumulador é a própria pilha de chamadas: cada retorno soma 1 (ou o item) ao resultado que veio de baixo. É elegante e é mais caro: a versão com <code>para</code> faz o mesmo em uma fração das linhas executadas, como a aula de <a href="divisao-e-conquista.html">Divisão e Conquista</a> mediu (30 contra 10).</p>
+
+<div class="trylogica" data-goal="out:soma: 108">
+<p class="try-task"><strong>Missão:</strong> o caso base está no último item, então o 42 nunca é somado — a soma sai 66. Faça o programa somar os seis números e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao soma(lista, i)
+  se i == tamanho(lista) - 1 entao
+    retorne 0
+  fimse
+  retorne lista[i] + soma(lista, i + 1)
+fimfuncao
+numeros = [4, 8, 15, 16, 23, 42]
+escreval("soma: ", soma(numeros, 0))</pre>
+<pre class="solucao" data-file="programa.alg">funcao soma(lista, i)
+  se i == tamanho(lista) entao
+    retorne 0
+  fimse
+  retorne lista[i] + soma(lista, i + 1)
+fimfuncao
+numeros = [4, 8, 15, 16, 23, 42]
+escreval("soma: ", soma(numeros, 0))</pre>
+</div>
+
+<p>O erro por um no caso base é o mais comum de todos: usar <code>tamanho - 1</code> quando o índice chega a <code>tamanho</code>, ou usar <code>==</code> quando o índice pode ultrapassar. A pergunta que resolve: <em>qual é o menor índice em que não há mais nada para somar?</em> É o tamanho.</p>
+
+<hr>
+
+<h2>5. Recursão que muda a estrutura: inverter</h2>
+
+<p>Até aqui a recursão só leu a lista. Agora uma que <strong>constrói</strong> uma lista nova: inverter. A ideia é a boneca russa ao contrário — inverta o resto, e ponha o primeiro item no fim.</p>
+
+<pre class="file" data-file="inverte.alg">funcao inverte(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  resto = []
+  para i de 1 ate tamanho(lista) - 1 faca
+    acrescente(resto, lista[i])
+  fimpara
+  r = inverte(resto)
+  acrescente(r, lista[0])
+  retorne r
+fimfuncao
+
+escreval(inverte(["pão", "leite", "café"]))
+escreval(inverte([1, 2, 3, 4, 5]))</pre>
+
+<dl class="anatomy">
+  <dt>se tamanho(lista) &lt;= 1 entao</dt><dd>lista vazia ou de um item já está "invertida". Os dois casos no mesmo teste, porque ambos resolvem sem trabalho.</dd>
+  <dt>resto = [] … acrescente(resto, lista[i])</dt><dd>monta a lista <strong>sem o primeiro item</strong>. É o problema menor: uma lista com um item a menos.</dd>
+  <dt>r = inverte(resto)</dt><dd>a chamada recursiva. Ela devolve o resto já invertido; você confia nisso (regra 3).</dd>
+  <dt>acrescente(r, lista[0])</dt><dd>o pedacinho: o primeiro item vai para o <strong>fim</strong> do resultado. É essa linha que faz a inversão acontecer.</dd>
+  <dt>retorne r</dt><dd>devolve a lista nova. Repare que a original não é tocada: <code>inverte</code> não remove nada de <code>lista</code>.</dd>
+</dl>
+
+<pre class="term">$ logica inverte.alg
+["café", "leite", "pão"]
+[5, 4, 3, 2, 1]</pre>
+
+<p>Funciona com texto e com número, porque a inversão não compara nada — só reposiciona. E note a diferença em relação à pilha da aula 1, que também invertia palavras: lá a inversão vinha de <em>desempilhar</em>; aqui vem de <em>acrescentar no fim do resultado</em>. Duas rotas, mesmo destino.</p>
+
+<div class="trylogica" data-goal="out:[&quot;café&quot;, &quot;leite&quot;, &quot;pão&quot;]">
+<p class="try-task"><strong>Missão:</strong> a função devolve só o resto da lista — esqueceu de chamar a si mesma e de recolocar o primeiro item. Faça sair <code>café</code>, <code>leite</code> e <code>pão</code> nessa ordem.</p>
+<pre class="script" data-file="programa.alg">funcao copia(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+funcao inverte(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  resto = []
+  para i de 1 ate tamanho(lista) - 1 faca
+    acrescente(resto, lista[i])
+  fimpara
+  retorne copia(resto)
+fimfuncao
+
+escreval(inverte(["pão", "leite", "café"]))</pre>
+<pre class="solucao" data-file="programa.alg">funcao copia(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+funcao inverte(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  resto = []
+  para i de 1 ate tamanho(lista) - 1 faca
+    acrescente(resto, lista[i])
+  fimpara
+  r = inverte(resto)
+  acrescente(r, lista[0])
+  retorne r
+fimfuncao
+
+escreval(inverte(["pão", "leite", "café"]))</pre>
+</div>
+
+<hr>
+
+<h2>6. Duas chamadas: a árvore que cresce</h2>
+
+<p>Até agora cada chamada fazia <strong>uma</strong> chamada recursiva — uma corrente. Quando a função chama a si mesma <strong>duas</strong> vezes, a corrente vira árvore, e o custo muda de escala. O exemplo clássico é Fibonacci: cada número é a soma dos dois anteriores.</p>
+
+<pre class="file" data-file="fib.alg">chamadas = 0
+
+funcao fib(n)
+  chamadas = chamadas + 1
+  se n &lt; 2 entao
+    retorne n
+  fimse
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+
+escreval("fib(10) = ", fib(10))
+escreval("chamadas: ", chamadas)</pre>
+
+<pre class="term">$ logica fib.alg
+fib(10) = 55
+chamadas: 177</pre>
+
+<p>Cento e setenta e sete chamadas para calcular o décimo número. É muito, e a razão é a repetição: <code>fib(8)</code> é calculado várias vezes, <code>fib(7)</code> mais ainda. Cada chamada abre dois ramos, e os ramos se sobrepõem.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>n</th><th>Resultado</th><th>Chamadas</th><th>Comparado com o anterior</th></tr>
+<tr><td>5</td><td>5</td><td>15</td><td>—</td></tr>
+<tr><td>10</td><td>55</td><td>177</td><td>11,8×</td></tr>
+<tr><td>15</td><td>610</td><td>1.973</td><td>11,1×</td></tr>
+<tr><td>20</td><td>6.765</td><td>21.891</td><td>11,1×</td></tr>
+<tr><td>25</td><td>75.025</td><td>242.785</td><td>11,1×</td></tr>
+</table>
+</div>
+
+<p>Cada cinco unidades de <code>n</code> multiplicam o trabalho por onze. Esse é o preço da árvore: o número de chamadas cresce <strong>exponencialmente</strong>, e não é um defeito de escrita — é o que o algoritmo pede. A próxima aula, <a href="memoizacao.html">Memoização</a>, mostra como cortar isso sem mudar a definição.</p>
+
+<hr>
+
+<h2>7. Medindo a explosão</h2>
+
+<p>Para ver a diferença em outra escala, rode o mesmo programa com <code>fib(20)</code> e olhe o contador de linhas do motor:</p>
+
+<pre class="term">$ logica fib20.alg
+fib(20) = 6765
+chamadas: 21891
+
+$ logica fib20.alg --json
+{"ok":true,"saida":"fib(20) = 6765\nchamadas: 21891\n","erro":"","linhasExecutadas":65677,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Sessenta e cinco mil linhas para chegar a 6.765. E o número de 6.765 é pequeno: <code>fib(30)</code> passaria de um milhão de chamadas. Não é raro um programa recursivo que "funciona" com n = 10 e trava com n = 30 — sem nenhum erro de lógica, só pelo tamanho da árvore.</p>
+
+<p>Duas medidas diferentes, dois usos: o contador <code>chamadas</code> (que você escreveu dentro da função) mede <strong>quantas vezes a função foi chamada</strong>; o <code>--json</code> mede <strong>quantas linhas rodaram</strong>. A primeira é a medida do algoritmo; a segunda inclui o custo de cada chamada. Para comparar algoritmos, use a primeira; para ver o efeito no programa inteiro, use a segunda.</p>
+
+<hr>
+
+<h2>8. A profundidade e o limite</h2>
+
+<p>Profundidade é o número de chamadas empilhadas ao mesmo tempo — o "quanto fundo" o programa desceu. Uma corrente de <code>n</code> chamadas tem profundidade <code>n</code>; uma árvore como a de Fibonacci tem profundidade <code>n</code> também (a árvore é larga, não funda).</p>
+
+<pre class="file" data-file="desce.alg">funcao desce(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne 1 + desce(n - 1)
+fimfuncao
+
+escreval("10: ", desce(10))
+escreval("100: ", desce(100))
+escreval("999: ", desce(999))</pre>
+
+<pre class="term">$ logica desce.alg
+10: 10
+100: 100
+999: 999</pre>
+
+<p>Mil e uma chamadas empilhadas, e o programa ainda funciona. Troque para <code>desce(1000)</code> e você encontra o limite na prática:</p>
+
+<pre class="term">$ logica desce1000.alg
+100: 100
+Erro na linha 9: o programa ficou fundo demais (contas ou chamadas em excesso)</pre>
+
+<p>O interpretador do guia limita a profundidade de chamadas em <strong>1.000</strong> e avisa com uma mensagem própria quando o limite é passado antes disso. A outra mensagem, para a recursão que se chama sem parar, é ainda mais direta:</p>
+
+<pre class="term">$ logica sem-fim.alg
+Erro na linha 2: chamadas demais (mais de 1.000)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Mensagem real</th><th>O que fazer</th></tr>
+<tr><td>recursão sem caso base</td><td><code>chamadas demais (mais de 1.000)</code></td><td>escrever o caso base</td></tr>
+<tr><td>recursão muito funda, mas finita</td><td><code>o programa ficou fundo demais (contas ou chamadas em excesso)</code></td><td>trocar por laço ou reduzir a profundidade</td></tr>
+</table>
+</div>
+
+<p>A lição prática: qualquer recursão que desça mais de mil níveis <strong>vai</strong> estourar a pilha. Em linguagens de verdade o limite varia (algumas chegam a dezenas de milhares), mas o problema é o mesmo. Quando a profundidade depende do tamanho da entrada, e a entrada pode ser grande, use um laço.</p>
+
+<div class="tip">
+<strong>Como saber se a sua recursão é funda</strong>
+<p>Pergunte: "quantas chamadas ficam esperando ao mesmo tempo?". Na soma de lista, é o tamanho da lista. Em Fibonacci, é o próprio n. Na busca binária, é o número de cortes (umas 20 para um milhão). Só a última é segura para entradas grandes.</p>
+</div>
+
+<hr>
+
+<h2>9. Recursão ou laço?</h2>
+
+<p>Decisão prática, com os números que você já viu nesta aula:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Critério</th><th>Recursão</th><th>Laço</th></tr>
+<tr><td>memória</td><td>uma pilha do tamanho da profundidade</td><td>poucas variáveis</td></tr>
+<tr><td>velocidade</td><td>mais lenta (cada chamada custa)</td><td>mais rápida</td></tr>
+<tr><td>risco de estouro</td><td>existe, acima de ~1.000 níveis</td><td>não existe</td></tr>
+<tr><td>legibilidade em árvores</td><td>excelente: a estrutura do código é a do problema</td><td>ruim: exige pilha manual</td></tr>
+<tr><td>legibilidade em listas</td><td>razoável</td><td>excelente</td></tr>
+<tr><td>exemplos desta aula</td><td>Fibonacci, Hanói, busca binária</td><td>somar, contar, percorrer</td></tr>
+</table>
+</div>
+
+<p>A regra: use recursão quando o problema <strong>já é</strong> recursivo (uma árvore, uma definição que se refere a si mesma, uma divisão em duas metades) e o tamanho não ameaça a pilha. Use laço quando a tarefa é percorrer uma sequência do começo ao fim — é mais simples, mais rápido e não tem limite.</p>
+
+<p>E não caia na armadilha de reescrever tudo em recursão "porque é mais elegante". O código mais elegante é o que o próximo leitor entende mais rápido, e para somar uma lista isso é <code>para i de 0 ate tamanho(lista) - 1</code>.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a base que devolve zero</strong>
+<p>A função tem caso base, tem progresso, e mesmo assim o resultado é zero. O problema é o <em>valor</em> da base.</p>
+<pre class="file" data-file="basezero.alg">funcao fib(n)
+  se n &lt;= 1 entao
+    retorne 0
+  fimse
+  retorne fib(n - 1) + fib(n - 2)
+fimfuncao
+escreval(fib(10))</pre>
+<pre class="out">0</pre>
+<p>Fibonacci precisa de <code>fib(0) = 0</code> e <code>fib(1) = 1</code>; a base devolvendo zero para os dois zera a soma inteira. É um erro silencioso, e o teste rápido é chamar a função com 0, 1 e 2 e conferir os três primeiros resultados à mão.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a chamada recursiva esquecida</strong>
+<p>A função monta o caso menor e devolve ele mesmo, sem chamar a recursão.</p>
+<pre class="file" data-file="esquece.alg">funcao inverte(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  resto = []
+  para i de 1 ate tamanho(lista) - 1 faca
+    acrescente(resto, lista[i])
+  fimpara
+  retorne copia(resto)
+fimfuncao
+escreval(inverte(["pão", "leite", "café"]))</pre>
+<pre class="out">["leite", "café"]</pre>
+<p>O primeiro item desapareceu e nada foi invertido. O programa roda, não dá erro e devolve uma lista plausível — por isso esse defeito engana. Ao escrever uma função recursiva, confira que existe <strong>uma chamada a si mesma</strong>, com um argumento menor.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a recursão sem fim</strong>
+<p>Sem caso base, a função se chama até estourar a pilha.</p>
+<pre class="file" data-file="semfim.alg">funcao f(n)
+  retorne f(n + 1)
+fimfuncao
+escreval(f(1))</pre>
+<pre class="out">Erro na linha 2: chamadas demais (mais de 1.000)</pre>
+<p>A mensagem aponta a linha da chamada recursiva, e o número 1.000 é o limite do guia. Em linguagem de verdade, o programa consumiria a memória toda antes de parar — e o computador poderia travar com ele.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>se n == 0 entao retorne 0</code></td><td>caso base</td></tr>
+<tr><td><code>retorne 1 + desce(n - 1)</code></td><td>um pedacinho + o resto delegado</td></tr>
+<tr><td><code>retorne lista[i] + soma(lista, i + 1)</code></td><td>recursão em lista por índice</td></tr>
+<tr><td><code>se i == tamanho(lista) entao</code></td><td>a base da lista: passou do último item</td></tr>
+<tr><td><code>retorne fib(n - 1) + fib(n - 2)</code></td><td>duas chamadas: árvore, custo exponencial</td></tr>
+<tr><td><code>chamadas = chamadas + 1</code></td><td>contador de chamadas (mede a árvore)</td></tr>
+<tr><td><code>--json</code></td><td>linhas executadas (mede o programa todo)</td></tr>
+<tr><td><code>1.000</code></td><td>limite de profundidade do interpretador</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que toda função recursiva precisa ter?</p><label><input type="radio" name="q1"> um laço dentro</label><label><input type="radio" name="q1"> um caso base e uma chamada que diminui o problema</label><label><input type="radio" name="q1"> uma variável global</label><label><input type="radio" name="q1"> duas chamadas a si mesma</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que <code>fib(20)</code> gasta 21.891 chamadas?</p><label><input type="radio" name="q2"> porque o interpretador é lento</label><label><input type="radio" name="q2"> porque a função foi escrita errada</label><label><input type="radio" name="q2"> porque cada chamada abre dois ramos e os mesmos valores são recalculados várias vezes</label><label><input type="radio" name="q2"> porque 20 é um número grande</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual é o limite de profundidade de chamadas do interpretador do guia?</p><label><input type="radio" name="q3"> 1.000</label><label><input type="radio" name="q3"> 10</label><label><input type="radio" name="q3"> 10.000.000</label><label><input type="radio" name="q3"> não há limite</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao conta(lista, i)
+  se i == tamanho(lista) entao
+    retorne <input data-answer="0">
+  fimse
+  retorne 1 + conta(lista, i + 1)
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Recursão é uma função que resolve um pedacinho e delega o resto a uma cópia menor de si mesma.</li>
+  <li>As chamadas em andamento ficam numa <strong>pilha</strong>: a profundidade é quantas estão esperando ao mesmo tempo.</li>
+  <li>As três regras: <strong>caso base</strong>, <strong>progresso</strong> (o problema diminui) e <strong>confiança</strong> no resultado da chamada menor.</li>
+  <li>Em listas, a recursão anda por índice: base em <code>i == tamanho(lista)</code>, progresso em <code>i + 1</code>.</li>
+  <li>Uma chamada por execução é uma corrente (custo linear); duas chamadas é uma árvore (custo exponencial).</li>
+  <li>Medido: <code>fib(10)</code> = 177 chamadas, <code>fib(20)</code> = 21.891 chamadas e 65.677 linhas executadas.</li>
+  <li>O interpretador para em 1.000 chamadas empilhadas: <em>chamadas demais (mais de 1.000)</em> ou <em>o programa ficou fundo demais</em>.</li>
+  <li>Use recursão quando o problema já é recursivo e a profundidade é pequena; use laço para percorrer sequências.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
