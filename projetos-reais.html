@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como É um Projeto Real — pastas, testes e ciclo | Guia Lógica</title>
+<meta name="description" content="Como é um projeto real: a pasta do projeto, o README, os testes automáticos passando e falhando, o ciclo de versões e o que fica para depois — com a saída real de cada comando.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Como É um Projeto Real</span></h1>
+
+<p class="intro">A <strong>Ana</strong> guarda as receitas num caderno. Funciona para uma pessoa, numa cozinha. Mas quando ela contrata ajudante, abre uma segunda loja e precisa que outra pessoa asse o pão no domingo, o caderno não basta: é preciso dizer onde está cada coisa, como se faz para rodar o forno, o que conferir antes de servir. Programa é igual. Um arquivo <code>.alg</code> resolve o exercício; um <strong>projeto</strong> precisa de pasta organizada, manual, testes e um ciclo de versões. Nesta aula você vê um projeto de verdade, pequeno mas completo, com as saídas reais dos comandos.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que diferencia um exercício de um projeto.</li>
+  <li>Como uma pasta de projeto se organiza e por que cada arquivo existe.</li>
+  <li>O papel do <strong>README</strong>: o manual que ninguém lê e todo mundo precisa.</li>
+  <li>O que é um <strong>ponto de entrada</strong> e por que ele importa.</li>
+  <li>Como os <strong>testes automáticos</strong> protegem o programa — com saída de teste passando.</li>
+  <li>Como ler o relatório de um teste que falha.</li>
+  <li>O ciclo de vida: ideia, versão 1, uso, correção.</li>
+  <li>O que são ambientes e por que o programa funciona na sua máquina e não na do cliente.</li>
+  <li>O que um projeto pequeno ainda não tem — e quando cada peça entra.</li>
+  <li>Os erros reais: teste falhando, arquivo no lugar errado, mudança não commitada e rodar sem testar.</li>
+</ul>
+</div>
+
+<p>O projeto mostrado nesta aula existe de verdade: foi criado, rodado e testado nesta máquina com <code>python3</code>, e as saídas estão coladas como apareceram. As caixas "Experimente" continuam no <strong>interpretador do guia</strong>, porque a ideia de conferir resultado esperado contra resultado obtido não depende de linguagem.</p>
+
+<hr>
+
+<h2>1. A ideia: do caderno ao caderno de cozinha</h2>
+
+<p>Um exercício tem começo, meio e fim dentro de um arquivo. Um projeto tem vida: alguém usa, reclama, pede mudança, e outra pessoa (ou você, seis meses depois) precisa mexer sem quebrar o que já funciona. Isso muda o que você guarda e como guarda.</p>
+
+<p>A diferença aparece em quatro perguntas que um projeto precisa responder sozinho, sem você por perto: <strong>o que é isto?</strong> (README), <strong>como rodo?</strong> (ponto de entrada), <strong>como sei que está certo?</strong> (testes), <strong>o que mudou?</strong> (histórico de versões). Um arquivo solto não responde nenhuma delas.</p>
+
+<p>Nada disso exige ferramenta complicada. O projeto desta aula tem três arquivos e um teste. É pequeno de propósito: o objetivo é ver a <em>forma</em>, que é a mesma num projeto de três arquivos e num de três mil.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Exercício</th><th>Projeto</th></tr>
+<tr><td>o que é isto?</td><td>o título da aula</td><td>README</td></tr>
+<tr><td>como rodo?</td><td>o botão Rodar</td><td>ponto de entrada e instruções</td></tr>
+<tr><td>como sei que está certo?</td><td>a saída esperada</td><td>testes automáticos</td></tr>
+<tr><td>o que mudou?</td><td>nada muda</td><td>histórico no Git</td></tr>
+<tr><td>quem usa?</td><td>ninguém</td><td>a Ana, a ajudante, o cliente</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A pasta do projeto</h2>
+
+<p>Este é o projeto inteiro: um programa que fecha o caixa do dia. A listagem da pasta é real, feita com <code>ls</code>:</p>
+
+<pre class="term">$ cd ~/padaria
+$ ls -1
+README.md
+caixa.py
+teste_caixa.py</pre>
+
+<p>Três arquivos, três papéis. <code>caixa.py</code> é o programa (o que faz o trabalho). <code>teste_caixa.py</code> é a conferência automática (o que prova que o trabalho está certo). <code>README.md</code> é o manual (o que explica aos humanos). O nome <code>.py</code> é a extensão do Python; no guia, seria <code>.alg</code>.</p>
+
+<p>Repare que a pasta tem também um arquivo escondido: o <code>.gitignore</code>, que a listagem simples não mostra porque começa com ponto. Ele diz ao Git o que ignorar. E tem a pasta <code>.git</code>, criada pelo <code>git init</code>, com a história inteira. Os arquivos que você escreve são três; o que o Git guarda é outra conversa.</p>
+
+<dl class="anatomy">
+  <dt>README.md</dt><dd>o manual de entrada. "Como rodar", "como testar", o que o programa faz. É a primeira coisa que alguém procura.</dd>
+  <dt>caixa.py</dt><dd>o programa de verdade. Tem as funções que calculam e um ponto de entrada que chama.</dd>
+  <dt>teste_caixa.py</dt><dd>a conferência: chama as funções com valores conhecidos e compara com o resultado esperado.</dd>
+  <dt>.gitignore</dt><dd>lista do que o Git deve ignorar: banco local, cache, configuração pessoal.</dd>
+  <dt>.git/</dt><dd>a história do projeto. Não se edita à mão; é o Git que cuida.</dd>
+</dl>
+
+<p>Quando o projeto cresce, a pasta ganha subpastas: <code>dados/</code> para arquivos de entrada, <code>telas/</code> para a parte visual, <code>testes/</code> quando os testes passam de um arquivo. A regra é sempre a mesma: <strong>cada pasta agrupa coisas do mesmo tipo</strong>, e o nome diz qual.</p>
+
+<hr>
+
+<h2>3. O README: o manual da porta de entrada</h2>
+
+<p>O README é o arquivo que ninguém lê com atenção e todo mundo consulta com pressa. Ele responde a três perguntas em menos de uma tela: o que é, como rodar, como testar.</p>
+
+<pre class="file" data-file="README.md"># Padaria da Ana
+
+Programa que fecha o caixa do dia.
+
+## Como rodar
+
+    python3 caixa.py
+
+## Como testar
+
+    python3 teste_caixa.py</pre>
+
+<p>Parece pouco, e é exatamente o suficiente. Quem chega sabe o que faz, como executar e como conferir. A tentação é escrever o README no fim, quando tudo está pronto — e aí ele nunca fica pronto. Escrever as três linhas no começo tem um efeito colateral bom: você é obrigado a decidir como o programa se roda.</p>
+
+<p>O que <strong>não</strong> vai no README: a história toda do projeto (isso é o Git), a lista de todas as funções (isso é o código), o diário de bordo. README curto é README usado. Se precisar de mais, ele cresce por seções: instalação, exemplos, perguntas frequentes.</p>
+
+<hr>
+
+<h2>4. O ponto de entrada</h2>
+
+<p>Um programa tem funções espalhadas, mas só um lugar por onde ele <em>começa</em>. Esse lugar se chama ponto de entrada, e é o que roda quando alguém executa o arquivo. No Python, é a parte final do <code>caixa.py</code>:</p>
+
+<pre class="file" data-file="caixa.py">def calcular_lucro(vendas, gastos):
+    return vendas - gastos
+
+def main():
+    vendas = 400
+    gastos = 160
+    print("Lucro do dia:", calcular_lucro(vendas, gastos))
+
+if __name__ == "__main__":
+    main()</pre>
+
+<pre class="term">$ python3 caixa.py
+Lucro do dia: 240</pre>
+
+<p>Três partes. <code>calcular_lucro</code> é a regra do negócio, testável sozinha. <code>main</code> é a montagem: pega os dados, chama a regra, mostra o resultado. E a última linha é a porteira: só chama <code>main</code> quando o arquivo é executado diretamente, e não quando ele é importado por outro arquivo (como o de teste).</p>
+
+<p>Essa separação parece cerimônia em programa de dez linhas, e é o que permite testar. O teste importa <code>calcular_lucro</code> sem executar o programa inteiro — sem imprimir nada, sem pedir dado, sem escrever no banco. É a mesma ideia da aula de <a href="funcoes-pequenas.html">Funções Pequenas</a>: separar o cálculo da apresentação para poder conferir o cálculo.</p>
+
+<hr>
+
+<h2>5. Os testes: a rede de proteção</h2>
+
+<p>Teste automático é um programa que confere outro programa. Você escreve uma vez o valor esperado, e ele compara com o valor que a função devolve. Roda em um segundo, todas as vezes, e avisa quando algo muda.</p>
+
+<pre class="file" data-file="teste_caixa.py">import unittest
+from caixa import calcular_lucro
+
+class TesteCaixa(unittest.TestCase):
+    def test_lucro_simples(self):
+        self.assertEqual(calcular_lucro(400, 160), 240)
+
+    def test_lucro_negativo(self):
+        self.assertEqual(calcular_lucro(100, 150), -50)
+
+if __name__ == "__main__":
+    unittest.main()</pre>
+
+<pre class="term">$ python3 teste_caixa.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK</pre>
+
+<p>Como ler. Cada <code>.</code> é um teste que passou (dois testes, dois pontos). <code>Ran 2 tests</code> é a contagem. <code>OK</code> é o veredito. Quando um teste falha, o ponto vira <code>F</code> e o relatório mostra o que era esperado e o que veio.</p>
+
+<p>Repare no segundo teste: <code>calcular_lucro(100, 150)</code> deve dar −50. Alguém pode achar estranho testar prejuízo, mas é justamente o caso que ninguém testa à mão e que aparece no dia em que as vendas caem. Teste bom inclui o caso feio: zero, negativo, vazio.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal no relatório</th><th>Significa</th><th>O que fazer</th></tr>
+<tr><td><code>.</code></td><td>teste passou</td><td>nada</td></tr>
+<tr><td><code>F</code></td><td>teste falhou: valor diferente</td><td>ver a linha do <code>AssertionError</code></td></tr>
+<tr><td><code>E</code></td><td>erro no teste: exceção</td><td>ver o traceback</td></tr>
+<tr><td><code>OK</code></td><td>todos passaram</td><td>seguir em frente</td></tr>
+<tr><td><code>FAILED (failures=2)</code></td><td>dois testes falharam</td><td>corrigir o programa, não o teste</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Quando um teste falha</h2>
+
+<p>Um dia alguém mexe na conta e o teste avisa. Foi o que aconteceu quando o <code>caixa.py</code> ganhou um <code>+ 10</code> por engano:</p>
+
+<pre class="term">$ python3 caixa.py
+Lucro do dia: 250
+$ python3 teste_caixa.py
+FF
+======================================================================
+FAIL: test_lucro_negativo (__main__.TesteCaixa.test_lucro_negativo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "teste_caixa.py", line 9, in test_lucro_negativo
+    self.assertEqual(calcular_lucro(100, 150), -50)
+AssertionError: -40 != -50
+
+======================================================================
+FAIL: test_lucro_simples (__main__.TesteCaixa.test_lucro_simples)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "teste_caixa.py", line 6, in test_lucro_simples
+    self.assertEqual(calcular_lucro(400, 160), 240)
+AssertionError: 250 != 240
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=2)</pre>
+
+<p>O relatório diz tudo o que você precisa. O teste que falhou, a linha do teste, a chamada exata e a comparação: <code>250 != 240</code> quer dizer "veio 250, esperava 240". Duas falhas ao mesmo tempo, e as duas apontam para a mesma causa: os dez reais a mais.</p>
+
+<p>O detalhe mais importante está no programa principal: ele <strong>continuou funcionando</strong> e mostrou 250 sem nenhum aviso. Quem olhasse só a saída do programa veria um número plausível. O teste é o que transforma "parece certo" em "está errado, e aqui está a prova".</p>
+
+<div class="trylogica" data-goal="out:teste 2: FALHOU">
+<p class="try-task"><strong>Missão:</strong> esta é a versão em pseudocódigo de um teste: comparar o valor esperado com o valor obtido. O programa diz que está tudo certo sempre. Corrija a função para o teste 2 sair <code>teste 2: FALHOU</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao conferir(esperado, obtido)
+  retorne "OK"
+fimfuncao
+
+escreval("teste 1: ", conferir(240, 240))
+escreval("teste 2: ", conferir(-50, -40))
+escreval("teste 3: ", conferir(0, 0))</pre>
+<pre class="solucao" data-file="programa.alg">funcao conferir(esperado, obtido)
+  se esperado == obtido entao
+    retorne "OK"
+  fimse
+  retorne "FALHOU"
+fimfuncao
+
+escreval("teste 1: ", conferir(240, 240))
+escreval("teste 2: ", conferir(-50, -40))
+escreval("teste 3: ", conferir(0, 0))</pre>
+</div>
+
+<hr>
+
+<h2>7. O ciclo de vida do projeto</h2>
+
+<p>Projeto real não nasce pronto: ele passa por versões. O histórico do Git mostra o ciclo, e cada commit é uma etapa que deu certo.</p>
+
+<pre class="term">$ git log --oneline
+5b51205 primeira versão do caixa com testes</pre>
+
+<p>Um commit só, porque o projeto é novo. Num projeto com alguns meses, a lista é maior e conta a história: "primeira versão", "corrige desconto", "adiciona frete", "separa cálculo da tela". Ler essa lista de baixo para cima é ler a evolução do programa.</p>
+
+<p>O ciclo que se repete é sempre o mesmo, e vale decorar:</p>
+
+<ol>
+  <li><strong>Uma necessidade concreta.</strong> "O caixa precisa descontar a promoção."</li>
+  <li><strong>Um teste que falha.</strong> Você escreve o teste do desconto antes de o desconto existir. Ele falha — e isso é o esperado.</li>
+  <li><strong>O código que faz passar.</strong> A menor mudança que resolve.</li>
+  <li><strong>Teste verde.</strong> Todos passam, inclusive os antigos.</li>
+  <li><strong>Commit.</strong> A versão fica guardada com a mensagem explicando o porquê.</li>
+</ol>
+
+<p>Esse vai e vem tem nome — desenvolvimento guiado por teste — e o efeito prático é que você nunca fica no escuro: em qualquer momento, a lista de testes diz o que está funcionando. Em projeto pequeno, dá para fazer isso de forma informal: escrever o caso esperado num papel e conferir depois.</p>
+
+<div class="trylogica" data-goal="out:1 teste(s) falharam">
+<p class="try-task"><strong>Missão:</strong> junte as peças: rode os dois casos na lista, conte as falhas e mostre o resumo. A saída precisa ser <code>1 teste(s) falharam</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao conferir(esperado, obtido)
+  se esperado == obtido entao
+    retorne "OK"
+  fimse
+  retorne "FALHOU"
+fimfuncao
+
+resultados = []
+acrescente(resultados, conferir(240, 240))
+acrescente(resultados, conferir(-50, -40))
+
+escreval("tudo certo")</pre>
+<pre class="solucao" data-file="programa.alg">funcao conferir(esperado, obtido)
+  se esperado == obtido entao
+    retorne "OK"
+  fimse
+  retorne "FALHOU"
+fimfuncao
+
+resultados = []
+acrescente(resultados, conferir(240, 240))
+acrescente(resultados, conferir(-50, -40))
+
+falhas = 0
+para i de 0 ate tamanho(resultados) - 1 faca
+  se resultados[i] == "FALHOU" entao
+    falhas = falhas + 1
+  fimse
+fimpara
+
+se falhas == 0 entao
+  escreval("tudo certo")
+senao
+  escreval(falhas, " teste(s) falharam")
+fimse</pre>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Etapa</th><th>Pergunta</th><th>Artefato</th></tr>
+<tr><td>necessidade</td><td>o que o cliente precisa?</td><td>uma frase no backlog</td></tr>
+<tr><td>teste</td><td>como sei que ficou certo?</td><td>um caso com valor esperado</td></tr>
+<tr><td>código</td><td>qual é a menor mudança?</td><td>a função ou a linha</td></tr>
+<tr><td>verificação</td><td>os testes antigos continuam passando?</td><td>relatório <code>OK</code></td></tr>
+<tr><td>registro</td><td>o que mudou e por quê?</td><td>um commit com mensagem</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Ambientes: a máquina da Ana e a do cliente</h2>
+
+<p>"Na minha máquina funciona" é a frase mais famosa da programação, e ela é sempre verdade: funciona na máquina onde foi feito, com aquelas versões, aquelas pastas, aqueles dados. O problema é a outra máquina.</p>
+
+<p>Um projeto real costuma ter pelo menos dois ambientes: o de <strong>desenvolvimento</strong>, onde você mexe e testa, e o de <strong>produção</strong>, onde os clientes usam. Em projeto maior entram também o de <strong>teste</strong> (cópia parecida com produção) e o de <strong>homologação</strong> (onde o cliente aprova).</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ambiente</th><th>Quem usa</th><th>Dados</th><th>Pode quebrar?</th></tr>
+<tr><td>desenvolvimento</td><td>você</td><td>inventados</td><td>sim, é para isso</td></tr>
+<tr><td>teste</td><td>a equipe</td><td>parecidos com os reais</td><td>sim, com aviso</td></tr>
+<tr><td>produção</td><td>o cliente</td><td>reais</td><td>não: quebra é prejuízo</td></tr>
+</table>
+</div>
+
+<p>É por isso que as instruções do README precisam dizer a versão (Python 3, por exemplo) e o que instalar. E é por isso que "funcionou aqui" não é prova de nada: a prova é o teste rodando no ambiente parecido com o do cliente.</p>
+
+<hr>
+
+<h2>9. O que o projeto ainda não tem</h2>
+
+<p>Todo projeto começa incompleto, e está tudo bem. A diferença entre o amador e o profissional não é ter tudo: é saber o que falta e quando cada peça entra.</p>
+
+<p><strong>Integração contínua.</strong> Um serviço que roda os testes a cada envio e avisa se algo quebrou. Entra quando existe mais de uma pessoa mexendo.</p>
+
+<p><strong>Monitoramento.</strong> Alguém olhando se o programa está no ar e respondendo. Entra quando existe cliente usando.</p>
+
+<p><strong>Documentação de decisão.</strong> O registro de por que a regra é assim. Entra quando a regra é discutível — e todas são.</p>
+
+<p><strong>Revisão por outra pessoa.</strong> Alguém lendo o código antes de entrar. Entra quando existe equipe.</p>
+
+<p>Antes disso, o essencial é o que esta aula mostrou: pasta organizada, README curto, ponto de entrada claro, testes que rodam com um comando e histórico no Git. Isso é 80% do que faz um projeto sobreviver.</p>
+
+<div class="tip">
+<strong>O teste do "outra pessoa"</strong>
+<p>Pergunte a alguém que nunca viu o projeto: "clone a pasta e rode". Se a pessoa precisar de você para descobrir o comando, o README está incompleto. Esse teste de cinco minutos economiza horas de explicação.</p>
+</div>
+
+<hr>
+
+<h2>10. O backlog e a conversa com quem usa</h2>
+
+<p>Backlog é a lista do que ainda falta, em ordem de importância. Não é documento formal: é uma lista de frases, cada uma dizendo o que a pessoa quer fazer. "Quero descontar a promoção do dia." "Quero ver o total por semana." "Quero que o recibo saia com o nome do cliente."</p>
+
+<p>A ordem importa mais que o tamanho. O que entra primeiro? O que dói mais em quem usa. A Ana não precisa de relatório em gráfico se o recibo ainda sai sem o preço do pão. Programador iniciante costuma fazer o que é divertido; o projeto real pede o que é urgente.</p>
+
+<p>E existe a conversa que ninguém quer ter: dizer não. "Isso não entra agora" é uma resposta profissional, desde que venha com o motivo e com a alternativa. Projeto que aceita tudo não termina nada.</p>
+
+<div class="trylogica" data-goal="out:2 de 3 falharam">
+<p class="try-task"><strong>Missão:</strong> o relatório de testes é uma lista de resultados. Conte quantos são "FALHOU" e mostre <code>2 de 3 falharam</code> — como o resumo de um relatório de verdade. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">resultados = ["OK", "FALHOU", "FALHOU"]
+escreval(0, " de ", tamanho(resultados), " falharam")</pre>
+<pre class="solucao" data-file="programa.alg">resultados = ["OK", "FALHOU", "FALHOU"]
+falhas = 0
+para i de 0 ate tamanho(resultados) - 1 faca
+  se resultados[i] == "FALHOU" entao
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval(falhas, " de ", tamanho(resultados), " falharam")</pre>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o arquivo está no lugar errado</strong>
+<p>O programa procura um módulo que existe, mas em outra pasta. O Python não adivinha: ele procura na pasta atual e nos caminhos configurados.</p>
+<pre class="term">$ cd ~
+$ python3 -c "import teste_caixa"
+Traceback (most recent call last):
+  File "&lt;string&gt;", line 1, in &lt;module&gt;
+ModuleNotFoundError: No module named 'teste_caixa'</pre>
+<p>"Módulo não encontrado" quase sempre quer dizer "você não está na pasta certa". A correção é <code>cd ~/padaria</code> antes de rodar. Em projeto maior, é o caminho de importação que precisa ser configurado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — teste vermelho e programa "funcionando"</strong>
+<p>O programa principal roda e mostra um número plausível; o teste diz que está errado. Nesse caso, o teste é a verdade.</p>
+<pre class="term">$ python3 caixa.py
+Lucro do dia: 250
+$ python3 teste_caixa.py
+FAILED (failures=2)</pre>
+<p>A tentação é "consertar" o teste para ele passar. Não faça: se o valor esperado estava certo ontem e o código mudou hoje, o suspeito é o código. Teste que muda para combinar com o defeito deixa de proteger.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a mudança que ninguém commitou</strong>
+<p>Você mexeu no programa, rodou, ficou bom — e esqueceu de commitar. No dia seguinte, outra mudança estraga tudo e não há para onde voltar.</p>
+<pre class="term">$ git status --short
+ M caixa.py</pre>
+<p>O <code>M</code> é um aviso: existe trabalho não guardado. O hábito saudável é commitar assim que um teste verde aparece. Commit pequeno e frequente é mais fácil de desfazer que commit gigante.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — rodar sem testar o caso feio</strong>
+<p>Os testes passam porque só cobrem o caso bonito. O caso vazio, o zero e o negativo ficam de fora — e são justamente os que aparecem no uso real.</p>
+<pre class="file" data-file="caixa.py">def calcular_lucro(vendas, gastos):
+    return vendas - gastos</pre>
+<pre class="out">com vendas 400 e gastos 160: 240
+com vendas 0 e gastos 0: 0
+com vendas 100 e gastos 150: -50  « prejuízo não estava nos testes</pre>
+<p>A correção não é no código: é na lista de testes. Um projeto maduro tem sempre um caso de "sem dado", um de "um item" e um de "valor negativo".</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Para que serve</th><th>Sinal de que falta</th></tr>
+<tr><td>README</td><td>dizer o que é e como rodar</td><td>você explica o comando de novo para cada pessoa</td></tr>
+<tr><td>ponto de entrada</td><td>um lugar único de começo</td><td>não se sabe qual arquivo executar</td></tr>
+<tr><td>testes</td><td>provar que continua certo</td><td>medo de mexer no código</td></tr>
+<tr><td>histórico no Git</td><td>saber o que mudou e voltar atrás</td><td>pastas com "final" no nome</td></tr>
+<tr><td>backlog</td><td>saber o que vem primeiro</td><td>tudo é urgente ao mesmo tempo</td></tr>
+<tr><td>ambientes separados</td><td>não testar no cliente</td><td>"na minha máquina funciona"</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que fazer</th></tr>
+<tr><td>teste falhou</td><td>ler o <code>AssertionError</code>, corrigir o código</td></tr>
+<tr><td>teste passou mas a saída está estranha</td><td>falta teste: acrescentar o caso</td></tr>
+<tr><td><code>ModuleNotFoundError</code></td><td>conferir a pasta e o caminho</td></tr>
+<tr><td><code>git status</code> com <code>M</code></td><td>commitar ou descartar, não deixar pendurado</td></tr>
+<tr><td>cliente pediu algo grande</td><td>quebrar em entregas pequenas</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual arquivo explica como rodar o projeto?</p><label><input type="radio" name="q1"> o programa principal</label><label><input type="radio" name="q1"> o arquivo de teste</label><label><input type="radio" name="q1"> o README</label><label><input type="radio" name="q1"> o <code>.gitignore</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Um teste falhou, mas o programa principal mostrou um número plausível. Quem está certo?</p><label><input type="radio" name="q2"> o programa, porque rodou sem erro</label><label><input type="radio" name="q2"> o teste, e o número plausível esconde o defeito</label><label><input type="radio" name="q2"> tanto faz, é só arredondamento</label><label><input type="radio" name="q2"> o cliente, que escolhe o número</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que fazer quando um teste falha?</p><label><input type="radio" name="q3"> apagar o teste</label><label><input type="radio" name="q3"> mudar o valor esperado para o valor que veio</label><label><input type="radio" name="q3"> ignorar, porque o programa rodou</label><label><input type="radio" name="q3"> ler a mensagem, achar a causa e corrigir o código</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao conferir(esperado, obtido)<br>&nbsp;&nbsp;se esperado <input data-answer="=="> obtido entao<br>&nbsp;&nbsp;&nbsp;&nbsp;retorne "OK"<br>&nbsp;&nbsp;fimse<br>&nbsp;&nbsp;retorne "FALHOU"<br>fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Projeto responde sozinho a quatro perguntas: o que é, como rodo, como sei que está certo, o que mudou.</li>
+  <li>A pasta tem papéis: programa, teste, README e <code>.gitignore</code>; o Git guarda a história em <code>.git</code>.</li>
+  <li>README curto e usado: o que é, como rodar, como testar.</li>
+  <li>Ponto de entrada é o único lugar por onde o programa começa — e é o que permite testar as funções isoladas.</li>
+  <li>Teste automático compara valor esperado com obtido; roda em segundos e avisa quando algo muda.</li>
+  <li><code>.</code> é teste que passou, <code>F</code> é teste que falhou, <code>OK</code> é o veredito.</li>
+  <li>Programa pode mostrar número plausível e estar errado: o teste é a prova.</li>
+  <li>O ciclo é necessidade, teste, código, verificação e commit — sempre na mesma ordem.</li>
+  <li>Ambientes separados evitam testar no cliente: desenvolvimento, teste e produção.</li>
+  <li>Projeto maduro testa os casos feios: zero, vazio e negativo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
