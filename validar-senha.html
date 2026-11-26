@@ -355,12 +355,13 @@ senao
   escreval("não tem número")
 fimse</pre>
 
-<pre class="term">$ logica digitar.alg --digitar "Padaria2024"
+<pre class="term">$ logica digitar.alg
 digite a senha:
+Padaria2024
 recebi: Padaria2024 (11 caracteres)
 tem número</pre>
 
-<p>O comando mostra a resposta entre aspas depois do <code>--digitar</code>: é assim que se responde ao <code>leia()</code> na linha de comando. E o programa imprime o que recebeu, de propósito — em programa de senha, imprimir a senha é errado; aqui é só para você ver que o dado chegou inteiro, e o texto deixa isso claro.</p>
+<p>A linha <code>Padaria2024</code> solta no meio da saída é o que você digitou: num terminal de verdade, cada tecla aparece antes de o programa usar a linha. O programa imprime o que recebeu de propósito — em programa de senha, imprimir a senha é errado; aqui é só para você ver que o dado chegou inteiro, e o texto deixa isso claro.</p>
 
 <p>O <code>senha = ""</code> antes do <code>leia()</code> é o que garante que a variável é texto. Sem ele, se alguém tivesse usado <code>senha</code> para outra coisa antes, o <code>leia()</code> tentaria converter para número e o programa pararia com a mensagem da próxima seção.</p>
 

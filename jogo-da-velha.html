@@ -375,7 +375,23 @@ X ganhou na primeira linha</pre>
 
 <p>Para ler a jogada, use dois <code>leia()</code>: um para a linha, outro para a coluna. E aqui existe uma pegadinha do motor que vale conhecer agora: <strong>o <code>leia()</code> descobre o tipo pelo que já está na variável</strong>. Se a variável não existe, o valor lido entra como texto — e usar texto como índice dá erro. Por isso as duas variáveis são criadas com zero antes do laço.</p>
 
-<pre class="file" data-file="jogar.alg">jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+<pre class="file" data-file="jogar.alg">funcao marcar(t, i, j, marca)
+  linha = t[i]
+  linha[j] = marca
+  t[i] = linha
+  retorne t
+fimfuncao
+
+funcao mostrar(t)
+  para i de 0 ate 2 faca
+    escreval(" ", t[i][0], " | ", t[i][1], " | ", t[i][2])
+    se i &lt; 2 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
 i = 0
 j = 0
 para vez de 1 ate 3 faca
@@ -387,7 +403,40 @@ para vez de 1 ate 3 faca
 fimpara
 mostrar(jogo)</pre>
 
-<p>O programa lê seis números: linha e coluna de cada uma das três jogadas. No navegador, a caixa "Experimente" abaixo entrega esses números ao <code>leia()</code> — é o mesmo mecanismo das aulas de entrada, e você pode trocar os valores para experimentar outra sequência. Duas regras que o programa <em>não</em> verifica e que um jogo de verdade precisaria: a casa já está ocupada? o número está entre 0 e 2? Validar isso é o assunto da aula <a href="validar-senha.html">Validando uma Senha</a>, e o raciocínio é o mesmo: testar antes de usar.</p>
+<pre class="term">$ logica jogar.alg
+ - | - | -
+---+---+---
+ - | - | -
+---+---+---
+ - | - | -
+jogada 1 — linha e coluna, de 0 a 2:
+1
+1
+ - | - | -
+---+---+---
+ - | X | -
+---+---+---
+ - | - | -
+jogada 2 — linha e coluna, de 0 a 2:
+0
+0
+ X | - | -
+---+---+---
+ - | X | -
+---+---+---
+ - | - | -
+jogada 3 — linha e coluna, de 0 a 2:
+2
+2
+ X | - | -
+---+---+---
+ - | X | -
+---+---+---
+ - | - | X</pre>
+
+<p>O que aparece na tela depois do prompt é o que a pessoa digitou — num terminal de verdade, o que você digita é ecoado antes de o programa usar. As jogadas desta sessão foram (1,1), (0,0) e (2,2): X marcou o centro, o canto de cima e o canto de baixo, fechando a diagonal. O tabuleiro é redesenhado antes de cada jogada, porque o <code>mostrar(jogo)</code> está no começo do laço — é assim que a pessoa vê o estado atual antes de escolher a casa.</p>
+
+<p>No navegador, a caixa "Experimente" abaixo entrega os números ao <code>leia()</code> do mesmo jeito, e você pode trocar a entrada para experimentar outra sequência. Duas regras que o programa <em>não</em> verifica e que um jogo de verdade precisaria: a casa já está ocupada? o número está entre 0 e 2? Validar isso é o assunto da aula <a href="validar-senha.html">Validando uma Senha</a>, e o raciocínio é o mesmo: testar antes de usar.</p>
 
 <div class="trylogica" data-goal="outre:X\s*\|\s*-\s*\|\s*- outre:-\s*\|\s*X\s*\|\s*-" data-entrada="1&#10;1&#10;0&#10;0&#10;2&#10;2">
 <p class="try-task"><strong>Missão:</strong> o programa lê a jogada, mas não marca nada no tabuleiro. Use a função <code>marcar</code> (já escrita) dentro do laço e clique em Rodar. A entrada traz três jogadas de X: (1,1), (0,0) e (2,2).</p>
