@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Sintaxe da Linguagem — como se escreve um programa, linha por linha | Guia Lógica</title>
+<meta name="description" content="A sintaxe completa do pseudocódigo do guia: uma ordem por linha, palavras fixas, blocos que abrem e fecham, textos com aspas, comentários e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">A Sintaxe da Linguagem</span></h1>
+
+<p class="intro">A <strong>Ana</strong> já entendeu o que é uma variável, o que é uma decisão e o que é um laço. O problema agora é outro: ela sabe <em>o que</em> quer que o computador faça, mas na hora de escrever esbarra na forma. Esquece o <code>fimse</code>, põe um ponto e vírgula no fim da linha, abre aspas e não fecha. Esta página é o mapa da <strong>sintaxe</strong>: as regras de forma da linguagem do guia, uma por uma, com a saída de verdade do interpretador em cada caso. Não é para ler de uma vez como uma aula — é para consultar quando a mensagem de erro aparecer e você quiser saber exatamente o que a máquina esperava.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é sintaxe e por que ela é <strong>separada</strong> da lógica do programa.</li>
+  <li>Como ler um programa completo, linha por linha, antes de rodar.</li>
+  <li>A regra de ouro: <strong>uma ordem por linha</strong>, sem ponto e vírgula.</li>
+  <li>Quais palavras são fixas da linguagem e quais nomes você inventa.</li>
+  <li>Os quatro pares de bloco — <code>se</code>/<code>fimse</code>, <code>enquanto</code>/<code>fimenquanto</code>, <code>para</code>/<code>fimpara</code>, <code>funcao</code>/<code>fimfuncao</code>.</li>
+  <li>Por que a indentação é livre para o computador e obrigatória para você.</li>
+  <li>Como se escrevem os seis tipos de valor, com ponto decimal e sem vírgula.</li>
+  <li>O que <code>//</code> faz e por que <code>#</code> não comenta nada aqui.</li>
+  <li>As regras de nome: sem acento, sem espaço, e maiúscula é outra caixa.</li>
+  <li>Os quatro erros de forma mais comuns, com a mensagem real.</li>
+</ul>
+</div>
+
+<p>Todo programa desta página foi rodado no interpretador do guia, o mesmo que executa as caixas "Experimente" do site. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code>, rodando com o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. Sintaxe é a forma — a lógica é outra coisa</h2>
+
+<p>Pense numa receita de bolo escrita à mão. O conteúdo é "bata três ovos com açúcar". A forma é a letra, a ordem das palavras, a pontuação. Se você escrever "ovos três bata açúcar com", a cozinheira não adivinha: ela para e pergunta o que você quis dizer. O computador faz igual, só que ele nunca adivinha e nunca pergunta — ele mostra uma mensagem e para.</p>
+
+<p>Essa separação é a coisa mais útil desta página. Um programa pode estar <strong>logicamente certo</strong> e não rodar, porque a forma está errada. E pode estar <strong>logicamente errado</strong> e rodar perfeitamente, mostrando o número errado. São dois problemas diferentes, com consertos diferentes: o primeiro se resolve olhando a mensagem de erro, o segundo se resolve olhando o resultado. Quem começa costuma misturar os dois e mexe no lugar errado.</p>
+
+<p>A sintaxe da nossa linguagem tem uma vantagem sobre a de outras: as palavras são em português e o interpretador <em>ensina</em> em vez de só reclamar. Quando a Ana escreve <code>print</code>, a resposta não é "token inesperado na linha 1"; é "aqui se escreve com escreva(...) ou escreval(...)". Isso é de propósito, e você vai ver vários exemplos assim.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No dia a dia</th><th>No programa</th><th>O que quebra se errar</th></tr>
+<tr><td>A receita numa folha, uma etapa por linha</td><td>Um comando por linha do arquivo <code>.alg</code></td><td>Duas ordens na mesma linha: erro de sintaxe</td></tr>
+<tr><td>Palavras da receita: "bata", "asse", "reserve"</td><td>Palavras fixas: <code>se</code>, <code>enquanto</code>, <code>para</code>, <code>escreval</code></td><td>Palavra de outra língua: o programa nem roda</td></tr>
+<tr><td>"Até assar" — precisa de um fim declarado</td><td>Todo bloco precisa do seu fecho: <code>fimse</code>, <code>fimpara</code></td><td>Falta o fecho: erro de sintaxe na linha do bloco</td></tr>
+<tr><td>Nomes dos ingredientes, inventados por você</td><td>Nomes de variáveis e funções: <code>total</code>, <code>preco</code></td><td>Nome com acento ou espaço: erro de sintaxe</td></tr>
+<tr><td>Caneta vermelha para a sua observação</td><td>Comentário com <code>//</code></td><td><code>#</code> ou <code>/* */</code>: não existem aqui</td></tr>
+<tr><td>Margem do caderno, alinhada à direita</td><td>Indentação de 2 espaços por nível</td><td>Nada, para o computador — muito, para você</td></tr>
+</table>
+</div>
+
+<p>Guarde a última linha da tabela: a indentação é o único item da lista que o computador <strong>ignora</strong>. É também o único que muda a sua vida na hora de reler. Voltamos nisso na seção 6.</p>
+
+<hr>
+
+<h2>2. Um programa completo, linha por linha</h2>
+
+<p>Comece pelo todo. O programa abaixo é o caixa da padaria: soma o preço dos pães, mostra o total e avisa se passou do limite que a Ana combinou com a sócia. Ele tem atribuição, conta, saída e decisão — e cabe em nove linhas.</p>
+
+<pre class="file" data-file="padaria.alg">// o caixa da padaria, versão 1
+preco = 0.75
+quantidade = 12
+total = preco * quantidade
+escreval("Total: ", total)
+se total &gt; 8 entao
+  escreval("passou do limite")
+senao
+  escreval("dentro do limite")
+fimse</pre>
+
+<pre class="term">$ logica padaria.alg
+Total: 9
+passou do limite</pre>
+
+<p>Nove linhas, e três coisas acontecem. Primeiro o programa guarda dois números. Depois calcula e mostra. Por último pergunta se o total passou de 8 e escolhe uma das duas mensagens. Repare que 0,75 vezes 12 dá 9 — e o programa escreveu <code>9</code>, não <code>9.0</code>: número sem casas aparece sem casas.</p>
+
+<dl class="anatomy">
+  <dt>// o caixa da padaria</dt><dd>Um <strong>comentário</strong>: o programa joga fora tudo o que vem depois de <code>//</code>. Serve para você, não para a máquina. Pode ocupar a linha inteira ou só o fim dela.</dd>
+  <dt>preco = 0.75</dt><dd>Uma <strong>atribuição</strong>. O nome à esquerda é inventado por você; o <code>=</code> guarda; o valor à direita é <strong>ponto</strong> decimal, nunca vírgula. Não existe declaração: a variável nasce nesta linha.</dd>
+  <dt>total = preco * quantidade</dt><dd>Outra atribuição, agora com uma <strong>conta</strong> à direita. O programa resolve a conta primeiro e só então guarda. Os nomes <code>preco</code> e <code>quantidade</code> são trocados pelos valores guardados.</dd>
+  <dt>escreval("Total: ", total)</dt><dd>Um <strong>comando de saída</strong>. O texto entre aspas sai exatamente como está (com o espaço no fim, de propósito); a vírgula separa o próximo pedaço, que é o valor da variável. <code>escreval</code> pula uma linha no fim.</dd>
+  <dt>se total &gt; 8 entao</dt><dd>O começo de um <strong>bloco de decisão</strong>. A palavra <code>se</code> abre, a condição fica no meio, e a linha termina obrigatoriamente com <code>entao</code>. Sem <code>entao</code>, erro.</dd>
+  <dt>senao</dt><dd>O <strong>senão</strong> separa os dois caminhos. Ele fica sozinho na linha, no mesmo nível do <code>se</code>. Só um <code>senao</code> por <code>se</code> — para mais casos, <code>senao se</code>.</dd>
+  <dt>fimse</dt><dd>O <strong>fecho do bloco</strong>. Tudo o que está entre <code>se</code> e <code>fimse</code> pertence à decisão. Sem ele, o programa nem começa a rodar.</dd>
+</dl>
+
+<p>Uma observação que vale para o resto da página: o recuo de dois espaços nas linhas de dentro não é exigido. O programa acima roda igual se você apagar todos os espaços do começo das linhas. O que marca o bloco é o <code>fimse</code>, não o espaço. Você vai ver isso na seção 6, com a saída na tela.</p>
+
+<div class="trylogica" data-goal="cmd:para\s+j\s+de\s+1\s+ate\s+3\s+faca out:2 x 3 = 6">
+<p class="try-task"><strong>Missão:</strong> o programa escreve a tabuada do 2 repetindo a mesma linha três vezes. Troque as três linhas por um laço <code>para j de 1 ate 3 faca</code> … <code>fimpara</code>. A saída tem de continuar igual.</p>
+<pre class="script" data-file="programa.alg">escreval("2 x 1 = ", 2 * 1)
+escreval("2 x 2 = ", 2 * 2)
+escreval("2 x 3 = ", 2 * 3)</pre>
+<pre class="solucao" data-file="programa.alg">para j de 1 ate 3 faca
+  escreval("2 x ", j, " = ", 2 * j)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>3. A regra de ouro: uma ordem por linha</h2>
+
+<p>Na nossa linguagem, cada linha do arquivo é <strong>um comando</strong>. Não existe separador de comandos: quem separa é a quebra de linha. Isso elimina uma família inteira de erros de outras linguagens (o ponto e vírgula esquecido) e cria uma regra que você precisa respeitar: não dá para escrever duas coisas na mesma linha.</p>
+
+<pre class="file" data-file="duas.alg">x = 1 escreval(x)</pre>
+
+<pre class="out">Erro de sintaxe na linha 1: não entendi "escreval ( x )" no fim da linha</pre>
+
+<p>A mensagem mostra o pedaço que sobrou, com espaços entre os símbolos — é assim que o interpretador "vê" a linha. Traduzindo: "terminei de ler <code>x = 1</code> e ainda tem coisa aqui". O conserto é quebrar em duas linhas:</p>
+
+<pre class="file" data-file="duas-certo.alg">x = 1
+escreval(x)</pre>
+
+<pre class="term">$ logica duas-certo.alg
+1</pre>
+
+<p>Linhas em branco são ignoradas, e isso é uma ferramenta: use-as para separar as partes do programa (entrada, conta, saída). Um programa de trinta linhas sem nenhuma linha em branco é difícil de ler; com três ou quatro separações, vira um texto com parágrafos.</p>
+
+<p>Espaços e tabulações dentro da linha também são livres. <code>total=preco*quantidade</code> e <code>total = preco * quantidade</code> são o mesmo comando. O guia usa a segunda forma porque ela respira — e porque quem lê deixa de tropeçar no sinal colado no número.</p>
+
+<hr>
+
+<h2>4. Palavras fixas e nomes inventados</h2>
+
+<p>A linguagem tem um vocabulário pequeno e fechado. Essas palavras <strong>não são suas</strong>: se você criar uma variável chamada <code>se</code> ou <code>para</code>, o programa não deixa. Todo o resto — <code>preco</code>, <code>total_da_compra</code>, <code>soma</code> — é nome que você inventa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Grupo</th><th>Palavras fixas</th><th>Para que servem</th></tr>
+<tr><td>Decisão</td><td><code>se</code>, <code>entao</code>, <code>senao</code>, <code>fimse</code></td><td>escolher um caminho</td></tr>
+<tr><td>Repetição com condição</td><td><code>enquanto</code>, <code>faca</code>, <code>fimenquanto</code></td><td>repetir enquanto algo for verdade</td></tr>
+<tr><td>Repetição contada</td><td><code>para</code>, <code>de</code>, <code>ate</code>, <code>passo</code>, <code>faca</code>, <code>fimpara</code></td><td>repetir um número conhecido de vezes</td></tr>
+<tr><td>Função</td><td><code>funcao</code>, <code>retorne</code>, <code>fimfuncao</code></td><td>criar um pedaço de programa com nome</td></tr>
+<tr><td>Saída e entrada</td><td><code>escreva</code>, <code>escreval</code>, <code>leia</code></td><td>mostrar na tela e ler do teclado</td></tr>
+<tr><td>Lógica</td><td><code>e</code>, <code>ou</code>, <code>nao</code></td><td>juntar e inverter condições</td></tr>
+<tr><td>Valores</td><td><code>verdadeiro</code>, <code>falso</code>, <code>nulo</code></td><td>os valores que já vêm prontos</td></tr>
+</table>
+</div>
+
+<p>Nas palavras fixas, <strong>maiúscula e minúscula dão no mesmo</strong>. O interpretador compara tudo em minúsculas antes de decidir o que é palavra da linguagem. Já nos nomes que você inventa, não: <code>Nome</code> e <code>nome</code> são duas caixas diferentes. O programa abaixo mostra as duas metades da regra:</p>
+
+<pre class="file" data-file="maiusculas.alg">SE 2 &gt; 1 ENTAO
+  ESCREVAL("maiúsculas valem")
+FIMSE
+Nome = "Ana"
+nome = "ana"
+escreval(Nome, " / ", nome)</pre>
+
+<pre class="term">$ logica maiusculas.alg
+maiúsculas valem
+Ana / ana</pre>
+
+<p>O <code>SE</code> gritado funcionou igual a <code>se</code>. Já <code>Nome</code> e <code>nome</code> conviveram como duas variáveis independentes, cada uma com o seu conteúdo. É por isso que o guia adota uma convenção desde a primeira aula: <strong>palavras fixas e nomes sempre em minúsculas</strong>. Não é exigência do interpretador — é higiene. Em maiúsculas, você acaba criando duas caixas sem perceber e procurando o defeito no lugar errado.</p>
+
+<hr>
+
+<h2>5. Blocos: quem abre, quem fecha</h2>
+
+<p>Um bloco é um pedaço de programa que pertence a um comando maior. A decisão "se passou do limite" tem um bloco dentro. O laço "para cada pão" tem um bloco dentro. A linguagem marca o início na própria linha do comando e o fim com uma palavra de fecho. São quatro pares, e você precisa saber os quatro de cor:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Abre com</th><th>Fecha com</th><th>O que fica no meio</th><th>Erro se faltar o fecho</th></tr>
+<tr><td><code>se … entao</code></td><td><code>fimse</code></td><td>um ou dois caminhos (<code>senao</code>)</td><td><code>falta "fimse" para fechar o "se"</code></td></tr>
+<tr><td><code>enquanto … faca</code></td><td><code>fimenquanto</code></td><td>o que se repete</td><td><code>falta "fimenquanto" para fechar o "enquanto"</code></td></tr>
+<tr><td><code>para i de … ate … faca</code></td><td><code>fimpara</code></td><td>o que se repete, com contador</td><td><code>falta "fimpara" para fechar o "para"</code></td></tr>
+<tr><td><code>funcao nome(a, b)</code></td><td><code>fimfuncao</code></td><td>o corpo da função, com <code>retorne</code></td><td><code>falta "fimfuncao" para fechar a função "nome"</code></td></tr>
+</table>
+</div>
+
+<p>Blocos podem ficar dentro de blocos, e aí a regra é a de caixas encaixadas: o último que abriu é o primeiro que fecha. Um <code>se</code> dentro de um <code>para</code> fecha com <code>fimse</code> antes do <code>fimpara</code>. O programa abaixo mostra o encaixe e a saída dele:</p>
+
+<pre class="file" data-file="aninhado.alg">para i de 1 ate 3 faca
+  se i % 2 == 0 entao
+    escreval(i, " é par")
+  senao
+    escreval(i, " é ímpar")
+  fimse
+fimpara</pre>
+
+<pre class="term">$ logica aninhado.alg
+1 é ímpar
+2 é par
+3 é ímpar</pre>
+
+<p>Se você trocar o <code>fimse</code> por <code>fimenquanto</code> nesse programa, o interpretador não tenta adivinhar: ele diz que <code>fimenquanto</code> apareceu sem um <code>enquanto</code> para fechar. E o erro aponta a linha do fecho errado, não a do <code>se</code> — detalhe importante na hora de caçar o defeito. Você vai rever isso na seção 11.</p>
+
+<div class="tip">
+<strong>Um fecho por linha, sempre sozinho</strong>
+<p>Escrever <code>fimse</code> na mesma linha do último comando não funciona aqui. O fecho é um comando, e comando ocupa a linha dele. Quando o erro falar de bloco, conte os pares: um <code>se</code> para cada <code>fimse</code>, um <code>para</code> para cada <code>fimpara</code>.</p>
+</div>
+
+<hr>
+
+<h2>6. A indentação é livre — mas ela tem preço</h2>
+
+<p>Esta é a parte que surpreende quem vem de Python: aqui, o recuo <strong>não faz parte da sintaxe</strong>. O programa abaixo é igual ao da seção 2, só que sem nenhum espaço no começo das linhas. O resultado é idêntico.</p>
+
+<pre class="file" data-file="sem-indentacao.alg">idade = 20
+se idade &gt;= 18 entao
+escreval("maior de idade")
+senao
+escreval("menor de idade")
+fimse</pre>
+
+<pre class="term">$ logica sem-indentacao.alg
+maior de idade</pre>
+
+<p>Funciona. E funciona porque a estrutura está nos fechos, não no espaço. Então por que o guia insiste em dois espaços por nível? Porque o computador lê o programa uma vez; você lê dez. Sem recuo, você precisa contar <code>fimse</code> com o dedo na tela para saber onde termina uma decisão. Com recuo, o desenho da esquerda conta a história: cada degrau é um bloco aberto.</p>
+
+<p>O preço de não indentar é tempo de leitura. O preço de indentar errado é pior: o programa roda, mas o desenho mente. Você vê um <code>escreval</code> recuado como se estivesse dentro do <code>se</code>, quando na verdade ele está fora, e passa meia hora procurando um defeito que é só de desenho. Por isso a regra prática: <strong>indente sempre, e confira o recuo quando o resultado surpreender</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que o computador faz</th><th>O que você deve fazer</th></tr>
+<tr><td>Sem recuo nenhum</td><td>Roda igual</td><td>Não faça: dói para ler</td></tr>
+<tr><td>2 espaços por nível</td><td>Roda igual</td><td>O padrão do guia</td></tr>
+<tr><td>Recuo torto (um bloco com 2, outro com 4)</td><td>Roda igual</td><td>Alinhe: o desenho é a documentação</td></tr>
+<tr><td>Recuo que não corresponde aos fechos</td><td>Roda igual, e mente</td><td>Conserte antes de investigar o resultado</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Valores: seis tipos e como se escrevem</h2>
+
+<p>Um valor é o que o programa guarda ou calcula. A forma de escrever muda com o tipo, e essa é a origem de metade dos erros de quem começa. O programa abaixo mostra todos os tipos, cada um na sua linha, e a saída revela como cada um é impresso.</p>
+
+<pre class="file" data-file="tipos.alg">inteiro = 42
+negativo = -7
+real = 3.5
+nome = "Ana"
+vip = verdadeiro
+nada = nulo
+lista = ["pão", "leite", "café"]
+escreval(inteiro, " ", negativo, " ", real)
+escreval(nome, " ", vip, " ", nada)
+escreval(lista)
+escreval(7 / 2)
+escreval(8 / 2)</pre>
+
+<pre class="term">$ logica tipos.alg
+42 -7 3.5
+Ana verdadeiro nulo
+["pão", "leite", "café"]
+3.5
+4</pre>
+
+<p>Quatro coisas para reparar. O número real sai com <strong>ponto</strong>, não com vírgula — a vírgula é o separador de argumentos do <code>escreval</code>, então ela não pode ter dois sentidos. O <code>3.5</code> saiu igual ao que foi escrito; se fosse <code>3.50</code>, sairia <code>3.5</code>, porque zero à direita não muda número. O lógico sai com a palavra inteira, <code>verdadeiro</code>, e o nulo sai como <code>nulo</code> — nunca como zero nem como vazio. E <code>8 / 2</code> deu <code>4</code>, não <code>4.0</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tipo</th><th>Como se escreve</th><th>Exemplo</th><th>Como sai na tela</th></tr>
+<tr><td>inteiro</td><td>dígitos, com <code>-</code> se for negativo</td><td><code>42</code></td><td><code>42</code></td></tr>
+<tr><td>real</td><td>dígitos com <strong>ponto</strong> decimal</td><td><code>3.5</code></td><td><code>3.5</code></td></tr>
+<tr><td>texto</td><td>entre aspas duplas</td><td><code>"Ana"</code></td><td><code>Ana</code> (sem as aspas)</td></tr>
+<tr><td>lógico</td><td>as palavras <code>verdadeiro</code> / <code>falso</code></td><td><code>verdadeiro</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td>lista</td><td>itens entre colchetes, separados por vírgula</td><td><code>[1, 2, 3]</code></td><td><code>[1, 2, 3]</code></td></tr>
+<tr><td>nulo</td><td>a palavra <code>nulo</code></td><td><code>nulo</code></td><td><code>nulo</code></td></tr>
+</table>
+</div>
+
+<p>Sobre a lista, um aviso que confunde: quando os itens são texto, a lista é impressa <strong>com aspas</strong>, para você saber o que é texto e o que é número. <code>["pão", "leite"]</code> sai igualzinho ao que foi escrito. Já <code>[1, 2]</code> sai sem aspas. É só a forma de mostrar; o conteúdo é o mesmo.</p>
+
+<hr>
+
+<h2>8. Textos: aspas, escapes e o que não vira comentário</h2>
+
+<p>Texto começa e termina com aspas duplas. As aspas não aparecem na tela: elas só marcam onde o texto começa e onde termina. Dentro delas, tudo é literal — inclusive dois pontos e barras, como no endereço <code>"http://ana"</code>, que sai inteiro e não vira comentário. O que muda o sentido são três sequências com barra invertida:</p>
+
+<pre class="file" data-file="escapes.alg">escreval("primeira linha\nsegunda linha")
+escreval("ele disse: \"bom dia\"")
+escreval("uma barra: \\")
+escreval("tabela:\tcoluna")</pre>
+
+<pre class="term">$ logica escapes.alg
+primeira linha
+segunda linha
+ele disse: "bom dia"
+uma barra: \
+tabela:	coluna</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Sai na tela</th><th>Para que serve</th></tr>
+<tr><td><code>\n</code></td><td>uma quebra de linha</td><td>duas linhas com um <code>escreval</code> só</td></tr>
+<tr><td><code>\"</code></td><td>uma aspa dupla</td><td>aspas dentro de um texto</td></tr>
+<tr><td><code>\\</code></td><td>uma barra invertida</td><td>endereço de pasta, caminho de arquivo</td></tr>
+<tr><td><code>\t</code></td><td>uma tabulação</td><td>alinhar colunas simples</td></tr>
+</table>
+</div>
+
+<p>Note a quarta linha: entre <code>tabela:</code> e <code>coluna</code> há um espaço largo, porque a tabulação foi para a tela como tabulação. Nada de mágica — o que você escreveu com barra foi traduzido para o caractere de verdade.</p>
+
+<p>E o que acontece se o texto tiver uma barra solta, tipo <code>"C:\temp"</code>? O interpretador vê <code>\t</code> e transforma em tabulação. Essa é a razão pela qual a barra invertida se escreve duas vezes: <code>"C:\\temp"</code>. É um detalhe de forma com consequência real, e por isso ele está na tabela.</p>
+
+<hr>
+
+<h2>9. Comentários: <code>//</code> e nada mais</h2>
+
+<p>Comentário é texto que o programa ignora. Serve para explicar o porquê de uma linha, marcar o que falta fazer ou deixar um aviso para o próximo leitor — que quase sempre é você, três semanas depois. Na nossa linguagem, comentário começa com <code>//</code> e vai até o fim da linha.</p>
+
+<pre class="file" data-file="comentario.alg">// o total do dia, guardado para o fechamento
+total = 5        // cinco pães vendidos
+escreval(total)  // mostra o total</pre>
+
+<pre class="term">$ logica comentario.alg
+5</pre>
+
+<p>As duas formas — linha inteira e fim de linha — funcionam igual. O que vem depois de <code>//</code> é jogado fora <strong>antes</strong> de o programa ser lido, então nem um erro de digitação ali derruba o programa. Isso tem um custo que vale saber: comentário não é testado, e um comentário errado mente com toda a confiança. Se o código mudar, o comentário muda junto.</p>
+
+<p>E o <code>#</code>? Não existe aqui. Quem vem de Python tenta, e o interpretador avisa: <code>comentário aqui é com "//"</code>. A escolha de <code>//</code> não é capricho: em pseudocódigo de escola, <code>//</code> é o comentário mais comum, e ele não colide com nada do resto da linguagem.</p>
+
+<hr>
+
+<h2>10. Nomes: sem acento, sem espaço, maiúscula é outra caixa</h2>
+
+<p>Nome de variável e de função segue uma regra curta. Começa com letra ou sublinhado, continua com letras, números ou sublinhado, e não tem acento nem espaço. Nada de <code>preço</code>, <code>nome do cliente</code> ou <code>2total</code>. Quando precisar de duas palavras, junte com sublinhado: <code>preco_total</code>, <code>nome_do_cliente</code>.</p>
+
+<pre class="file" data-file="acento.alg">preço = 10
+escreval(preço)</pre>
+
+<pre class="out">Erro de sintaxe na linha 1: não entendi "ç" — nome de variável aqui é sem acento (use "preco", não "preço")</pre>
+
+<p>Repare que a mensagem não só aponta o caractere: ela dá o exemplo do conserto. É o estilo da casa. E repare também que o erro é de <strong>sintaxe</strong>: o programa nem chegou a rodar, porque o nome não é um nome válido. A correção é escrever <code>preco</code> nas duas linhas — e essa é a parte chata: mudar o nome em um lugar só deixa o outro apontando para uma caixa que não existe.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>Vale</th><th>Não vale</th></tr>
+<tr><td>Começa com letra ou <code>_</code></td><td><code>total</code>, <code>_contador</code></td><td><code>2total</code>, <code>-saldo</code></td></tr>
+<tr><td>Só letras, números e <code>_</code></td><td><code>preco_total</code>, <code>nota1</code></td><td><code>preco-total</code>, <code>nome do cliente</code></td></tr>
+<tr><td>Sem acento</td><td><code>preco</code>, <code>media</code></td><td><code>preço</code>, <code>média</code></td></tr>
+<tr><td>Maiúscula é outra caixa</td><td><code>nome</code> e <code>Nome</code> convivem</td><td>usar as duas achando que é a mesma</td></tr>
+<tr><td>Não pode ser palavra fixa</td><td><code>soma</code>, <code>total</code></td><td><code>se</code>, <code>para</code>, <code>escreval</code></td></tr>
+</table>
+</div>
+
+<p>Sobre o último item: <code>soma</code> é um nome livre (e o guia usa como exemplo de função), mas <code>se</code> já é a palavra da decisão. Se você escrever <code>se = 3</code>, o interpretador começa a ler um <code>se</code> e espera uma condição e um <code>entao</code>; o erro que vem depois é confuso justamente porque a linha não era uma atribuição. Nome de variável nunca deve parecer comando.</p>
+
+<hr>
+
+<h2>11. Quando dá errado: quatro erros de forma</h2>
+
+<p>Os quatro cenários abaixo são os erros de sintaxe que mais aparecem no começo. Todos foram copiados do interpretador, com o número da linha. Antes de cada um, uma frase que resume a causa.</p>
+
+<div class="cenario">
+<strong>Erro 1 — o ponto e vírgula que veio de outra linguagem</strong>
+<p>Quem já viu C, Java ou JavaScript coloca <code>;</code> no fim de cada linha por reflexo. Aqui a linha já termina sozinha.</p>
+<pre class="file" data-file="ponto-virgula.alg">x = 1;
+escreval(x)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não se usa ";" — aqui cada comando fica numa linha</pre>
+<p>O conserto é apagar o <code>;</code>. A mensagem já diz isso, e diz mais: o motivo. Não é "símbolo inválido", é "aqui cada comando fica numa linha" — a explicação vale para a linguagem inteira.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — falta o <code>entao</code></strong>
+<p>A linha do <code>se</code> tem três partes: a palavra <code>se</code>, a condição e a palavra <code>entao</code>. Esquecer a terceira é o tropeço mais comum de todos.</p>
+<pre class="file" data-file="falta-entao.alg">se 1 &gt; 0
+escreval("sim")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "entao" no fim do "se"</pre>
+<p>Note que a linha 2 e a 3 estão certas. O único problema está na linha 1, e a mensagem aponta para ela. O conserto é <code>se 1 &gt; 0 entao</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — aspas que não fecham</strong>
+<p>O texto começa com aspas e termina sem elas. O programa não tem como saber onde o texto acaba — e o que vem depois na linha vira parte do texto.</p>
+<pre class="file" data-file="aspas.alg">nome = "Ana
+escreval(nome)</pre>
+<pre class="out">Erro de sintaxe na linha 1: faltou fechar as aspas</pre>
+<p>A mensagem é curta e exata. O conserto é fechar: <code>nome = "Ana"</code>. Detalhe útil: como o erro de aspas engole o resto da linha, às vezes a mensagem seguinte parece não ter nada a ver. Conserte o primeiro erro e rode de novo — os outros podem desaparecer sozinhos.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — chaves de outra linguagem</strong>
+<p>Quem vem de C ou JavaScript escreve o bloco entre <code>{ }</code>. Aqui o bloco termina com uma palavra de fecho, e a chave é recusada na hora da leitura.</p>
+<pre class="file" data-file="chaves.alg">se verdadeiro entao {
+  escreval("oi")
+} fimse</pre>
+<pre class="out">Erro de sintaxe na linha 1: aqui não se usam chaves { } — o bloco termina em fimse, fimpara, fimenquanto, fimfuncao</pre>
+<p>O conserto é tirar as duas chaves e deixar <code>se verdadeiro entao</code> sozinho na linha 1, com <code>fimse</code> sozinho no fim. A mensagem lista os quatro fechos porque o problema é o mesmo nos quatro casos.</p>
+</div>
+
+<p>Um detalhe que muda o seu jeito de trabalhar: <strong>erro de sintaxe acontece antes de qualquer saída</strong>. O interpretador lê o programa inteiro, monta a estrutura e só então executa. Então, se você tem <code>escreval("antes")</code> na linha 1 e um erro de forma na linha 5, a tela fica vazia. Já um erro de <em>execução</em> (variável que não existe, divisão por zero) acontece no meio do caminho, e o que já saiu fica na tela.</p>
+
+<pre class="file" data-file="dois-tempos.alg">escreval("antes")
+escreval(total)</pre>
+
+<pre class="term">$ logica dois-tempos.alg
+antes
+Erro na linha 2: a variável "total" não existe</pre>
+
+<p>Compare com o programa de aspas da seção anterior: ali nada foi impresso, porque o erro era de forma e o programa nem começou. Aqui a primeira linha rodou e a segunda parou. Saber em qual dos dois tempos o erro mora diz onde procurar o conserto.</p>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<p>Três tabelas para consulta. A primeira é o vocabulário completo da linguagem; a segunda, a tradução dos símbolos que existem; a terceira, o que <strong>não</strong> existe aqui — porque a maior parte dos erros de quem chega de fora é tentar usar um item dessa última.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Palavra</th><th>Onde aparece</th><th>Exemplo mínimo</th></tr>
+<tr><td><code>se … entao</code></td><td>abre decisão</td><td><code>se x &gt; 0 entao</code></td></tr>
+<tr><td><code>senao</code></td><td>caminho alternativo</td><td><code>senao</code></td></tr>
+<tr><td><code>senao se … entao</code></td><td>mais um caso</td><td><code>senao se x == 0 entao</code></td></tr>
+<tr><td><code>fimse</code></td><td>fecha decisão</td><td><code>fimse</code></td></tr>
+<tr><td><code>enquanto … faca</code></td><td>abre repetição com condição</td><td><code>enquanto i &lt; 10 faca</code></td></tr>
+<tr><td><code>fimenquanto</code></td><td>fecha essa repetição</td><td><code>fimenquanto</code></td></tr>
+<tr><td><code>para … de … ate … faca</code></td><td>abre repetição contada</td><td><code>para i de 1 ate 10 faca</code></td></tr>
+<tr><td><code>passo</code></td><td>contador andando de outro tamanho</td><td><code>para i de 10 ate 1 passo -1 faca</code></td></tr>
+<tr><td><code>fimpara</code></td><td>fecha a repetição contada</td><td><code>fimpara</code></td></tr>
+<tr><td><code>funcao nome(a, b)</code></td><td>abre função</td><td><code>funcao soma(a, b)</code></td></tr>
+<tr><td><code>retorne</code></td><td>devolve o valor e sai da função</td><td><code>retorne a + b</code></td></tr>
+<tr><td><code>fimfuncao</code></td><td>fecha a função</td><td><code>fimfuncao</code></td></tr>
+<tr><td><code>escreva(…)</code></td><td>mostra sem pular linha</td><td><code>escreva("a")</code></td></tr>
+<tr><td><code>escreval(…)</code></td><td>mostra e pula linha</td><td><code>escreval("a")</code></td></tr>
+<tr><td><code>leia(x)</code></td><td>lê uma linha para a variável</td><td><code>leia(nome)</code></td></tr>
+<tr><td><code>e</code> / <code>ou</code> / <code>nao</code></td><td>junta e inverte condições</td><td><code>se a e nao b entao</code></td></tr>
+<tr><td><code>verdadeiro</code> / <code>falso</code> / <code>nulo</code></td><td>valores prontos</td><td><code>pronto = falso</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Símbolo</th><th>Significado</th><th>Exemplo</th></tr>
+<tr><td><code>=</code></td><td>guarde o valor da direita na caixa da esquerda</td><td><code>total = 0</code></td></tr>
+<tr><td><code>==</code></td><td>é igual a? (devolve lógico)</td><td><code>se x == 0 entao</code></td></tr>
+<tr><td><code>!=</code></td><td>é diferente de?</td><td><code>se x != 0 entao</code></td></tr>
+<tr><td><code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td><td>maior, maior ou igual, menor, menor ou igual</td><td><code>se nota &gt;= 7 entao</code></td></tr>
+<tr><td><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code></td><td>soma, subtração, multiplicação, divisão, resto</td><td><code>resto = 7 % 2</code></td></tr>
+<tr><td><code>( )</code></td><td>agrupa uma conta ou os argumentos de uma chamada</td><td><code>(2 + 3) * 4</code></td></tr>
+<tr><td><code>[ ]</code></td><td>monta uma lista ou acessa um item dela</td><td><code>notas[0]</code></td></tr>
+<tr><td><code>,</code></td><td>separa argumentos e itens</td><td><code>escreval(a, b)</code></td></tr>
+<tr><td><code>" "</code></td><td>delimita um texto</td><td><code>"pão"</code></td></tr>
+<tr><td><code>//</code></td><td>começa um comentário</td><td><code>total = 5 // cinco pães</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Não existe aqui</th><th>O que usar</th><th>Mensagem que você recebe</th></tr>
+<tr><td><code>;</code> no fim da linha</td><td>nada — a linha já termina</td><td>não se usa ";" — aqui cada comando fica numa linha</td></tr>
+<tr><td><code>{ }</code></td><td><code>fimse</code>, <code>fimpara</code>, <code>fimenquanto</code>, <code>fimfuncao</code></td><td>aqui não se usam chaves</td></tr>
+<tr><td><code>#</code> para comentar</td><td><code>//</code></td><td>comentário aqui é com "//"</td></tr>
+<tr><td><code>:=</code> ou <code>&lt;-</code></td><td><code>=</code></td><td>para guardar valor use "="</td></tr>
+<tr><td><code>if</code> / <code>else</code></td><td><code>se</code> / <code>senao</code></td><td>aqui é: se condição entao … senao … fimse</td></tr>
+<tr><td><code>while</code> / <code>for</code></td><td><code>enquanto</code> / <code>para</code></td><td>aqui o laço é: enquanto condição faca … fimenquanto</td></tr>
+<tr><td><code>print</code> / <code>console.log</code></td><td><code>escreval</code></td><td>aqui se escreve com escreva(...) ou escreval(...)</td></tr>
+<tr><td><code>input</code></td><td><code>leia(variavel)</code></td><td>aqui se lê com leia(variavel)</td></tr>
+<tr><td><code>true</code> / <code>false</code> / <code>null</code></td><td><code>verdadeiro</code> / <code>falso</code> / <code>nulo</code></td><td>aqui se escreve verdadeiro (e assim por diante)</td></tr>
+</table>
+</div>
+
+<p>Se você guardar uma coisa só desta página, guarde a terceira tabela. Quase todo erro de sintaxe de quem está começando é um reflexo de outra linguagem: o ponto e vírgula, a chave, o <code>print</code>. O interpretador reconhece cada um e responde com o equivalente daqui — o que transforma o erro em aula.</p>
+
+<div class="trylogica" data-goal="cmd:enquanto\s+i\s*&lt;=\s*4\s+faca cmd:fimenquanto out:total: 10">
+<p class="try-task"><strong>Missão:</strong> o programa soma 1 + 2 + 3 + 4 usando <code>para</code>. Reescreva com <code>enquanto … fimenquanto</code>: você mesmo cria o contador <code>i</code>, soma e acrescenta 1 a ele. A saída tem de continuar <code>total: 10</code>.</p>
+<pre class="script" data-file="programa.alg">total = 0
+para i de 1 ate 4 faca
+  total = total + i
+fimpara
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+i = 1
+enquanto i &lt;= 4 faca
+  total = total + i
+  i = i + 1
+fimenquanto
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que a sintaxe descreve?</p><label><input type="radio" name="q1"> o raciocínio do programa, ou seja, a ordem das contas</label><label><input type="radio" name="q1"> a forma do programa: como cada linha pode ser escrita</label><label><input type="radio" name="q1"> o resultado que vai aparecer na tela</label><label><input type="radio" name="q1"> a velocidade com que o programa roda</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual destas linhas é aceita pela linguagem?</p><label><input type="radio" name="q2"> <code>total = 5;</code></label><label><input type="radio" name="q2"> <code>if total &gt; 0 then</code></label><label><input type="radio" name="q2"> <code>total = 5 // cinco pães</code></label><label><input type="radio" name="q2"> <code>total := 5</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O programa tem um <code>se</code> na linha 3 e nenhum <code>fimse</code>. O que acontece?</p><label><input type="radio" name="q3"> erro de sintaxe antes de qualquer saída aparecer</label><label><input type="radio" name="q3"> o programa roda e ignora o <code>se</code></label><label><input type="radio" name="q3"> o programa roda até a linha 3 e para</label><label><input type="radio" name="q3"> o <code>fimse</code> é criado automaticamente no fim do arquivo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 1 ate 3 faca<br>  escreval(i)<br><input data-answer="fimpara"> &nbsp;// feche o laço contado</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Sintaxe é a forma</strong>, não a lógica: um programa pode estar certo na ideia e não rodar por causa de um <code>entao</code> esquecido.</li>
+  <li><strong>Uma ordem por linha</strong>, sem ponto e vírgula. Linha em branco é ignorada e serve para separar as partes do programa.</li>
+  <li>Palavras fixas: <code>se</code>, <code>senao</code>, <code>enquanto</code>, <code>para</code>, <code>funcao</code>, <code>escreva</code>, <code>escreval</code>, <code>leia</code>, <code>e</code>, <code>ou</code>, <code>nao</code>, <code>verdadeiro</code>, <code>falso</code>, <code>nulo</code>. Maiúsculas nelas não importam.</li>
+  <li>Todo bloco tem <strong>fecho próprio</strong>: <code>fimse</code>, <code>fimenquanto</code>, <code>fimpara</code>, <code>fimfuncao</code>. O último que abre é o primeiro que fecha.</li>
+  <li>A indentação é <strong>livre</strong> para o computador e obrigatória na prática: é ela que mostra o desenho dos blocos para quem lê.</li>
+  <li>Valores: número sem aspas e com <strong>ponto</strong> decimal, texto entre <code>"aspas"</code>, lógico com <code>verdadeiro</code>/<code>falso</code>, lista entre <code>[ ]</code>, ausência com <code>nulo</code>.</li>
+  <li>Dentro de texto, <code>\n</code> quebra linha, <code>\"</code> é aspa, <code>\\</code> é barra. Comentário é <code>//</code>, nunca <code>#</code>.</li>
+  <li>Nome de variável: sem acento, sem espaço, e <code>saldo</code> ≠ <code>Saldo</code>.</li>
+  <li><strong>Erro de sintaxe para o programa antes de qualquer saída</strong>; erro de execução para no meio, e o que já saiu fica na tela.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operadores — as contas, as comparações e a lógica | Guia Lógica</title>
+<meta name="description" content="Todos os operadores do pseudocódigo do guia: + - * / %, comparações, e ou nao, precedência, curto-circuito e os erros reais que cada um produz.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Operadores</span></h1>
+
+<p class="intro">O caderno da <strong>Ana</strong> tem uma página para cada dia: quanto entrou, quanto saiu, quanto sobrou. As contas ela faz de cabeça e confere no celular, e no fim do mês os dois números nunca batem. O problema não é a matemática — é que cada conta foi feita de um jeito diferente, com o desconto aplicado antes numa e depois noutra. Um programa resolve isso quando você aprende os <strong>operadores</strong>: os sinais que dizem ao computador <em>o que fazer</em> com dois valores. Esta página é a lista completa deles, com a saída real de cada um e com o custo de cada escolha.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um operador e o que é um operando.</li>
+  <li>As cinco contas: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> e <code>%</code>.</li>
+  <li>Por que a divisão aqui é <strong>sempre real</strong> e como obter "quantos grupos inteiros".</li>
+  <li>O resto <code>%</code>: par ou ímpar, último dígito, dividir em grupos.</li>
+  <li>As seis comparações e o que cada uma devolve.</li>
+  <li>A diferença entre <code>=</code> (guarda) e <code>==</code> (pergunta).</li>
+  <li>Os três operadores lógicos <code>e</code>, <code>ou</code>, <code>nao</code> — com tabela-verdade.</li>
+  <li>O que é curto-circuito e por que ele economiza trabalho.</li>
+  <li>A ordem em que as contas acontecem (precedência) e quando usar parênteses.</li>
+  <li>Texto com <code>+</code>: junta em vez de somar — e o defeito silencioso que isso cria.</li>
+  <li>O acesso a listas com <code>[ ]</code> e o índice que começa em zero.</li>
+  <li>O que conta como verdadeiro numa condição.</li>
+</ul>
+</div>
+
+<p>Todo programa desta página foi rodado no interpretador do guia. Quando aparecer <code>$ logica arquivo.alg</code>, a linha seguinte é a saída de verdade, copiada da tela.</p>
+
+<hr>
+
+<h2>1. Operador é uma máquina pequena</h2>
+
+<p>Uma máquina de suco recebe laranja, recebe o comando "espremer" e devolve suco. O operador é o "espremer": recebe um ou dois valores, faz uma coisa só e devolve um valor. Os valores que entram chamam-se <strong>operandos</strong>; o que sai é o <strong>resultado</strong>. Essa ideia parece boba, mas é ela que explica por que <code>2 + 3 * 4</code> dá 14 e não 20: cada operador é uma máquina separada, e a ordem das máquinas muda o resultado.</p>
+
+<p>O que muda de operador para operador é o tipo de coisa que ele aceita. Some-se número com número; junta-se texto com texto; pergunta-se se um valor é maior que outro. Quando os tipos não combinam, o operador reclama — e reclama com uma mensagem específica, que você vai ver ao longo da página.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th><th>Tipo de resultado</th></tr>
+<tr><td>Juntar 3 pães com 2 pães</td><td><code>3 + 2</code> → <code>5</code></td><td>número</td></tr>
+<tr><td>Ver se o troco cobre o preço</td><td><code>troco &gt;= preco</code> → <code>verdadeiro</code></td><td>lógico</td></tr>
+<tr><td>Dividir a conta entre quatro pessoas</td><td><code>total / 4</code> → <code>18.75</code></td><td>número (real)</td></tr>
+<tr><td>Ver se sobrou alguma coisa na partilha</td><td><code>total % 4</code> → <code>3</code></td><td>número (resto)</td></tr>
+<tr><td>Juntar o nome do cliente com o endereço</td><td><code>nome + " - " + rua</code></td><td>texto</td></tr>
+<tr><td>Pegar o primeiro item da lista</td><td><code>lista[0]</code></td><td>o tipo do item</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. As cinco contas</h2>
+
+<p>São cinco operadores aritméticos, e nenhum deles tem surpresa: os quatro primeiros fazem o que você espera da matemática da escola, e o quinto é o resto da divisão, que a escola ensina como "o que sobra". O programa abaixo mostra os cinco lado a lado.</p>
+
+<pre class="file" data-file="contas.alg">escreval(7 + 2)
+escreval(7 - 2)
+escreval(7 * 2)
+escreval(7 / 2)
+escreval(7 % 2)
+escreval(2.5 + 2.5)
+escreval(0.1 + 0.2)</pre>
+
+<pre class="term">$ logica contas.alg
+9
+5
+14
+3.5
+1
+5
+0.3</pre>
+
+<dl class="anatomy">
+  <dt>7 + 2</dt><dd>a <strong>soma</strong>. O <code>+</code> funciona com número e com texto, mas faz coisas diferentes: aqui são dois números, então soma.</dd>
+  <dt>7 - 2</dt><dd>a <strong>subtração</strong>. Cuidado com a ordem: <code>2 - 7</code> dá <code>-5</code>, e o sinal negativo faz parte do número.</dd>
+  <dt>7 * 2</dt><dd>a <strong>multiplicação</strong>, escrita com asterisco. O <code>x</code> da escola não serve porque parece nome de variável, e o ponto é separador decimal — sobra o asterisco.</dd>
+  <dt>7 / 2</dt><dd>a <strong>divisão</strong>, com barra. Devolve <code>3.5</code>: aqui a divisão é sempre real, mesmo quando os dois números são inteiros.</dd>
+  <dt>7 % 2</dt><dd>o <strong>resto</strong> da divisão de 7 por 2. Sete dividido por dois dá três e sobra um, então o resultado é <code>1</code>.</dd>
+  <dt>2.5 + 2.5</dt><dd>números reais também somam. O resultado é <code>5</code> e sai sem casas, porque zero à direita não muda número.</dd>
+  <dt>0.1 + 0.2</dt><dd>o caso clássico que assusta: na memória do computador isso é <code>0.30000000000000004</code>. O interpretador arredonda na hora de mostrar e escreve <code>0.3</code>.</dd>
+</dl>
+
+<p>A última linha merece uma explicação honesta, porque ela é a diferença entre "o computador é burro" e "o computador guarda números de um jeito que você precisa conhecer". Reais são guardados em binário, e <code>0.1</code> não tem representação exata em binário — do mesmo jeito que <code>1/3</code> não tem representação exata em decimal. Somando dois números já imprecisos, o erro aparece na décima sexta casa. O guia mostra <code>0.3</code> porque arredonda para 15 algarismos significativos antes de imprimir. Mas a comparação continua sendo feita com o valor interno:</p>
+
+<pre class="file" data-file="quase.alg">x = 0.1 + 0.2
+escreval(x)
+escreval(x == 0.3)</pre>
+
+<pre class="term">$ logica quase.alg
+0.3
+falso</pre>
+
+<p>Esse <code>falso</code> é a coisa mais importante desta seção para quem vai trabalhar com dinheiro: <strong>nunca compare reais com <code>==</code></strong>. Compare com uma tolerância — <code>abs(x - 0.3) &lt; 0.000001</code> — ou trabalhe com centavos inteiros, que é o que sistemas de caixa fazem de verdade. Guardar 49,90 como 4990 centavos elimina o problema inteiro.</p>
+
+<hr>
+
+<h2>3. Divisão: o resultado é sempre real</h2>
+
+<p>Em muitas linguagens, dividir dois inteiros devolve um inteiro e joga o resto fora em silêncio. Aqui não: <code>7 / 2</code> é <code>3.5</code>, sempre. Isso evita uma família de defeitos (o clássico "a média deu 7 em vez de 7.5"), mas cria a pergunta oposta: e quando eu quero só a parte inteira?</p>
+
+<p>Há duas formas, e as duas aparecem em código de verdade. A primeira usa a função <code>inteiro()</code>, que corta as casas. A segunda usa a conta com resto, que é a definição matemática de divisão inteira:</p>
+
+<pre class="file" data-file="grupos.alg">// quantos grupos inteiros de 2 cabem em 7?
+escreval(inteiro(7 / 2))
+escreval((7 - 7 % 2) / 2)
+
+// e quantos grupos de 4 cabem em 18?
+escreval(inteiro(18 / 4))
+escreval((18 - 18 % 4) / 4)</pre>
+
+<pre class="term">$ logica grupos.alg
+3
+3
+4
+4</pre>
+
+<p>As duas linhas de cada bloco dão o mesmo resultado, e a diferença é o custo. <code>inteiro(7 / 2)</code> é curta e legível: leia como "descarte a parte decimal". A conta com <code>%</code> é mais longa, mas mostra <em>por que</em> funciona: você tira o que sobra e divide o que sobrou certinho. No dia a dia, use <code>inteiro()</code>. Use a conta com <code>%</code> quando o resto também interessar — por exemplo, ao distribuir 18 figurinhas entre 4 crianças: cada uma leva 4, e sobram 2.</p>
+
+<div class="tip">
+<strong>Divisão de dinheiro: centavos</strong>
+<p>Se a Ana divide R$ 49,90 entre três, o programa responde <code>16.6333333333333</code>. Isso não é um preço. Ou você arredonda (<code>arredonde(49.90 / 3)</code> → <code>17</code>), ou trabalha em centavos (<code>4990 / 3</code> → <code>1663.333…</code>, e <code>inteiro()</code> para 1663 centavos). Escolha uma das duas e mantenha até o fim: misturar as duas no mesmo programa é como misturar quilo e grama.</p>
+</div>
+
+<hr>
+
+<h2>4. O resto (<code>%</code>): o operador que parece inútil</h2>
+
+<p><code>7 % 2</code> devolve <code>1</code>. Parece pouco, e é o operador mais útil da lista depois do <code>+</code>. Ele responde a três perguntas que aparecem o tempo todo: <em>é par?</em>, <em>qual é o último dígito?</em> e <em>em qual grupo este item cai?</em>.</p>
+
+<pre class="file" data-file="resto.alg">// é par ou ímpar?
+escreval(10 % 2)
+escreval(7 % 2)
+
+// qual é o último dígito de 154?
+escreval(154 % 10)
+
+// e os dois últimos?
+escreval(154 % 100)</pre>
+
+<pre class="term">$ logica resto.alg
+0
+1
+4
+54</pre>
+
+<p>A regra do par/ímpar vem da primeira linha: se <code>n % 2</code> é <code>0</code>, o número é par; se é <code>1</code>, é ímpar. Não existe "número mágico" nisso: é a definição de par — divisível por 2 sem sobra. A segunda dupla de resultados mostra o mesmo operador fazendo outro trabalho: o resto por 10 é sempre o último dígito, e o resto por 100 são os dois últimos. É assim que se valida CPF, se descobre o dígito verificador de um código de barras e se separa a parte inteira da decimal.</p>
+
+<p>Tem uma armadilha com números negativos. Aqui, o sinal do resto acompanha o dividendo:</p>
+
+<pre class="file" data-file="resto-negativo.alg">escreval(-7 % 2)
+escreval(7 % -2)
+escreval(-7 % -2)</pre>
+
+<pre class="term">$ logica resto-negativo.alg
+-1
+1
+-1</pre>
+
+<p>Ou seja: <code>-7 % 2</code> é <code>-1</code>, não <code>1</code>. Se o seu teste de par/ímpar receber um número negativo, <code>n % 2 == 1</code> vai falhar para os ímpares negativos. O conserto é comparar com zero: <code>n % 2 != 0</code> é verdadeiro para todo ímpar, positivo ou negativo. Guarde essa: ela aparece em prova e em código de produção.</p>
+
+<div class="trylogica" data-goal="cmd:%\s*2 out:7 é ímpar">
+<p class="try-task"><strong>Missão:</strong> o programa diz que 7 é par — e está errado. Conserte a comparação do resto (<code>% 2</code>) e as mensagens para que a saída seja <code>7 é ímpar</code>.</p>
+<pre class="script" data-file="programa.alg">n = 7
+se n % 2 == 0 entao
+  escreval(n, " é ímpar")
+senao
+  escreval(n, " é par")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">n = 7
+se n % 2 == 1 entao
+  escreval(n, " é ímpar")
+senao
+  escreval(n, " é par")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>5. Comparações: perguntas de sim ou não</h2>
+
+<p>Comparação não soma nada: ela <strong>pergunta</strong>. O resultado é sempre um lógico, <code>verdadeiro</code> ou <code>falso</code>. São seis operadores, e os programas abaixo mostram os seis em ação, mais alguns casos que surpreendem.</p>
+
+<pre class="file" data-file="comparacoes.alg">escreval(2 == 2)
+escreval(2 != 2)
+escreval(10 &gt; 9)
+escreval(3 &gt;= 3)
+escreval(0 &lt; 1)
+escreval(1 &lt;= 1)
+escreval("Ana" == "Ana")
+escreval("Ana" == "ana")
+escreval("Ana" &lt; "Bruno")
+escreval(2 == "2")</pre>
+
+<pre class="term">$ logica comparacoes.alg
+verdadeiro
+falso
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro
+falso
+verdadeiro
+falso</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operador</th><th>Pergunta</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>==</code></td><td>é igual?</td><td><code>2 == 2</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>!=</code></td><td>é diferente?</td><td><code>2 != 2</code></td><td><code>falso</code></td></tr>
+<tr><td><code>&gt;</code></td><td>é maior?</td><td><code>10 &gt; 9</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>é maior ou igual?</td><td><code>3 &gt;= 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;</code></td><td>é menor?</td><td><code>0 &lt; 1</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>é menor ou igual?</td><td><code>1 &lt;= 1</code></td><td><code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<p>Três resultados dessa lista merecem comentário. <code>"Ana" == "ana"</code> deu <code>falso</code>: texto compara letra por letra, e maiúscula é diferente de minúscula. <code>"Ana" &lt; "Bruno"</code> deu <code>verdadeiro</code>: texto também tem ordem, e ela é alfabética (na verdade, pela posição das letras na tabela de caracteres — o que dá no mesmo para palavras sem acento). E <code>2 == "2"</code> deu <code>falso</code>: o número 2 e o texto <code>"2"</code> são valores de tipos diferentes, e a comparação não converte nada em silêncio.</p>
+
+<p>Essa última é uma proteção, não uma chatice. Em linguagens que convertem sozinhas, <code>"2" == 2</code> é verdadeiro, e aí um dado que veio do teclado como texto passa despercebido no meio de contas. Aqui ele para. O conserto é explícito: <code>numero("2") == 2</code> devolve <code>verdadeiro</code>.</p>
+
+<hr>
+
+<h2>6. <code>=</code> guarda, <code>==</code> pergunta</h2>
+
+<p>Este é o par de símbolos que mais confunde no começo, porque na matemática da escola <code>=</code> significa "é igual". Aqui ele significa outra coisa: <strong>guarde</strong>. A pergunta "é igual?" é feita com dois sinais. E o programa não tenta adivinhar quando você troca um pelo outro — ele para.</p>
+
+<pre class="file" data-file="troca.alg">x = 1
+se x = 1 entao
+  escreval("um")
+fimse</pre>
+
+<pre class="out">Erro de sintaxe na linha 2: não entendi "= 1 entao" — falta "entao" no fim do "se"</pre>
+
+<p>A mensagem fala em "falta entao" porque o interpretador leu <code>se x</code> como a condição inteira: para ele, o <code>=</code> não faz parte de uma pergunta. O resto da linha sobrou. É uma mensagem confusa para um erro simples, e vale memorizar o par: <code>=</code> é ordem, <code>==</code> é pergunta.</p>
+
+<p>A regra prática: dentro de um <code>se</code> ou de um <code>enquanto</code>, você nunca quer <code>=</code>. Se a linha começa com uma variável e um <code>=</code>, é atribuição; se está depois de <code>se</code>, tem de ser <code>==</code>.</p>
+
+<hr>
+
+<h2>7. Lógica: <code>e</code>, <code>ou</code>, <code>nao</code></h2>
+
+<p>Os três operadores lógicos combinam perguntas. A palavra é portuguesa, e isso ajuda: <code>e</code> exige que as duas coisas sejam verdadeiras; <code>ou</code> se contenta com uma; <code>nao</code> inverte. As tabelas abaixo são a definição inteira — decore-as e você nunca mais erra uma condição composta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>A</th><th>B</th><th>A <code>e</code> B</th><th>A <code>ou</code> B</th><th><code>nao</code> A</th></tr>
+<tr><td>verdadeiro</td><td>verdadeiro</td><td>verdadeiro</td><td>verdadeiro</td><td>falso</td></tr>
+<tr><td>verdadeiro</td><td>falso</td><td>falso</td><td>verdadeiro</td><td>falso</td></tr>
+<tr><td>falso</td><td>verdadeiro</td><td>falso</td><td>verdadeiro</td><td>verdadeiro</td></tr>
+<tr><td>falso</td><td>falso</td><td>falso</td><td>falso</td><td>verdadeiro</td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="logica.alg">idade = 20
+tem_convite = verdadeiro
+se idade &gt;= 18 e tem_convite entao
+  escreval("entra")
+fimse
+se idade &lt; 18 ou tem_convite entao
+  escreval("entra também")
+fimse
+se nao tem_convite entao
+  escreval("não entra")
+senao
+  escreval("tem convite")
+fimse</pre>
+
+<pre class="term">$ logica logica.alg
+entra
+entra também
+tem convite</pre>
+
+<p>Repare no <code>nao</code>: ele não é um sinal, é uma palavra, e fica antes do valor. <code>nao tem_convite</code> lê-se "não tem convite". Como ele devolve lógico, dá para encadear: <code>nao (a e b)</code> inverte o resultado do parêntese. Os parênteses aqui não são enfeite: sem eles, <code>nao a e b</code> é lido como <code>(nao a) e b</code>, porque <code>nao</code> vem primeiro na ordem de precedência.</p>
+
+<hr>
+
+<h2>8. Curto-circuito: o segundo lado pode nem ser calculado</h2>
+
+<p>Quando o resultado já está decidido, o interpretador para de avaliar. Em <code>a e b</code>, se <code>a</code> for falso, o resultado é falso de qualquer jeito — então <code>b</code> nem é calculado. Em <code>a ou b</code>, se <code>a</code> for verdadeiro, o resultado é verdadeiro e <code>b</code> nem é calculado. Isso se chama <strong>curto-circuito</strong>, e o programa abaixo prova que acontece.</p>
+
+<pre class="file" data-file="curto-circuito.alg">funcao caro()
+  escreval("a função foi chamada")
+  retorne verdadeiro
+fimfuncao
+
+se falso e caro() entao
+  escreval("nunca")
+fimse
+se verdadeiro ou caro() entao
+  escreval("o ou resolveu sem chamar")
+fimse
+escreval("fim")</pre>
+
+<pre class="term">$ logica curto-circuito.alg
+o ou resolveu sem chamar
+fim</pre>
+
+<p>A linha <code>a função foi chamada</code> não apareceu nenhuma vez, embora a função apareça duas vezes no programa. Nas duas, o primeiro lado já decidia a resposta. Isso não é economia de digitação: é economia de tempo e de efeitos. Se a função lesse um arquivo ou gravasse algo, o curto-circuito seria a diferença entre fazer e não fazer.</p>
+
+<p>O custo dessa esperteza é que a ordem importa. <code>se lista[0] &gt; 0 e tamanho(lista) &gt; 0 entao</code> está errado, porque o primeiro lado roda antes e quebra quando a lista está vazia. O jeito certo inverte: <code>se tamanho(lista) &gt; 0 e lista[0] &gt; 0 entao</code>. Primeiro a pergunta barata que protege, depois a perigosa. Guarde esse padrão: ele tem nome em programação — guarda — e você vai usá-lo a vida inteira.</p>
+
+<hr>
+
+<h2>9. Precedência: quem conta primeiro</h2>
+
+<p>Numa linha com vários operadores, o computador não lê da esquerda para a direita: ele obedece a uma ordem fixa, a <strong>precedência</strong>. É a mesma ideia da matemática da escola, com duas camadas a mais (comparação e lógica) no fim da fila.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ordem</th><th>Operadores</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td>1º</td><td><code>( )</code>, <code>[ ]</code>, chamada de função</td><td><code>(2 + 3) * 4</code></td><td><code>20</code></td></tr>
+<tr><td>2º</td><td><code>nao</code>, menos unário</td><td><code>-3 + 5</code></td><td><code>2</code></td></tr>
+<tr><td>3º</td><td><code>*</code>, <code>/</code>, <code>%</code></td><td><code>2 + 3 * 4</code></td><td><code>14</code></td></tr>
+<tr><td>4º</td><td><code>+</code>, <code>-</code></td><td><code>2 * 3 + 4 * 5</code></td><td><code>26</code></td></tr>
+<tr><td>5º</td><td><code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code></td><td><code>2 + 3 &gt; 4</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td>6º</td><td><code>e</code></td><td><code>1 + 2 == 3 e 4 &gt; 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td>7º</td><td><code>ou</code></td><td><code>falso ou verdadeiro</code></td><td><code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="precedencia.alg">escreval(2 + 3 * 4)
+escreval((2 + 3) * 4)
+escreval(2 * 3 + 4 * 5)
+escreval(10 - 2 - 3)
+escreval(2 + 3 &gt; 4)
+escreval(1 + 2 == 3 e 4 &gt; 3)</pre>
+
+<pre class="term">$ logica precedencia.alg
+14
+20
+26
+5
+verdadeiro
+verdadeiro</pre>
+
+<p>A quarta linha mostra uma regra diferente: quando dois operadores têm a <strong>mesma</strong> precedência, vale a ordem da esquerda para a direita. Por isso <code>10 - 2 - 3</code> é <code>5</code> e não <code>11</code>: primeiro 10 menos 2, depois menos 3. O mesmo vale para <code>100 / 10 / 2</code>, que dá <code>5</code>. Divisão e subtração não são "comutativas" — a ordem muda o resultado.</p>
+
+<p>Sobre parênteses, o custo é o de sempre: eles nunca fazem mal ao resultado, e quase sempre fazem bem à leitura. <code>2 * 3 + 4 * 5</code> está correto e vale 26, mas exige que o leitor conheça a precedência de cor. <code>(2 * 3) + (4 * 5)</code> vale o mesmo e é entendido na hora. Em expressões com mais de dois operadores, ponha parênteses. É de graça.</p>
+
+<div class="trylogica" data-goal="cmd:\(2\s*\+\s*3\) out:resultado: 20">
+<p class="try-task"><strong>Missão:</strong> o programa deveria calcular (2 + 3) × 4, mas mostra 14. Use parênteses para a soma acontecer antes da multiplicação.</p>
+<pre class="script" data-file="programa.alg">resultado = 2 + 3 * 4
+escreval("resultado: ", resultado)</pre>
+<pre class="solucao" data-file="programa.alg">resultado = (2 + 3) * 4
+escreval("resultado: ", resultado)</pre>
+</div>
+
+<hr>
+
+<h2>10. Texto com <code>+</code>: a conta que junta</h2>
+
+<p>O <code>+</code> é o único operador que serve para dois tipos de valor, e ele decide o que fazer olhando os operandos: se os dois são números, soma; se <em>um</em> deles é texto, junta. Não é "somar texto": é colar um pedaço no fim do outro.</p>
+
+<pre class="file" data-file="juntar.alg">nome = "Ana"
+sobrenome = "Souza"
+escreval(nome + " " + sobrenome)
+escreval("Total: " + 5)
+escreval(5 + " reais")
+escreval("2" + 3)</pre>
+
+<pre class="term">$ logica juntar.alg
+Ana Souza
+Total: 5
+5 reais
+23</pre>
+
+<p>A última linha é a que dá problema na vida real: <code>"2" + 3</code> deu <code>23</code>, não <code>5</code>. Não houve erro, não houve aviso — só um resultado sem sentido. É o tipo de defeito mais caro que existe, porque o programa "funciona". Ele só está errado.</p>
+
+<pre class="file" data-file="acidente.alg">total = 0
+total = total + "5"
+escreval(total)
+escreval(total + 1)</pre>
+
+<pre class="term">$ logica acidente.alg
+05
+051</pre>
+
+<p>Veja o estrago em duas linhas: o zero numérico virou o texto <code>"0"</code>, colou no <code>"5"</code> e nasceu <code>"05"</code>. Depois, <code>"05" + 1</code> virou <code>"051"</code>. Nenhuma mensagem de erro. A proteção é saber de onde vem cada valor: se veio do teclado, é texto até você converter com <code>numero()</code>; se veio de uma conta, é número. E quando quiser garantir, converta na hora: <code>numero("5") + 1</code> dá <code>6</code>.</p>
+
+<hr>
+
+<h2>11. <code>[ ]</code>: o operador de acesso à lista</h2>
+
+<p>Colchetes fazem dois trabalhos: montam uma lista quando aparecem com valores dentro, e pegam um item quando aparecem depois de um nome. O número entre colchetes é o <strong>índice</strong>, e ele começa em <strong>zero</strong> — a primeira posição é 0, não 1. Isso não é capricho: contando a partir de zero, o índice é exatamente "quantos itens vêm antes", o que simplifica todas as contas de laço.</p>
+
+<pre class="file" data-file="indice.alg">notas = [7, 9, 10]
+escreval(notas[0])
+escreval(notas[1])
+escreval(notas[2])
+escreval(tamanho(notas))
+notas[1] = 8
+escreval(notas)</pre>
+
+<pre class="term">$ logica indice.alg
+7
+9
+10
+3
+[7, 8, 10]</pre>
+
+<p>Três itens, índices 0, 1 e 2 — e o índice 3 não existe. O interpretador é rigoroso nisso e diz exatamente o que aconteceu:</p>
+
+<div class="cenario">
+<strong>Erro 1 — índice além do fim</strong>
+<p>A lista tem três itens (índices 0, 1, 2) e o programa pede o quarto.</p>
+<pre class="file" data-file="fora.alg">notas = [7, 9, 10]
+escreval(notas[3])</pre>
+<pre class="out">Erro na linha 2: índice 3 fora da lista (tamanho 3)</pre>
+<p>A mensagem dá o índice pedido e o tamanho da lista, que é tudo o que você precisa para o conserto: ou o índice está errado, ou a lista está menor do que você pensava. Em laços, use <code>tamanho(lista) - 1</code> como último índice válido.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — índice negativo</strong>
+<p>Em algumas linguagens, <code>-1</code> pega o último item. Aqui não: índice negativo é erro.</p>
+<pre class="file" data-file="negativo.alg">notas = [7, 9]
+escreval(notas[-1])</pre>
+<pre class="out">Erro na linha 2: índice -1 fora da lista (tamanho 2)</pre>
+<p>Para o último item, escreva o índice por extenso: <code>notas[tamanho(notas) - 1]</code>. É mais comprido e não deixa dúvida sobre o que está sendo pego.</p>
+</div>
+
+<hr>
+
+<h2>12. O que conta como verdadeiro numa condição</h2>
+
+<p>Uma condição não precisa ser um lógico. O interpretador aceita qualquer valor e decide se ele "vale como verdadeiro". Conhecer essa tabela evita confusão quando a condição é uma variável solta em vez de uma comparação.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Valor na condição</th><th>Vale como</th><th>Por quê</th></tr>
+<tr><td><code>verdadeiro</code></td><td>verdadeiro</td><td>é o próprio</td></tr>
+<tr><td><code>falso</code></td><td>falso</td><td>é o próprio</td></tr>
+<tr><td><code>0</code></td><td>falso</td><td>zero é ausência</td></tr>
+<tr><td><code>7</code>, <code>-3</code>, <code>0.5</code></td><td>verdadeiro</td><td>qualquer número diferente de zero</td></tr>
+<tr><td><code>""</code></td><td>falso</td><td>texto vazio não tem nada dentro</td></tr>
+<tr><td><code>"0"</code>, <code>"Ana"</code></td><td>verdadeiro</td><td>texto com qualquer caractere</td></tr>
+<tr><td><code>[]</code></td><td>falso</td><td>lista vazia</td></tr>
+<tr><td><code>nulo</code></td><td>falso</td><td>ausência de valor</td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="verdade.alg">se 0 entao
+  escreval("zero é verdadeiro")
+senao
+  escreval("zero é falso")
+fimse
+se "0" entao
+  escreval("o texto 0 é verdadeiro")
+fimse</pre>
+
+<pre class="term">$ logica verdade.alg
+zero é falso
+o texto 0 é verdadeiro</pre>
+
+<p>O contraste entre as duas linhas é a lição: <code>0</code> é falso, <code>"0"</code> é verdadeiro. Um número zero é ausência de quantidade; um texto com o caractere zero é conteúdo. Se a Ana digitar <code>0</code> no teclado e o valor for lido como texto, a condição <code>se quantidade entao</code> vai dizer que sim. Converta antes de perguntar.</p>
+
+<hr>
+
+<h2>13. Quando dá errado: três erros de operador</h2>
+
+<p>Os três cenários abaixo já apareceram em partes na página; aqui eles estão inteiros, com a mensagem exata. Todos param o programa com código de saída 1.</p>
+
+<div class="cenario">
+<strong>Erro 3 — divisão por zero</strong>
+<p>Dividir por zero não é infinito, não é zero: é uma pergunta sem resposta. O interpretador para, e o mesmo vale para o resto.</p>
+<pre class="file" data-file="divzero.alg">escreval(10 / 0)</pre>
+<pre class="out">Erro na linha 1: divisão por zero</pre>
+<p>Na prática, esse erro quase sempre vem de um divisor que deveria ter sido testado antes: <code>se quantidade != 0 entao</code>. Testar antes é mais barato que explicar depois.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — comparar texto com número</strong>
+<p>O <code>&gt;</code> funciona entre dois números ou entre dois textos, mas não entre um de cada. Não há conversão automática.</p>
+<pre class="file" data-file="mistura.alg">se "Ana" &gt; 1 entao
+  escreval("sim")
+fimse</pre>
+<pre class="out">Erro na linha 1: não dá para comparar "Ana" com 1 usando &gt;</pre>
+<p>A mensagem mostra os dois valores e o operador. O conserto é decidir o que você quis dizer: comparar o tamanho do nome (<code>tamanho("Ana") &gt; 1</code>) ou converter (<code>numero("2") &gt; 1</code>).</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 5 — multiplicar texto</strong>
+<p>O <code>+</code> aceita texto e junta; os outros operadores não aceitam texto de jeito nenhum.</p>
+<pre class="file" data-file="textovezes.alg">escreval("Ana" * 2)</pre>
+<pre class="out">Erro na linha 1: não dá para multiplicar "Ana" com 2</pre>
+<p>Se a intenção era repetir o texto duas vezes, a forma é outra: um laço com <code>escreva</code>, ou <code>junta(["Ana", "Ana"], "")</code>. E se o texto era para ser número, o erro está antes: falta um <code>numero()</code> na leitura.</p>
+</div>
+
+<hr>
+
+<h2>14. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operador</th><th>Nome</th><th>Aceita</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>+</code></td><td>soma ou junção</td><td>número+número, ou texto com qualquer coisa</td><td><code>3 + 4</code></td><td><code>7</code></td></tr>
+<tr><td><code>-</code></td><td>subtração</td><td>número, número</td><td><code>3 - 4</code></td><td><code>-1</code></td></tr>
+<tr><td><code>*</code></td><td>multiplicação</td><td>número, número</td><td><code>3 * 4</code></td><td><code>12</code></td></tr>
+<tr><td><code>/</code></td><td>divisão (sempre real)</td><td>número, número ≠ 0</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr>
+<tr><td><code>%</code></td><td>resto</td><td>número, número ≠ 0</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+<tr><td><code>==</code></td><td>igual</td><td>dois do mesmo tipo</td><td><code>"a" == "a"</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>!=</code></td><td>diferente</td><td>dois do mesmo tipo</td><td><code>2 != 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&gt;</code></td><td>maior</td><td>número+número ou texto+texto</td><td><code>9 &gt; 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>maior ou igual</td><td>idem</td><td><code>3 &gt;= 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;</code></td><td>menor</td><td>idem</td><td><code>3 &lt; 3</code></td><td><code>falso</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>menor ou igual</td><td>idem</td><td><code>3 &lt;= 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>e</code></td><td>e lógico</td><td>dois valores quaisquer</td><td><code>verdadeiro e falso</code></td><td><code>falso</code></td></tr>
+<tr><td><code>ou</code></td><td>ou lógico</td><td>dois valores quaisquer</td><td><code>verdadeiro ou falso</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>nao</code></td><td>negação</td><td>um valor</td><td><code>nao falso</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>[ ]</code></td><td>acesso por índice</td><td>lista e inteiro de 0 a tamanho−1</td><td><code>[7, 9][1]</code></td><td><code>9</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Conta que você quer</th><th>Como se escreve aqui</th><th>Por que</th></tr>
+<tr><td>média de dois valores</td><td><code>(a + b) / 2</code></td><td>parênteses antes da divisão</td></tr>
+<tr><td>quantos grupos inteiros</td><td><code>inteiro(a / b)</code></td><td>a divisão é real; <code>inteiro</code> corta</td></tr>
+<tr><td>o que sobra na partilha</td><td><code>a % b</code></td><td>o resto da divisão</td></tr>
+<tr><td>é par?</td><td><code>n % 2 == 0</code></td><td>sem resto quer dizer divisível</td></tr>
+<tr><td>desconto de 10%</td><td><code>preco * 0.9</code></td><td>90% do preço</td></tr>
+<tr><td>acréscimo de 10%</td><td><code>preco * 1.1</code></td><td>110% do preço</td></tr>
+<tr><td>porcentagem de um total</td><td><code>parte / total * 100</code></td><td>da esquerda para a direita</td></tr>
+<tr><td>último dígito</td><td><code>n % 10</code></td><td>o resto por 10</td></tr>
+<tr><td>arredondar para cima/baixo</td><td><code>arredonde(x)</code>, <code>inteiro(x)</code></td><td>funções prontas do motor</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Resultado</th><th>Cuidado</th></tr>
+<tr><td><code>0.1 + 0.2 == 0.3</code></td><td><code>falso</code></td><td>reais não são exatos; compare com tolerância</td></tr>
+<tr><td><code>2 == "2"</code></td><td><code>falso</code></td><td>tipos diferentes não se convertem sozinhos</td></tr>
+<tr><td><code>"Ana" == "ana"</code></td><td><code>falso</code></td><td>maiúscula é diferente de minúscula</td></tr>
+<tr><td><code>"2" + 3</code></td><td><code>"23"</code></td><td>com texto, <code>+</code> junta — sem erro</td></tr>
+<tr><td><code>-7 % 2</code></td><td><code>-1</code></td><td>o sinal acompanha o dividendo</td></tr>
+<tr><td><code>10 / 4</code></td><td><code>2.5</code></td><td>nunca devolve inteiro</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Quanto dá <code>17 % 5</code>?</p><label><input type="radio" name="q1"> 3.4</label><label><input type="radio" name="q1"> 3</label><label><input type="radio" name="q1"> 2</label><label><input type="radio" name="q1"> 0</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Qual é o resultado de <code>2 + 3 * 4</code>?</p><label><input type="radio" name="q2"> 20</label><label><input type="radio" name="q2"> 14</label><label><input type="radio" name="q2"> 24</label><label><input type="radio" name="q2"> dá erro, porque falta parêntese</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que o programa escreve em <code>escreval("2" + 3)</code>?</p><label><input type="radio" name="q3"> 5</label><label><input type="radio" name="q3"> 2 3</label><label><input type="radio" name="q3"> um erro de tipo</label><label><input type="radio" name="q3"> 23</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se idade <input data-answer="&gt;=|>=| &gt;= "> 18 entao &nbsp;// aceita 18 também</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Operador é uma máquina pequena: recebe um ou dois valores e devolve um resultado.</li>
+  <li>As cinco contas: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>. A divisão é <strong>sempre real</strong>; <code>inteiro()</code> corta as casas.</li>
+  <li><code>%</code> é o resto: serve para par/ímpar (<code>n % 2 == 0</code>), último dígito (<code>n % 10</code>) e grupos. Com negativo, o resto acompanha o sinal.</li>
+  <li>As comparações (<code>== != &gt; &gt;= &lt; &lt;=</code>) devolvem <code>verdadeiro</code> ou <code>falso</code> e não convertem tipos.</li>
+  <li><code>=</code> guarda; <code>==</code> pergunta. Trocar um pelo outro dá erro de sintaxe.</li>
+  <li><code>e</code>, <code>ou</code>, <code>nao</code> combinam perguntas, com curto-circuito: o segundo lado é avaliado só quando precisa.</li>
+  <li>A precedência é: parênteses, <code>nao</code>, <code>* / %</code>, <code>+ -</code>, comparações, <code>e</code>, <code>ou</code>. Na dúvida, parênteses.</li>
+  <li>Com texto, <code>+</code> <strong>junta</strong> — e misturar sem querer gera resultado errado sem erro nenhum.</li>
+  <li>Listas acessam por índice inteiro começando em <strong>zero</strong>; índice fora do tamanho ou negativo é erro.</li>
+  <li>Reais não são exatos: <code>0.1 + 0.2 == 0.3</code> é <code>falso</code>. Compare com tolerância ou trabalhe em centavos.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
