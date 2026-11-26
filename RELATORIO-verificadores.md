@@ -131,10 +131,23 @@ real (ou avisam que ele falta).
 
 ## Achados no caminho (não corrigidos aqui — são das aulas, não dos testadores)
 
-- `variavel.html` tem um link para `nomes-de-variaveis.html`, que está na `NIVEIS` mas ainda não tem
-  arquivo: **404 real para o leitor**. Fora isso a página passou (10 ok; 2.296 palavras; 3 caixas).
+Foto do `node tools/testar-missoes.js --todas` no fim deste trabalho:
+
+```
+== index.html          -> 9 ok, 6 FALHA (links para aulas ainda não escritas)   · capa, 2 caixas
+== variavel.html       -> 10 ok, 1 FALHA (link para nomes-de-variaveis.html)    · aula, 3 caixas
+== tools/pagina-teste.html -> 11 ok, 0 FALHA                                    · aula, 3 caixas
+TOTAL: 3 páginas, 30 ok, 7 FALHA
+```
+
+- `variavel.html` (10 ok) tem um link para `nomes-de-variaveis.html`, que está na `NIVEIS` mas ainda
+  não tem arquivo: **404 real para o leitor**.
+- `index.html` (a capa) tem 6 links para aulas que ainda não existem — a lista de trabalho de quem
+  escreve.
 - 142 das 144 páginas da `NIVEIS` ainda não existem; o `testar-navegador` lista as que faltam e não
-  reprova por isso.
+  reprova por isso (ele reprova pelo que a página faz, não pelo que o site ainda não tem).
+- Nenhuma FALHA dessas veio do verificador: são o guia em construção, exatamente o que ele deve
+  apontar antes de publicar.
 
 ## Limites conhecidos
 
