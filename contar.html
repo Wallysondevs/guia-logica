@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contando Ocorrências — quantas vezes isso aparece? | Guia Lógica</title>
+<meta name="description" content="Contando ocorrências em listas e textos: o padrão do contador, contagem por faixas, acima da média, letras com separa() e a tabela de frequência com dois laços.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Contando Ocorrências</span></h1>
+
+<p class="intro">A <strong>Ana</strong> faz a lista de compras da padaria toda segunda-feira e, na sexta, quer saber quantas vezes o "pão" apareceu naquela lista — porque cada vez significa um tipo de pão diferente. Contar parece a coisa mais simples do mundo, e é: o problema é que existem cinco jeitos diferentes de contar, e cada um responde a uma pergunta diferente. Quantos itens são? Quantos são de um valor específico? Quantos passam de um limite? Quantos estão acima da média? Quantas vezes cada valor aparece? Nesta aula você aprende o padrão do contador — um <code>se</code> e uma soma de um — e vê como ele muda de roupa conforme a pergunta.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O padrão do contador: <code>se</code> + <code>contador = contador + 1</code>, e por que ele precisa nascer fora do laço.</li>
+  <li>Contar por faixas com três contadores no mesmo laço.</li>
+  <li>Contar quantas vezes um valor exato aparece numa lista.</li>
+  <li>Contar quantos itens estão acima da média — e por que isso pede duas passadas.</li>
+  <li>Contar em textos: <code>separa()</code> transforma frase em lista, e <code>tamanho()</code> conta.</li>
+  <li>Contar letras de uma palavra, inclusive quando elas se repetem.</li>
+  <li>A tabela de frequência: quantas vezes cada valor distinto aparece, com dois laços.</li>
+  <li>Quando contar é fazer uma conta em vez de um laço.</li>
+  <li>O contador que zera dentro do laço: o defeito que mostra zero e não avisa.</li>
+  <li>Comparar número com texto: por que a contagem dá zero sem erro nenhum.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, o mesmo das caixas "Experimente". A máquina é a da Ana (<code>ana@notebook</code>), e cada saída de terminal é cópia da execução real.</p>
+
+<hr>
+
+<h2>1. A ideia: contar é fazer a mesma pergunta várias vezes</h2>
+
+<p>Quando a Ana conta os pães da bandeja, ela não soma os pães: ela olha um por um e diz "esse conta". Para cada pão, uma decisão; no fim, um número. O programa faz igual, e é essa repetição de decisões iguais que dá o padrão do contador.</p>
+
+<p>O padrão tem sempre três partes: <strong>uma variável que começa em zero</strong>, <strong>uma pergunta que se repete para cada item</strong> e <strong>um incremento de um</strong> quando a resposta é sim. Nada mais. Todo o resto desta aula é variação sobre esse esqueleto.</p>
+
+<p>A diferença entre contar e somar é o que se acumula: contar acumula <strong>1</strong> por ocorrência; somar acumula <strong>o valor</strong>. Por isso os dois usam a mesma forma <code>x = x + ...</code> e vivem se confundindo — mas respondem a perguntas diferentes. "Quantos alunos" é contagem; "quanto somam as notas" é soma.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>Uma marca de giz para cada pão vendido</td><td><code>vendidos = vendidos + 1</code></td></tr>
+<tr><td>Separar as bandejas por tipo</td><td>um contador para cada faixa</td></tr>
+<tr><td>Contar quantas vezes o "pão doce" saiu</td><td><code>se tipo == "doce" entao</code> + contador</td></tr>
+<tr><td>Anotar quantos de cada tipo no fim do dia</td><td>tabela de frequência, com duas listas</td></tr>
+</table>
+</div>
+
+<p>O custo de contar com laço é o mesmo de percorrer a lista: uma volta por item. Para contar cinco coisas, cinco voltas. Não existe atalho — e quando existir (na seção 8), ele só vale para casos em que a resposta pode ser calculada sem olhar item por item.</p>
+
+<hr>
+
+<h2>2. O padrão do contador</h2>
+
+<p>O primeiro programa conta quantos alunos foram aprovados. Ele percorre a lista e, para cada nota que chega a 7, soma um.</p>
+
+<pre class="file" data-file="aprovados.alg">notas = [7, 3, 9, 6, 4, 10]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+
+<pre class="term">$ logica aprovados.alg
+aprovados: 3</pre>
+
+<dl class="anatomy">
+  <dt>aprovados = 0</dt><dd>o contador nasce <strong>antes</strong> do laço. Ele é a resposta parcial: no começo, ninguém foi contado ainda.</dd>
+  <dt>para i de 0 ate tamanho(notas) - 1</dt><dd>a visita a cada item, do primeiro ao último. Sem o <code>- 1</code>, a última volta pediria um índice que não existe.</dd>
+  <dt>se notas[i] &gt;= 7 entao</dt><dd>a <strong>pergunta</strong>. Ela é feita uma vez por item, e a resposta é sempre sim ou não. É o critério da contagem, escrito em forma de comparação.</dd>
+  <dt>aprovados = aprovados + 1</dt><dd>o <strong>incremento</strong>. Só executa quando a pergunta dá sim. Se estivesse fora do <code>se</code>, contaria todos os itens; se estivesse fora do laço, contaria uma vez só.</dd>
+</dl>
+
+<p>A posição do incremento é toda a lógica. Dentro do <code>se</code> e dentro do laço: conta os aprovados. Dentro do laço e fora do <code>se</code>: conta todos. Fora do laço: conta um. Essas três versões rodam sem erro e dão três números diferentes — e só uma responde à pergunta.</p>
+
+<p>Repare também no valor inicial. Se o contador nascer com 1, a resposta sai um a mais. É o mesmo erro de quem começa a contar "um, dois, três" apontando para o segundo item. Zero é o "ninguém ainda" — e é sempre o ponto de partida de uma contagem.</p>
+
+<div class="trylogica" data-goal="out:aprovados: 3">
+<p class="try-task"><strong>Missão:</strong> o programa conta só 1 aprovado porque o contador é zerado a cada volta. Tire a linha <code>aprovados = 0</code> de dentro do laço, deixando-a só no começo.</p>
+<pre class="script" data-file="conta.alg">notas = [7, 3, 9, 6, 4, 10]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  aprovados = 0
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+<pre class="solucao" data-file="conta.alg">notas = [7, 3, 9, 6, 4, 10]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+</div>
+
+<p>O programa inicial mostra <code>aprovados: 1</code> — não zero — porque a última nota da lista é 10, que é aprovada. A cada volta o contador recomeçava, e o valor que sobrou foi o da última. Esse detalhe é o que torna o defeito difícil de ver: com outra lista, o resultado seria 0 e a suspeita viria mais rápido.</p>
+
+<hr>
+
+<h2>3. Contar por faixas: três contadores, um laço</h2>
+
+<p>Quando as categorias se excluem — aprovado, recuperação, reprovado — não é preciso percorrer a lista três vezes. Um laço, três contadores e uma cadeia de <code>senao se</code>.</p>
+
+<pre class="file" data-file="faixas.alg">notas = [7, 3, 9, 6, 4, 10]
+aprovados = 0
+recuperacao = 0
+reprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  senao se notas[i] &gt;= 5 entao
+    recuperacao = recuperacao + 1
+  senao
+    reprovados = reprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)
+escreval("recuperação: ", recuperacao)
+escreval("reprovados: ", reprovados)</pre>
+
+<pre class="term">$ logica faixas.alg
+aprovados: 3
+recuperação: 1
+reprovados: 2</pre>
+
+<p>Confira: 7 e 9 e 10 são aprovados (três); 6 é recuperação (um); 3 e 4 são reprovados (dois). Seis notas, seis somas de um — mas em contadores diferentes.</p>
+
+<p>O <code>senao se</code> garante que cada nota entre em <strong>uma</strong> faixa só. Se os três <code>se</code> fossem independentes, uma nota 6 entraria em recuperação e também em "menor que 7" se essa condição existisse — e a soma das faixas passaria do total. Quando as categorias se excluem, a cadeia é obrigatória; quando não se excluem (por exemplo, "quantos são pares" e "quantos são múltiplos de 3"), três <code>se</code> soltos são o certo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Categorias</th><th>Estrutura</th><th>Por quê</th></tr>
+<tr><td>aprovado / recuperação / reprovado</td><td><code>se</code> … <code>senao se</code> … <code>senao</code></td><td>cada item cai em uma faixa só</td></tr>
+<tr><td>par / maior que 10</td><td>três <code>se</code> independentes</td><td>o mesmo item pode contar nos dois</td></tr>
+<tr><td>um valor exato</td><td>um <code>se</code> com <code>==</code></td><td>só interessa igualdade</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Contar um valor exato</h2>
+
+<p>Mudou a pergunta, muda só a condição. Em vez de "maior ou igual a 7", "igual ao alvo". O resto do padrão fica intacto.</p>
+
+<pre class="file" data-file="nove.alg">notas = [9, 7, 9, 8, 9]
+alvo = 9
+vezes = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] == alvo entao
+    vezes = vezes + 1
+  fimse
+fimpara
+escreval("o ", alvo, " aparece ", vezes, " vezes")</pre>
+
+<pre class="term">$ logica nove.alg
+o 9 aparece 3 vezes</pre>
+
+<p>O alvo numa variável não é preciosismo. Ele aparece na comparação e na mensagem final, e as duas precisam concordar. Se amanhã a Ana quiser contar as notas 10, muda uma linha e a mensagem se ajusta sozinha. Quando o valor aparece em dois lugares e você esquece um, o programa conta uma coisa e diz outra.</p>
+
+<p>Repare que essa contagem não é uma busca: a busca para no primeiro achado e devolve a posição; a contagem vai até o fim e devolve a quantidade. É por isso que a contagem sempre percorre a lista inteira, mesmo depois de encontrar o primeiro.</p>
+
+<div class="trylogica" data-goal="out:9 aparece 3 vezes">
+<p class="try-task"><strong>Missão:</strong> a comparação está invertida e o programa conta as notas que <em>não</em> são 9. Use <code>==</code> para contar as que são.</p>
+<pre class="script" data-file="nove.alg">notas = [9, 7, 9, 8, 9]
+alvo = 9
+vezes = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] != alvo entao
+    vezes = vezes + 1
+  fimse
+fimpara
+escreval(alvo, " aparece ", vezes, " vezes")</pre>
+<pre class="solucao" data-file="nove.alg">notas = [9, 7, 9, 8, 9]
+alvo = 9
+vezes = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] == alvo entao
+    vezes = vezes + 1
+  fimse
+fimpara
+escreval(alvo, " aparece ", vezes, " vezes")</pre>
+</div>
+
+<hr>
+
+<h2>5. Contar acima da média: duas passadas</h2>
+
+<p>Aqui a pergunta usa um número que só existe depois de percorrer a lista. Para saber quantos estão acima da média, primeiro é preciso calcular a média — e isso exige uma passada —, depois contar — outra passada.</p>
+
+<pre class="file" data-file="acima.alg">notas = [7, 4, 9, 6]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+acima = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; media entao
+    acima = acima + 1
+  fimse
+fimpara
+escreval("média: ", media)
+escreval("acima da média: ", acima)</pre>
+
+<pre class="term">$ logica acima.alg
+média: 6.5
+acima da média: 2</pre>
+
+<p>Notas 7, 4, 9, 6; média 6.5; acima dela estão 7 e 9 — dois. O laço de contagem não pode estar dentro do primeiro: a média ainda não estaria pronta, e cada comparação usaria um valor diferente. Duas passadas, dois laços, um resultado.</p>
+
+<p>Seria possível fazer numa passada? Sim, guardando as notas e a média — mas a média só existe no fim, então a contagem teria de ser adiada de qualquer jeito. A conclusão prática é: quando o critério depende de um resumo da lista inteira (média, maior, total), a contagem vem depois do resumo.</p>
+
+<p>E note a diferença entre <code>&gt;</code> e <code>&gt;=</code> aqui. Com <code>&gt;</code>, as notas iguais à média não contam; com <code>&gt;=</code>, contam. Numa turma em que todos tiraram a mesma nota, a primeira versão diz "zero acima da média" e a segunda diz "todos". As duas são defensáveis — o que não é defensável é não saber qual você escolheu.</p>
+
+<hr>
+
+<h2>6. Contar em textos</h2>
+
+<p>Contar palavras e letras é a mesma coisa, com uma etapa antes: transformar o texto numa lista. A função <code>separa()</code> faz isso.</p>
+
+<pre class="file" data-file="palavras.alg">frase = "pão leite pão café pão"
+palavras = separa(frase, " ")
+escreval("palavras: ", tamanho(palavras))
+vezes = 0
+para i de 0 ate tamanho(palavras) - 1 faca
+  se palavras[i] == "pão" entao
+    vezes = vezes + 1
+  fimse
+fimpara
+escreval("pão aparece ", vezes, " vezes")</pre>
+
+<pre class="term">$ logica palavras.alg
+palavras: 5
+pão aparece 3 vezes</pre>
+
+<p><code>separa(frase, " ")</code> corta o texto a cada espaço e devolve a lista das palavras. A partir daí, tudo é o que você já sabe: <code>tamanho()</code> conta os itens e o laço com <code>se</code> conta as ocorrências de um valor.</p>
+
+<p>Com a lista de letras, o mesmo código conta letras. O separador vazio faz <code>separa()</code> devolver uma letra por item:</p>
+
+<pre class="file" data-file="letras.alg">nome = "banana"
+letras = separa(nome, "")
+vezes = 0
+para i de 0 ate tamanho(letras) - 1 faca
+  se letras[i] == "a" entao
+    vezes = vezes + 1
+  fimse
+fimpara
+escreval("letras: ", tamanho(letras))
+escreval("a aparece ", vezes, " vezes")</pre>
+
+<pre class="term">$ logica letras.alg
+letras: 6
+a aparece 3 vezes</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Como fazer</th><th>Resultado no exemplo</th></tr>
+<tr><td>quantas letras tem</td><td><code>tamanho(texto)</code></td><td>6</td></tr>
+<tr><td>quantas palavras tem</td><td><code>tamanho(separa(texto, " "))</code></td><td>5</td></tr>
+<tr><td>quantas vezes uma letra aparece</td><td><code>separa(texto, "")</code> + laço com <code>==</code></td><td>3</td></tr>
+<tr><td>se um pedaço existe</td><td><code>contem(texto, pedaco)</code></td><td>verdadeiro</td></tr>
+</table>
+</div>
+
+<p>Cuidado com a comparação de letras: <code>"a"</code> e <code>"A"</code> são diferentes. Se a frase é "Banana", a contagem de "a" encontra só as duas minúsculas. Para contar sem diferenciar maiúscula, converta antes com <code>minusculo(texto)</code> — a aula de textos do nível 2 mostra a função em detalhe.</p>
+
+<hr>
+
+<h2>7. A tabela de frequência</h2>
+
+<p>Contar um valor é fácil; contar <strong>todos</strong> os valores distintos é o problema seguinte. A solução clássica usa duas listas que andam juntas: uma guarda os valores encontrados, a outra a quantidade de cada um.</p>
+
+<pre class="file" data-file="freq.alg">notas = [7, 9, 7, 8, 9, 7]
+valores = []
+quantidades = []
+para i de 0 ate tamanho(notas) - 1 faca
+  achou = falso
+  para j de 0 ate tamanho(valores) - 1 faca
+    se valores[j] == notas[i] entao
+      quantidades[j] = quantidades[j] + 1
+      achou = verdadeiro
+    fimse
+  fimpara
+  se achou == falso entao
+    acrescente(valores, notas[i])
+    acrescente(quantidades, 1)
+  fimse
+fimpara
+para i de 0 ate tamanho(valores) - 1 faca
+  escreval(valores[i], " aparece ", quantidades[i], " vezes")
+fimpara</pre>
+
+<pre class="term">$ logica freq.alg
+7 aparece 3 vezes
+9 aparece 2 vezes
+8 aparece 1 vezes</pre>
+
+<dl class="anatomy">
+  <dt>valores = [] e quantidades = []</dt><dd>duas listas <strong>paralelas</strong>: a posição 0 de uma corresponde à posição 0 da outra. <code>valores[1]</code> é 9, e <code>quantidades[1]</code> é quantas vezes o 9 apareceu.</dd>
+  <dt>para j de 0 ate tamanho(valores) - 1</dt><dd>o laço de dentro percorre só o que já foi descoberto, não a lista original. Ele é curto no começo e cresce conforme valores novos aparecem.</dd>
+  <dt>quantidades[j] = quantidades[j] + 1</dt><dd>o valor já era conhecido: some um na <strong>posição correspondente</strong> da outra lista. É a atribuição dentro de lista, que muda o item e não a lista.</dd>
+  <dt>acrescente(valores, notas[i])</dt><dd>valor novo: entra no fim de uma lista, e o 1 entra no fim da outra. A partir daí as duas continuam alinhadas.</dd>
+</dl>
+
+<p>O ponto delicado é o alinhamento. Toda vez que você acrescenta alguma coisa numa lista, precisa acrescentar na outra — senão <code>valores[2]</code> vai procurar uma quantidade que não existe e o programa para com <code>índice 2 fora da lista (tamanho 2)</code>. É por isso que as duas linhas de <code>acrescente</code> ficam juntas, dentro do mesmo <code>se</code>.</p>
+
+<p>O custo desse algoritmo cresce rápido: para cada nota, ele percorre a lista de valores distintos. Com seis notas, são poucas voltas. Com mil, pode chegar a um milhão de comparações. A aula de <a href="comparar-algoritmos.html">Comparando os Dois</a> discute esse tipo de custo com mais cuidado.</p>
+
+<div class="trylogica" data-goal="outre:7 aparece 3 vezes">
+<p class="try-task"><strong>Missão:</strong> a tabela perdeu a conta do 7: toda vez que encontra um valor repetido, ela acrescenta um item novo em vez de somar na quantidade. Corrija o trecho do <code>se</code> de dentro para atualizar <code>quantidades[j]</code>.</p>
+<pre class="script" data-file="freq.alg">notas = [7, 9, 7, 8, 9, 7]
+valores = []
+quantidades = []
+para i de 0 ate tamanho(notas) - 1 faca
+  achou = falso
+  para j de 0 ate tamanho(valores) - 1 faca
+    se valores[j] == notas[i] entao
+      achou = verdadeiro
+    fimse
+  fimpara
+  se achou == falso entao
+    acrescente(valores, notas[i])
+    acrescente(quantidades, 1)
+  fimse
+fimpara
+para i de 0 ate tamanho(valores) - 1 faca
+  escreval(valores[i], " aparece ", quantidades[i], " vezes")
+fimpara</pre>
+<pre class="solucao" data-file="freq.alg">notas = [7, 9, 7, 8, 9, 7]
+valores = []
+quantidades = []
+para i de 0 ate tamanho(notas) - 1 faca
+  achou = falso
+  para j de 0 ate tamanho(valores) - 1 faca
+    se valores[j] == notas[i] entao
+      quantidades[j] = quantidades[j] + 1
+      achou = verdadeiro
+    fimse
+  fimpara
+  se achou == falso entao
+    acrescente(valores, notas[i])
+    acrescente(quantidades, 1)
+  fimse
+fimpara
+para i de 0 ate tamanho(valores) - 1 faca
+  escreval(valores[i], " aparece ", quantidades[i], " vezes")
+fimpara</pre>
+</div>
+
+<p>Na versão inicial, o 7 aparece uma vez só na tabela — porque, ao encontrar o segundo 7, o programa marca "achou" mas não soma nada. O resultado é uma lista de valores distintos com todas as quantidades iguais a 1. Nenhuma mensagem de erro: a tabela está consistente, só está errada.</p>
+
+<hr>
+
+<h2>8. Contar sem contar</h2>
+
+<p>Existe um caso em que o laço é desnecessário: quando a resposta pode ser calculada. Quantos números existem de 1 a 10? Dez — não é preciso contar um por um. Quantos pares existem de 1 a 10? Cinco, porque metade.</p>
+
+<pre class="file" data-file="pares.alg">limite = 10
+quantos = limite / 2
+escreval("pares de 1 a ", limite, ": ", quantos)
+
+contador = 0
+para i de 1 ate limite faca
+  se i % 2 == 0 entao
+    contador = contador + 1
+  fimse
+fimpara
+escreval("contados com laço: ", contador)</pre>
+
+<pre class="term">$ logica pares.alg
+pares de 1 a 10: 5
+contados com laço: 5
+</pre>
+
+<p>As duas formas chegam ao mesmo número, e a diferença é o custo. A conta é instantânea e funciona para qualquer limite; o laço faz dez voltas aqui e dez milhões para um limite de dez milhões. Quando existe fórmula, a fórmula ganha — desde que você <strong>prove</strong> que ela dá o mesmo resultado do laço em alguns casos, que é exatamente o que esse programa faz.</p>
+
+<p>O perigo da fórmula é o caso de borda. <code>limite / 2</code> funciona para limites pares; para 11, dá 5.5, e a resposta certa é 5. A versão com <code>inteiro(limite / 2)</code> resolve, mas é o tipo de detalhe que só aparece quando você testa com um número ímpar. O laço, esse, nunca erra a borda: ele simplesmente conta.</p>
+
+<hr>
+
+<h2>9. O contador que zera e o que compara o incomparável</h2>
+
+<p>Dois defeitos silenciosos rondam toda contagem. O primeiro é o contador zerado dentro do laço — você já viu na caixa da seção 2. O segundo é comparar coisas de tipos diferentes.</p>
+
+<div class="cenario">
+<strong>Número comparado com texto: zero ocorrências</strong>
+<p>A lista tem números, mas a comparação usa <code>"9"</code> entre aspas. Para a linguagem, são coisas diferentes.</p>
+<pre class="file" data-file="tipo.alg">notas = [9, 7, 9]
+vezes = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] == "9" entao
+    vezes = vezes + 1
+  fimse
+fimpara
+escreval(vezes)</pre>
+<pre class="out">0</pre>
+<p>Nenhum erro, nenhum aviso: a comparação entre número e texto simplesmente dá <code>falso</code>, sempre. A contagem sai zero, e você fica procurando o problema na lista. A pista está nas aspas — no código e na mensagem, aspas querem dizer texto. Se o valor vem do teclado, ele chega como texto e precisa de <code>numero()</code> antes de entrar na comparação.</p>
+</div>
+
+<div class="cenario">
+<strong>A posição que não existe</strong>
+<p>Na tabela de frequência, as duas listas precisam ter o mesmo tamanho. Se uma delas cresce e a outra não, a atribuição estoura.</p>
+<pre class="file" data-file="fora.alg">valores = [7, 9]
+quantidades = [1, 1]
+quantidades[2] = quantidades[2] + 1</pre>
+<pre class="out">Erro na linha 3: índice 2 fora da lista (tamanho 2)</pre>
+<p>A mensagem mostra o índice pedido (2) e o tamanho (2) — ou seja, o último índice válido é 1. O erro não está na linha 3, está no fato de a lista <code>quantidades</code> ter ficado para trás. É o sintoma clássico de listas paralelas desalinhadas: uma <code>acrescente</code> a menos e a casa cai.</p>
+</div>
+
+<div class="cenario">
+<strong>O separador que não existe no texto</strong>
+<p><code>separa()</code> não reclama quando o separador não aparece: devolve uma lista com o texto inteiro dentro.</p>
+<pre class="file" data-file="separa.alg">t = "pão,leite"
+partes = separa(t, " ")
+escreval(tamanho(partes))
+escreval(partes[0])</pre>
+<pre class="out">1
+pão,leite</pre>
+<p>A frase usa vírgula; o código procurou espaço. Resultado: uma "palavra" só, com a frase inteira. Se o programa fosse contar palavras, diria 1 para uma lista de duas — e não haveria erro para denunciar. Sempre que a contagem de texto sair esquisita, imprima o primeiro item do resultado: ele mostra qual separador o programa realmente encontrou.</p>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Código</th></tr>
+<tr><td>quantos itens há?</td><td><code>tamanho(lista)</code></td></tr>
+<tr><td>quantos são aprovados?</td><td>contador + <code>se notas[i] &gt;= 7</code></td></tr>
+<tr><td>quantos em cada faixa?</td><td>um contador por faixa + <code>senao se</code></td></tr>
+<tr><td>quantas vezes o 9 aparece?</td><td>contador + <code>se notas[i] == alvo</code></td></tr>
+<tr><td>quantos acima da média?</td><td>calcular a média, depois contar com <code>&gt; media</code></td></tr>
+<tr><td>quantas palavras?</td><td><code>tamanho(separa(texto, " "))</code></td></tr>
+<tr><td>quantas letras?</td><td><code>tamanho(texto)</code></td></tr>
+<tr><td>quantas vezes uma letra?</td><td><code>separa(texto, "")</code> + laço com <code>==</code></td></tr>
+<tr><td>quantos de cada valor?</td><td>duas listas paralelas: valores e quantidades</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th></tr>
+<tr><td>contagem sempre 0</td><td>comparando número com texto, ou condição impossível</td></tr>
+<tr><td>contagem sempre 1</td><td>contador zerado dentro do laço</td></tr>
+<tr><td>contagem igual ao tamanho da lista</td><td>incremento fora do <code>se</code></td></tr>
+<tr><td>soma das faixas maior que o total</td><td>usou <code>se</code> soltos onde precisava de <code>senao se</code></td></tr>
+<tr><td><code>índice N fora da lista</code> na tabela</td><td>listas paralelas desalinhadas</td></tr>
+<tr><td>texto contado como 1 item só</td><td>separador errado em <code>separa()</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="1"><p class="mc-q">1. Onde fica o incremento <code>vezes = vezes + 1</code> numa contagem de aprovados?</p><label><input type="radio" name="q1"> dentro do <code>se</code>, que está dentro do laço</label><label><input type="radio" name="q1"> fora do laço, depois do <code>fimpara</code></label><label><input type="radio" name="q1"> antes do <code>para</code></label><label><input type="radio" name="q1"> em qualquer lugar, o resultado é o mesmo</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que contar quantos estão acima da média pede duas passadas?</p><label><input type="radio" name="q2"> porque o laço não pode ter dois <code>se</code></label><label><input type="radio" name="q2"> porque a lista muda de tamanho</label><label><input type="radio" name="q2"> porque a média só existe depois de somar tudo</label><label><input type="radio" name="q2"> porque <code>tamanho()</code> só funciona no fim</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. <code>se notas[i] == "9"</code> numa lista de números conta quantos?</p><label><input type="radio" name="q3"> todos os 9</label><label><input type="radio" name="q3"> nenhum, porque número e texto nunca são iguais</label><label><input type="radio" name="q3"> dá erro de tipo</label><label><input type="radio" name="q3"> depende do tamanho da lista</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">vezes = 0<br>se notas[i] == alvo <input data-answer="entao"><br>&nbsp;&nbsp;vezes = vezes + 1<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Contar é o padrão <strong>contador em zero + <code>se</code> + soma de 1</strong>, repetido uma vez por item.</li>
+  <li>O contador nasce <strong>antes</strong> do laço; zerado dentro, a contagem vira 1 ou 0.</li>
+  <li>O incremento fica <strong>dentro do <code>se</code></strong>; fora dele, o programa conta todos os itens.</li>
+  <li>Categorias que se excluem pedem <code>senao se</code>; categorias independentes pedem <code>se</code> soltos.</li>
+  <li>Contar um valor exato troca só a condição: <code>== alvo</code> no lugar de <code>&gt;= limite</code>.</li>
+  <li>Critério que depende de um resumo (média, maior) exige duas passadas.</li>
+  <li><code>separa(texto, " ")</code> vira lista de palavras; <code>separa(texto, "")</code>, lista de letras.</li>
+  <li>A tabela de frequência usa <strong>duas listas paralelas</strong>: valores e quantidades, sempre do mesmo tamanho.</li>
+  <li>Quando existe fórmula, a fórmula é mais barata — mas prove que ela bate com o laço nas bordas.</li>
+  <li>Comparar número com texto dá <code>falso</code> em silêncio: a contagem sai zero sem nenhum erro.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

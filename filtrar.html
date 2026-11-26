@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filtrando — escolhendo o que passa e o que fica de fora | Guia Lógica</title>
+<meta name="description" content="Filtrar listas em pseudocódigo: montar uma nova lista com acrescente, filtrar contando e somando, critérios com e/ou e por que remover durante o laço pula itens.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Filtrando</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem a lista de compras da semana com trinta itens e precisa de duas coisas: as compras de padaria e o total que vai gastar só com o que é de padaria. Poderia copiar os itens à mão e depois somar de cabeça — e é o que ela faz hoje, com erros. Um programa resolve as duas com o mesmo movimento: passa item por item e decide quem passa. Esse movimento se chama <strong>filtrar</strong>, e é a base de metade dos algoritmos desta parte do curso: buscar é filtrar até achar um, ordenar é filtrar e recompor, contar é filtrar sem guardar. Nesta aula você monta o filtro que devolve uma lista nova, o que só conta, o que só soma e o que combina dois critérios — com as saídas reais e os dois defeitos clássicos.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é filtrar: uma condição aplicada a cada item, com dois destinos possíveis.</li>
+  <li>O filtro que devolve uma <strong>lista nova</strong>, com <code>acrescente()</code>.</li>
+  <li>O mesmo filtro quando você só quer <strong>contar</strong> quantos passam.</li>
+  <li>O mesmo filtro quando você só quer <strong>somar</strong> o que passa.</li>
+  <li>Filtrar textos: <code>==</code> para igualdade exata e <code>contem()</code> para pedaço.</li>
+  <li>Dois critérios ao mesmo tempo, com <code>e</code> e com <code>ou</code>.</li>
+  <li>O filtro que não filtra nada (condição sempre verdadeira) e o que não deixa passar nada.</li>
+  <li>Por que a ordem dos itens se mantém, e quando isso importa.</li>
+  <li>Filtrar sem estragar a lista original — e por que <code>remova()</code> dentro do laço pula itens.</li>
+  <li>Os erros reais: índice fora da lista e comparação entre tipos diferentes.</li>
+</ul>
+</div>
+
+<p>Como sempre, os programas foram executados no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As saídas de terminal são as da execução, sem edição.</p>
+
+<hr>
+
+<h2>1. A ideia: uma peneira, dois destinos</h2>
+
+<p>Na cozinha, a peneira resolve: o que é fino passa, o que é grosso fica. Filtrar num programa é a mesma coisa, com uma diferença de vocabulário: o "fino" e o "grosso" não são tamanhos, são resultados de uma pergunta. "Essa nota é maior ou igual a 7?" Se sim, o item passa; se não, fica de fora.</p>
+
+<p>O filtro tem sempre a mesma estrutura: um laço que visita cada item e um <code>se</code> que decide. O que muda de um filtro para outro é o que acontece com quem passa. Três destinos possíveis:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Destino</th><th>O que você faz com quem passa</th><th>Resultado</th></tr>
+<tr><td>guardar</td><td><code>acrescente(nova, item)</code></td><td>uma lista nova, com os escolhidos</td></tr>
+<tr><td>contar</td><td><code>quantos = quantos + 1</code></td><td>um número</td></tr>
+<tr><td>somar</td><td><code>total = total + item</code></td><td>um total</td></tr>
+</table>
+</div>
+
+<p>Essa é a razão de o filtro parecer familiar: você já viu os três na aula de contagem. Contar é filtrar sem guardar; somar é filtrar acumulando valores. Guardar é a versão que devolve os itens — e é a que serve quando você precisa dos nomes, e não só do número.</p>
+
+<p>O custo é sempre uma passada: uma volta por item, independentemente do critério. Filtrar por um critério ou por dois custa o mesmo, porque a decisão acontece dentro da mesma volta. Já filtrar duas vezes seguidas (primeiro os de padaria, depois os que custam menos de 10) custa duas passadas — e é aí que a ordem dos filtros começa a importar.</p>
+
+<hr>
+
+<h2>2. O filtro que devolve uma lista nova</h2>
+
+<p>Este é o filtro completo. Ele lê a lista original, escolhe as notas aprovadas e monta uma lista só com elas.</p>
+
+<pre class="file" data-file="filtra.alg">notas = [7, 3, 9, 6, 10, 4]
+aprovadas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    acrescente(aprovadas, notas[i])
+  fimse
+fimpara
+escreval("todas: ", junta(notas, ", "))
+escreval("aprovadas: ", junta(aprovadas, ", "))
+escreval("quantas: ", tamanho(aprovadas))</pre>
+
+<pre class="term">$ logica filtra.alg
+todas: 7, 3, 9, 6, 10, 4
+aprovadas: 7, 9, 10
+quantas: 3</pre>
+
+<dl class="anatomy">
+  <dt>aprovadas = []</dt><dd>a lista de destino nasce <strong>vazia</strong> e antes do laço. Vazia porque, no começo, nada passou pelo filtro ainda.</dd>
+  <dt>para i de 0 ate tamanho(notas) - 1</dt><dd>o laço percorre a lista <strong>original</strong>. O filtro lê de uma lista e escreve em outra; ele não mexe na primeira.</dd>
+  <dt>se notas[i] &gt;= 7 entao</dt><dd>o critério. É a única linha que muda de um filtro para outro — todo o resto é estrutura.</dd>
+  <dt>acrescente(aprovadas, notas[i])</dt><dd>quem passa entra no fim da lista nova, na ordem em que apareceu. É isso que faz a lista de saída ficar na mesma ordem da original.</dd>
+  <dt>junta(notas, ", ")</dt><dd>transforma a lista num texto só, com o separador entre os itens. Serve para mostrar a lista inteira numa linha em vez de um item por linha.</dd>
+</dl>
+
+<p>Repare em três detalhes que fazem a diferença. Primeiro: <code>notas[i]</code> aparece duas vezes — no teste e no <code>acrescente</code>. É o mesmo item, lido da mesma posição. Segundo: a lista nova cresce por dentro, e o laço não se incomoda, porque ele percorre a original. Terceiro: a saída mostra a original intacta e a filtrada à parte, o que deixa evidente que nada foi perdido.</p>
+
+<p>Esse último ponto é uma escolha de projeto importante. Filtrar poderia significar "apagar o que não serve da lista original" — e isso é possível, como você vai ver na seção 7. Guardar numa lista nova é mais seguro, porque a original continua disponível: depois de mostrar as aprovadas, você pode mostrar as reprovadas, calcular a média das duas, comparar. Se a original fosse alterada, essas contas ficariam impossíveis.</p>
+
+<div class="trylogica" data-goal="out:aprovadas: 7, 9, 10">
+<p class="try-task"><strong>Missão:</strong> o critério está com <code>&gt;</code>, então a nota 7 fica de fora. A regra é "a partir de 7": troque por <code>&gt;=</code> para a lista de aprovadas sair <code>7, 9, 10</code>.</p>
+<pre class="script" data-file="filtra.alg">notas = [7, 3, 9, 6, 10, 4]
+aprovadas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; 7 entao
+    acrescente(aprovadas, notas[i])
+  fimse
+fimpara
+escreval("aprovadas: ", junta(aprovadas, ", "))</pre>
+<pre class="solucao" data-file="filtra.alg">notas = [7, 3, 9, 6, 10, 4]
+aprovadas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    acrescente(aprovadas, notas[i])
+  fimse
+fimpara
+escreval("aprovadas: ", junta(aprovadas, ", "))</pre>
+</div>
+
+<hr>
+
+<h2>3. O mesmo filtro, só contando</h2>
+
+<p>Quando a pergunta é "quantas", não é preciso guardar. O destino de quem passa é o contador.</p>
+
+<pre class="file" data-file="conta.alg">notas = [7, 3, 9, 6, 10, 4]
+quantas = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    quantas = quantas + 1
+  fimse
+fimpara
+escreval("aprovadas: ", quantas)</pre>
+
+<pre class="term">$ logica conta.alg
+aprovadas: 3</pre>
+
+<p>A diferença em relação à versão anterior é uma linha. Em vez de <code>acrescente(aprovadas, notas[i])</code>, <code>quantas = quantas + 1</code>. O critério é o mesmo, o laço é o mesmo, e o resultado é um número em vez de uma lista.</p>
+
+<p>Por que não guardar sempre, e contar no fim com <code>tamanho()</code>? Guardar custa memória: uma cópia de cada item aprovado fica na lista nova. Para seis notas, nada; para seis milhões, muita coisa. Contar direto é mais barato. Guardar vale quando você precisa dos valores, não só da quantidade.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você precisa de…</th><th>Use</th><th>Custo</th></tr>
+<tr><td>só a quantidade</td><td>contador</td><td>uma passada, uma variável</td></tr>
+<tr><td>só o total</td><td>acumulador</td><td>uma passada, uma variável</td></tr>
+<tr><td>os itens, para mostrar ou usar depois</td><td>lista nova com <code>acrescente</code></td><td>uma passada, uma cópia por item aprovado</td></tr>
+<tr><td>a quantidade e os itens</td><td>lista nova + <code>tamanho()</code> no fim</td><td>uma passada, uma cópia por item</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. O mesmo filtro, só somando</h2>
+
+<p>Somar o que passa é o filtro do caixa: "quanto eu gastei só com padaria?". O destino de quem passa é o acumulador.</p>
+
+<pre class="file" data-file="soma.alg">compras = [12.5, 3, 45, 8.9, 27.4]
+total = 0
+fora = 0
+para i de 0 ate tamanho(compras) - 1 faca
+  se compras[i] &gt;= 20 entao
+    total = total + compras[i]
+  senao
+    fora = fora + compras[i]
+  fimse
+fimpara
+escreval("compras caras: ", total)
+escreval("compras baratas: ", fora)</pre>
+
+<pre class="term">$ logica soma.alg
+compras caras: 72.4
+compras baratas: 24.4</pre>
+
+<p>Este programa mostra o outro lado do filtro: o <code>senao</code>. Quem não passa não é jogado fora automaticamente — você decide o que fazer com ele. Aqui, as compras baratas somam em outro acumulador. Duas faixas, dois totais, uma passada.</p>
+
+<p>Confira as contas: caras são 45 e 27.4 (72.4); baratas são 12.5, 3 e 8.9 (24.4). A soma dos dois dá 96.8, que é o total de tudo. Essa conferência — <strong>a soma das partes tem de dar o todo</strong> — é um teste rápido e poderoso para qualquer filtro que divide uma lista em faixas.</p>
+
+<p>Erro clássico aqui: esquecer de criar um dos acumuladores. O programa para com <code>a variável "fora" não existe</code> na linha do <code>senao</code>. É o irmão do acumulador sem zero que você viu na aula de erros comuns.</p>
+
+<hr>
+
+<h2>5. Filtrar textos</h2>
+
+<p>Com textos, a pergunta pode ser de duas formas: igualdade exata ou "contém este pedaço". A diferença decide o resultado.</p>
+
+<pre class="file" data-file="compras.alg">compras = ["pão doce", "leite", "pão francês", "café"]
+paes = []
+para i de 0 ate tamanho(compras) - 1 faca
+  se compras[i] == "pão" entao
+    acrescente(paes, compras[i])
+  fimse
+fimpara
+escreval("pães: ", tamanho(paes))</pre>
+
+<pre class="term">$ logica compras.alg
+pães: 0</pre>
+
+<p>Zero, e não é erro de digitação: nenhum item da lista é exatamente <code>"pão"</code>. Dois começam com a palavra, mas são textos maiores. A comparação com <code>==</code> exige igualdade total.</p>
+
+<p>Para achar os que <em>contêm</em> a palavra, use <code>contem()</code>:</p>
+
+<pre class="file" data-file="paes.alg">compras = ["pão doce", "leite", "pão francês", "café"]
+paes = []
+para i de 0 ate tamanho(compras) - 1 faca
+  se contem(compras[i], "pão") entao
+    acrescente(paes, compras[i])
+  fimse
+fimpara
+escreval("pães: ", tamanho(paes))
+escreval(junta(paes, " + "))</pre>
+
+<pre class="term">$ logica paes.alg
+pães: 2
+pão doce + pão francês</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Critério</th><th>Código</th><th>Passa no exemplo</th></tr>
+<tr><td>igual ao texto</td><td><code>item == "pão"</code></td><td>nenhum</td></tr>
+<tr><td>contém o pedaço</td><td><code>contem(item, "pão")</code></td><td>pão doce, pão francês</td></tr>
+<tr><td>começa com o pedaço</td><td><code>pedaco(item, 0, 4) == "pão "</code></td><td>pão doce, pão francês</td></tr>
+<tr><td>contém, sem diferenciar maiúscula</td><td><code>contem(minusculo(item), "pão")</code></td><td>também "Pão de queijo"</td></tr>
+</table>
+</div>
+
+<p><code>contem()</code> diferencia maiúscula de minúscula, como toda comparação de texto na linguagem. Se a lista de compras vem digitada por três pessoas diferentes, uma delas vai escrever "Pão". O filtro com <code>contem(compras[i], "pão")</code> perde esse item; com <code>contem(minusculo(compras[i]), "pão")</code>, não. O custo é uma conversão por item — barato, e evita um defeito que só aparece com dados reais.</p>
+
+<div class="trylogica" data-goal="outre:pães: 2">
+<p class="try-task"><strong>Missão:</strong> a lista tem "pão doce" e "pão francês", mas o filtro usa <code>==</code> e não acha nenhum. Troque a comparação por <code>contem(compras[i], "pão")</code> para passar os dois.</p>
+<pre class="script" data-file="paes.alg">compras = ["pão doce", "leite", "pão francês", "café"]
+paes = []
+para i de 0 ate tamanho(compras) - 1 faca
+  se compras[i] == "pão" entao
+    acrescente(paes, compras[i])
+  fimse
+fimpara
+escreval("pães: ", tamanho(paes))</pre>
+<pre class="solucao" data-file="paes.alg">compras = ["pão doce", "leite", "pão francês", "café"]
+paes = []
+para i de 0 ate tamanho(compras) - 1 faca
+  se contem(compras[i], "pão") entao
+    acrescente(paes, compras[i])
+  fimse
+fimpara
+escreval("pães: ", tamanho(paes))</pre>
+</div>
+
+<hr>
+
+<h2>6. Dois critérios: <code>e</code> e <code>ou</code></h2>
+
+<p>Filtrar "entre 7 e 9" é uma condição composta. E aqui a diferença entre <code>e</code> e <code>ou</code> decide quais itens entram — sem nenhuma mensagem de erro.</p>
+
+<pre class="file" data-file="dois.alg">notas = [7, 3, 9, 6, 10, 4]
+selecionadas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 e notas[i] &lt; 10 entao
+    acrescente(selecionadas, notas[i])
+  fimse
+fimpara
+escreval("entre 7 e 9: ", junta(selecionadas, ", "))</pre>
+
+<pre class="term">$ logica dois.alg
+entre 7 e 9: 7, 9</pre>
+
+<p>O <code>e</code> exige as duas condições verdadeiras: a nota precisa ser pelo menos 7 <strong>e</strong> menor que 10. O 10 fica de fora, o 6 fica de fora. Se você trocasse por <code>ou</code>, a condição seria verdadeira para quase tudo — 3 é menor que 10, então passaria. É o erro de lógica mais comum em filtros com faixa.</p>
+
+<p>Uma técnica que evita o engano: desenhe a faixa numa reta antes de escrever. "Entre 7 e 9, incluindo o 7 e excluindo o 10" vira <code>&gt;= 7 e &lt; 10</code>. A palavra "entre" sempre pede <code>e</code>, porque o valor precisa satisfazer os dois lados ao mesmo tempo.</p>
+
+<p>E quando o critério é "ou": "itens de padaria ou de bebida". Aí um item de cada categoria passa, e o <code>ou</code> é o certo. A pergunta que resolve: <strong>o item precisa atender aos dois, ou basta um?</strong> Precisa dos dois: <code>e</code>. Basta um: <code>ou</code>.</p>
+
+<hr>
+
+<h2>7. O filtro que não filtra</h2>
+
+<p>Duas condições patológicas merecem nome, porque aparecem muito em quem está começando.</p>
+
+<p>A primeira é a <strong>condição sempre verdadeira</strong>: um <code>se</code> que aceita tudo. <code>se notas[i] &gt;= 0</code> com notas de zero a dez aceita todos os itens, e a lista "filtrada" sai igual à original. O programa funciona, o resultado é inútil.</p>
+
+<p>A segunda é a <strong>condição sempre falsa</strong>: <code>se notas[i] &gt; 10</code> numa escala de 0 a 10 não aceita nada, e a lista sai vazia. Também funciona. Também é inútil.</p>
+
+<pre class="file" data-file="vazio.alg">notas = [7, 3, 9, 6]
+nenhuma = []
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; 10 entao
+    acrescente(nenhuma, notas[i])
+  fimse
+fimpara
+escreval("quantas: ", tamanho(nenhuma))
+escreval("lista: ", junta(nenhuma, ", "))</pre>
+
+<pre class="term">$ logica vazio.alg
+quantas: 0
+lista: </pre>
+
+<p>A lista vazia se imprime como nada — os dois-pontos ficam sozinhos. É feio, mas é honesto: não há itens. E é um bom teste de sanidade: sempre que o filtro devolve vazio, pergunte se era isso mesmo que você esperava. Se não era, o problema está no critério, não no laço.</p>
+
+<div class="tip">
+<strong>Um teste de dez segundos para qualquer filtro</strong>
+<p>Rode o filtro com uma lista de dois itens, um que deve passar e outro que não. Se sair o esperado, o critério está certo. Se saírem os dois, a condição é frouxa demais; se não sair nenhum, está apertada demais. Só depois teste com a lista grande.</p>
+</div>
+
+<hr>
+
+<h2>8. A ordem se mantém</h2>
+
+<p>O filtro que monta uma lista nova respeita a ordem da original. Se a entrada é <code>[7, 3, 9, 6, 10, 4]</code> e o critério é "maior ou igual a 7", a saída é <code>[7, 9, 10]</code> — e não <code>[10, 9, 7]</code>. Isso acontece porque o <code>acrescente</code> põe cada aprovado no <strong>fim</strong>, na ordem em que o laço os encontra.</p>
+
+<p>Essa propriedade se chama <strong>estabilidade</strong>, e ela é importante quando a lista tem uma ordem que carrega informação: a fila do banco, o extrato do dia, os itens na ordem em que a Ana anotou. Filtrar a fila do banco sem perder a ordem mantém a informação de quem chegou primeiro.</p>
+
+<p>Se a ordem não importa, você pode economizar de outros jeitos (por exemplo, percorrendo a lista de trás para frente). Mas o filtro estável custa o mesmo que o instável — então, na dúvida, mantenha a ordem. É de graça.</p>
+
+<hr>
+
+<h2>9. Filtrar sem estragar a original</h2>
+
+<p>Existe um segundo jeito de filtrar: em vez de copiar os aprovados, apagar os reprovados da lista original. Parece mais econômico — nada de lista nova —, e é onde mora o defeito mais famoso de todos.</p>
+
+<div class="cenario">
+<strong>Remover durante o laço pula itens</strong>
+<p>A lista tem dois itens ruins seguidos: 3 e 4. O laço remove o 3, a lista encolhe, e o índice 1 — que agora guarda o 4 — nunca é olhado.</p>
+<pre class="file" data-file="remove.alg">notas = [3, 4, 7, 9]
+i = 0
+enquanto i &lt; tamanho(notas) faca
+  se notas[i] &lt; 7 entao
+    remova(notas, i)
+  fimse
+  i = i + 1
+fimenquanto
+escreval("sobraram: ", junta(notas, ", "))</pre>
+<pre class="out">sobraram: 4, 7, 9</pre>
+<p>O 4 devia ter saído e ficou. Quando <code>remova(notas, 0)</code> tirou o 3, tudo o que vinha depois andou uma posição para a esquerda: o 4 passou a ocupar o índice 0, mas o laço já tinha avançado para o índice 1. Ele nunca viu o 4. Nenhuma mensagem de erro — só um resultado sutilmente errado.</p>
+</div>
+
+<p>O conserto é não avançar o índice quando você remove: quem remove fica parado, e o próximo item vem até ele.</p>
+
+<pre class="file" data-file="certo.alg">notas = [3, 4, 7, 9]
+i = 0
+enquanto i &lt; tamanho(notas) faca
+  se notas[i] &lt; 7 entao
+    remova(notas, i)
+  senao
+    i = i + 1
+  fimse
+fimenquanto
+escreval("sobraram: ", junta(notas, ", "))</pre>
+
+<pre class="term">$ logica certo.alg
+sobraram: 7, 9</pre>
+
+<p>Agora o <code>i = i + 1</code> só acontece no <code>senao</code>: quando o item fica, você avança; quando ele sai, você fica na mesma posição, que agora guarda o próximo. É um <code>enquanto</code>, e não um <code>para</code>, justamente porque o índice não avança sempre — e o <code>para</code> não permitiria alterar o contador.</p>
+
+<p>Compare os dois custos. Filtrar para uma lista nova: uma passada, memória proporcional aos aprovados, original intacta. Filtrar removendo: uma passada, nenhuma memória extra, original destruída e um cuidado a mais no índice. Na dúvida, a lista nova é melhor — e é o que o resto do curso usa.</p>
+
+<hr>
+
+<h2>10. Os erros reais do filtro</h2>
+
+<div class="cenario">
+<strong>Remover uma posição que não existe</strong>
+<p><code>remova()</code> precisa de um índice válido, como todo acesso a lista.</p>
+<pre class="file" data-file="fora.alg">lista = [1, 2]
+remova(lista, 5)</pre>
+<pre class="out">Erro na linha 2: índice 5 fora da lista (tamanho 2)</pre>
+<p>A mensagem mostra o índice pedido e o tamanho atual da lista. Se você está removendo dentro de um laço, o tamanho muda a cada remoção — e é por isso que o índice precisa ser conferido contra <code>tamanho()</code> a cada volta, como no <code>enquanto i &lt; tamanho(notas)</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Lista de números filtrada por texto</strong>
+<p>O critério usa <code>"7"</code> entre aspas; a lista guarda números.</p>
+<pre class="file" data-file="tipo.alg">notas = [7, 3, 9, 6]
+aprovadas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= "7" entao
+    acrescente(aprovadas, notas[i])
+  fimse
+fimpara
+escreval("aprovadas: ", junta(aprovadas, ", "))</pre>
+<pre class="out">Erro na linha 4: não dá para comparar 7 com "7" usando &gt;=</pre>
+<p>Comparar com <code>==</code> teria dado <code>falso</code> em silêncio (lista vazia); comparar com <code>&gt;=</code> para o programa, porque ordem entre texto e número não existe. A mensagem mostra um lado sem aspas e outro com — a pista exata de que os tipos são diferentes.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Filtro</th><th>O que fazer com quem passa</th><th>Resultado</th></tr>
+<tr><td>lista nova</td><td><code>acrescente(nova, item)</code></td><td>os itens escolhidos, na ordem original</td></tr>
+<tr><td>contagem</td><td><code>quantos = quantos + 1</code></td><td>um número</td></tr>
+<tr><td>total</td><td><code>total = total + item</code></td><td>um total</td></tr>
+<tr><td>duas faixas</td><td>um destino no <code>se</code>, outro no <code>senao</code></td><td>dois resultados, uma passada</td></tr>
+<tr><td>em linha</td><td><code>junta(lista, ", ")</code></td><td>a lista como um texto só</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Critério</th><th>Código</th><th>Cuidado</th></tr>
+<tr><td>igual a um valor</td><td><code>item == alvo</code></td><td>tipos diferentes nunca são iguais</td></tr>
+<tr><td>maior ou igual a um limite</td><td><code>item &gt;= limite</code></td><td><code>&gt;</code> deixa a borda de fora</td></tr>
+<tr><td>faixa</td><td><code>item &gt;= a e item &lt; b</code></td><td>"entre" sempre pede <code>e</code></td></tr>
+<tr><td>contém pedaço de texto</td><td><code>contem(item, "pão")</code></td><td>diferencia maiúscula</td></tr>
+<tr><td>uma coisa ou outra</td><td><code>a ou b</code></td><td>basta um dos dois</td></tr>
+<tr><td>lista vazia</td><td><code>tamanho(lista) == 0</code></td><td>guarda antes de acessar o item 0</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é a estrutura de qualquer filtro?</p><label><input type="radio" name="q1"> dois laços: um para ler e outro para escrever</label><label><input type="radio" name="q1"> um laço e um <code>se</code> que decide quem passa</label><label><input type="radio" name="q1"> um <code>se</code> para cada item da lista, fora de laço</label><label><input type="radio" name="q1"> uma função pronta chamada <code>filtre()</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que "entre 7 e 9" usa <code>e</code> e não <code>ou</code>?</p><label><input type="radio" name="q2"> porque <code>ou</code> não existe em condições de lista</label><label><input type="radio" name="q2"> porque <code>e</code> é mais rápido</label><label><input type="radio" name="q2"> porque o valor precisa satisfazer os dois lados ao mesmo tempo</label><label><input type="radio" name="q2"> porque <code>ou</code> só funciona com textos</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que remover itens durante um <code>para</code> deixa itens para trás?</p><label><input type="radio" name="q3"> porque a lista encolhe e o índice seguinte anda para a esquerda, sendo pulado</label><label><input type="radio" name="q3"> porque <code>remova()</code> só funciona no fim da lista</label><label><input type="radio" name="q3"> porque o <code>para</code> não aceita <code>se</code> dentro</label><label><input type="radio" name="q3"> porque a lista fica vazia</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se notas[i] &gt;= 7 <input data-answer="entao"><br>&nbsp;&nbsp;acrescente(aprovadas, notas[i])<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Filtrar é aplicar uma <strong>condição a cada item</strong> e decidir o destino de quem passa.</li>
+  <li>Guardar em lista nova (<code>acrescente</code>), contar (<code>+ 1</code>) ou somar (<code>+ item</code>) são os três destinos.</li>
+  <li>A lista de destino nasce <strong>vazia</strong>, antes do laço; a original nunca é alterada.</li>
+  <li>Contar é mais barato que guardar; guardar vale quando você precisa dos valores.</li>
+  <li><code>==</code> exige igualdade total; <code>contem()</code> acha pedaços — e diferencia maiúscula.</li>
+  <li>"Entre" pede <code>e</code>; "uma coisa ou outra" pede <code>ou</code>.</li>
+  <li>Filtro que devolve tudo ou nada significa condição frouxa ou apertada demais.</li>
+  <li>A ordem original se mantém, porque cada aprovado entra no fim da lista nova.</li>
+  <li><code>remova()</code> dentro de laço pula o item seguinte: use <code>enquanto</code> e só avance quando não remover.</li>
+  <li>A soma das faixas tem de dar o todo — é o teste de sanidade de qualquer filtro.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

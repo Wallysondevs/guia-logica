@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soma e Média — o algoritmo que soma tudo e divide pela quantidade | Guia Lógica</title>
+<meta name="description" content="Soma e média em pseudocódigo: acumulador, divisor certo, média ponderada, média de valores digitados e o que fazer quando a lista está vazia. Saídas reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Soma e Média</span></h1>
+
+<p class="intro">A <strong>Ana</strong> fecha o caixa da padaria toda noite e faz sempre a mesma conta: soma tudo o que entrou, divide pelo número de dias e chama o resultado de "média por dia". Ela faz isso de cabeça, com a calculadora do celular, e às vezes erra. O programa que ela quer é simples — somar uma lista e dividir pela quantidade —, mas tem três decisões escondidas dentro dele: onde guardar a soma, por qual número dividir e o que fazer quando não há nada para somar. Errar qualquer uma das três dá um número plausível e errado. Nesta aula você escreve o algoritmo completo, vê as saídas reais e aprende a reconhecer os três defeitos clássicos antes que eles cheguem no caixa.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que somar e contar são <strong>duas</strong> coisas, mesmo quando parecem uma.</li>
+  <li>O acumulador: a linha <code>soma = soma + notas[i]</code> explicada pedaço por pedaço.</li>
+  <li>Por qual número dividir — e por que <code>tamanho(lista)</code> nem sempre é a resposta.</li>
+  <li>Por que a média às vezes aparece com catorze casas e como arredondar para duas.</li>
+  <li>Média ponderada: quando cada nota vale diferente.</li>
+  <li>Média de valores digitados, sem saber quantos vêm: o laço com sentinela.</li>
+  <li>O que fazer quando a lista está vazia (a divisão por zero que aparece toda semana).</li>
+  <li>Como somar, achar o maior e o menor numa passada só, e quando isso vale a pena.</li>
+  <li>O divisor errado: o defeito que não gera mensagem nenhuma.</li>
+  <li>Como esconder a conta numa função para poder testá-la.</li>
+</ul>
+</div>
+
+<p>Todos os programas rodaram no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As saídas dos blocos de terminal são as saídas reais, copiadas da execução.</p>
+
+<hr>
+
+<h2>1. A ideia: somar e contar são duas coisas</h2>
+
+<p>Quando a Ana diz "a média das minhas vendas", ela está resumindo duas informações em uma. A primeira é o <strong>total</strong>: quanto entrou no período. A segunda é a <strong>quantidade</strong>: quantos dias entraram nessa conta. A média é a divisão de uma pela outra.</p>
+
+<p>O programa precisa das duas, e é aí que a maioria dos iniciantes escorrega: escreve o acumulador, mas esquece de contar — e divide pelo número de itens da lista, que às vezes é o mesmo, às vezes não. Quando os dois números coincidem, o engano fica invisível. Quando não coincidem, o resultado sai errado sem nenhum aviso.</p>
+
+<p>Vale guardar a fórmula em palavras, porque ela vale para toda média: <strong>média = total ÷ quantidade de coisas que entraram no total</strong>. A segunda parte é a que exige atenção. Se o total soma cinco notas, a quantidade é cinco. Se o total soma as notas que passaram num filtro, a quantidade é o número de aprovadas — e não o tamanho da lista.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>Somar as vendas de cada dia</td><td><code>soma = soma + vendas[i]</code></td></tr>
+<tr><td>Contar quantos dias foram</td><td><code>tamanho(vendas)</code> ou um contador</td></tr>
+<tr><td>Dividir o total pelos dias</td><td><code>soma / quantos</code></td></tr>
+<tr><td>"Não abri essa semana" (nenhum dia)</td><td>lista vazia: a divisão não existe</td></tr>
+<tr><td>Domingo vale o dobro na média</td><td>média ponderada, com pesos</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A soma: um acumulador e um laço</h2>
+
+<p>Comece pela soma, sem média. Uma variável que começa em zero e recebe, a cada volta, o valor de um item somado ao que já tinha.</p>
+
+<pre class="file" data-file="soma.alg">notas = [7, 4, 9, 6]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("soma: ", soma)
+escreval("quantidade: ", tamanho(notas))
+escreval("média: ", soma / tamanho(notas))</pre>
+
+<pre class="term">$ logica soma.alg
+soma: 26
+quantidade: 4
+média: 6.5</pre>
+
+<dl class="anatomy">
+  <dt>soma = 0</dt><dd>o acumulador nasce <strong>antes</strong> do laço, com zero. Se nascer dentro, é zerado a cada volta e no fim guarda só o último valor. Se não nascer, o programa para com "a variável não existe".</dd>
+  <dt>soma</dt><dd>à esquerda do <code>=</code>, é a caixa que vai receber o resultado. À direita, é o valor que já estava lá. A mesma palavra, dois papéis — e é isso que faz a soma crescer.</dd>
+  <dt>soma + notas[i]</dt><dd>a conta da volta: o que já somava mais o item atual. Na primeira volta, 0 + 7; na segunda, 7 + 4; e assim por diante.</dd>
+  <dt>fimpara</dt><dd>o fim do corpo. Ao chegar aqui, o contador avança e o programa volta para a linha do <code>para</code> — até o contador passar do limite.</dd>
+</dl>
+
+<p>A ordem das três linhas é o algoritmo: zerar, percorrer somando, mostrar. Trocar a ordem muda tudo. Se você mostrar antes do laço, mostra zero. Se você zerar dentro do laço, mostra o último item. Nenhuma dessas versões dá erro — todas dão um número. Só uma dá o número certo.</p>
+
+<p>E repare no custo: quatro itens, quatro somas. Quarenta mil itens, quarenta mil somas. Não existe atalho na linguagem do guia (não há uma função <code>soma()</code> pronta), então o laço é o caminho — e é bom que seja, porque ele ensina o padrão que você vai usar em todo algoritmo desta parte do curso.</p>
+
+<hr>
+
+<h2>3. A média: a divisão e o divisor</h2>
+
+<p>A média é a soma dividida pela quantidade. A pergunta é: qual quantidade?</p>
+
+<pre class="file" data-file="media.alg">notas = [7, 4, 9, 6]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("média: ", media)</pre>
+
+<pre class="term">$ logica media.alg
+média: 6.5</pre>
+
+<dl class="anatomy">
+  <dt>media</dt><dd>uma variável nova para guardar o resultado. Poderia ser direto no <code>escreval</code>, mas guardar tem uma vantagem: você pode usar a média depois — comparar com 7, mostrar com duas casas, guardar num relatório.</dd>
+  <dt>soma</dt><dd>o total, que já está correto: 26.</dd>
+  <dt>/</dt><dd>divisão <strong>real</strong>. Aqui está uma diferença importante em relação a outras linguagens: <code>7 / 2</code> dá <code>3.5</code>, não <code>3</code>. A parte decimal não é descartada sozinha.</dd>
+  <dt>tamanho(notas)</dt><dd>a quantidade de itens da lista: 4. É o divisor certo <strong>neste</strong> programa, porque todas as notas da lista entram na soma.</dd>
+</dl>
+
+<p>Aquele último ponto merece ênfase. <code>tamanho(notas)</code> é o divisor certo só quando a soma inclui todos os itens. Se você filtrar — somar apenas as notas acima de 5, por exemplo — a quantidade passa a ser outra, e você precisa de um contador. É o defeito da seção 9.</p>
+
+<hr>
+
+<h2>4. Por que a média sai feia (e como arredondar)</h2>
+
+<p>Divida 20 por 3 e veja o que aparece:</p>
+
+<pre class="term">$ logica -e 'escreval(20 / 3)'
+6.66666666666667</pre>
+
+<p>Catorze casas decimais. Não é erro: é o número mais próximo que cabe na memória do computador. O interpretador mostra o suficiente para você não perder informação, e corta o resto. Para um relatório, é feio; para uma conta seguinte, é ótimo.</p>
+
+<p>Quando você quer um número bonito, arredonda. A função <code>arredonde()</code> leva para o inteiro mais próximo, e a receita para duas casas é multiplicar por 100, arredondar e dividir por 100:</p>
+
+<pre class="file" data-file="casas.alg">m = 20 / 3
+escreval(m)
+escreval(arredonde(m * 100) / 100)
+escreval(arredonde(m * 10) / 10)
+escreval(arredonde(m))</pre>
+
+<pre class="term">$ logica casas.alg
+6.66666666666667
+6.67
+6.7
+7</pre>
+
+<p>A multiplicação empurra as casas que interessam para a esquerda da vírgula; o arredondamento age ali; a divisão traz tudo de volta. Duas casas: <code>* 100</code> e <code>/ 100</code>. Uma casa: <code>* 10</code> e <code>/ 10</code>. É o mesmo truque que se usa para arredondar dinheiro.</p>
+
+<div class="warning">
+<strong>Arredonde só na hora de mostrar</strong>
+<p>Guarde o valor cheio na variável e arredonde na saída. Se você arredondar no meio do caminho e depois somar médias, os erros se acumulam. A regra é: conta com o número inteiro, enfeite só na tela.</p>
+</div>
+
+<hr>
+
+<h2>5. Média ponderada: quando cada nota vale diferente</h2>
+
+<p>Na escola da Ana, a prova bimestral vale 2 e a final vale 3. A média não é a soma dividida por 2: é a soma das notas multiplicadas pelos pesos, dividida pela soma dos pesos.</p>
+
+<pre class="file" data-file="ponderada.alg">notas = [7, 9]
+pesos = [2, 3]
+soma = 0
+soma_pesos = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i] * pesos[i]
+  soma_pesos = soma_pesos + pesos[i]
+fimpara
+escreval("média ponderada: ", soma / soma_pesos)</pre>
+
+<pre class="term">$ logica ponderada.alg
+média ponderada: 8.2</pre>
+
+<p>Confira na mão: 7×2 = 14, 9×3 = 27, total 41; pesos 2 + 3 = 5; 41 ÷ 5 = 8.2. O programa fez exatamente isso, com dois acumuladores que andam juntos. Um soma os produtos; o outro soma os pesos. No fim, um dividido pelo outro.</p>
+
+<p>O detalhe que quase todo mundo erra é o segundo acumulador. Sem <code>soma_pesos</code>, o instinto é dividir por <code>tamanho(notas)</code>, que é 2 — e a média sairia 20.5, um número impossível numa escala de 0 a 10. Quando o resultado passa do máximo possível, desconfie do divisor antes de desconfiar da conta.</p>
+
+<p>E vale a comparação de custo: a média simples é uma soma e uma divisão por uma quantidade conhecida. A ponderada é duas somas e uma divisão por uma quantidade que também precisa ser somada. Mais trabalho, mais precisão — e mais um lugar para errar.</p>
+
+<hr>
+
+<h2>6. Média de valores digitados: o laço com sentinela</h2>
+
+<p>Nem sempre os dados vêm numa lista pronta. Às vezes a Ana digita as notas uma por uma e não sabe quantas serão. A solução é uma <strong>sentinela</strong>: um valor combinado que significa "acabou". Aqui, o zero.</p>
+
+<pre class="file" data-file="lidas.alg">soma = 0
+quantas = 0
+nota = 0
+escreval("digite as notas (0 termina):")
+leia(nota)
+enquanto nota != 0 faca
+  soma = soma + nota
+  quantas = quantas + 1
+  leia(nota)
+fimenquanto
+se quantas &gt; 0 entao
+  escreval("média de ", quantas, " notas: ", soma / quantas)
+senao
+  escreval("nenhuma nota digitada")
+fimse</pre>
+
+<pre class="term">$ logica lidas.alg --digitar 7 --digitar 9 --digitar 8 --digitar 0
+digite as notas (0 termina):
+média de 3 notas: 8</pre>
+
+<p>Três coisas acontecem nesse laço, e a ordem importa. Primeiro, o programa lê uma nota <strong>antes</strong> do laço — sem isso, a condição testaria uma variável que ainda não tem valor. Segundo, dentro do laço, soma, conta e lê a próxima. Terceiro, quando chega o zero, a condição fica falsa e o laço termina.</p>
+
+<p>O contador <code>quantas</code> é indispensável aqui: o zero não entra na soma, então o total não tem quatro parcelas, tem três. Dividir por 4 daria 6 em vez de 8. É o mesmo defeito de sempre, agora com uma causa diferente.</p>
+
+<p>Sobre o <code>--digitar</code>: no terminal, as respostas do <code>leia</code> vêm por essa opção, uma por vez. É assim que se testa um programa que lê do teclado sem precisar digitar à mão a cada execução.</p>
+
+<div class="trylogica" data-goal="out:média ponderada: 8.2">
+<p class="try-task"><strong>Missão:</strong> a prova valia 2 e a final valia 3, mas os pesos estão trocados — a média saiu <code>7.8</code>. Conserte a lista de pesos para sair <code>8.2</code>.</p>
+<pre class="script" data-file="ponderada.alg">notas = [7, 9]
+pesos = [3, 2]
+soma = 0
+soma_pesos = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i] * pesos[i]
+  soma_pesos = soma_pesos + pesos[i]
+fimpara
+escreval("média ponderada: ", soma / soma_pesos)</pre>
+<pre class="solucao" data-file="ponderada.alg">notas = [7, 9]
+pesos = [2, 3]
+soma = 0
+soma_pesos = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i] * pesos[i]
+  soma_pesos = soma_pesos + pesos[i]
+fimpara
+escreval("média ponderada: ", soma / soma_pesos)</pre>
+</div>
+
+<hr>
+
+<h2>7. Quando não há nada para somar</h2>
+
+<p>A lista vazia é o caso que ninguém testa e que aparece na primeira semana de uso real. Sem notas, a soma é zero e a divisão é por zero — e o programa para.</p>
+
+<div class="cenario">
+<strong>A média da turma sem notas</strong>
+<p>A turma ainda não teve prova. A lista está vazia, a soma dá 0 e o divisor também.</p>
+<pre class="file" data-file="vazia.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / tamanho(notas))</pre>
+<pre class="out">Erro na linha 6: divisão por zero</pre>
+<p>Repare que o laço nem rodou: <code>de 0 ate -1</code> é um intervalo vazio. O programa chegou direto na linha 6 e tentou dividir 0 por 0. A mensagem aponta a divisão, mas a decisão de tratar o caso vazio precisa vir antes dela.</p>
+</div>
+
+<p>O conserto é uma guarda: perguntar se há itens antes de dividir. Não é burocracia — é a diferença entre um programa que funciona no exemplo e um programa que funciona no dia em que a turma está vazia.</p>
+
+<pre class="file" data-file="guarda.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+se tamanho(notas) == 0 entao
+  escreval("sem notas: média não existe")
+senao
+  escreval("média: ", soma / tamanho(notas))
+fimse</pre>
+
+<pre class="term">$ logica guarda.alg
+sem notas: média não existe</pre>
+
+<div class="trylogica" data-goal="out:sem notas: média não existe">
+<p class="try-task"><strong>Missão:</strong> a lista está vazia e o programa para com divisão por zero. Coloque uma guarda antes da divisão: se o tamanho for 0, escreva <code>sem notas: média não existe</code>.</p>
+<pre class="script" data-file="vazia.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / tamanho(notas))</pre>
+<pre class="solucao" data-file="vazia.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+se tamanho(notas) == 0 entao
+  escreval("sem notas: média não existe")
+senao
+  escreval("média: ", soma / tamanho(notas))
+fimse</pre>
+</div>
+
+<p>Repare no formato do teste: <code>tamanho(notas) == 0</code>. Poderia ser <code>tamanho(notas) &lt; 1</code>, mas o igual a zero diz a mesma coisa de forma mais direta. E o teste vem <strong>antes</strong> da divisão, não depois: o programa precisa decidir o que fazer antes de fazer.</p>
+
+<hr>
+
+<h2>8. Soma, maior e menor numa passada só</h2>
+
+<p>Quando você precisa de várias informações sobre a mesma lista, pode obtê-las no mesmo laço. Uma passada, três acumuladores diferentes.</p>
+
+<pre class="file" data-file="tres.alg">notas = [7, 4, 9, 6]
+soma = 0
+maior = notas[0]
+menor = notas[0]
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+  fimse
+  se notas[i] &lt; menor entao
+    menor = notas[i]
+  fimse
+fimpara
+escreval("soma: ", soma, "  média: ", soma / tamanho(notas))
+escreval("maior: ", maior, "  menor: ", menor)</pre>
+
+<pre class="term">$ logica tres.alg
+soma: 26  média: 6.5
+maior: 9  menor: 4</pre>
+
+<p>O truque do maior e do menor é começar com o <strong>primeiro item</strong>, e não com zero. Se você começar com zero e todas as notas forem negativas, o maior será zero — um valor que não está na lista. Começar com <code>notas[0]</code> garante que o valor inicial é sempre um item real. E é por isso que essa versão pressupõe a lista não vazia: <code>notas[0]</code> numa lista vazia dá <code>índice 0 fora da lista</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Uma passada (este programa)</th><th>Três passadas (três laços)</th></tr>
+<tr><td>um laço, três variáveis de resultado</td><td>um laço para somar, um para o maior, um para o menor</td></tr>
+<tr><td>mais linhas dentro do laço</td><td>menos linhas por laço, mais repetição de estrutura</td></tr>
+<tr><td>percorre a lista uma vez</td><td>percorre a lista três vezes</td></tr>
+<tr><td>mais fácil de errar uma das três contas</td><td>mais fácil de ler cada parte isolada</td></tr>
+</table>
+</div>
+
+<p>Com quatro notas, a diferença é invisível. Com quarenta mil, a passada única economiza duas viagens pela lista. O custo é a legibilidade: três <code>se</code> dentro do mesmo laço pedem mais atenção de quem lê. Para o nível 2, a escolha honesta é a passada única quando as três contas são simples, e laços separados quando alguma delas começa a crescer.</p>
+
+<hr>
+
+<h2>9. O divisor errado: o defeito que não avisa</h2>
+
+<p>Agora o defeito mais comum deste algoritmo, e o mais difícil de ver: dividir pelo número errado. O programa roda, mostra um número, e o número está errado.</p>
+
+<div class="cenario">
+<strong>A média das aprovadas dividida pela turma inteira</strong>
+<p>A Ana quer a média <em>das notas acima de 5</em>. Somou só essas, mas dividiu pelo tamanho da lista inteira.</p>
+<pre class="file" data-file="filtrada.alg">notas = [7, 2, 9, 4]
+soma = 0
+fora = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; 5 entao
+    soma = soma + notas[i]
+  senao
+    fora = fora + 1
+  fimse
+fimpara
+escreval("soma: ", soma)
+escreval("média: ", soma / tamanho(notas))</pre>
+<pre class="out">soma: 16
+média: 4</pre>
+<p>A soma está certa (7 + 9 = 16). A média, não: eram 2 notas, e 16 ÷ 2 = 8. O programa dividiu por 4, o tamanho da lista, e mostrou 4 — um número que parece uma nota de verdade. Nenhuma mensagem, nenhum aviso. O conserto é contar as notas que entraram na soma e dividir por esse contador.</p>
+</div>
+
+<p>Esse caso é a razão de a aula insistir tanto na frase "total dividido pela quantidade de coisas que entraram no total". A lista pode ter quatro itens e a soma pode ter duas parcelas. Quem divide pelo tamanho da lista está respondendo outra pergunta.</p>
+
+<p>E tem uma variante mais sutil: dividir por um contador que conta a coisa errada. No exemplo acima, <code>fora</code> conta as reprovadas — se você dividisse por ele, a média seria 8 (16 ÷ 2), que por coincidência é o valor certo. Coincidência é o pior tipo de acerto: funciona neste exemplo e falha no próximo.</p>
+
+<div class="cenario">
+<strong>O zero da sentinela entrou na média</strong>
+<p>A lista guarda as notas e termina com o zero combinado. O laço soma tudo, inclusive o zero, e divide pelo tamanho da lista.</p>
+<pre class="file" data-file="sentinela.alg">notas = [7, 9, 8, 0]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / tamanho(notas))</pre>
+<pre class="out">média: 6</pre>
+<p>As três notas somam 24 e a média devia ser 8. O programa mostrou 6 porque dividiu por 4 — contando o zero como se fosse nota. O zero não muda a soma, mas muda a quantidade, e é a quantidade que estraga o resultado. Nenhuma mensagem: para o interpretador, somar zero e dividir por quatro é perfeitamente válido.</p>
+</div>
+
+<div class="trylogica" data-goal="out:média: 6.5">
+<p class="try-task"><strong>Missão:</strong> a média de quatro notas está sendo dividida por 3. Troque o divisor pela quantidade certa para sair <code>média: 6.5</code>.</p>
+<pre class="script" data-file="media.alg">notas = [7, 4, 9, 6]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / 3)</pre>
+<pre class="solucao" data-file="media.alg">notas = [7, 4, 9, 6]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / tamanho(notas))</pre>
+</div>
+
+<hr>
+
+<h2>10. A conta dentro de uma função</h2>
+
+<p>Até aqui a média foi calculada no meio do programa. Quando ela é usada em vários lugares, vale virar função — e isso traz o bônus de poder testá-la com uma bateria, como você viu nas aulas de teste.</p>
+
+<pre class="file" data-file="funcao.alg">funcao soma_de(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao media_de(lista)
+  se tamanho(lista) == 0 entao
+    retorne nulo
+  fimse
+  retorne soma_de(lista) / tamanho(lista)
+fimfuncao
+
+escreval(media_de([7, 4, 9, 6]))
+escreval(media_de([10, 10]))
+escreval(media_de([]))</pre>
+
+<pre class="term">$ logica funcao.alg
+6.5
+10
+nulo</pre>
+
+<p>Duas funções, duas responsabilidades. <code>soma_de</code> responde "quanto somam"; <code>media_de</code> responde "qual é a média" e usa a primeira. Se um dia a soma precisar mudar (por exemplo, ignorar valores negativos), muda num lugar só.</p>
+
+<p>O <code>retorne nulo</code> no caso vazio é uma escolha de projeto. Poderia ser zero, mas zero é uma média possível — uma turma com todas as notas zero tem média zero. <code>nulo</code> não é uma média: é a ausência dela. Quem chama a função precisa testar antes de usar, e o <code>nulo</code> obriga esse teste.</p>
+
+<p>Empacotado assim, o algoritmo cabe numa linha para quem usa: <code>media_de(notas)</code>. E a bateria de testes da aula anterior pode chamá-lo com dez listas diferentes sem tocar no código.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Código</th><th>Cuidado</th></tr>
+<tr><td>acumulador</td><td><code>soma = 0</code> antes do laço</td><td>nunca dentro do laço</td></tr>
+<tr><td>somar um item</td><td><code>soma = soma + notas[i]</code></td><td><code>+ 1</code> conta, não soma</td></tr>
+<tr><td>percorrer</td><td><code>para i de 0 ate tamanho(lista) - 1</code></td><td>o <code>- 1</code> é obrigatório</td></tr>
+<tr><td>média simples</td><td><code>soma / tamanho(lista)</code></td><td>só se todos os itens entraram na soma</td></tr>
+<tr><td>média filtrada</td><td><code>soma / quantos</code></td><td>o contador conta o que entrou</td></tr>
+<tr><td>média ponderada</td><td><code>soma_produtos / soma_pesos</code></td><td>os pesos também se somam</td></tr>
+<tr><td>média vazia</td><td>guarda com <code>tamanho(lista) == 0</code></td><td>antes da divisão</td></tr>
+<tr><td>arredondar 2 casas</td><td><code>arredonde(x * 100) / 100</code></td><td>só na saída</td></tr>
+<tr><td>maior e menor</td><td>começar com <code>lista[0]</code></td><td>zero não serve de ponto de partida</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th></tr>
+<tr><td>média igual a 1 ou a um número pequeno</td><td><code>soma = soma + 1</code> no lugar de <code>+ lista[i]</code></td></tr>
+<tr><td>média igual ao último item</td><td>acumulador zerado dentro do laço</td></tr>
+<tr><td><code>divisão por zero</code></td><td>lista vazia sem guarda</td></tr>
+<tr><td>média maior que a maior nota</td><td>divisor menor que a quantidade real</td></tr>
+<tr><td>média menor que a menor nota</td><td>divisor maior que a quantidade real</td></tr>
+<tr><td>catorze casas decimais</td><td>número real sem arredondamento na saída</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Onde o acumulador <code>soma</code> deve ser criado?</p><label><input type="radio" name="q1"> dentro do laço, na primeira linha</label><label><input type="radio" name="q1"> antes do laço, com zero</label><label><input type="radio" name="q1"> depois do laço, com o total</label><label><input type="radio" name="q1"> não precisa ser criado</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Numa média ponderada com pesos 2 e 3, por qual número se divide?</p><label><input type="radio" name="q2"> por 2, que é a quantidade de notas</label><label><input type="radio" name="q2"> por 5, que é o maior peso</label><label><input type="radio" name="q2"> pela soma dos pesos</label><label><input type="radio" name="q2"> pela soma das notas</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. A soma de 7 e 9 deu 16, mas a média saiu 4. O que aconteceu?</p><label><input type="radio" name="q3"> o divisor foi o tamanho da lista, não a quantidade somada</label><label><input type="radio" name="q3"> a soma está errada</label><label><input type="radio" name="q3"> faltou arredondar</label><label><input type="radio" name="q3"> a lista estava vazia</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">media = soma / <input data-answer="tamanho(notas)|tamanho (notas)"> &nbsp;// divisor de uma média simples</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Média é <strong>total ÷ quantidade de coisas que entraram no total</strong>.</li>
+  <li>O acumulador nasce <strong>antes</strong> do laço, com zero, e cresce dentro dele.</li>
+  <li><code>soma = soma + 1</code> conta itens; <code>soma = soma + lista[i]</code> soma valores.</li>
+  <li>A divisão é sempre real: <code>20 / 3</code> dá <code>6.66666666666667</code>, não 6.</li>
+  <li>Para mostrar com duas casas: <code>arredonde(x * 100) / 100</code>, só na saída.</li>
+  <li>Média ponderada divide pela <strong>soma dos pesos</strong>, não pela quantidade de notas.</li>
+  <li>Com dados digitados, use uma sentinela e conte quantos entraram — o terminador não entra na conta.</li>
+  <li>Lista vazia pede guarda antes da divisão; <code>nulo</code> é melhor que zero para dizer "não existe".</li>
+  <li>Somar, achar maior e menor cabem na mesma passada; maior e menor começam com <code>lista[0]</code>.</li>
+  <li>Média maior que a maior nota ou menor que a menor é sinal de divisor errado.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trocando Elementos — a variável temporária e a troca em listas | Guia Lógica</title>
+<meta name="description" content="Trocar valores em pseudocódigo: a variável temporária, trocar itens de uma lista, inverter com dois índices, trocar vizinhos de dois em dois e a troca que perde valor.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Trocando Elementos</span></h1>
+
+<p class="intro">A <strong>Ana</strong> organiza a vitrine da padaria e quer trocar o pote de café de lugar com o de açúcar. Ela tira o café e o coloca na bancada — não pode colocar direto na prateleira do açúcar, porque o açúcar ainda está lá. Só depois de tirar o açúcar é que o café pode entrar no lugar, e o açúcar vai para a bancada, que ficou livre. Duas trocas, um lugar vazio no meio. Toda troca de valores num programa funciona assim, e quem esquece o "lugar vazio" perde um dos valores — sem nenhuma mensagem de erro. É a operação mais curta desta parte do curso e a que mais aparece: ordenar é trocar, inverter é trocar, embaralhar é trocar. Nesta aula você aprende a troca certa de uma vez por todas.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que a troca precisa de uma <strong>terceira variável</strong> — o lugar vazio da bancada.</li>
+  <li>A troca de duas variáveis, linha por linha, com o valor de cada uma em cada passo.</li>
+  <li>Como trocar dois itens de uma lista usando os índices.</li>
+  <li>Trocar vizinhos de dois em dois com <code>passo 2</code>.</li>
+  <li>Inverter uma lista com dois índices que caminham um contra o outro.</li>
+  <li>A troca sem variável temporária: como funciona com números e por que é uma armadilha.</li>
+  <li>O que acontece com textos nessa troca aritmética.</li>
+  <li>A troca que perde um valor: <code>a = b</code> e <code>b = a</code>, sem temporária.</li>
+  <li>Por que trocar é a peça básica da ordenação.</li>
+  <li>Os erros reais: índice fora da lista e temporária que não existe.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As saídas são cópias da execução.</p>
+
+<hr>
+
+<h2>1. A ideia: para trocar, alguém precisa sair de cena</h2>
+
+<p>Imagine duas mãos cheias: na esquerda, um copo de café; na direita, um copo de água. Você quer o café na direita e a água na esquerda — mas as duas mãos estão ocupadas. Sem pousar um dos copos na mesa, não há como. A mesa é a terceira coisa que torna a troca possível.</p>
+
+<p>No programa é igual. As variáveis são mãos ocupadas: cada uma guarda um valor, e escrever em cima de uma delas <strong>apaga</strong> o que estava lá. Se você escreve <code>a = b</code>, o valor antigo de <code>a</code> se perde no instante da atribuição. Não há "desfazer". É por isso que a troca precisa de uma terceira variável: ela é a mesa onde um dos valores espera a vez.</p>
+
+<p>A operação tem exatamente três linhas, e a ordem não é negociável:</p>
+
+<pre class="file" data-file="troca.alg">a = 3
+b = 8
+temp = a
+a = b
+b = temp
+escreval("a=", a, " b=", b)</pre>
+
+<pre class="term">$ logica troca.alg
+a=8 b=3</pre>
+
+<p>Guardar, sobrescrever, restaurar. Se você trocar a ordem das duas últimas linhas, o resultado muda; se você esquecer a primeira, o resultado muda para pior. A próxima seção mostra o valor de cada variável em cada passo — e é a melhor forma de nunca mais errar isso.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na vitrine</th><th>No programa</th></tr>
+<tr><td>Tirar o café e pousar na bancada</td><td><code>temp = a</code></td></tr>
+<tr><td>Mover o açúcar para o lugar do café</td><td><code>a = b</code></td></tr>
+<tr><td>Pôr o café no lugar do açúcar</td><td><code>b = temp</code></td></tr>
+<tr><td>Bancada vazia no fim</td><td><code>temp</code> continua com uma cópia, sem uso</td></tr>
+<tr><td>Trocar sem a bancada</td><td>um dos valores se perde</td></tr>
+</table>
+</div>
+
+<p>O custo da variável temporária é uma variável a mais na memória — um punhado de bytes. O custo de não usá-la é perder um valor sem aviso. É a troca mais desequilibrada do curso, e vale fazer sempre do jeito seguro.</p>
+
+<hr>
+
+<h2>2. A anatomia da troca</h2>
+
+<p>Vamos olhar as três linhas com calma, porque a maioria dos erros acontece por não enxergar o instante em que o valor antigo morre.</p>
+
+<dl class="anatomy">
+  <dt>temp = a</dt><dd>uma <strong>cópia</strong> do valor de <code>a</code> vai para <code>temp</code>. Neste instante existem duas cópias do 3: em <code>a</code> e em <code>temp</code>. Ainda não mudamos nada de importante — só garantimos que o 3 pode ser recuperado.</dd>
+  <dt>a = b</dt><dd><code>a</code> passa a valer 8. Aqui o 3 que estava em <code>a</code> é <strong>apagado</strong>. Se não houvesse a cópia em <code>temp</code>, o 3 teria desaparecido para sempre. Este é o passo em que as duas variáveis ficam iguais, por um instante: 8 e 8.</dd>
+  <dt>b = temp</dt><dd><code>b</code> recebe o 3 guardado. A troca se completa: 8 e 3. A partir daqui, <code>temp</code> não serve mais para nada — é o lugar vazio da bancada.</dd>
+</dl>
+
+<p>Veja a tabela do que acontece, linha por linha. É o teste de mesa aplicado à operação mais curta que existe:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>a</code></th><th><code>b</code></th><th><code>temp</code></th><th>O que aconteceu</th></tr>
+<tr><td>1</td><td>3</td><td>—</td><td>—</td><td><code>a</code> nasceu com 3</td></tr>
+<tr><td>2</td><td>3</td><td>8</td><td>—</td><td><code>b</code> nasceu com 8</td></tr>
+<tr><td>3</td><td>3</td><td>8</td><td>3</td><td>cópia de segurança</td></tr>
+<tr><td>4</td><td>8</td><td>8</td><td>3</td><td><code>a</code> recebeu <code>b</code>; os dois iguais por um instante</td></tr>
+<tr><td>5</td><td>8</td><td>3</td><td>3</td><td><code>b</code> recebeu a cópia; troca concluída</td></tr>
+</table>
+</div>
+
+<p>A linha 4 é a que engana. Nela, <code>a</code> e <code>b</code> são iguais — e se o programa parasse ali, você teria dois 8 e nenhum 3. É esse estado intermediário que a variável temporária protege.</p>
+
+<p>Uma dúvida comum: por que não usar <code>a</code> e <code>b</code> direto, tipo <code>a = b</code> e depois <code>b = a</code>? Porque na segunda linha <code>a</code> já não é mais 3 — é 8. A segunda atribuição copia o valor <strong>atual</strong>, não o original. Toda atribuição lê o estado de agora.</p>
+
+<div class="trylogica" data-goal="out:a=8 b=3">
+<p class="try-task"><strong>Missão:</strong> a troca abaixo perdeu o 3, porque não guardou o valor antes de sobrescrever. Use a variável <code>temp</code> para fazer a troca de verdade.</p>
+<pre class="script" data-file="troca.alg">a = 3
+b = 8
+a = b
+b = a
+escreval("a=", a, " b=", b)</pre>
+<pre class="solucao" data-file="troca.alg">a = 3
+b = 8
+temp = a
+a = b
+b = temp
+escreval("a=", a, " b=", b)</pre>
+</div>
+
+<p>O programa inicial mostra <code>a=8 b=8</code> — os dois valores iguais, e o 3 perdido. Como não há erro nenhum, a única forma de descobrir é saber o que devia sair. É por isso que o teste de mesa e a previsão da saída valem tanto nesta aula.</p>
+
+<hr>
+
+<h2>3. Trocar itens de uma lista</h2>
+
+<p>Com listas, a lógica é a mesma, mas cada lado da troca é uma posição. Você troca <code>lista[0]</code> com <code>lista[2]</code> exatamente como trocaria duas variáveis.</p>
+
+<pre class="file" data-file="lista.alg">lista = [4, 9, 2]
+escreval("antes: ", junta(lista, " "))
+temp = lista[0]
+lista[0] = lista[2]
+lista[2] = temp
+escreval("depois: ", junta(lista, " "))</pre>
+
+<pre class="term">$ logica lista.alg
+antes: 4 9 2
+depois: 2 9 4</pre>
+
+<p>Repare que o item do meio não se mexeu: a troca foi entre as posições 0 e 2, e a posição 1 ficou como estava. Repare também no <code>junta(lista, " ")</code>: ele transforma a lista num texto com espaço entre os itens, o que mostra o resultado numa linha só. Sem ele, cada <code>escreval(lista)</code> mostraria a lista com colchetes e vírgulas.</p>
+
+<p>Esse é o bloco que você vai reencontrar em toda ordenação. A ordenação bolha, por exemplo, é um laço que compara vizinhos e troca quando estão fora de ordem; a seleção é um laço que acha o menor e o troca de lugar com o primeiro. As duas são feitas <strong>deste</strong> pedaço de código, repetido com índices diferentes. Por isso vale decorar: três linhas, sempre na mesma ordem.</p>
+
+<hr>
+
+<h2>4. Trocar vizinhos de dois em dois</h2>
+
+<p>Um uso comum é trocar pares: o primeiro com o segundo, o terceiro com o quarto, e assim por diante. O <code>para</code> com <code>passo 2</code> faz exatamente isso.</p>
+
+<pre class="file" data-file="pares.alg">lista = [1, 2, 3, 4, 5, 6]
+para i de 0 ate tamanho(lista) - 2 passo 2 faca
+  temp = lista[i]
+  lista[i] = lista[i + 1]
+  lista[i + 1] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+
+<pre class="term">$ logica pares.alg
+2 1 4 3 6 5</pre>
+
+<p>Três detalhes no cabeçalho. O <code>- 2</code> no limite existe porque a última volta acessa <code>lista[i + 1]</code>: se <code>i</code> chegasse ao último índice, <code>i + 1</code> sairia da lista. O <code>passo 2</code> faz o contador pular de dois em dois, o que garante que cada par seja tratado uma vez só. E o <code>i + 1</code> dentro do laço é calculado a cada volta — não é uma variável nova, é uma conta com o índice atual.</p>
+
+<p>Se você trocasse <code>passo 2</code> por <code>passo 1</code>, cada item seria trocado duas vezes com vizinhos diferentes, e o resultado seria uma espécie de rotação: <code>2 3 4 5 6 1</code>. Nenhum erro, um resultado completamente outro. É o tipo de defeito que o teste de mesa pega em duas linhas e o olho não pega nunca.</p>
+
+<div class="trylogica" data-goal="out:2 1 4 3 6 5">
+<p class="try-task"><strong>Missão:</strong> o laço está avançando de um em um e embaralhando tudo. Acrescente <code>passo 2</code> no cabeçalho para trocar só os pares e obter <code>2 1 4 3 6 5</code>.</p>
+<pre class="script" data-file="pares.alg">lista = [1, 2, 3, 4, 5, 6]
+para i de 0 ate tamanho(lista) - 2 faca
+  temp = lista[i]
+  lista[i] = lista[i + 1]
+  lista[i + 1] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+<pre class="solucao" data-file="pares.alg">lista = [1, 2, 3, 4, 5, 6]
+para i de 0 ate tamanho(lista) - 2 passo 2 faca
+  temp = lista[i]
+  lista[i] = lista[i + 1]
+  lista[i + 1] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+</div>
+
+<hr>
+
+<h2>5. Inverter uma lista com dois índices</h2>
+
+<p>Inverter é trocar o primeiro com o último, o segundo com o penúltimo, e parar no meio. Dois índices, um subindo e outro descendo, até se cruzarem.</p>
+
+<pre class="file" data-file="inverte.alg">lista = [1, 2, 3, 4, 5]
+i = 0
+j = tamanho(lista) - 1
+enquanto i &lt; j faca
+  temp = lista[i]
+  lista[i] = lista[j]
+  lista[j] = temp
+  i = i + 1
+  j = j - 1
+fimenquanto
+escreval(junta(lista, " "))</pre>
+
+<pre class="term">$ logica inverte.alg
+5 4 3 2 1</pre>
+
+<pre class="file" data-file="sem-extra.alg">lista = [1, 2, 3, 4, 5]
+invertida = []
+para i de tamanho(lista) - 1 ate 0 passo -1 faca
+  acrescente(invertida, lista[i])
+fimpara
+escreval(junta(invertida, " "))</pre>
+
+<pre class="term">$ logica sem-extra.alg
+5 4 3 2 1</pre>
+
+<p>Duas formas, dois custos. A primeira inverte <strong>no lugar</strong>: nenhuma lista nova, só uma variável temporária. A segunda cria uma lista nova e percorre de trás para frente com <code>passo -1</code>: mais simples de ler, e gasta o dobro de memória.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Inverter no lugar</th><th>Montar outra lista</th></tr>
+<tr><td>memória extra</td><td>uma variável</td><td>uma lista do tamanho da original</td></tr>
+<tr><td>a lista original</td><td>é modificada</td><td>fica intacta</td></tr>
+<tr><td>leitura do código</td><td>dois índices, exige atenção</td><td>um laço de trás para frente</td></tr>
+<tr><td>quando usar</td><td>quando você não precisa mais da original</td><td>quando precisa das duas versões</td></tr>
+</table>
+</div>
+
+<p>Na versão no lugar, a condição é <code>i &lt; j</code>, e não <code>i &lt;= j</code>. Quando o número de itens é ímpar, os dois índices se encontram no item do meio; trocar o item do meio com ele mesmo não faz mal, mas é trabalho à toa. Com <code>&lt;</code>, o laço para antes. Com <code>&lt;=</code>, ele faz uma volta extra inofensiva. O resultado é igual — a diferença é uma volta.</p>
+
+<hr>
+
+<h2>6. Trocar sem variável temporária</h2>
+
+<p>Existe um truque aritmético para trocar dois números sem a terceira variável: somar, subtrair, subtrair.</p>
+
+<pre class="file" data-file="semtemp.alg">a = 3
+b = 8
+a = a + b
+b = a - b
+a = a - b
+escreval("a=", a, " b=", b)</pre>
+
+<pre class="term">$ logica semtemp.alg
+a=8 b=3</pre>
+
+<p>Funciona, e vale entender por quê. Depois de <code>a = a + b</code>, <code>a</code> guarda 11 (a soma dos dois). <code>b = a - b</code> dá 11 − 8 = 3, que é o valor original de <code>a</code>. <code>a = a - b</code> dá 11 − 3 = 8, o original de <code>b</code>. A soma guarda informação suficiente para reconstruir os dois valores.</p>
+
+<p>Agora o custo, que é alto e quase nunca aparece nas aulas que ensinam o truque. Primeiro: só funciona com números. Com texto, a subtração nem existe:</p>
+
+<div class="cenario">
+<strong>A troca aritmética com textos</strong>
+<p>Duas pessoas, dois nomes, a mesma ideia. O <code>+</code> até funciona — mas ele junta textos, e não existe subtração de texto.</p>
+<pre class="file" data-file="texto.alg">a = "Ana"
+b = "Bia"
+a = a + b
+b = a - b
+escreval(a, " ", b)</pre>
+<pre class="out">Erro na linha 4: não dá para subtrair "AnaBia" com "Bia"</pre>
+<p>A mensagem mostra o texto colado ("AnaBia") e explica o que não dá para fazer. Com a variável temporária, a troca de textos é trivial e não depende de nenhuma propriedade dos valores. Esse é o argumento decisivo: a temporária funciona com números, textos, listas e o que vier depois.</p>
+</div>
+
+<p>Segundo custo: a soma pode estourar o limite de um número inteiro em linguagens que têm esse limite. Terceiro: ninguém entende o código de relance. Você gasta três linhas para economizar uma variável — e perde a legibilidade de uma operação que todo mundo reconhece.</p>
+
+<p>Conclusão prática: aprenda o truque para reconhecê-lo quando aparecer, e use a temporária no seu código. Economizar uma variável não paga o risco de perder um valor.</p>
+
+<hr>
+
+<h2>7. A troca que perde o valor</h2>
+
+<p>Este é o defeito mais frequente de toda a aula, e ele não gera mensagem nenhuma.</p>
+
+<div class="cenario">
+<strong>Dois valores, uma variável só</strong>
+<p>Sem a temporária, a primeira atribuição apaga o valor que a segunda precisaria.</p>
+<pre class="file" data-file="perde.alg">a = 3
+b = 8
+a = b
+b = a
+escreval("a=", a, " b=", b)</pre>
+<pre class="out">a=8 b=8</pre>
+<p>O programa roda, mostra um resultado, e o resultado está errado: o 3 desapareceu. Olhando o código com pressa, parece uma troca. Olhando com atenção: a segunda linha copia o valor <em>atual</em> de <code>a</code>, que já é 8. Não há como o programa saber que você queria o 3 — ele não guardou o 3 em lugar nenhum.</p>
+</div>
+
+<p>Existe uma variação ainda mais sutil: usar a temporária, mas com a ordem trocada.</p>
+
+<pre class="file" data-file="ordem.alg">a = 3
+b = 8
+a = b
+temp = a
+b = temp
+escreval("a=", a, " b=", b)</pre>
+
+<pre class="term">$ logica ordem.alg
+a=8 b=8</pre>
+
+<p>Aqui a temporária existiu, mas guardou o valor errado: <code>temp = a</code> rodou depois de <code>a = b</code>, então <code>temp</code> recebeu 8, e não 3. Ter a variável não basta; ela precisa ser preenchida <strong>antes</strong> da primeira sobrescrita. É por isso que a ordem das três linhas é sempre a mesma, e é por isso que decorar a ordem é mais útil do que entender a ideia: a ideia sozinha não impede esse erro.</p>
+
+<hr>
+
+<h2>8. Erros reais da troca</h2>
+
+<div class="cenario">
+<strong>Trocar com um índice que não existe</strong>
+<p>Ao trocar o último item com o "próximo", o programa pede uma posição que a lista não tem.</p>
+<pre class="file" data-file="fora.alg">lista = [1, 2, 3]
+temp = lista[2]
+lista[2] = lista[3]
+lista[3] = temp</pre>
+<pre class="out">Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<p>A mensagem mostra o índice pedido e o tamanho atual. Numa lista de três posições, o último índice válido é 2. Esse erro aparece muito em laços de troca: quando o laço vai até <code>tamanho(lista) - 1</code> e o corpo usa <code>lista[i + 1]</code>, o último passo sai da lista. O conserto é o limite do laço, não a linha da troca.</p>
+</div>
+
+<div class="cenario">
+<strong>A temporária que não foi criada</strong>
+<p>Você usa <code>temp</code> na terceira linha, mas esqueceu a primeira — ou digitou <code>Temp</code>.</p>
+<pre class="file" data-file="falta.alg">lista = [4, 9, 2]
+lista[0] = lista[2]
+lista[2] = temp</pre>
+<pre class="out">Erro na linha 3: a variável "temp" não existe</pre>
+<p>O erro aparece na linha que <em>usa</em> a variável, não na que deveria tê-la criado. Como a mensagem dá o nome exato, a conferência é rápida — mas vale notar que o programa já executou a linha 2 antes de parar: <code>lista[0]</code> já foi sobrescrito e o 4 já se perdeu. Ou seja, mesmo com erro, o estrago começou.</p>
+</div>
+
+<div class="cenario">
+<strong>A troca de uma posição com ela mesma</strong>
+<p>Quando os dois índices são iguais, a troca não faz nada — e está certo. O problema é quando alguém "otimiza" e escreve a troca sem a temporária.</p>
+<pre class="file" data-file="mesmo.alg">lista = [4, 9, 2]
+i = 1
+j = 1
+lista[i] = lista[j]
+lista[j] = lista[i]
+escreval(junta(lista, " "))</pre>
+<pre class="out">4 9 2</pre>
+<p>Neste caso o resultado é o mesmo por acidente: os dois valores são iguais, então tanto faz. O perigo é a mesma linha rodando com <code>i</code> e <code>j</code> diferentes — aí o valor de <code>lista[i]</code> é perdido. A troca com temporária funciona nos dois casos, e é por isso que ela é o padrão.</p>
+</div>
+
+<hr>
+
+<h2>9. A troca dentro da ordenação</h2>
+
+<p>Toda ordenação simples é uma sequência de trocas guiadas por comparações. Vale ver o encaixe agora, porque as duas próximas aulas são exatamente isso.</p>
+
+<pre class="file" data-file="duas.alg">lista = [9, 4, 7]
+se lista[0] &gt; lista[1] entao
+  temp = lista[0]
+  lista[0] = lista[1]
+  lista[1] = temp
+fimse
+escreval(junta(lista, " "))</pre>
+
+<pre class="term">$ logica duas.alg
+4 9 7</pre>
+
+<p>Uma comparação, uma troca condicional: se o primeiro é maior que o segundo, eles se invertem. Repita isso para todos os pares vizinhos, várias vezes, e você tem a ordenação bolha. Mude a estratégia para "ache o menor e troque com o primeiro" e você tem a seleção.</p>
+
+<p>A diferença entre os dois algoritmos não está na troca: está em <strong>quando</strong> trocar e <strong>quantas</strong> vezes. E a troca é sempre estas três linhas. Se você errar a temporária aqui, todos os algoritmos de ordenação que você escrever vão errar junto — mais um motivo para fechar este assunto com segurança.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer trocar…</th><th>Código</th></tr>
+<tr><td>duas variáveis</td><td><code>temp = a</code> / <code>a = b</code> / <code>b = temp</code></td></tr>
+<tr><td>dois itens de lista</td><td><code>temp = lista[i]</code> / <code>lista[i] = lista[j]</code> / <code>lista[j] = temp</code></td></tr>
+<tr><td>vizinhos, de dois em dois</td><td><code>para i de 0 ate tamanho(lista) - 2 passo 2</code></td></tr>
+<tr><td>a lista inteira de ponta a ponta</td><td>dois índices, <code>enquanto i &lt; j</code></td></tr>
+<tr><td>sem variável extra</td><td><code>a = a + b</code> / <code>b = a - b</code> / <code>a = a - b</code> (só números)</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa</th></tr>
+<tr><td>os dois valores ficam iguais</td><td>troca sem temporária</td></tr>
+<tr><td>a temporária guarda o valor errado</td><td><code>temp = ...</code> depois da primeira sobrescrita</td></tr>
+<tr><td><code>índice N fora da lista</code></td><td><code>i + 1</code> na última volta do laço</td></tr>
+<tr><td><code>a variável "temp" não existe</code></td><td>faltou criar, ou o nome tem maiúscula</td></tr>
+<tr><td>a lista ficou rotacionada</td><td>faltou <code>passo 2</code> na troca de pares</td></tr>
+<tr><td><code>não dá para subtrair</code></td><td>truque aritmético com textos</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é a ordem certa da troca com temporária?</p><label><input type="radio" name="q1"> <code>a = b</code>, <code>temp = a</code>, <code>b = temp</code></label><label><input type="radio" name="q1"> <code>a = b</code>, <code>b = a</code></label><label><input type="radio" name="q1"> <code>temp = a</code>, <code>a = b</code>, <code>b = temp</code></label><label><input type="radio" name="q1"> <code>b = temp</code>, <code>temp = a</code>, <code>a = b</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que a troca aritmética (<code>a = a + b</code>…) não serve para textos?</p><label><input type="radio" name="q2"> porque textos são maiores que números</label><label><input type="radio" name="q2"> porque não existe subtração de textos</label><label><input type="radio" name="q2"> porque a soma de textos dá erro sempre</label><label><input type="radio" name="q2"> porque textos não podem ser guardados em variáveis</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Na inversão com dois índices, por que o laço usa <code>enquanto i &lt; j</code>?</p><label><input type="radio" name="q3"> porque os índices caminham um contra o outro e devem parar antes de se cruzar</label><label><input type="radio" name="q3"> porque <code>i</code> precisa ser sempre maior que <code>j</code></label><label><input type="radio" name="q3"> porque o <code>para</code> não aceita listas</label><label><input type="radio" name="q3"> porque o tamanho da lista muda durante a troca</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code"><input data-answer="temp"> = lista[i]<br>lista[i] = lista[j]<br>lista[j] = temp</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Toda troca precisa de um <strong>lugar vazio</strong>: uma variável temporária que guarda um dos valores.</li>
+  <li>A ordem é sempre <code>temp = a</code>, <code>a = b</code>, <code>b = temp</code> — decorar a ordem protege mais que entender a ideia.</li>
+  <li>Atribuição lê o valor <strong>atual</strong>: depois de <code>a = b</code>, o valor antigo de <code>a</code> não existe mais.</li>
+  <li>Em listas, a troca é a mesma, com <code>lista[i]</code> e <code>lista[j]</code> nos dois lados.</li>
+  <li>Trocar vizinhos de dois em dois pede <code>passo 2</code> e limite <code>tamanho(lista) - 2</code>.</li>
+  <li>Inverter no lugar usa dois índices com <code>enquanto i &lt; j</code>; montar outra lista usa <code>passo -1</code>.</li>
+  <li>A troca aritmética sem temporária só funciona com números e não vale o risco.</li>
+  <li>Sem a temporária, os dois valores ficam iguais — e nenhuma mensagem aparece.</li>
+  <li>Ordenar é trocar: bolha e seleção usam este mesmo bloco de três linhas.</li>
+  <li><code>índice N fora da lista</code> na troca quase sempre vem do <code>i + 1</code> na última volta.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
