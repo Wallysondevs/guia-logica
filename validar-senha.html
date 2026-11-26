@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validando uma Senha — cinco regras, cinco testes | Guia Lógica</title>
+<meta name="description" content="Validar senha em pseudocódigo: conferir tamanho, exigir maiúscula, minúscula e número, recusar espaço e devolver uma lista de problemas explicados, testando com várias senhas.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Validando uma Senha</span></h1>
+
+<p class="intro">A <strong>Ana</strong> abriu o cadastro no sistema da padaria e escreveu a senha <code>padaria</code>. O sistema recusou, sem dizer por quê. Ela tentou <code>Padaria</code>, recusou de novo. Tentou <code>Padaria2024</code> e passou — mas até hoje ela não sabe qual era a regra. Nesta aula você constrói o <strong>outro lado</strong> desse sistema: um programa que confere cinco regras de senha e, quando recusa, diz exatamente o que faltou. É a aula em que tudo o que você aprendeu de texto se junta: tamanho, pedaço, maiúscula e busca. E é a aula em que a diferença entre "recusar" e "recusar explicando" fica clara.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que validar é diferente de impedir: o programa confere depois, e precisa explicar.</li>
+  <li>As cinco regras do guia: tamanho mínimo, maiúscula, minúscula, número e nenhum espaço.</li>
+  <li>Como conferir o tamanho com <code>tamanho()</code> e o operador <code>&lt;</code>.</li>
+  <li>Como descobrir se existe uma letra maiúscula, percorrendo o texto e saindo no primeiro achado.</li>
+  <li>Como procurar dígitos com <code>contem("0123456789", letra)</code>.</li>
+  <li>Como <strong>contar problemas</strong> e devolver o total, em vez de parar no primeiro.</li>
+  <li>Como montar a mensagem de recusa com os problemas encontrados.</li>
+  <li>Como testar várias senhas de uma vez, com uma lista.</li>
+  <li>Como ler a senha digitada com <code>leia()</code> — e por que ela precisa nascer como texto.</li>
+  <li>Os erros reais: senha numérica, busca com argumentos trocados e <code>retorne</code> esquecido.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Esta é a última aula do grupo de Textos: ela usa <code>tamanho()</code> e <code>pedaco()</code> de <a href="tamanho-texto.html">Tamanho e Posições</a>, <code>maiusculo()</code> e <code>minusculo()</code> de <a href="maiusculas.html">Maiúsculas e Minúsculas</a> e <code>contem()</code> de <a href="strings.html">Textos por Dentro</a>.</p>
+
+<hr>
+
+<h2>1. A ideia: uma senha é uma lista de regras</h2>
+
+<p>Uma senha não é "forte" por intuição. Ela é forte por <strong>regras</strong>: tem pelo menos tantos caracteres, mistura letras grandes e pequenas, tem número, não tem espaço. Cada regra é uma pergunta de sim ou não, e o programa precisa responder todas — não só a primeira que falhar.</p>
+
+<p>Por que não parar na primeira? Porque a pessoa do outro lado quer resolver o problema de uma vez. Se o sistema diz "falta número", ela põe o número e descobre que também faltava maiúscula. Um bom validador mostra <em>todos</em> os problemas enquanto a senha ainda está sendo criada. Esse é o custo de validar em vez de simplesmente recusar: mais mensagens, mais código, mais cuidado com o texto.</p>
+
+<p>Há também uma decisão de projeto: validar <strong>onde</strong>? No programa que estamos escrevendo, a validação é uma função que recebe a senha e devolve quantos problemas existem, imprimindo cada um. Quem chama decide o que fazer com o número: recusar, avisar, deixar passar com alerta. Separar "conferir" de "decidir" é o que permite reaproveitar a mesma função em outro lugar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na vida real</th><th>No programa</th></tr>
+<tr><td>"Sua senha precisa ter pelo menos 8 caracteres"</td><td><code>tamanho(t) &lt; 8</code></td></tr>
+<tr><td>"Use uma letra maiúscula"</td><td>percorrer e comparar com <code>minusculo(letra)</code></td></tr>
+<tr><td>"Use pelo menos um número"</td><td><code>contem("0123456789", letra)</code></td></tr>
+<tr><td>"Não use espaço"</td><td><code>contem(t, " ")</code></td></tr>
+<tr><td>"Faltam duas coisas para a senha ser aceita"</td><td>o contador <code>problemas</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A regra do tamanho</h2>
+
+<p>A primeira regra é a mais fácil de todas: contar os caracteres e comparar com um mínimo. O operador é <code>&lt;</code> (menor que), e ele entra no <code>se</code> como qualquer comparação.</p>
+
+<pre class="file" data-file="tamanho.alg">senha = "padaria"
+se tamanho(senha) &lt; 8 entao
+  escreval("curta demais: ", tamanho(senha), " caracteres")
+senao
+  escreval("tamanho ok")
+fimse
+
+outra = "pão de queijo"
+escreval(outra, " tem ", tamanho(outra), " caracteres")</pre>
+
+<pre class="term">$ logica tamanho.alg
+curta demais: 7 caracteres
+pão de queijo tem 13 caracteres</pre>
+
+<p>Repare que o espaço conta: <code>"pão de queijo"</code> tem 13 caracteres, e dois deles são espaços. Isso importa porque a quinta regra proíbe o espaço — uma senha com espaço pode passar no tamanho e ser recusada por outro motivo. As regras são independentes de propósito.</p>
+
+<p>O número 8 é uma escolha, não uma verdade. Poderia ser 12, e o programa ficaria mais seguro e mais chato. O que importa, para quem está aprendendo, é que o mínimo apareça <strong>num lugar só</strong>: se você repetir o 8 em três mensagens diferentes, um dia vai mudar a regra e esquecer uma delas.</p>
+
+<hr>
+
+<h2>3. Existe letra maiúscula? Percorrer até achar</h2>
+
+<p>Não existe função pronta que responda "tem maiúscula?". Você constrói com o que já sabe: percorrer, comparar e <strong>sair no primeiro achado</strong>. O teste de uma letra maiúscula é o truque da aula anterior: a letra é diferente de si mesma em minúsculo.</p>
+
+<pre class="file" data-file="maiuscula.alg">funcao tem_maiuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, k, k + 1)
+    se letra != minusculo(letra) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+escreval("Padaria: ", tem_maiuscula("Padaria"))
+escreval("padaria: ", tem_maiuscula("padaria"))
+escreval("2024:    ", tem_maiuscula("2024"))
+escreval("A:       ", tem_maiuscula("A"))</pre>
+
+<pre class="term">$ logica maiuscula.alg
+Padaria: verdadeiro
+padaria: falso
+2024:    falso
+A:       verdadeiro</pre>
+
+<dl class="anatomy">
+  <dt>funcao tem_maiuscula(t)</dt><dd>o nome é uma pergunta, e a função devolve <code>verdadeiro</code> ou <code>falso</code>. Esse tipo de função se chama <strong>predicado</strong>, e o nome sempre começa com "tem", "é" ou "pode".</dd>
+  <dt>para k de 0 ate tamanho(t) - 1 faca</dt><dd>percorre o texto inteiro. Note o <code>k</code>: dentro de funções chamadas em laços, evite <code>i</code>, como a aula de <a href="palindromo.html">Palíndromo</a> explicou.</dd>
+  <dt>letra = pedaco(t, k, k + 1)</dt><dd>recorta <strong>um</strong> caractere. Guardar numa variável evita repetir o corte na comparação.</dd>
+  <dt>letra != minusculo(letra)</dt><dd>a pergunta: esta letra muda quando passa para minúsculo? Se muda, é maiúscula. Dígitos e espaços não mudam.</dd>
+  <dt>retorne verdadeiro</dt><dd>achou uma. O <code>retorne</code> encerra a função na hora — não há por que olhar o resto do texto.</dd>
+  <dt>retorne falso</dt><dd>depois do <code>fimpara</code>: só chega aqui quem percorreu tudo sem achar nada. Esquecer essa linha é o erro nº 3 desta aula.</dd>
+</dl>
+
+<p>O mesmo molde serve para minúscula, trocando a comparação: uma letra é minúscula quando ela é diferente de si mesma em <strong>maiúsculo</strong>. E serve para dígito, como você vai ver na próxima seção.</p>
+
+<div class="trylogica" data-goal="outre:verdadeiro\s*\nfalso">
+<p class="try-task"><strong>Missão:</strong> a função está respondendo <code>verdadeiro</code> para tudo. Faça ela dizer <code>verdadeiro</code> para <code>"Padaria"</code> e <code>falso</code> para <code>"1234"</code>, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao tem_maiuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, k, k + 1)
+    se letra == minusculo(letra) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+escreval(tem_maiuscula("Padaria"))
+escreval(tem_maiuscula("1234"))</pre>
+<pre class="solucao" data-file="programa.alg">funcao tem_maiuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, k, k + 1)
+    se letra != minusculo(letra) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+escreval(tem_maiuscula("Padaria"))
+escreval(tem_maiuscula("1234"))</pre>
+</div>
+
+<hr>
+
+<h2>4. Existe número? Buscar num "alfabeto" de dígitos</h2>
+
+<p>Para o dígito, existe um caminho mais curto: em vez de comparar com dez caracteres diferentes, use <code>contem()</code> com o texto <code>"0123456789"</code>. O raciocínio é o mesmo de procurar uma palavra numa frase — só que a frase aqui é o conjunto de todos os dígitos.</p>
+
+<pre class="file" data-file="numero.alg">funcao tem_numero(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, k, k + 1)
+    se contem("0123456789", letra) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+escreval("Padaria2024: ", tem_numero("Padaria2024"))
+escreval("padaria:     ", tem_numero("padaria"))
+escreval("0:           ", tem_numero("0"))</pre>
+
+<pre class="term">$ logica numero.alg
+Padaria2024: verdadeiro
+padaria:     falso
+0:           verdadeiro</pre>
+
+<p>A ordem dos argumentos é <code>contem(onde_procurar, o_que_procurar)</code>. Trocar os dois é o defeito silencioso mais comum desta aula: <code>contem(letra, "0123456789")</code> pergunta se o <strong>dígito único</strong> contém a lista inteira de dígitos, o que é sempre falso. O programa roda, conta zero números em tudo, e você fica procurando o problema no lugar errado.</p>
+
+<p>Com o mesmo molde, você pode exigir símbolos: <code>contem("!@#$%&amp;*", letra)</code>. E pode exigir que um caractere <strong>não</strong> seja letra nem número: <code>nao contem("abcdefghijklmnopqrstuvwxyz0123456789", letra)</code> — mas aí os acentos complicam, e o guia deixa esse caso como exercício de consciência: toda lista de "caracteres permitidos" precisa incluir o que a língua usa.</p>
+
+
+<hr>
+
+<h2>5. A regra do espaço</h2>
+
+<p>A quinta regra é a única que proíbe em vez de exigir, e por isso a condição é diferente: o problema aparece quando <strong>existe</strong> espaço. A função é uma linha só, porque <code>contem()</code> já percorre o texto por dentro.</p>
+
+<pre class="file" data-file="espaco.alg">senha = "Padaria 2024"
+se contem(senha, " ") entao
+  escreval("não pode ter espaço")
+senao
+  escreval("sem espaço, ok")
+fimse
+escreval(contem(senha, "  "))</pre>
+
+<pre class="term">$ logica espaco.alg
+não pode ter espaço
+falso</pre>
+
+<p>A segunda linha mostra uma sutileza: <code>contem(senha, "  ")</code> procura <strong>dois</strong> espaços seguidos, e não encontra. Uma regra mais rígida poderia proibir dois espaços; a nossa proíbe qualquer um. Escolher o que a regra significa é parte do trabalho — e o guia prefere a regra simples, que a pessoa entende sem manual.</p>
+
+<p>Por que proibir espaço em senha? Porque em muitos sistemas o espaço no começo ou no fim é apagado sem aviso, e a pessoa digita a senha certa e não entra. Proibir é a solução mais honesta: em vez de aceitar e depois fazer mágica, o programa diz "não use espaço". O custo é uma senha menos legível; o benefício é não ter senha que "não funciona e não se sabe por quê".</p>
+
+<hr>
+
+<h2>6. Juntando as regras: a função <code>validar()</code></h2>
+
+<p>Agora as cinco regras viram uma função. Ela não para no primeiro problema: soma todos num contador e imprime cada um. O <code>retorne</code> devolve o total, e quem chamou decide o que fazer.</p>
+
+<pre class="file" data-file="validar.alg">funcao validar(t)
+  problemas = 0
+  se tamanho(t) &lt; 8 entao
+    escreval("  - precisa de pelo menos 8 caracteres")
+    problemas = problemas + 1
+  fimse
+  se nao tem_maiuscula(t) entao
+    escreval("  - falta uma letra maiúscula")
+    problemas = problemas + 1
+  fimse
+  se nao tem_minuscula(t) entao
+    escreval("  - falta uma letra minúscula")
+    problemas = problemas + 1
+  fimse
+  se nao tem_numero(t) entao
+    escreval("  - falta um número")
+    problemas = problemas + 1
+  fimse
+  se contem(t, " ") entao
+    escreval("  - não pode ter espaço")
+    problemas = problemas + 1
+  fimse
+  retorne problemas
+fimfuncao</pre>
+
+<p>O padrão de cada bloco é sempre o mesmo: um <code>se</code>, uma mensagem, um incremento. Isso é de propósito — quando todas as regras têm a mesma forma, fica fácil acrescentar a sexta e fácil ler a quinta. O custo é repetir cinco vezes a mesma estrutura; o benefício é que ninguém precisa decifrar o que a função faz.</p>
+
+<p>Repare no <code>nao</code> antes das funções de maiúscula e minúscula. A pergunta da função é "tem?"; o problema existe quando <strong>não</strong> tem. Esse <code>nao</code> é a diferença entre validar e descrever, e é onde a maioria dos iniciantes erra a mão — escrevendo <code>se tem_maiuscula(t)</code> e recusando exatamente as senhas boas.</p>
+
+<p>A função <code>validar</code> usa as outras quatro, que precisam estar escritas <strong>antes</strong> dela no arquivo. O motor lê de cima para baixo; uma função só existe a partir da linha em que aparece.</p>
+
+<hr>
+
+<h2>7. O programa completo, com cinco senhas</h2>
+
+<p>Com a função pronta, testar várias senhas é um laço sobre uma lista. A saída mostra, para cada uma, os problemas e o veredicto.</p>
+
+<pre class="file" data-file="senhas.alg">senhas = ["abc", "padaria2024", "Padaria2024", "PADARIA2024", "Padaria 2024"]
+para i de 0 ate tamanho(senhas) - 1 faca
+  escreval("senha ", i + 1, ": ", senhas[i])
+  p = validar(senhas[i])
+  se p == 0 entao
+    escreval("  aprovada")
+  senao
+    escreval("  reprovada com ", p, " problema(s)")
+  fimse
+fimpara</pre>
+
+<pre class="term">$ logica senhas.alg
+senha 1: abc
+  - precisa de pelo menos 8 caracteres
+  - falta uma letra maiúscula
+  - falta um número
+  reprovada com 3 problema(s)
+senha 2: padaria2024
+  - falta uma letra maiúscula
+  reprovada com 1 problema(s)
+senha 3: Padaria2024
+  aprovada
+senha 4: PADARIA2024
+  - falta uma letra minúscula
+  reprovada com 1 problema(s)
+senha 5: Padaria 2024
+  - não pode ter espaço
+  reprovada com 1 problema(s)</pre>
+
+<p>Essa saída é o teste que importa: cada senha falha pelo motivo certo, e só uma passa. Note que a senha 4 é "forte" pelo senso comum — é longa, tem número e maiúsculas — e mesmo assim é recusada, porque a regra pede minúscula. Regra é regra, e o programa não tem opinião.</p>
+
+<p>Note também que a mensagem de recusa usa o número devolvido por <code>validar()</code>. A palavra "problema(s)" é feia, mas é honesta: o guia não tem pluralização automática, e escrever <code>se p == 1 entao "problema" senao "problemas"</code> é o que um programa de verdade faria. Fica como melhoria — e como lembrete de que texto de interface também é código.</p>
+
+<hr>
+
+<h2>8. A senha que a pessoa digita</h2>
+
+<p>Para ler a senha do teclado, use <code>leia()</code>. E aqui vale um cuidado específico: a variável precisa <strong>nascer como texto</strong>. Se ela não existir, o valor lido entra como texto — mas se por acaso já existir como número, o motor tenta converter e o resultado é uma senha numérica sem sentido.</p>
+
+<pre class="file" data-file="digitar.alg">senha = ""
+escreval("digite a senha:")
+leia(senha)
+escreval("recebi: ", senha, " (", tamanho(senha), " caracteres)")
+se tem_numero(senha) entao
+  escreval("tem número")
+senao
+  escreval("não tem número")
+fimse</pre>
+
+<pre class="term">$ logica digitar.alg --digitar "Padaria2024"
+digite a senha:
+recebi: Padaria2024 (11 caracteres)
+tem número</pre>
+
+<p>O comando mostra a resposta entre aspas depois do <code>--digitar</code>: é assim que se responde ao <code>leia()</code> na linha de comando. E o programa imprime o que recebeu, de propósito — em programa de senha, imprimir a senha é errado; aqui é só para você ver que o dado chegou inteiro, e o texto deixa isso claro.</p>
+
+<p>O <code>senha = ""</code> antes do <code>leia()</code> é o que garante que a variável é texto. Sem ele, se alguém tivesse usado <code>senha</code> para outra coisa antes, o <code>leia()</code> tentaria converter para número e o programa pararia com a mensagem da próxima seção.</p>
+
+<div class="trylogica" data-goal="outre:aprovada" data-entrada="Padaria2024">
+<p class="try-task"><strong>Missão:</strong> o programa lê a senha e nunca chama a validação. Acrescente a chamada e imprima <code>aprovada</code> quando não houver problemas, e clique em Rodar. A entrada traz <code>Padaria2024</code>.</p>
+<pre class="script" data-file="programa.alg">funcao validar(t)
+  problemas = 0
+  se tamanho(t) &lt; 8 entao
+    problemas = problemas + 1
+  fimse
+  retorne problemas
+fimfuncao
+
+senha = ""
+leia(senha)
+escreval("recebi ", tamanho(senha), " caracteres")</pre>
+<pre class="solucao" data-file="programa.alg">funcao validar(t)
+  problemas = 0
+  se tamanho(t) &lt; 8 entao
+    problemas = problemas + 1
+  fimse
+  retorne problemas
+fimfuncao
+
+senha = ""
+leia(senha)
+p = validar(senha)
+se p == 0 entao
+  escreval("aprovada")
+senao
+  escreval("reprovada com ", p, " problema(s)")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>Quatro defeitos reais desta aula. Os dois primeiros param o programa; os dois últimos rodam até o fim e entregam o resultado errado.</p>
+
+<div class="cenario">
+<strong>Erro 1 — senha que virou número</strong>
+<p>A variável já era numérica quando o <code>leia()</code> rodou, então o texto digitado foi convertido. Agora <code>tamanho()</code> recebe um número.</p>
+<pre class="file" data-file="numero1.alg">senha = 12345678
+escreval(tamanho(senha))</pre>
+<pre class="out">Erro na linha 2: tamanho espera uma lista ou um texto, e recebeu 12345678</pre>
+<p>A mensagem mostra o valor recebido — 12345678, sem aspas. É a pista para o tipo errado. A defesa é criar a variável como texto antes de ler: <code>senha = ""</code>. Uma senha é texto <em>sempre</em>, mesmo quando só tem dígitos.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — percorrer uma posição a mais</strong>
+<p>O laço vai até <code>tamanho(t)</code> em vez de <code>tamanho(t) - 1</code>. As primeiras voltas funcionam e o erro aparece no fim.</p>
+<pre class="file" data-file="passou.alg">t = "abc"
+para k de 0 ate tamanho(t) faca
+  escreval(pedaco(t, k, k + 1))
+fimpara</pre>
+<pre class="out">a
+b
+c
+Erro na linha 3: pedaco: o fim (4) passou do tamanho do texto (3)</pre>
+<p>A saída parcial é a pista: as letras certas apareceram, então o corte está certo e o limite está errado. Em validação de senha, esse defeito apareceria em <em>toda</em> senha — inclusive nas boas —, o que é fácil de notar. O difícil é quando ele só aparece em senha de um caractere.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a busca com os argumentos trocados</strong>
+<p><code>contem(letra, "0123456789")</code> pergunta se uma letra contém a lista inteira de dígitos. A resposta é sempre <code>falso</code>, e o programa conclui que nenhuma senha tem número.</p>
+<pre class="file" data-file="trocado.alg">letra = "5"
+escreval(contem(letra, "0123456789"))</pre>
+<pre class="out">falso</pre>
+<p>O resultado <code>falso</code> é tecnicamente correto: a letra "5" não contém a sequência "0123456789". É o tipo de defeito que não quebra nada e faz o programa recusar todas as senhas boas. A ordem certa é <code>contem("0123456789", letra)</code> — o texto grande primeiro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o <code>retorne</code> esquecido</strong>
+<p>Sem o <code>retorne falso</code> no fim, a função que não acha nada devolve <code>nulo</code> — que não é <code>falso</code>. E <code>nao nulo</code> vale <code>verdadeiro</code>, o que esconde o problema em alguns casos e o revela em outros.</p>
+<pre class="file" data-file="nulo.alg">funcao tem_maiuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    se pedaco(t, k, k + 1) != minusculo(pedaco(t, k, k + 1)) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+fimfuncao
+
+escreval("Abc -&gt; ", tem_maiuscula("Abc"))
+escreval("abc -&gt; ", tem_maiuscula("abc"))</pre>
+<pre class="out">Abc -&gt; verdadeiro
+abc -&gt; nulo</pre>
+<p>A segunda linha devia dizer <code>falso</code>. Toda função que responde sim ou não precisa dos <strong>dois</strong> <code>retorne</code>: um dentro do laço, quando encontra, e um depois, quando não encontra. Se você vir <code>nulo</code> numa saída, procure o caminho que não tem retorno.</p>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>Como testar</th><th>Problema quando…</th></tr>
+<tr><td>tamanho mínimo 8</td><td><code>tamanho(t) &lt; 8</code></td><td>a condição é verdadeira</td></tr>
+<tr><td>tem maiúscula</td><td><code>letra != minusculo(letra)</code> dentro de um laço</td><td>nunca achou: <code>nao tem_maiuscula(t)</code></td></tr>
+<tr><td>tem minúscula</td><td><code>letra != maiusculo(letra)</code> dentro de um laço</td><td>nunca achou</td></tr>
+<tr><td>tem número</td><td><code>contem("0123456789", letra)</code></td><td>nunca achou</td></tr>
+<tr><td>sem espaço</td><td><code>contem(t, " ")</code></td><td>achou: a condição é verdadeira</td></tr>
+<tr><td>tem símbolo</td><td><code>contem("!@#$%&amp;*", letra)</code></td><td>nunca achou</td></tr>
+<tr><td>contar problemas</td><td><code>problemas = problemas + 1</code></td><td>sem o contador, só o último problema conta</td></tr>
+<tr><td>ler do teclado</td><td><code>senha = ""</code> antes de <code>leia(senha)</code></td><td>a variável já era número</td></tr>
+</table>
+</div>
+
+<p>Um último conselho de projeto: comece a validação pelo caso mais fácil de testar, que é a senha boa. Se ela for recusada, o defeito está numa das regras e não no fluxo. Depois teste uma senha que falha em <em>cada</em> regra, uma por vez. Com cinco casos, você cobre o programa inteiro — e é exatamente o que a saída da seção 7 mostra.</p>
+
+<div class="trylogica" data-goal="outre:falta\s+uma\s+letra\s+mai.scula">
+<p class="try-task"><strong>Missão final:</strong> a validação só confere o tamanho. Acrescente a regra da <strong>letra maiúscula</strong> (a função <code>tem_maiuscula</code> já está pronta) e clique em Rodar. A senha testada é <code>padaria2024</code>.</p>
+<pre class="script" data-file="programa.alg">funcao tem_maiuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    se pedaco(t, k, k + 1) != minusculo(pedaco(t, k, k + 1)) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao validar(t)
+  problemas = 0
+  se tamanho(t) &lt; 8 entao
+    escreval("  - curta demais")
+    problemas = problemas + 1
+  fimse
+  retorne problemas
+fimfuncao
+
+senha = "padaria2024"
+escreval("senha: ", senha)
+p = validar(senha)
+escreval("problemas: ", p)</pre>
+<pre class="solucao" data-file="programa.alg">funcao tem_maiuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    se pedaco(t, k, k + 1) != minusculo(pedaco(t, k, k + 1)) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao validar(t)
+  problemas = 0
+  se tamanho(t) &lt; 8 entao
+    escreval("  - curta demais")
+    problemas = problemas + 1
+  fimse
+  se nao tem_maiuscula(t) entao
+    escreval("  - falta uma letra maiúscula")
+    problemas = problemas + 1
+  fimse
+  retorne problemas
+fimfuncao
+
+senha = "padaria2024"
+escreval("senha: ", senha)
+p = validar(senha)
+escreval("problemas: ", p)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a função <code>validar</code> conta os problemas em vez de parar no primeiro?</p><label><input type="radio" name="q1"> para o programa ficar mais rápido</label><label><input type="radio" name="q1"> para a pessoa ver de uma vez tudo o que falta corrigir</label><label><input type="radio" name="q1"> porque o motor não aceita dois <code>se</code> seguidos</label><label><input type="radio" name="q1"> para poder usar <code>retorne</code> várias vezes</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é a ordem certa em <code>contem</code> para procurar um dígito?</p><label><input type="radio" name="q2"> <code>contem(letra, "0123456789")</code></label><label><input type="radio" name="q2"> <code>contem(letra, numero(letra))</code></label><label><input type="radio" name="q2"> <code>contem("0123456789", letra)</code></label><label><input type="radio" name="q2"> <code>contem("0123456789")</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que acontece se faltar o <code>retorne falso</code> no fim de <code>tem_maiuscula</code>?</p><label><input type="radio" name="q3"> a função devolve <code>nulo</code> quando não encontra maiúscula</label><label><input type="radio" name="q3"> a função devolve <code>verdadeiro</code></label><label><input type="radio" name="q3"> o programa não roda</label><label><input type="radio" name="q3"> nada muda: <code>nulo</code> é o mesmo que <code>falso</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao tem_numero(t)<br>&nbsp;&nbsp;para k de 0 ate tamanho(t) - 1 faca<br>&nbsp;&nbsp;&nbsp;&nbsp;letra = pedaco(t, k, k + 1)<br>&nbsp;&nbsp;&nbsp;&nbsp;se contem(<input data-answer="&quot;0123456789&quot;">, letra) entao<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;retorne verdadeiro<br>&nbsp;&nbsp;&nbsp;&nbsp;fimse<br>&nbsp;&nbsp;fimpara<br>&nbsp;&nbsp;retorne <input data-answer="falso"><br>fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Validar é conferir <strong>todas</strong> as regras e explicar cada uma, em vez de só recusar.</li>
+  <li>Tamanho: <code>tamanho(t) &lt; 8</code> — espaço conta como caractere.</li>
+  <li>Maiúscula: <code>letra != minusculo(letra)</code> dentro de um laço, com <code>retorne verdadeiro</code> no achado.</li>
+  <li>Número: <code>contem("0123456789", letra)</code> — o texto grande vem primeiro.</li>
+  <li>Espaço: <code>contem(t, " ")</code>, e o problema existe quando a resposta é <code>verdadeiro</code>.</li>
+  <li>Um contador <code>problemas</code> soma as falhas; a função devolve o total.</li>
+  <li>Funções que respondem sim ou não precisam de <strong>dois</strong> <code>retorne</code>: um no achado, um no fim.</li>
+  <li>Senha é texto sempre: crie <code>senha = ""</code> antes de <code>leia(senha)</code>.</li>
+  <li>Teste a senha boa primeiro; se ela falhar, o defeito é de regra, não de fluxo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

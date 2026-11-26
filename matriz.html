@@ -193,10 +193,10 @@ depois: 9
 <p>O custo dessa escolha é o que você acabou de ver: repetir <code>12</code> e <code>8</code> na linha nova. Se você errar um deles, o programa não avisa — ele guarda o valor errado e segue. Na aula <a href="jogo-da-velha.html">Jogo da Velha</a> você escreve uma função que faz essa troca para você, lendo a linha, mudando a casa e devolvendo a linha. É a solução de verdade, e ela chega no momento em que você já sabe o que é uma função.</p>
 
 <div class="trylogica" data-goal="out:linhas: 2 outre:sexta,\s*caf.:\s*4">
-<p class="try-task"><strong>Missão:</strong> a padaria agora tem dois dias de estoque. Acrescente a segunda linha <code>[3, 20, 4]</code> na matriz e clique em Rodar. A saída deve dizer 2 linhas e 4 cafés na sexta.</p>
+<p class="try-task"><strong>Missão:</strong> a padaria agora tem dois dias de estoque, e o segundo dia é <code>[3, 20, 4]</code>. Acrescente essa linha na matriz e clique em Rodar. A saída deve dizer 2 linhas e 4 cafés na sexta.</p>
 <pre class="script" data-file="programa.alg">estoque = [[12, 5, 8]]
 escreval("linhas: ", tamanho(estoque))
-escreval("sexta, café: ", estoque[1][2])</pre>
+escreval("sexta, café: ", estoque[0][2])</pre>
 <pre class="solucao" data-file="programa.alg">estoque = [[12, 5, 8], [3, 20, 4]]
 escreval("linhas: ", tamanho(estoque))
 escreval("sexta, café: ", estoque[1][2])</pre>

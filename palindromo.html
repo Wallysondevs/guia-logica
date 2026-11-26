@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palíndromo — o texto que se lê igual dos dois lados | Guia Lógica</title>
+<meta name="description" content="Descobrir palíndromos em pseudocódigo: inverter um texto com o laço de trás para frente, comparar com o original, limpar espaços e maiúsculas e testar uma lista de palavras.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Palíndromo</span></h1>
+
+<p class="intro">O sobrinho da <strong>Ana</strong> descobriu os palíndromos e passa o dia anunciando: <em>arara</em>, <em>ovo</em>, <em>radar</em>, <em>"A base do teto desaba"</em>. Ela decide fazer um programa que responda sozinho se uma palavra ou frase é palíndromo — e descobre que o problema tem duas partes bem diferentes. A primeira é técnica: <strong>inverter</strong> um texto, letra por letra, de trás para frente. A segunda é de bom senso: decidir o que conta como igual, porque <code>"Ana"</code> não é palíndromo mas <code>"ana"</code> é, e uma frase com espaços nunca seria igual a ela mesma invertida. Nesta aula você escreve as duas partes e junta tudo em três funções que se encaixam.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um palíndromo e por que ele é um bom exercício de texto.</li>
+  <li>Como <strong>inverter</strong> um texto com <code>para … passo -1</code>.</li>
+  <li>O outro jeito de inverter: colar cada letra <strong>na frente</strong> do que já existe.</li>
+  <li>Como comparar o texto invertido com o original.</li>
+  <li>Por que <code>"Ana"</code> dá <code>falso</code> e <code>"ana"</code> dá <code>verdadeiro</code>.</li>
+  <li>Como <strong>limpar</strong> o texto antes de comparar: tirar espaços e baixar a caixa.</li>
+  <li>A versão final com três funções encaixadas: <code>inverter</code>, <code>limpar</code> e <code>eh_palindromo</code>.</li>
+  <li>Como testar uma <strong>lista</strong> de palavras e imprimir o veredicto de cada uma.</li>
+  <li>O erro que assusta: <code>o contador do "para" não pode ser alterado</code> — e a causa, que é a função usando o mesmo nome de variável.</li>
+  <li>Os casos de borda: texto vazio, uma letra e texto que só tem espaços.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Esta aula usa o que as quatro anteriores de texto ensinaram: <code>tamanho()</code>, <code>pedaco()</code>, <code>maiusculo()</code> e <code>minusculo()</code>. Se algum desses nomes ainda não estiver firme, vale voltar em <a href="strings.html">Textos por Dentro</a> antes de seguir.</p>
+
+<hr>
+
+<h2>1. A ideia: igual dos dois lados</h2>
+
+<p>Palíndromo é o texto que pode ser lido da esquerda para a direita ou da direita para a esquerda, com o mesmo resultado. <em>Arara</em> é o exemplo clássico porque é curto e todo mundo conhece. <em>Ovo</em>, <em>radar</em>, <em>osso</em>, <em>açaí</em>? Não — <em>açaí</em> ao contrário é <em>íçaça</em>. Perceber isso já é fazer o programa de cabeça.</p>
+
+<p>Como problema de programação, ele é ótimo por dois motivos. Primeiro, obriga a percorrer um texto de trás para frente, coisa que ainda não foi feita nesta sequência. Segundo, obriga a tomar uma decisão sobre o que é "igual" — e essa decisão, em programa de verdade, quase nunca é óbvia.</p>
+
+<p>Guarde a diferença, porque é a espinha desta aula: inverter é <strong>mecânico</strong> e tem receita; decidir o que comparar é <strong>de projeto</strong> e depende do que o programa quer dizer com "palíndromo". Um programa que só aceita <code>"arara"</code> e recusa <code>"A arara"</code> está incompleto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Texto</th><th>Invertido</th><th>É palíndromo?</th></tr>
+<tr><td><code>arara</code></td><td><code>arara</code></td><td>sim</td></tr>
+<tr><td><code>ovo</code></td><td><code>ovo</code></td><td>sim</td></tr>
+<tr><td><code>Ana</code></td><td><code>anA</code></td><td>não (maiúscula faz diferença)</td></tr>
+<tr><td><code>ana</code></td><td><code>ana</code></td><td>sim</td></tr>
+<tr><td><code>A base do teto desaba</code></td><td><code>abased otet od esab A</code></td><td>não, do jeito cru; sim, depois de limpar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Inverter: o laço de trás para frente</h2>
+
+<p>A receita de inversão usa um laço que começa na <strong>última</strong> posição e vai até a primeira, com <code>passo -1</code>. Em cada volta, você pega a letra daquela posição e a acrescenta no fim do texto que está montando. O resultado é o texto ao contrário.</p>
+
+<pre class="file" data-file="inverter.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+escreval(inverter("arara"))
+escreval(inverter("Ana"))
+escreval(inverter("padaria"))
+escreval("[", inverter(""), "]")</pre>
+
+<pre class="term">$ logica inverter.alg
+arara
+anA
+airadap
+[]</pre>
+
+<dl class="anatomy">
+  <dt>funcao inverter(t)</dt><dd>recebe o texto e devolve a versão ao contrário. Não altera o original: texto não muda, texto se recria.</dd>
+  <dt>saida = ""</dt><dd>o <strong>acumulador de texto</strong>, que nasce vazio. É o equivalente do <code>soma = 0</code> das contas: sem ele, não há onde acumular.</dd>
+  <dt>para i de tamanho(t) - 1 ate 0 passo -1</dt><dd>o laço começa na última posição e <strong>desce</strong> até zero. O <code>passo -1</code> é o que manda descer; sem ele, o <code>para</code> não dá nenhuma volta.</dd>
+  <dt>pedaco(t, i, i + 1)</dt><dd>a letra da posição <code>i</code>, sempre com <code>i + 1</code> como fim. Este é o único jeito de ler uma letra, já que texto não aceita colchete.</dd>
+  <dt>saida = saida + letra</dt><dd>a letra entra <strong>no fim</strong> do acumulado. Primeiro <code>a</code>, depois <code>aa</code>, depois <code>aai</code>… é a montagem invertida acontecendo.</dd>
+  <dt>retorne saida</dt><dd>devolve o texto pronto. Sem o <code>retorne</code>, a função devolveria <code>nulo</code> e o <code>escreval</code> imprimiria <code>nulo</code>.</dd>
+</dl>
+
+<p>A última linha do programa mostra o caso do texto vazio: o laço vai de <code>-1</code> até <code>0</code> com passo <code>-1</code>, o que não dá nenhuma volta (a condição já começa falsa), e a função devolve <code>""</code>. Os colchetes provam que o resultado é vazio e não um espaço. É um caso de borda que funciona sozinho — e vale saber que funciona, em vez de descobrir por acidente.</p>
+
+<hr>
+
+<h2>3. O outro jeito: colar na frente</h2>
+
+<p>Existe uma segunda receita de inversão, que percorre o texto de frente para trás e monta o resultado ao contrário por outro caminho: em vez de acrescentar a letra no fim, você a coloca <strong>na frente</strong> do que já existe.</p>
+
+<pre class="file" data-file="inverter2.alg">funcao inverter(t)
+  saida = ""
+  para i de 0 ate tamanho(t) - 1 faca
+    saida = pedaco(t, i, i + 1) + saida
+  fimpara
+  retorne saida
+fimfuncao
+
+escreval(inverter("café"))
+escreval(inverter("arara"))</pre>
+
+<pre class="term">$ logica inverter2.alg
+éfac
+arara</pre>
+
+<p>Acompanhe com <code>"café"</code>. Volta 1: <code>saida</code> vira <code>"c"</code>. Volta 2: <code>"a" + "c"</code> = <code>"ac"</code>. Volta 3: <code>"f" + "ac"</code> = <code>"fac"</code>. Volta 4: <code>"é" + "fac"</code> = <code>"éfac"</code>. O resultado é o mesmo da receita anterior, com o laço andando para a frente.</p>
+
+<p>Qual escolher? A primeira é mais direta de ler — "anda de trás para frente e vai colando" descreve a intenção. A segunda funciona com <code>para</code> comum e não depende de <code>passo -1</code>, o que a torna mais fácil de adaptar quando você já está dentro de um laço que anda para a frente. O guia usa a primeira quando o assunto é inverter, e a segunda quando a inversão é um detalhe no meio de outra conta.</p>
+
+<div class="trylogica" data-goal="outre:^asac\s*$">
+<p class="try-task"><strong>Missão:</strong> o programa mostra a palavra como ela é. Faça a função devolver a palavra <strong>invertida</strong> — <code>casa</code> deve virar <code>asac</code> — e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao inverter(t)
+  saida = ""
+  para i de 0 ate tamanho(t) - 1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+escreval(inverter("casa"))</pre>
+<pre class="solucao" data-file="programa.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+escreval(inverter("casa"))</pre>
+</div>
+
+<hr>
+
+<h2>4. Comparar com o original</h2>
+
+<p>Com a inversão pronta, o palíndromo é uma comparação: o texto é igual ao seu invertido? Uma função de três linhas resolve — e o <code>retorne</code> com a comparação, sem <code>se</code>, é o mesmo idioma que você já viu em <code>cheio()</code>, na aula do jogo da velha.</p>
+
+<pre class="file" data-file="pal1.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+funcao eh_palindromo(t)
+  retorne t == inverter(t)
+fimfuncao
+
+escreval("arara: ", eh_palindromo("arara"))
+escreval("ovo:   ", eh_palindromo("ovo"))
+escreval("Ana:   ", eh_palindromo("Ana"))
+escreval("ana:   ", eh_palindromo("ana"))</pre>
+
+<pre class="term">$ logica pal1.alg
+arara: verdadeiro
+ovo:   verdadeiro
+Ana:   falso
+ana:   verdadeiro</pre>
+
+<p>As duas primeiras linhas confirmam a ideia. As duas últimas mostram o problema: <code>"Ana"</code> e <code>"ana"</code> são a mesma palavra em caixas diferentes, e o programa responde coisas opostas. Para ele, o <code>A</code> maiúsculo do começo encontra um <code>a</code> minúsculo no fim da inversão — e a comparação falha.</p>
+
+<p>Você já sabe a solução para a caixa: <code>minusculo()</code> nos dois lados. Mas ainda falta o espaço, e ele é pior: numa frase, cada espaço invertido cai numa posição diferente, e nenhuma frase com espaço seria palíndromo. É hora de limpar antes de comparar.</p>
+
+<div class="trylogica" data-goal="outre:radar:\s*verdadeiro outre:casa:\s*falso">
+<p class="try-task"><strong>Missão:</strong> o programa está comparando a palavra com ela mesma, então tudo dá verdadeiro. Faça ele comparar com a versão <strong>invertida</strong> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+funcao eh_palindromo(t)
+  retorne t == t
+fimfuncao
+
+escreval("radar: ", eh_palindromo("radar"))
+escreval("casa:  ", eh_palindromo("casa"))</pre>
+<pre class="solucao" data-file="programa.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+funcao eh_palindromo(t)
+  retorne t == inverter(t)
+fimfuncao
+
+escreval("radar: ", eh_palindromo("radar"))
+escreval("casa:  ", eh_palindromo("casa"))</pre>
+</div>
+
+<hr>
+
+<h2>5. Limpar antes de comparar</h2>
+
+<p>Limpar é uma função que recebe o texto e devolve só o que interessa: as letras, todas na mesma caixa, sem espaços. As duas operações já são conhecidas — <code>minusculo()</code> e um laço que ignora o espaço.</p>
+
+<pre class="file" data-file="limpar.alg">funcao limpar(t)
+  saida = ""
+  para i de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, i, i + 1)
+    se letra != " " entao
+      saida = saida + letra
+    fimse
+  fimpara
+  retorne minusculo(saida)
+fimfuncao
+
+escreval(limpar("A base do teto desaba"))
+escreval(tamanho("A base do teto desaba"))
+escreval(tamanho(limpar("A base do teto desaba")))</pre>
+
+<pre class="term">$ logica limpar.alg
+abasedotetodesaba
+21
+16</pre>
+
+<p>A frase tem 21 caracteres e a versão limpa tem 16 — os cinco espaços foram embora. Esse número é a prova de que a limpeza aconteceu; se as duas linhas dissessem 21, você saberia que a comparação com o espaço não funcionou.</p>
+
+<p>Onde a limpeza poderia ser mais ambiciosa? Em pontuação. <code>"Ovo!"</code> invertido é <code>"!ovO"</code>, e o programa diria que não é palíndromo. Para tratar isso, você acrescentaria mais condições ao <code>se</code> — ignorar <code>"."</code>, <code>","</code>, <code>"!"</code>, <code>"?"</code>. O custo é uma lista de exceções que cresce; o benefício é um programa que entende frases como as pessoas escrevem. Nesta aula ficamos com espaço e caixa, que já resolvem os casos clássicos, e a seção 9 mostra a frase famosa funcionando.</p>
+
+<div class="warning">
+<strong>Ordem importa: limpe os dois lados</strong>
+<p>Uma versão que limpa só um dos lados compara <code>"A base…"</code> com <code>"abased…"</code> e sempre dá falso. O jeito seguro é limpar uma vez, guardar numa variável e inverter <em>essa</em> variável — que é exatamente o que a próxima função faz.</p>
+</div>
+
+<hr>
+
+<h2>6. A versão final: três funções que se encaixam</h2>
+
+<p>Agora junte tudo. Cada função resolve uma coisa só, e a última usa as outras duas. Essa divisão não é elegância vazia: é o que permite testar a inversão separada da limpeza e descobrir onde está o defeito quando algo sai errado.</p>
+
+<pre class="file" data-file="palindromo.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+funcao limpar(t)
+  saida = ""
+  para i de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, i, i + 1)
+    se letra != " " entao
+      saida = saida + letra
+    fimse
+  fimpara
+  retorne minusculo(saida)
+fimfuncao
+
+funcao eh_palindromo(t)
+  limpo = limpar(t)
+  retorne limpo == inverter(limpo)
+fimfuncao
+
+escreval("arara:            ", eh_palindromo("arara"))
+escreval("Ana:              ", eh_palindromo("Ana"))
+escreval("A base do teto:   ", eh_palindromo("A base do teto desaba"))
+escreval("Socorram me subi: ", eh_palindromo("Socorram me subi no onibus em marrocos"))
+escreval("A padaria abre:   ", eh_palindromo("A padaria abre cedo"))</pre>
+
+<pre class="term">$ logica palindromo.alg
+arara:            verdadeiro
+Ana:              verdadeiro
+A base do teto:   verdadeiro
+Socorram me subi: verdadeiro
+A padaria abre:   falso</pre>
+
+<p>Repare que <code>"Ana"</code> agora dá <code>verdadeiro</code>: com tudo em minúsculo, <code>"ana"</code> invertido é <code>"ana"</code>. A frase longa, que num programa ingênuo nunca passaria, também passa — porque os espaços e as maiúsculas saíram antes da comparação.</p>
+
+<p>E <code>"A padaria abre cedo"</code> continua <code>falso</code>, corretamente: invertida, ela é <code>"odec erba airadap a"</code>. O programa não está quebrado; a frase é que não é palíndromo. Um bom teste precisa dos dois lados: um caso que deve passar e um que deve falhar.</p>
+
+<p>Sobre o custo: cada chamada de <code>eh_palindromo</code> percorre o texto duas vezes (uma para limpar, uma para inverter) e cria dois textos novos. Para uma frase, instantâneo. Para um livro inteiro, seria desperdício — e existiria um jeito melhor, comparando as pontas de dentro para fora, sem inverter nada. Fica como exercício: quantas comparações você economizaria?</p>
+
+<hr>
+
+<h2>7. Testando uma lista de palavras</h2>
+
+<p>Com a função pronta, testar uma lista inteira é o laço de sempre mais um <code>se</code>. E aqui aparece um erro que vale uma seção própria, porque a mensagem é enigmática.</p>
+
+<pre class="file" data-file="lista.alg">funcao inverter(t)
+  saida = ""
+  para k de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, k, k + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+palavras = ["arara", "ovo", "casa", "radar", "ana"]
+para i de 0 ate tamanho(palavras) - 1 faca
+  se palavras[i] == inverter(palavras[i]) entao
+    escreval(palavras[i], ": sim")
+  senao
+    escreval(palavras[i], ": não")
+  fimse
+fimpara</pre>
+
+<pre class="term">$ logica lista.alg
+arara: sim
+ovo: sim
+casa: não
+radar: sim
+ana: sim</pre>
+
+<p>Note que a função usa <code>k</code> como contador, e não <code>i</code>. Isso não é estilo: é necessidade. O programa de fora está dentro de um <code>para i</code>, e o motor do guia não permite que o contador de um laço em execução seja alterado. Se a função também usasse <code>i</code>, a chamada de dentro do laço sobrescreveria o contador de fora e o programa pararia. A próxima seção mostra a mensagem.</p>
+
+<p>A regra prática que sai daí: <strong>funções que podem ser chamadas de dentro de um laço não devem usar os nomes de contador mais comuns</strong> — <code>i</code>, <code>j</code>, <code>k</code> reservados para o chamador. Nomes como <code>pos</code>, <code>idx</code> ou <code>c</code> evitam a colisão. É feio descobrir isso por acidente; é barato saber de antemão.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Três mensagens reais desta aula. A primeira é a mais confusa de todo o guia, e a explicação vale mais que a correção.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a função mexe no contador do laço de fora</strong>
+<p>A função usa <code>i</code> como contador e é chamada de dentro de um laço que também usa <code>i</code>. Quando a função começa, ela sobrescreve o contador do chamador — e o motor detecta a alteração.</p>
+<pre class="file" data-file="colisao.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+palavras = ["arara", "ovo"]
+para i de 0 ate tamanho(palavras) - 1 faca
+  escreval(palavras[i], ": ", inverter(palavras[i]))
+fimpara</pre>
+<pre class="out">Erro na linha 3: o contador do "para" não pode ser alterado</pre>
+<p>O número da linha (3) aponta para o <code>para</code> da <strong>função</strong>, mas o contador alterado é o do programa principal. A correção é renomear o contador de dentro: trocar <code>i</code> por <code>k</code> em todas as ocorrências da função. Essa restrição existe de propósito: contador que muda no meio do laço torna o programa imprevisível, e o guia prefere proibir a explicar depois.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — ler uma posição além do texto</strong>
+<p>O clássico <code>i + 1</code> quando <code>i</code> já é a última posição. O fim do pedaço passa do tamanho.</p>
+<pre class="file" data-file="passou.alg">t = "arara"
+escreval(pedaco(t, tamanho(t), tamanho(t) + 1))</pre>
+<pre class="out">Erro na linha 2: pedaco: o fim (6) passou do tamanho do texto (5)</pre>
+<p>Num laço, esse erro costuma aparecer na <strong>última volta</strong>, depois de tudo ter funcionado nas anteriores — o que dá a impressão de que "quase deu certo". A causa é o limite: o último <code>i</code> válido é <code>tamanho(t) - 1</code>, nunca <code>tamanho(t)</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — esquecer o <code>passo -1</code></strong>
+<p>Sem o passo negativo, o <code>para</code> que começa em 5 e vai "até 0" não dá nenhuma volta: a condição já nasce falsa. Nenhuma mensagem aparece.</p>
+<pre class="file" data-file="sem-passo.alg">funcao inverter(t)
+  saida = ""
+  para i de tamanho(t) - 1 ate 0 faca
+    saida = saida + pedaco(t, i, i + 1)
+  fimpara
+  retorne saida
+fimfuncao
+escreval("[", inverter("arara"), "]")</pre>
+<pre class="out">[]</pre>
+<p>O programa roda até o fim e devolve texto vazio — e aí <code>eh_palindromo</code> diria que nenhuma palavra é palíndromo, o que é um resultado plausível e completamente errado. Quando a função devolver vazio sem razão aparente, desconfie do <code>passo</code>.</p>
+</div>
+
+<hr>
+
+<h2>9. Casos de borda</h2>
+
+<p>Três situações em que a resposta pode surpreender, mesmo com o programa correto.</p>
+
+<table class="ref">
+<tr><th>Entrada</th><th>O que acontece</th><th>Por quê</th></tr>
+<tr><td><code>""</code> (vazio)</td><td><code>verdadeiro</code></td><td>vazio é igual a vazio; o laço não roda e a comparação é <code>"" == ""</code></td></tr>
+<tr><td><code>"a"</code></td><td><code>verdadeiro</code></td><td>uma letra invertida é ela mesma</td></tr>
+<tr><td><code>"   "</code> (três espaços)</td><td><code>verdadeiro</code></td><td>depois de limpar, sobra <code>""</code> — e vazio é palíndromo</td></tr>
+</table>
+
+<p>A resposta "vazio é palíndromo" é matematicamente correta e, na prática, pode ser indesejada: se o programa pede uma palavra e a pessoa não digita nada, dizer "é palíndromo" é constrangedor. A defesa é a mesma das aulas anteriores: testar antes.</p>
+
+<pre class="file" data-file="vazio.alg">palavra = "   "
+limpo = limpar(palavra)
+se tamanho(limpo) == 0 entao
+  escreval("digite alguma coisa")
+senao se limpo == inverter(limpo) entao
+  escreval("é palíndromo")
+senao
+  escreval("não é palíndromo")
+fimse</pre>
+
+<pre class="term">$ logica vazio.alg
+digite alguma coisa</pre>
+
+<p>Esse cuidado transforma um programa que "funciona" num programa que serve. A diferença entre os dois é sempre um teste de caso de borda — e o hábito de escrever esse teste vem de perguntar, antes de rodar, "e se vier vazio?".</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Função</th><th>Entra</th><th>Devolve</th></tr>
+<tr><td><code>inverter(t)</code></td><td><code>"casa"</code></td><td><code>"asac"</code></td></tr>
+<tr><td><code>inverter(t)</code></td><td><code>""</code></td><td><code>""</code></td></tr>
+<tr><td><code>limpar(t)</code></td><td><code>"A base do teto desaba"</code></td><td><code>"abasedotetodesaba"</code></td></tr>
+<tr><td><code>eh_palindromo(t)</code></td><td><code>"Ana"</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>eh_palindromo(t)</code></td><td><code>"casa"</code></td><td><code>falso</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado, parte dois: o teste com a frase famosa</h2>
+
+<p>Existe uma frase que a Ana quer ver funcionando: <em>"Socorram me subi no onibus em marrocos"</em>. É o palíndromo mais longo do português e o teste definitivo, porque tem 39 caracteres e muitos espaços. Se o seu programa acerta essa, acerta as fáceis.</p>
+
+<pre class="file" data-file="longa.alg">funcao limpar(t)
+  saida = ""
+  para i de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, i, i + 1)
+    se letra != " " entao
+      saida = saida + letra
+    fimse
+  fimpara
+  retorne minusculo(saida)
+fimfuncao
+
+frase = "Socorram me subi no onibus em marrocos"
+limpa = limpar(frase)
+escreval("tamanho original: ", tamanho(frase))
+escreval("tamanho limpo:    ", tamanho(limpa))
+escreval("primeira letra:   ", pedaco(limpa, 0, 1))
+escreval("última letra:     ", pedaco(limpa, tamanho(limpa) - 1, tamanho(limpa)))</pre>
+
+<pre class="term">$ logica longa.alg
+tamanho original: 39
+tamanho limpo:    30
+primeira letra:   s
+última letra:     s</pre>
+
+<p>Nove espaços saíram, e as pontas coincidem: <code>s</code> e <code>s</code>. Se a primeira e a última não fossem iguais, não haveria nem por que inverter — e é assim que se otimiza um verificador de palíndromo de verdade: comparando as pontas e desistindo no primeiro par diferente. O programa gasta menos da metade do trabalho, e o resultado é o mesmo.</p>
+
+<p>Esse é o tipo de raciocínio que o guia quer deixar plantado: primeiro faça funcionar de forma clara, depois procure o caminho mais curto. A inversão completa é clara; a comparação de pontas é econômica. As duas são corretas, e saber as duas é o que separa quem decorou de quem entendeu.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Código</th><th>Detalhe</th></tr>
+<tr><td>inverter um texto</td><td><code>para i de tamanho(t) - 1 ate 0 passo -1</code></td><td>o <code>passo -1</code> é obrigatório</td></tr>
+<tr><td>inverter de outro jeito</td><td><code>saida = letra + saida</code></td><td>laço normal, colando na frente</td></tr>
+<tr><td>tirar espaços</td><td><code>se letra != " " entao</code></td><td>dentro do laço de cópia</td></tr>
+<tr><td>ignorar caixa</td><td><code>minusculo(t)</code></td><td>antes de comparar</td></tr>
+<tr><td>ser palíndromo</td><td><code>limpo == inverter(limpo)</code></td><td>limpe uma vez e use a mesma variável</td></tr>
+<tr><td>caso do vazio</td><td><code>se tamanho(limpo) == 0 entao</code></td><td>vazio "é" palíndromo; decida se aceita</td></tr>
+<tr><td>testar lista</td><td><code>para i</code> + <code>if</code> com <code>eh_palindromo</code></td><td>use <code>k</code> dentro da função</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:Ana:\s*verdadeiro">
+<p class="try-task"><strong>Missão final:</strong> o programa diz que "Ana" não é palíndromo. Faça a comparação ignorar a caixa e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao inverter(t)
+  saida = ""
+  para k de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, k, k + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+funcao eh_palindromo(t)
+  retorne t == inverter(t)
+fimfuncao
+
+escreval("Ana: ", eh_palindromo("Ana"))</pre>
+<pre class="solucao" data-file="programa.alg">funcao inverter(t)
+  saida = ""
+  para k de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, k, k + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+funcao eh_palindromo(t)
+  limpo = minusculo(t)
+  retorne limpo == inverter(limpo)
+fimfuncao
+
+escreval("Ana: ", eh_palindromo("Ana"))</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que o laço de inversão precisa de <code>passo -1</code>?</p><label><input type="radio" name="q1"> porque o texto começa em 0</label><label><input type="radio" name="q1"> porque o contador tem de descer da última posição até 0</label><label><input type="radio" name="q1"> porque <code>pedaco</code> só funciona de trás para frente</label><label><input type="radio" name="q1"> para economizar memória</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que <code>"Ana"</code> dá <code>falso</code> na primeira versão de <code>eh_palindromo</code>?</p><label><input type="radio" name="q2"> porque tem três letras</label><label><input type="radio" name="q2"> porque <code>pedaco</code> não funciona com maiúsculas</label><label><input type="radio" name="q2"> porque a inversão é <code>"anA"</code>, e <code>A</code> e <code>a</code> são caracteres diferentes</label><label><input type="radio" name="q2"> porque falta um espaço no fim</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que faz a função <code>limpar</code> desta aula?</p><label><input type="radio" name="q3"> tira os espaços e põe tudo em minúsculo</label><label><input type="radio" name="q3"> tira os acentos e a pontuação</label><label><input type="radio" name="q3"> inverte o texto</label><label><input type="radio" name="q3"> conta quantas vogais existem</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao inverter(t)<br>&nbsp;&nbsp;saida = ""<br>&nbsp;&nbsp;para k de tamanho(t) - 1 ate <input data-answer="0"> passo <input data-answer="-1"> faca<br>&nbsp;&nbsp;&nbsp;&nbsp;saida = saida + pedaco(t, k, k + 1)<br>&nbsp;&nbsp;fimpara<br>&nbsp;&nbsp;retorne saida<br>fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Palíndromo é o texto igual ao seu invertido; <code>"arara"</code> é, <code>"casa"</code> não é.</li>
+  <li>Inverter é um laço de <code>tamanho(t) - 1</code> até 0 com <code>passo -1</code>, colando letras num acumulador de texto.</li>
+  <li>O acumulador nasce <code>""</code>; <code>saida = saida + letra</code> monta o resultado.</li>
+  <li>O outro jeito é <code>saida = letra + saida</code> com um laço normal.</li>
+  <li><code>eh_palindromo</code> é <code>limpo == inverter(limpo)</code> — sem <code>se</code>, porque a comparação já devolve lógico.</li>
+  <li>Maiúscula e espaço fazem diferença: limpe com <code>minusculo()</code> e ignore o espaço antes de comparar.</li>
+  <li>Numa função chamada de dentro de um laço, não use o mesmo nome de contador (<code>i</code>): o motor proíbe alterar o contador em execução.</li>
+  <li>Texto vazio e uma letra são palíndromos; decida se o programa deve aceitar isso.</li>
+  <li>Compare sempre com um caso que deve falhar: se tudo dá <code>verdadeiro</code>, o seu teste está comparando o texto com ele mesmo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
