@@ -320,28 +320,6 @@ Total: 9</pre>
 
 <hr>
 
-<h2>Missão final: a média de três notas</h2>
-
-<p>A professora da Ana quer a média de três notas da turma: 6, 7 e 8. O algoritmo tem quatro passos — guardar as três notas, somar, dividir pela quantidade de notas, mostrar — e o programa abaixo errou o último passo de conta: dividiu por 2, como se fossem duas notas.</p>
-
-<div class="trylogica" data-goal="outre:^Média: 7\n?$;;cmd:/ 3">
-<p class="try-task"><strong>Missão:</strong> o programa mostra <code>Média: 10.5</code> porque dividiu por 2. Corrija o divisor para a quantidade certa de notas (três) e clique em Rodar, até sair <code>Média: 7</code>.</p>
-<pre class="script" data-file="programa.alg">nota1 = 6
-nota2 = 7
-nota3 = 8
-media = (nota1 + nota2 + nota3) / 2
-escreval("Média: ", media)</pre>
-<pre class="solucao" data-file="programa.alg">nota1 = 6
-nota2 = 7
-nota3 = 8
-media = (nota1 + nota2 + nota3) / 3
-escreval("Média: ", media)</pre>
-</div>
-
-<p>Repare que a soma está certa: 6 + 7 + 8 dá 21, e 21 dividido por 3 dá 7. O algoritmo estava quase todo certo — errou um número, que é o tipo de erro mais comum de todos, e o que o teste de mesa pega antes de o programa rodar.</p>
-
-<hr>
-
 <h2>10. Referência rápida</h2>
 
 <div class="table-wrap">
@@ -366,6 +344,28 @@ escreval("Média: ", media)</pre>
 <tr><td><code>não dá para dividir 16 com "2"</code></td><td>número escrito entre aspas</td><td>tirar as aspas: <code>2</code></td></tr>
 </table>
 </div>
+
+<hr>
+
+<h2>Missão final: a média de três notas</h2>
+
+<p>A professora da Ana quer a média de três notas da turma: 6, 7 e 8. O algoritmo tem quatro passos — guardar as três notas, somar, dividir pela quantidade de notas, mostrar — e o programa abaixo errou o último passo de conta: dividiu por 2, como se fossem duas notas.</p>
+
+<div class="trylogica" data-goal="outre:^Média: 7\n?$;;cmd:/ 3">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>Média: 10.5</code> porque dividiu por 2. Corrija o divisor para a quantidade certa de notas (três) e clique em Rodar, até sair <code>Média: 7</code>.</p>
+<pre class="script" data-file="programa.alg">nota1 = 6
+nota2 = 7
+nota3 = 8
+media = (nota1 + nota2 + nota3) / 2
+escreval("Média: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 6
+nota2 = 7
+nota3 = 8
+media = (nota1 + nota2 + nota3) / 3
+escreval("Média: ", media)</pre>
+</div>
+
+<p>Repare que a soma está certa: 6 + 7 + 8 dá 21, e 21 dividido por 3 dá 7. O algoritmo estava quase todo certo — errou um número, que é o tipo de erro mais comum de todos, e o que o teste de mesa pega antes de o programa rodar.</p>
 
 <hr>
 
