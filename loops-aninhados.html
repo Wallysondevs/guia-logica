@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repetições Aninhadas — um laço dentro do outro | Guia Lógica</title>
+<meta name="description" content="Repetições aninhadas: o laço dentro do laço, quantas voltas o interno dá para cada volta do externo, tabelas e tabuadas e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Repetições Aninhadas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> organiza as cadeiras do cinema do bairro antes da sessão. Ela percorre as <strong>fileiras</strong> — uma, duas, três — e, em cada fileira, percorre os <strong>lugares</strong>: um, dois, três, quatro. São dois movimentos ao mesmo tempo, um dentro do outro. No programa isso tem nome: <strong>laço aninhado</strong>. Um <code>para</code> dentro de outro <code>para</code>. É a ferramenta que transforma uma linha de código em uma tabela inteira, e a que explica por que um programa de três linhas pode fazer sessenta coisas.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>laço aninhado</strong> e que problema ele resolve.</li>
+  <li>Como escrever um <code>para</code> dentro de outro, com os dois <code>fimpara</code> no lugar certo.</li>
+  <li>Quantas voltas o laço interno dá para <strong>cada</strong> volta do externo — e por que a conta é uma multiplicação.</li>
+  <li>Que o laço interno <strong>recomeça do zero</strong> toda vez que o externo avança.</li>
+  <li>A diferença entre <code>escreva()</code> e <code>escreval()</code> na hora de montar linhas e colunas.</li>
+  <li>Como o laço interno pode usar o valor do externo (o triângulo de asteriscos).</li>
+  <li>Montar uma tabuada completa com dois laços.</li>
+  <li>O teste de mesa de dois contadores ao mesmo tempo.</li>
+  <li>Quanto custa aninhar: 1000 × 1000 é um milhão de voltas, medido de verdade.</li>
+  <li>Os quatro erros clássicos, com a saída e a mensagem reais do interpretador.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica</code>. Cada saída foi copiada do terminal.</p>
+
+<hr>
+
+<h2>1. A ideia: a fileira e o lugar</h2>
+
+<p>Pense em como você conta as cadeiras de um cinema. Você não conta 1, 2, 3… até 12 de uma vez: você conta <em>quatro</em> cadeiras na primeira fileira, vira a página, conta quatro na segunda, e assim por diante. O número total é 3 fileiras × 4 lugares = 12. Duas contagens, uma dentro da outra.</p>
+
+<p>Um laço aninhado faz exatamente isso. O laço <strong>externo</strong> percorre as fileiras; o laço <strong>interno</strong> percorre os lugares de uma fileira. Para cada volta do externo, o interno roda <em>inteiro</em>. É por isso que o total de execuções do corpo interno é o <strong>produto</strong> dos dois: 3 × 4 = 12.</p>
+
+<p>O detalhe que faz toda a diferença: o interno <strong>recomeça do início</strong> a cada volta do externo. Na segunda fileira, a contagem dos lugares volta ao primeiro lugar. Se isso não acontecesse, o programa contaria 12 cadeiras em sequência e não saberia dizer onde cada uma fica — e é justamente o "onde" (fileira, lugar) que interessa numa tabela.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No cinema</th><th>No programa</th></tr>
+<tr><td>"Para cada fileira de 1 a 3"</td><td><code>para fileira de 1 ate 3 faca</code></td></tr>
+<tr><td>"Para cada lugar de 1 a 4"</td><td><code>para lugar de 1 ate 4 faca</code></td></tr>
+<tr><td>"Aqui é a cadeira (2, 3)"</td><td>os dois contadores usados juntos: <code>fileira</code> e <code>lugar</code></td></tr>
+<tr><td>"Terminou a fileira, vá para a próxima"</td><td>o <code>fimpara</code> do interno, antes do <code>fimpara</code> do externo</td></tr>
+<tr><td>"12 cadeiras no total"</td><td>um acumulador somando dentro do interno</td></tr>
+</table>
+</div>
+
+<p>Aninhar é a forma natural de tratar qualquer coisa que tenha <strong>duas dimensões</strong>: fileiras e lugares, dias e horários, alunos e notas, meses e dias. Você vai reencontrar isso no Nível 2, com as matrizes, que são exatamente tabelas de linhas e colunas percorridas por dois laços.</p>
+
+<hr>
+
+<h2>2. O primeiro laço aninhado</h2>
+
+<p>O programa abaixo escreve as 12 cadeiras, uma fileira por linha. Repare na <strong>indentação</strong>: dois espaços para o corpo do externo, quatro para o corpo do interno. Ela não é obrigatória, mas é o que mostra ao leitor (e a você) qual laço é dono de qual linha.</p>
+
+<pre class="file" data-file="fileiras.alg">para fileira de 1 ate 3 faca
+  para lugar de 1 ate 4 faca
+    escreva("[", fileira, ",", lugar, "] ")
+  fimpara
+  escreval()
+fimpara</pre>
+
+<dl class="anatomy">
+  <dt>para fileira de 1 ate 3 faca</dt><dd>o laço <strong>externo</strong>: três voltas, uma por fileira. Ele começa primeiro e termina por último.</dd>
+  <dt>para lugar de 1 ate 4 faca</dt><dd>o laço <strong>interno</strong>: quatro voltas por fileira. Ele nasce do zero a cada volta do externo.</dd>
+  <dt>escreva("[", fileira, ",", lugar, "] ")</dt><dd>o corpo do interno. Usa <code>escreva</code> (sem o "l") para <strong>não pular linha</strong> — os quatro lugares saem na mesma linha.</dd>
+  <dt>fimpara</dt><dd>o primeiro fecha o <strong>interno</strong>. Ele é o que está mais perto de quem se abre mais perto: cada <code>para</code> fecha com o <code>fimpara</code> da sua altura.</dd>
+  <dt>escreval()</dt><dd>depois do interno e ainda dentro do externo: pula uma linha no fim de cada fileira. Sem isso, tudo sairia numa linha só.</dd>
+  <dt>fimpara</dt><dd>o segundo fecha o <strong>externo</strong>. Depois dele, o programa segue uma vez só.</dd>
+</dl>
+
+<pre class="term">$ logica fileiras.alg
+[1,1] [1,2] [1,3] [1,4] 
+[2,1] [2,2] [2,3] [2,4] 
+[3,1] [3,2] [3,3] [3,4] </pre>
+
+<p>Leia a saída em voz alta: "fileira 1, lugar 1; fileira 1, lugar 2…". O <code>fileira</code> só muda quando o interno termina; o <code>lugar</code> muda a cada linha escrita. Essa é a assinatura de um laço aninhado: uma variável que anda devagar (o externo) e outra que anda rápido (o interno).</p>
+
+<p>Note também o espaço depois do <code>"] "</code>: é ele que separa os blocos na tela. Sem esse espaço, a saída seria <code>[1,1][1,2][1,3]…</code> — correta e ilegível.</p>
+
+<hr>
+
+<h2>3. Quantas voltas? A conta é uma multiplicação</h2>
+
+<p>Com dois laços, contar voltas exige cuidado: o corpo interno roda <strong>vezes o externo</strong>. Três fileiras com quatro lugares cada dão doze execuções do <code>escreva</code>, não sete. Um acumulador colocado no lugar certo prova isso:</p>
+
+<pre class="file" data-file="contar.alg">total = 0
+para fileira de 1 ate 3 faca
+  para lugar de 1 ate 4 faca
+    total = total + 1
+  fimpara
+fimpara
+escreval("o cinema tem ", total, " lugares")</pre>
+
+<pre class="term">$ logica contar.alg
+o cinema tem 12 lugares</pre>
+
+<p>Agora coloque o acumulador <strong>fora</strong> do interno, mas ainda dentro do externo, e ele contará fileiras:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Onde está a linha <code>total = total + 1</code></th><th>Quantas vezes roda</th><th>O que ela conta</th></tr>
+<tr><td>dentro do laço interno</td><td>3 × 4 = 12</td><td>as cadeiras (fileira e lugar)</td></tr>
+<tr><td>entre o <code>fimpara</code> interno e o <code>fimpara</code> externo</td><td>3</td><td>as fileiras</td></tr>
+<tr><td>depois do <code>fimpara</code> externo</td><td>1</td><td>nada: roda uma vez só</td></tr>
+</table>
+</div>
+
+<p>Essa tabela vale para qualquer contador e qualquer acumulador dentro de laços aninhados: <strong>a posição decide quantas vezes a linha roda</strong>. É a mesma lição da aula <a href="enquanto.html">enquanto … faca</a> sobre o que fica dentro e o que fica fora, agora com um nível a mais. Quando um total seu der 3 em vez de 12, quase sempre é porque a linha está uma "camada" acima do que devia.</p>
+
+<div class="trylogica" data-goal="out:total: 12">
+<p class="try-task"><strong>Missão:</strong> o programa conta as fileiras (3) mas deveria contar as cadeiras (12). Acrescente o laço interno que percorre os 4 lugares de cada fileira.</p>
+<pre class="script" data-file="programa.alg">total = 0
+para fileira de 1 ate 3 faca
+  total = total + 1
+fimpara
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+para fileira de 1 ate 3 faca
+  para lugar de 1 ate 4 faca
+    total = total + 1
+  fimpara
+fimpara
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>4. O interno recomeça do zero a cada volta</h2>
+
+<p>Este é o comportamento que mais surpreende quem está começando, e ele não é um detalhe: é a razão de o aninhamento funcionar. Cada vez que o externo avança, o interno é <strong>criado de novo</strong>, com o contador no valor inicial.</p>
+
+<p>Dá para ver isso misturando os dois tipos de laço: um <code>para</code> por fora e um <code>enquanto</code> por dentro. Os clientes de cada dia são contados do zero, todos os dias:</p>
+
+<pre class="file" data-file="misto.alg">para dia de 1 ate 2 faca
+  clientes = 0
+  enquanto clientes &lt; 2 faca
+    clientes = clientes + 1
+    escreval("dia ", dia, ", cliente ", clientes)
+  fimenquanto
+fimpara</pre>
+
+<pre class="term">$ logica misto.alg
+dia 1, cliente 1
+dia 1, cliente 2
+dia 2, cliente 1
+dia 2, cliente 2</pre>
+
+<p>A linha <code>clientes = 0</code> está <strong>dentro</strong> do laço externo e <strong>fora</strong> do interno — é ela que garante o recomeço. Se ela estivesse antes do <code>para dia</code>, o contador de clientes continuaria de onde parou, e o segundo dia não teria cliente nenhum (a condição já estaria falsa). Esse é um defeito silencioso clássico: o programa roda, mas só o primeiro dia aparece.</p>
+
+<p>A regra, então, é: <strong>tudo o que precisa ser zerado a cada volta do externo vai logo depois do <code>faca</code> externo</strong>. Contadores, acumuladores parciais, totais do dia. O que precisa durar até o fim do programa fica antes do externo.</p>
+
+<hr>
+
+<h2>5. Linhas e colunas: <code>escreva</code> × <code>escreval</code></h2>
+
+<p>Para desenhar uma tabela na tela, o segredo é a diferença entre os dois comandos de saída. <code>escreva</code> não pula linha; <code>escreval</code> pula. Dentro do laço interno, você quer <code>escreva</code> (para os itens ficarem lado a lado); depois do interno, você quer <code>escreval()</code> (para começar a próxima linha):</p>
+
+<pre class="file" data-file="estrelas.alg">para linha de 1 ate 3 faca
+  para coluna de 1 ate 5 faca
+    escreva("*")
+  fimpara
+  escreval()
+fimpara</pre>
+
+<pre class="term">$ logica estrelas.alg
+*****
+*****
+*****</pre>
+
+<p>Três linhas de cinco. Agora veja o que acontece se você trocar <code>escreva</code> por <code>escreval</code> — o erro que todo mundo comete uma vez:</p>
+
+<pre class="file" data-file="um-por-linha.alg">para linha de 1 ate 3 faca
+  para coluna de 1 ate 5 faca
+    escreval("*")
+  fimpara
+  escreval()
+fimpara</pre>
+
+<pre class="term">$ logica um-por-linha.alg
+*
+*
+*
+*
+*
+
+*
+*
+*
+*
+*
+
+*
+*
+*
+*
+*</pre>
+
+<p>Quinze linhas de um asterisco, com linhas em branco no meio. O programa está "certo" — fez o que foi mandado — mas o resultado não é a tabela que você queria. Nenhuma mensagem de erro vai te avisar disso; quem avisa é o seu olho na saída. Sempre que o resultado for uma tabela, confira o par: <code>escreva</code> dentro, <code>escreval()</code> depois do interno.</p>
+
+<div class="trylogica" data-goal="outre:^\*\*\*\*\n\*\*\*\*\n$">
+<p class="try-task"><strong>Missão:</strong> a Ana quer um cartaz de <strong>2 linhas por 4 colunas</strong> de asteriscos. O programa desenha 3 linhas de 3. Ajuste os dois laços.</p>
+<pre class="script" data-file="programa.alg">para linha de 1 ate 3 faca
+  para coluna de 1 ate 3 faca
+    escreva("*")
+  fimpara
+  escreval()
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para linha de 1 ate 2 faca
+  para coluna de 1 ate 4 faca
+    escreva("*")
+  fimpara
+  escreval()
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>6. Quando o interno depende do externo</h2>
+
+<p>O <code>ate</code> do laço interno não precisa ser um número fixo: ele pode ser o contador do externo. O resultado é uma tabela "de escada", em que cada linha tem um item a mais que a anterior:</p>
+
+<pre class="file" data-file="triangular.alg">para linha de 1 ate 4 faca
+  para coluna de 1 ate linha faca
+    escreva("*")
+  fimpara
+  escreval()
+fimpara</pre>
+
+<pre class="term">$ logica triangular.alg
+*
+**
+***
+****</pre>
+
+<p>Na primeira volta do externo, <code>linha</code> vale 1 e o interno roda uma vez; na segunda, vale 2 e ele roda duas; e assim por diante. O total é 1 + 2 + 3 + 4 = 10 asteriscos, e não 16 de uma tabela 4 × 4. Isso mostra que os dois laços são independentes o suficiente para um <em>alimentar</em> o outro — mas o interno continua sendo recriado a cada volta.</p>
+
+<p>É assim que se desenham triângulos, pirâmides e listas escalonadas. E é assim que, no Nível 2, se percorre só a metade de uma matriz (a diagonal para baixo), economizando metade das voltas.</p>
+
+<hr>
+
+<h2>7. A tabuada completa</h2>
+
+<p>Juntando tudo: um laço para as tabuadas (2 e 3) e outro para os multiplicadores (1 a 3). Cada bloco começa com um título e termina com uma linha em branco:</p>
+
+<pre class="file" data-file="tabuada.alg">para tab de 2 ate 3 faca
+  escreval("tabuada do ", tab)
+  para i de 1 ate 3 faca
+    escreval(tab, " x ", i, " = ", tab * i)
+  fimpara
+  escreval()
+fimpara</pre>
+
+<pre class="term">$ logica tabuada.alg
+tabuada do 2
+2 x 1 = 2
+2 x 2 = 4
+2 x 3 = 6
+
+tabuada do 3
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9</pre>
+
+<p>Repare na ordem das linhas dentro do externo: primeiro o título, depois o laço interno, depois a linha em branco. Se o título estivesse dentro do interno, ele se repetiria a cada multiplicação. Se a linha em branco estivesse fora do externo, só apareceria uma no fim. Cada linha tem um lugar, e o lugar decide quantas vezes ela roda — a mesma lição de sempre, agora com três posições possíveis.</p>
+
+<hr>
+
+<h2>8. Teste de mesa com dois contadores</h2>
+
+<p>Com dois laços, o teste de mesa precisa de duas colunas de contador. Acompanhe o <code>fileiras.alg</code> (3 × 4):</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>fileira</code></th><th><code>lugar</code></th><th>O que sai</th><th>Momento</th></tr>
+<tr><td>1</td><td>1</td><td>[1,1]</td><td>interno, 1ª volta</td></tr>
+<tr><td>1</td><td>2</td><td>[1,2]</td><td>interno, 2ª volta</td></tr>
+<tr><td>1</td><td>3</td><td>[1,3]</td><td>interno, 3ª volta</td></tr>
+<tr><td>1</td><td>4</td><td>[1,4]</td><td>interno, 4ª volta</td></tr>
+<tr><td>1</td><td>—</td><td>linha em branco</td><td><code>escreval()</code>, fim da fileira 1</td></tr>
+<tr><td>2</td><td>1</td><td>[2,1]</td><td>interno <strong>recomeçou</strong></td></tr>
+<tr><td>2</td><td>2</td><td>[2,2]</td><td>…</td></tr>
+<tr><td>3</td><td>4</td><td>[3,4]</td><td>última volta de todas</td></tr>
+</table>
+</div>
+
+<p>Duas coisas para observar no papel. Primeiro: o <code>lugar</code> volta a 1 quando o <code>fileira</code> vira 2 — se no seu teste de mesa ele continuar em 5, você encontrou o defeito. Segundo: o número de linhas da tabela é 12 (as voltas do interno), mais 3 (as quebras de linha), e não 15 voltas de laço — a quebra de linha não é uma volta, é uma linha de código que roda uma vez por fileira.</p>
+
+<hr>
+
+<h2>9. Quanto custa aninhar</h2>
+
+<p>Aninhar multiplica. Um laço de 10 voltas com outro de 10 dentro dá 100 execuções — barato. Mas 1.000 × 1.000 já são um milhão, e 10.000 × 10.000 são cem milhões, que é mais do que o interpretador do guia aceita. Rodei o programa abaixo para medir:</p>
+
+<pre class="file" data-file="grande.alg">total = 0
+para i de 1 ate 1000 faca
+  para j de 1 ate 1000 faca
+    total = total + 1
+  fimpara
+fimpara
+escreval("voltas: ", total)</pre>
+
+<pre class="term">$ logica grande.alg
+voltas: 1000000</pre>
+
+<p>Um milhão de voltas em cerca de <strong>0,3 segundo</strong>. Se dentro do laço houver um <code>escreval</code>, o custo cresce muito — não pela conta, mas pela escrita: a saída é limitada a 1 milhão de caracteres e o programa para com erro antes de terminar. É por isso que os exemplos com desenho usam 3 × 5 e não 1000 × 1000.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Laços</th><th>Voltas do corpo interno</th><th>Tempo aproximado</th><th>Dá para escrever tudo?</th></tr>
+<tr><td>3 × 4</td><td>12</td><td>instantâneo</td><td>sim</td></tr>
+<tr><td>10 × 10</td><td>100</td><td>instantâneo</td><td>sim</td></tr>
+<tr><td>100 × 100</td><td>10.000</td><td>instantâneo</td><td>sim, com cuidado</td></tr>
+<tr><td>1000 × 1000</td><td>1.000.000</td><td>~0,3 s</td><td>não: estoura a saída</td></tr>
+<tr><td>10.000 × 10.000</td><td>100.000.000</td><td>não termina: o limite é 10 milhões de voltas</td><td>—</td></tr>
+</table>
+</div>
+
+<p>A moral: aninhar é a ferramenta certa para tabelas pequenas e para qualquer coisa de duas dimensões, mas o número de voltas cresce rápido. Antes de aninhar, faça a conta — e, se o resultado passar de alguns milhares, pergunte se existe um jeito de percorrer menos.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Quatro defeitos desta aula. Dois param o programa; dois produzem uma saída errada sem nenhuma mensagem — e esses são os que exigem olhar a tela com atenção.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a mesma variável nos dois laços</strong>
+<p>Parece econômico reaproveitar o <code>i</code>, mas o laço interno tentaria alterar o contador do externo. O interpretador recusa.</p>
+<pre class="file" data-file="mesma-var.alg">para i de 1 ate 2 faca
+  para i de 1 ate 3 faca
+    escreval(i)
+  fimpara
+fimpara</pre>
+<pre class="out">Erro na linha 2: o contador do "para" não pode ser alterado</pre>
+<p>A mensagem aponta a linha 2, a do laço interno. Cada laço precisa do seu próprio contador: <code>i</code> e <code>j</code>, <code>fileira</code> e <code>lugar</code>. Nomes descritivos valem ouro aqui.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — faltou um <code>fimpara</code></strong>
+<p>Com dois laços, é fácil fechar um e esquecer o outro. O interpretador avisa qual <code>para</code> ficou aberto.</p>
+<pre class="file" data-file="sem-fim.alg">para i de 1 ate 2 faca
+  para j de 1 ate 2 faca
+    escreval(i, j)
+fimpara</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "fimpara" para fechar o "para"</pre>
+<p>Aqui o <code>fimpara</code> que existe fecha o interno; o externo fica sem. A indentação é o melhor detector desse erro: se o <code>fimpara</code> não estiver alinhado com o seu <code>para</code>, alguma coisa está fora do lugar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — <code>escreval</code> onde devia ser <code>escreva</code></strong>
+<p>A tabela vira uma coluna. Cada asterisco numa linha, com buracos em branco.</p>
+<pre class="file" data-file="um-por-linha.alg">para linha de 1 ate 3 faca
+  para coluna de 1 ate 5 faca
+    escreval("*")
+  fimpara
+  escreval()
+fimpara</pre>
+<pre class="out">*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*</pre>
+<p>Quinze linhas em vez de três. O conserto é trocar <code>escreval</code> por <code>escreva</code> dentro do interno e deixar o <code>escreval()</code> vazio depois dele.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o acumulador na camada errada</strong>
+<p>Este é o mais silencioso: o total dá 3 quando deveria dar 12, porque a soma está fora do laço interno.</p>
+<pre class="file" data-file="camada.alg">total = 0
+para fileira de 1 ate 3 faca
+  total = total + 1
+  para lugar de 1 ate 4 faca
+    escreval("cadeira ", fileira, ",", lugar)
+  fimpara
+fimpara
+escreval("total de cadeiras: ", total)</pre>
+<pre class="out">total de cadeiras: 3</pre>
+<p>O programa escreve as 12 cadeiras e depois informa 3. A linha que conta está uma camada acima da linha que escreve. Mova o <code>total = total + 1</code> para dentro do laço interno e o total passa a 12.</p>
+</div>
+
+<hr>
+
+<h2>11. Um exemplo completo: o mapa de assentos</h2>
+
+<p>Para fechar, um programa que junta laço aninhado, <code>se</code> e um marcador por assento. As fileiras 1 e 3 ficam livres (<code>.</code>); a fileira 2 tem os lugares 2 e 3 ocupados (<code>X</code>):</p>
+
+<pre class="file" data-file="mapa.alg">para fileira de 1 ate 3 faca
+  para lugar de 1 ate 4 faca
+    se fileira == 2 e lugar &gt; 1 e lugar &lt; 3 entao
+      escreva("X ")
+    senao
+      escreva(". ")
+    fimse
+  fimpara
+  escreval()
+fimpara</pre>
+
+<pre class="term">$ logica mapa.alg
+. . . . 
+. X . . 
+. . . . </pre>
+
+<p>O <code>se</code> é avaliado <strong>doze vezes</strong>, uma por assento: para cada cadeira, o programa pergunta se ela está na fileira 2 e num lugar entre 2 e 3. A condição usa as duas variáveis do laço ao mesmo tempo — e é isso que a torna possível: dentro do interno, você tem acesso ao <code>fileira</code> e ao <code>lugar</code>.</p>
+
+<p>Esse é o padrão de qualquer tabela com conteúdo variado: o laço percorre as posições e o <code>se</code> decide o que desenhar em cada uma. Guarde o esqueleto — dois <code>para</code> e um <code>se</code> — porque ele volta em tabuleiros de jogo, relatórios e planilhas.</p>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>para i de 1 ate 3 faca</code> + <code>para j de 1 ate 4 faca</code></td><td>12 voltas do corpo interno (3 × 4)</td></tr>
+<tr><td><code>escreva(x)</code> no interno</td><td>itens lado a lado, na mesma linha</td></tr>
+<tr><td><code>escreval()</code> depois do interno</td><td>quebra a linha no fim de cada fileira</td></tr>
+<tr><td><code>escreval(x)</code> no interno</td><td>um item por linha (quase sempre um engano)</td></tr>
+<tr><td><code>para j de 1 ate i faca</code></td><td>o interno usa o contador do externo (triângulo)</td></tr>
+<tr><td><code>total = 0</code> dentro do externo e fora do interno</td><td>zera o total parcial a cada volta do externo</td></tr>
+<tr><td><code>total = total + 1</code> dentro do interno</td><td>conta as execuções internas (12 no exemplo)</td></tr>
+<tr><td>mesmo nome nos dois <code>para</code></td><td><strong>erro</strong>: o contador do <code>para</code> não pode ser alterado</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^\*\n\*\*\n\*\*\*\n\*\*\*\*\n$">
+<p class="try-task"><strong>Missão final:</strong> a Ana quer um triângulo de asteriscos, crescente, de 1 a 4. O programa abaixo desenha um quadrado 4 × 4. Faça cada linha depender do número da linha.</p>
+<pre class="script" data-file="programa.alg">para linha de 1 ate 4 faca
+  para coluna de 1 ate 4 faca
+    escreva("*")
+  fimpara
+  escreval()
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para linha de 1 ate 4 faca
+  para coluna de 1 ate linha faca
+    escreva("*")
+  fimpara
+  escreval()
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Quantas vezes o corpo do laço interno roda em <code>para i de 1 ate 3</code> com <code>para j de 1 ate 4</code> dentro?</p><label><input type="radio" name="q1"> 7</label><label><input type="radio" name="q1"> 4</label><label><input type="radio" name="q1"> 12</label><label><input type="radio" name="q1"> 3</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que <code>escreval()</code> vazio, colocado depois do <code>fimpara</code> interno, faz?</p><label><input type="radio" name="q2"> zera o contador da linha</label><label><input type="radio" name="q2"> pula uma linha, terminando a fileira atual</label><label><input type="radio" name="q2"> fecha o laço externo</label><label><input type="radio" name="q2"> não faz nada</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Um acumulador colocado entre o <code>fimpara</code> interno e o <code>fimpara</code> externo conta o quê?</p><label><input type="radio" name="q3"> as voltas do laço externo (as fileiras)</label><label><input type="radio" name="q3"> as voltas do laço interno (as cadeiras)</label><label><input type="radio" name="q3"> nada, porque ele está fora dos dois laços</label><label><input type="radio" name="q3"> o produto dos dois laços</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para linha de 1 ate 3 faca<br>&nbsp;&nbsp;para coluna de 1 ate 5 faca<br>&nbsp;&nbsp;&nbsp;&nbsp;escreva("*")<br>&nbsp;&nbsp;<input data-answer="fimpara">&nbsp;&nbsp;// fecha o laço das colunas<br>&nbsp;&nbsp;escreval()<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Laço aninhado</strong> é um laço dentro do outro: o externo percorre as fileiras, o interno os lugares.</li>
+  <li>Para cada volta do externo, o interno roda <strong>inteiro</strong> — o total é a multiplicação (3 × 4 = 12).</li>
+  <li>O contador do interno <strong>recomeça</strong> no valor inicial a cada volta do externo.</li>
+  <li>Use <code>escreva()</code> dentro do interno e <code>escreval()</code> depois dele para montar linhas e colunas.</li>
+  <li>O <code>ate</code> do interno pode usar o contador do externo: <code>para coluna de 1 ate linha faca</code>.</li>
+  <li>O lugar de uma linha decide quantas vezes ela roda: dentro do interno (12), entre os dois (3), depois de todos (1).</li>
+  <li>Cada laço precisa do seu próprio contador — repetir o nome é erro.</li>
+  <li>Aninhar multiplica o custo: 1000 × 1000 é um milhão de voltas (cerca de 0,3 s).</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

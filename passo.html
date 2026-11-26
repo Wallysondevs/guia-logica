@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O passo do para — de quanto em quanto o contador anda | Guia Lógica</title>
+<meta name="description" content="O passo do para … faca: contagem de 2 em 2, regressiva com passo -1, o que acontece com passo 0 e por que a direção do passo importa tanto.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">O passo do para</span></h1>
+
+<p class="intro">A <strong>Ana</strong> conta o dinheiro do dia separando as notas por valor: as de 10 num monte, as de 5 noutro, as de 2 noutro. Ela não anda de real em real — anda de 10 em 10, de 5 em 5, de 2 em 2. Em cada monte, o "tamanho do passo" é diferente. No <code>para</code>, esse tamanho tem nome: <code>passo</code>. Quando você não escreve nada, ele vale 1 e a contagem anda de um em um. Quando escreve, a contagem pula — e é aí que aparecem as contagens de 2 em 2, as regressivas e a maior parte dos erros silenciosos desta aula.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é o <strong>passo</strong> e qual é o valor dele quando você não escreve nada.</li>
+  <li>Onde o <code>passo</code> fica na linha do <code>para</code> e por que a ordem importa.</li>
+  <li>Contar de 2 em 2, de 3 em 3, de 5 em 5, de 10 em 10.</li>
+  <li>O que acontece quando o passo não cai exatamente no fim.</li>
+  <li>Como calcular quantas voltas um <code>para</code> com passo vai dar.</li>
+  <li>Descer: <code>passo -1</code>, <code>passo -2</code>, <code>passo -10</code>.</li>
+  <li>Por que a <strong>direção</strong> do passo tem de combinar com o início e o fim.</li>
+  <li>Que <code>passo 0</code> é proibido — e a mensagem real que ele produz.</li>
+  <li>Usar uma variável ou uma conta no lugar do número.</li>
+  <li>Os quatro erros desta aula, com a saída e a mensagem reais do interpretador.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica</code>. Toda saída mostrada foi copiada do terminal.</p>
+
+<hr>
+
+<h2>1. A ideia: o tamanho do degrau</h2>
+
+<p>Pense numa escada. Subir de um em um é uma escada comum; subir de dois em dois é uma escada em que cada degrau vale dois. O topo é o mesmo, mas você pisa em menos lugares — e chega lá com menos passos, ou passa do topo sem tocar nele.</p>
+
+<p>No <code>para</code>, o passo é exatamente isso: quanto o contador soma a cada volta. <code>passo 1</code> anda de um em um (o padrão), <code>passo 2</code> anda de dois em dois, <code>passo -1</code> desce de um em um. O início e o fim continuam sendo o começo e o topo da escada; o passo decide <strong>em quais degraus você pisa</strong>.</p>
+
+<p>Essa imagem explica os dois efeitos do passo. Primeiro, ele muda a <strong>quantidade de voltas</strong>: de 0 até 10 com passo 1 são onze voltas; com passo 2, são seis. Segundo, ele muda <strong>quais valores aparecem</strong>: com passo 2 só saem números pares. O fim continua sendo 10 nos dois casos — mas chegar nele depende de o passo "cair" exatamente ali.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na escada</th><th>No programa</th></tr>
+<tr><td>O primeiro degrau em que você pisa</td><td><code>de 1</code></td></tr>
+<tr><td>O último degrau (o topo)</td><td><code>ate 10</code></td></tr>
+<tr><td>O tamanho do degrau</td><td><code>passo 2</code></td></tr>
+<tr><td>Quantos degraus você sobe</td><td>as voltas do laço</td></tr>
+<tr><td>Subir com degrau maior que o vão final</td><td>o passo passa do fim e o laço acaba</td></tr>
+</table>
+</div>
+
+<p>O <code>passo</code> é opcional, e é a única peça opcional da linha do <code>para</code>. Se você não escrever, o interpretador entende 1. Isso é uma escolha de projeto: a contagem de um em um é de longe a mais comum, então ela é a que não precisa ser dita.</p>
+
+<hr>
+
+<h2>2. Sem passo, o passo é 1</h2>
+
+<p>Compare as duas linhas abaixo. A primeira não tem <code>passo</code>; a segunda tem <code>passo 1</code> escrito por extenso. Elas fazem exatamente a mesma coisa:</p>
+
+<pre class="file" data-file="passo-um.alg">para i de 1 ate 5 faca
+  escreval("sem passo: ", i)
+fimpara
+
+para i de 1 ate 5 passo 1 faca
+  escreval("com passo 1: ", i)
+fimpara</pre>
+
+<dl class="anatomy">
+  <dt>passo</dt><dd>a palavra que anuncia o tamanho do degrau. É <strong>opcional</strong>: quando ela não aparece, o interpretador usa 1 sem avisar.</dd>
+  <dt>1</dt><dd>o tamanho do degrau. Aceita número inteiro, número com casas decimais, variável e conta — e aceita sinal negativo para descer.</dd>
+  <dt>faca</dt><dd>o fecho da linha de controle. O <code>passo</code> tem de vir <strong>antes</strong> dele, logo depois do <code>ate</code>.</dd>
+</dl>
+
+<pre class="term">$ logica passo-um.alg
+sem passo: 1
+sem passo: 2
+sem passo: 3
+sem passo: 4
+sem passo: 5
+com passo 1: 1
+com passo 1: 2
+com passo 1: 3
+com passo 1: 4
+com passo 1: 5</pre>
+
+<p>Escrever <code>passo 1</code> quando ele é o padrão não é erro, mas é ruído: o leitor do seu programa vai procurar um motivo para aquele 1 estar ali. A regra do guia é a mesma das outras aulas — <strong>não escreva o que já está subentendido</strong>, a não ser que o subentendido não seja óbvio. Aqui é óbvio: sem passo, é 1.</p>
+
+<p>A posição, essa sim, é obrigatória: o <code>passo</code> vem <strong>depois</strong> do <code>ate</code> e <strong>antes</strong> do <code>faca</code>. Trocar a ordem produz erro de sintaxe, com a mensagem que você vê na seção 11.</p>
+
+<hr>
+
+<h2>3. passo 2: a contagem dos pares</h2>
+
+<p>Agora o passo entra em ação. Começando em 0 e indo até 10 de dois em dois, saem os seis números pares do intervalo:</p>
+
+<pre class="file" data-file="passo-dois.alg">para i de 0 ate 10 passo 2 faca
+  escreval(i)
+fimpara
+escreval("seis voltas")</pre>
+
+<pre class="term">$ logica passo-dois.alg
+0
+2
+4
+6
+8
+10
+seis voltas</pre>
+
+<p>Seis voltas, e não onze. O <code>i</code> assume 0, 2, 4, 6, 8 e 10 — o 1, o 3 e o 5 nunca existem dentro do laço. Isso é útil quando o que você quer processar só faz sentido de dois em dois: as cadeiras de uma fileira (uma sim, uma não), as notas de 2 reais, as colunas de uma tabela.</p>
+
+<p>O mesmo raciocínio vale para qualquer passo. De 0 até 20 de cinco em cinco dá os valores redondos do dinheiro:</p>
+
+<pre class="file" data-file="passo-cinco.alg">para i de 0 ate 20 passo 5 faca
+  escreval(i, " reais")
+fimpara</pre>
+
+<pre class="term">$ logica passo-cinco.alg
+0 reais
+5 reais
+10 reais
+15 reais
+20 reais</pre>
+
+<div class="trylogica" data-goal="outre:^0\n2\n4\n6\n8\n$">
+<p class="try-task"><strong>Missão:</strong> este laço mostra todos os números de 0 a 9. Faça ele mostrar <strong>só os pares</strong>: 0, 2, 4, 6 e 8.</p>
+<pre class="script" data-file="programa.alg">para i de 0 ate 9 faca
+  escreval(i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 0 ate 9 passo 2 faca
+  escreval(i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>4. Onde o passo cai: o fim pode ficar de fora</h2>
+
+<p>Aqui está o custo de escolher um passo maior que 1. O <code>para</code> não "arredonda" a contagem para terminar no fim: ele anda de passo em passo e para quando passa. Se o passo cair exatamente no fim, o fim entra; se pular, o último valor é o anterior.</p>
+
+<pre class="file" data-file="passo-tres.alg">para i de 1 ate 10 passo 3 faca
+  escreval(i)
+fimpara
+escreval("chegou no 10 em cheio")</pre>
+
+<pre class="term">$ logica passo-tres.alg
+1
+4
+7
+10
+chegou no 10 em cheio</pre>
+
+<p>De 1 em passos de 3: 1, 4, 7, 10. O 10 é visitado porque 1 + 3 + 3 + 3 = 10. Agora o mesmo passo com o fim em 9:</p>
+
+<pre class="file" data-file="passo-tres-nove.alg">para i de 1 ate 9 passo 3 faca
+  escreval(i)
+fimpara
+escreval("parou no 7, o 9 ficou de fora")</pre>
+
+<pre class="term">$ logica passo-tres-nove.alg
+1
+4
+7
+parou no 7, o 9 ficou de fora</pre>
+
+<p>Três voltas em vez de quatro, e o 9 nunca aparece. Nenhum erro, nenhum aviso: o programa fez o que foi mandado. Se você precisava <strong>mostrar</strong> o 9, esse laço está errado; se precisava apenas <strong>passar</strong> pelo intervalo até 9, ele está certo. A diferença está na sua intenção, não no código.</p>
+
+<div class="warning">
+<strong>Com passo maior que 1, confira o último valor</strong>
+<p>Antes de rodar, escreva no papel a sequência que você espera. Se o último valor não for o que você quer, mude o <code>ate</code> (para um número que o passo alcance) ou comece num valor que "case" com o fim. É a mesma conferência que se faz num caixa: se as notas são de 10, o total tem de terminar em zero.</p>
+</div>
+
+<div class="trylogica" data-goal="outre:^0\n10\n20\n30\n40\n50\n60\n70\n80\n90\n100\n$">
+<p class="try-task"><strong>Missão:</strong> a Ana separa as notas de 10 reais até 100. O programa começa em <strong>1</strong> e por isso para no 91 — o 100 nunca sai. Faça a contagem começar onde deve.</p>
+<pre class="script" data-file="programa.alg">para i de 1 ate 100 passo 10 faca
+  escreval(i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 0 ate 100 passo 10 faca
+  escreval(i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>5. Quantas voltas? A conta de guardanapo</h2>
+<p>Dá para saber o número de voltas antes de rodar. A conta é: quantos passos cabem entre o início e o fim, mais um (o primeiro valor). Em linguagem de programa, com a função <code>inteiro()</code> que corta as casas decimais:</p>
+
+<pre class="file" data-file="voltas.alg">inicio = 1
+salto = 3
+fim = 9
+quantas = inteiro((fim - inicio) / salto) + 1
+escreval("de ", inicio, " ate ", fim, ": ", quantas, " voltas")
+fim = 10
+quantas = inteiro((fim - inicio) / salto) + 1
+escreval("de ", inicio, " ate ", fim, ": ", quantas, " voltas")</pre>
+
+<pre class="term">$ logica voltas.alg
+de 1 ate 9: 3 voltas
+de 1 ate 10: 4 voltas</pre>
+
+<p>As duas linhas confirmam o que as seções anteriores mostraram: até 9 o passo 3 dá 3 voltas (e deixa o 9 fora); até 10 dá 4 voltas (e o 10 entra). A mesma conta, dois fins diferentes.</p>
+
+<p>Repare no nome <code>salto</code>, e não <code>passo</code>: <code>passo</code> é uma <strong>palavra reservada</strong> da linguagem, como <code>para</code>, <code>ate</code> e <code>faca</code>. Você não pode usá-la como nome de variável — e o interpretador avisa com uma mensagem específica (seção 11). É a mesma regra que impede criar uma variável chamada <code>se</code>.</p>
+
+<p>A fórmula vale para os dois sentidos, desde que você use o passo com o sinal certo: descendo de 10 até 0 com passo −2, são <code>(0 − 10) / −2 + 1 = 6</code> voltas. E vale também para conferir passo 1: de 1 até 100, são (100 − 1) / 1 + 1 = 100 voltas.</p>
+
+<hr>
+
+<h2>6. Descendo: passo negativo</h2>
+
+<p>Para descer, o passo é negativo. Sem ele, o <code>para</code> soma 1 e nunca chega a um fim menor que o início — o laço simplesmente não roda (a aula <a href="para.html">para … faca</a> mostra isso em detalhe). Com <code>passo -1</code>, a contagem desce de um em um:</p>
+
+<pre class="file" data-file="regressiva.alg">para i de 5 ate 1 passo -1 faca
+  escreval(i)
+fimpara
+escreval("já!")</pre>
+
+<pre class="term">$ logica regressiva.alg
+5
+4
+3
+2
+1
+já!</pre>
+
+<p>E com <code>passo -2</code>, desce de dois em dois — útil para contar de 10 em 10 reais até zero, ou para percorrer uma fila pulando os lugares vazios:</p>
+
+<pre class="file" data-file="regressiva-dois.alg">para i de 10 ate 0 passo -2 faca
+  escreval(i)
+fimpara
+escreval("contagem regressiva de 2 em 2")</pre>
+
+<pre class="term">$ logica regressiva-dois.alg
+10
+8
+6
+4
+2
+0
+contagem regressiva de 2 em 2</pre>
+
+<p>Seis voltas, e o 0 entra porque 10 − 2 − 2 − 2 − 2 − 2 = 0. Repare que o <code>ate</code> continua sendo <strong>inclusive</strong> com passo negativo: o fim é visitado quando o passo cai nele.</p>
+
+<hr>
+
+<h2>7. A direção do passo importa</h2>
+
+<p>Este é o ponto que mais engana. O sinal do passo precisa <strong>combinar</strong> com a ordem do início e do fim. Se o passo aponta para o lado errado, o contador se afasta do fim a cada volta — e o laço não roda nenhuma vez. Sem erro, sem aviso.</p>
+
+<pre class="file" data-file="direcao.alg">para i de 1 ate 5 passo -1 faca
+  escreval(i)
+fimpara
+escreval("nada saiu")</pre>
+
+<pre class="term">$ logica direcao.alg
+nada saiu</pre>
+
+<p>O programa começou em 1 e, em vez de subir, desceu: 0, −1, −2… O fim era 5, e ele foi para o lado oposto. Como o primeiro valor já não atende à condição de continuar (o contador tem de estar entre 1 e 5, andando para cima), o corpo nunca roda. O mesmo acontece com <code>para i de 5 ate 1 passo 1</code>: começa em 5 e sobe, enquanto o fim está abaixo.</p>
+
+<p>A regra é simples e vale decorar: <strong>início menor que fim pede passo positivo; início maior que fim pede passo negativo</strong>. Se o laço não fizer nada e você não achar o motivo, confira o sinal do passo antes de qualquer outra coisa.</p>
+
+<hr>
+
+<h2>8. passo 0 é proibido</h2>
+
+<p>Se o passo fosse 0, o contador ficaria no mesmo valor para sempre: o laço nunca chegaria ao fim, e o programa travaria. O interpretador do guia trata isso como erro, e não como laço infinito, justamente para você não ficar esperando:</p>
+
+<pre class="file" data-file="zero.alg">para i de 1 ate 5 passo 0 faca
+  escreval(i)
+fimpara</pre>
+
+<pre class="term">$ logica zero.alg
+Erro na linha 1: o "passo" do "para" não pode ser 0</pre>
+
+<p>Note que o erro aparece <strong>antes</strong> da primeira volta — nem o "1" chega a sair. É um erro de execução, não de sintaxe: a linha está bem escrita, o valor é que não serve. A mensagem diz o nome do problema ("passo") e a linha, como sempre.</p>
+
+<p>É bom que seja assim. Se o programa pudesse rodar com passo 0, ele ficaria repetindo para sempre e o erro seria muito mais difícil de achar. Preferir o erro cedo é uma decisão de projeto da linguagem, e você vai encontrar essa mesma escolha em outras linguagens de programação.</p>
+
+<hr>
+
+<h2>9. O passo pode ser uma variável ou uma conta</h2>
+
+<p>Nada obriga o passo a ser um número escrito na mão. Ele pode vir de uma variável — útil quando o passo é uma configuração do programa — ou de uma conta:</p>
+
+<pre class="file" data-file="passo-variavel.alg">pulo = 4
+para i de 0 ate 12 passo pulo faca
+  escreval(i)
+fimpara</pre>
+
+<pre class="term">$ logica passo-variavel.alg
+0
+4
+8
+12</pre>
+
+<p>Quatro voltas, com o passo valendo 4 no momento em que o laço começa. E a conta também é aceita, porque o interpretador calcula o valor antes de usar:</p>
+
+<pre class="file" data-file="passo-conta.alg">para i de 1 ate 9 passo 2 + 1 faca
+  escreval(i)
+fimpara</pre>
+
+<pre class="term">$ logica passo-conta.alg
+1
+4
+7</pre>
+
+<p>O passo virou 3. Funciona, mas escrever <code>2 + 1</code> num passo é quase sempre uma má ideia: quem lê quer ver o tamanho do degrau, não a conta que o produziu. Prefira <code>passo 3</code> — ou uma variável com nome claro, como <code>pulo</code>, quando o valor vier de fora.</p>
+
+<hr>
+
+<h2>10. Passo com casas decimais</h2>
+
+<p>O passo aceita números com casas decimais. De 0 até 2, de meio em meio:</p>
+
+<pre class="file" data-file="meio.alg">para i de 0 ate 2 passo 0.5 faca
+  escreval(i)
+fimpara</pre>
+
+<pre class="term">$ logica meio.alg
+0
+0.5
+1
+1.5
+2</pre>
+
+<p>Cinco voltas, e o 2 entra. Funciona, mas use com cuidado: números com casas decimais não são guardados com precisão infinita no computador, e um passo de <code>0.1</code> pode produzir um último valor que "quase" chega ao fim. Nesta linguagem, o exemplo acima sai redondo; em contas longas, é mais seguro contar com inteiros (de 0 a 20) e dividir por 10 só na hora de mostrar.</p>
+
+<p>Para dinheiro, essa recomendação é séria: contar centavos com inteiros e formatar no fim evita o clássico "0,9999999" que aparece em sistemas de verdade. A aula <a href="numeros.html">Números</a> aprofunda o assunto.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Quatro defeitos desta aula, com a saída real. Dois param o programa com mensagem; um não faz nada em silêncio; e um usa uma palavra reservada como nome.</p>
+
+<div class="cenario">
+<strong>Erro 1 — passo 0</strong>
+<p>O contador não anda e o laço não teria fim. O interpretador recusa antes de começar.</p>
+<pre class="file" data-file="zero.alg">para i de 1 ate 5 passo 0 faca
+  escreval(i)
+fimpara</pre>
+<pre class="out">Erro na linha 1: o "passo" do "para" não pode ser 0</pre>
+<p>Se você queria um passo de valor calculado, confira a conta: um passo que dá 0 quase sempre é uma divisão que "sumiu".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a direção trocada</strong>
+<p>Este não dá mensagem: o laço simplesmente não roda. É o mais difícil de perceber, porque o programa "termina bem".</p>
+<pre class="file" data-file="direcao-err.alg">para i de 5 ate 1 passo 1 faca
+  escreval(i)
+fimpara
+escreval("nada saiu")</pre>
+<pre class="out">nada saiu</pre>
+<p>Começou em 5, somou 1 e se afastou do fim (1). Para descer, o passo tem de ser negativo: <code>passo -1</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — passo entre aspas</strong>
+<p>Aspas fazem do 2 um texto. O <code>para</code> precisa de números nos três lugares do intervalo.</p>
+<pre class="file" data-file="texto-passo.alg">para i de 1 ate 5 passo "2" faca
+  escreval(i)
+fimpara</pre>
+<pre class="out">Erro na linha 1: o "para" precisa de números em "de", "ate" e "passo"</pre>
+<p>A mensagem lista os três lugares: <code>de</code>, <code>ate</code> e <code>passo</code>. Procure as aspas em qualquer um deles — ou uma variável de texto usada no lugar de um número.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — usar <code>passo</code> como nome de variável</strong>
+<p><code>passo</code> é palavra reservada. Tentar criar uma variável com esse nome é erro de sintaxe — e a mensagem até mostra a forma certa.</p>
+<pre class="file" data-file="reservada.alg">passo = 3
+escreval(passo)</pre>
+<pre class="out">Erro de sintaxe na linha 1: "passo" só aparece dentro do "para" (para i de 1 ate 10 faca)</pre>
+<p>Troque o nome: <code>salto</code>, <code>pulo</code>, <code>intervalo</code>. A lista completa das palavras reservadas está na <a href="ref-sintaxe.html">Referência da Sintaxe</a>.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Valores que o contador assume</th><th>Voltas</th></tr>
+<tr><td><code>para i de 1 ate 5 faca</code></td><td>1, 2, 3, 4, 5</td><td>5</td></tr>
+<tr><td><code>para i de 1 ate 5 passo 1 faca</code></td><td>1, 2, 3, 4, 5</td><td>5 (igual ao de cima)</td></tr>
+<tr><td><code>para i de 0 ate 10 passo 2 faca</code></td><td>0, 2, 4, 6, 8, 10</td><td>6</td></tr>
+<tr><td><code>para i de 1 ate 10 passo 3 faca</code></td><td>1, 4, 7, 10</td><td>4</td></tr>
+<tr><td><code>para i de 1 ate 9 passo 3 faca</code></td><td>1, 4, 7</td><td>3 (o 9 fica de fora)</td></tr>
+<tr><td><code>para i de 0 ate 20 passo 5 faca</code></td><td>0, 5, 10, 15, 20</td><td>5</td></tr>
+<tr><td><code>para i de 5 ate 1 passo -1 faca</code></td><td>5, 4, 3, 2, 1</td><td>5</td></tr>
+<tr><td><code>para i de 10 ate 0 passo -2 faca</code></td><td>10, 8, 6, 4, 2, 0</td><td>6</td></tr>
+<tr><td><code>para i de 1 ate 5 passo -1 faca</code></td><td>—</td><td>0 (direção errada)</td></tr>
+<tr><td><code>para i de 1 ate 5 passo 0 faca</code></td><td>—</td><td>erro: passo não pode ser 0</td></tr>
+<tr><td><code>para i de 0 ate 2 passo 0.5 faca</code></td><td>0, 0.5, 1, 1.5, 2</td><td>5</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^10\n8\n6\n4\n2\n0\n$">
+<p class="try-task"><strong>Missão final:</strong> a Ana quer ver a contagem regressiva de <strong>10 até 0, de 2 em 2</strong>. O programa abaixo sobe de 2 em 2.</p>
+<pre class="script" data-file="programa.alg">para i de 0 ate 10 passo 2 faca
+  escreval(i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 10 ate 0 passo -2 faca
+  escreval(i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Quantas voltas dá <code>para i de 0 ate 10 passo 2 faca</code>?</p><label><input type="radio" name="q1"> 10</label><label><input type="radio" name="q1"> 11</label><label><input type="radio" name="q1"> 6</label><label><input type="radio" name="q1"> 5</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. O que sai de <code>para i de 5 ate 1 faca</code> (sem passo)?</p><label><input type="radio" name="q2"> nada: o passo 1 afasta o contador do fim</label><label><input type="radio" name="q2"> 5, 4, 3, 2, 1</label><label><input type="radio" name="q2"> erro de sintaxe</label><label><input type="radio" name="q2"> 1, 2, 3, 4, 5</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. O que acontece com <code>passo 0</code>?</p><label><input type="radio" name="q3"> o laço roda uma vez só</label><label><input type="radio" name="q3"> o programa para com erro, porque o contador não andaria</label><label><input type="radio" name="q3"> o passo é tratado como 1</label><label><input type="radio" name="q3"> o laço fica repetindo para sempre</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 10 ate 1 <input data-answer="passo -1|passo - 1">&nbsp;faca<br>&nbsp;&nbsp;escreval(i)<br>fimpara<br><br>// desça de um em um, do 10 até o 1</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O <strong>passo</strong> é quanto o contador soma a cada volta; sem ele, vale <code>1</code>.</li>
+  <li>Ele vem depois do <code>ate</code> e antes do <code>faca</code>: <code>para i de 1 ate 10 passo 2 faca</code>.</li>
+  <li>Passo maior que 1 pula valores e reduz o número de voltas; o fim só entra se o passo cair nele.</li>
+  <li>Para descer, use passo negativo (<code>-1</code>, <code>-2</code>, <code>-10</code>).</li>
+  <li>Início menor que fim pede passo positivo; início maior que fim pede passo negativo. Direção errada = <strong>zero voltas</strong>, sem aviso.</li>
+  <li><code>passo 0</code> é proibido: <code>Erro na linha 1: o "passo" do "para" não pode ser 0</code>.</li>
+  <li>O passo pode vir de uma variável (<code>passo pulo</code>) ou de uma conta, mas números escritos são mais legíveis.</li>
+  <li><code>passo</code> é palavra reservada: não serve como nome de variável.</li>
+  <li>Voltas de um <code>para</code>: <code>inteiro((fim - inicio) / passo) + 1</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
