@@ -94,7 +94,7 @@ escreval(0.1 + 0.2)</pre>
   <dt>0.1 + 0.2</dt><dd>o caso clássico que assusta: na memória do computador isso é <code>0.30000000000000004</code>. O interpretador arredonda na hora de mostrar e escreve <code>0.3</code>.</dd>
 </dl>
 
-<p>A última linha merece uma explicação honesta, porque ela é a diferença entre "o computador é burro" e "o computador guarda números de um jeito que você precisa conhecer". Reais são guardados em binário, e <code>0.1</code> não tem representação exata em binário — do mesmo jeito que <code>1/3</code> não tem representação exata em decimal. Somando dois números já imprecisos, o erro aparece na décima sexta casa. O guia mostra <code>0.3</code> porque arredonda para 15 algarismos significativos antes de imprimir. Mas a comparação continua sendo feita com o valor interno:</p>
+<p>A última linha merece uma explicação honesta, porque ela é a diferença entre "o computador é burro" e "o computador guarda números de um jeito que você precisa conhecer". Reais são guardados em binário, e <code>0.1</code> não tem representação exata em binário — do mesmo jeito que <code>1/3</code> não tem representação exata em decimal. Somando dois números já imprecisos, o erro aparece lá pelo décimo sétimo algarismo — muito depois de qualquer conta de padaria. O guia mostra <code>0.3</code> porque arredonda para 15 algarismos significativos antes de imprimir. Mas a comparação continua sendo feita com o valor interno:</p>
 
 <pre class="file" data-file="quase.alg">x = 0.1 + 0.2
 escreval(x)
