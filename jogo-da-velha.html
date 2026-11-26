@@ -219,7 +219,7 @@ O venceu? falso</pre>
   <dt>t[i][0] == marca e t[i][1] == marca e t[i][2] == marca</dt><dd>a <strong>linha</strong> horizontal: as três casas da linha <code>i</code> iguais à marca. O <code>e</code> exige que as três sejam verdadeiras.</dd>
   <dt>t[0][i] == marca e t[1][i] == marca e t[2][i] == marca</dt><dd>a <strong>coluna</strong> vertical: o <code>i</code> agora é a coluna, e as linhas 0, 1, 2 ficam fixas.</dd>
   <dt>t[0][0] e t[1][1] e t[2][2]</dt><dd>a <strong>diagonal principal</strong>, a que desce da esquerda para a direita. Os dois índices são iguais — por isso não precisa de laço.</dd>
-  <dt>t[0][2] e t[1][1] e t[2][0]</dt><dd>a <strong>outra diagonal</strong>. A coluna diminui quando a linha aumenta; é a soma dos índices dar 2.</dd>
+  <dt>t[0][2] e t[1][1] e t[2][0]</dt><dd>a <strong>outra diagonal</strong>. A coluna diminui quando a linha aumenta: a soma dos dois índices dá sempre 2 (0+2, 1+1, 2+0).</dd>
   <dt>retorne falso</dt><dd>se chegou aqui, nenhuma das oito retas fechou. Esse <code>retorne</code> fica <strong>fora</strong> do laço: dentro dele, diria "não venceu" logo na primeira volta.</dd>
 </dl>
 

@@ -198,7 +198,7 @@ escreval(contem(senha, "  "))</pre>
 não pode ter espaço
 falso</pre>
 
-<p>A segunda linha mostra uma sutileza: <code>contem(senha, "  ")</code> procura <strong>dois</strong> espaços seguidos, e não encontra. Uma regra mais rígida poderia proibir dois espaços; a nossa proíbe qualquer um. Escolher o que a regra significa é parte do trabalho — e o guia prefere a regra simples, que a pessoa entende sem manual.</p>
+<p>A segunda linha mostra uma sutileza: <code>contem(senha, "&nbsp;&nbsp;")</code> procura <strong>dois</strong> espaços seguidos, e não encontra. Uma regra mais rígida poderia proibir dois espaços; a nossa proíbe qualquer um. Escolher o que a regra significa é parte do trabalho — e o guia prefere a regra simples, que a pessoa entende sem manual.</p>
 
 <p>Por que proibir espaço em senha? Porque em muitos sistemas o espaço no começo ou no fim é apagado sem aviso, e a pessoa digita a senha certa e não entra. Proibir é a solução mais honesta: em vez de aceitar e depois fazer mágica, o programa diz "não use espaço". O custo é uma senha menos legível; o benefício é não ter senha que "não funciona e não se sabe por quê".</p>
 
@@ -208,7 +208,7 @@ falso</pre>
 
 <p>Agora as cinco regras viram uma função. Ela não para no primeiro problema: soma todos num contador e imprime cada um. O <code>retorne</code> devolve o total, e quem chamou decide o que fazer.</p>
 
-<p>O bloco abaixo é <strong>só a função nova</strong>. As quatro funções que ela chama foram escritas nas seções 3, 4 e 5 e precisam estar no mesmo arquivo, acima desta — o motor lê de cima para baixo. A versão completa, pronta para rodar, vem na seção 7.</p>
+<p>O bloco abaixo é <strong>só a função nova</strong>. Ela chama três funções que você já escreveu — <code>tem_maiuscula</code> (seção 3), <code>tem_numero</code> (seção 4) e <code>tem_minuscula</code>, que é a irmã de <code>tem_maiuscula</code> com a comparação ao contrário —, e todas precisam estar no mesmo arquivo, acima desta. A versão completa, pronta para rodar, vem na seção 7.</p>
 
 <pre class="file" data-file="validar.alg">funcao validar(t)
   problemas = 0
@@ -238,8 +238,6 @@ fimfuncao</pre>
 <p>O padrão de cada bloco é sempre o mesmo: um <code>se</code>, uma mensagem, um incremento. Isso é de propósito — quando todas as regras têm a mesma forma, fica fácil acrescentar a sexta e fácil ler a quinta. O custo é repetir cinco vezes a mesma estrutura; o benefício é que ninguém precisa decifrar o que a função faz.</p>
 
 <p>Repare no <code>nao</code> antes das funções de maiúscula e minúscula. A pergunta da função é "tem?"; o problema existe quando <strong>não</strong> tem. Esse <code>nao</code> é a diferença entre validar e descrever, e é onde a maioria dos iniciantes erra a mão — escrevendo <code>se tem_maiuscula(t)</code> e recusando exatamente as senhas boas.</p>
-
-<p>A função <code>validar</code> usa as outras quatro, que precisam estar escritas <strong>antes</strong> dela no arquivo. O motor lê de cima para baixo; uma função só existe a partir da linha em que aparece.</p>
 
 <hr>
 

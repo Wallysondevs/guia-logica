@@ -119,7 +119,7 @@ itens: 3</pre>
 
 <h2>4. Separar por espaço: contando palavras</h2>
 
-<p>A frase da Ana <code>"a padaria abre cedo"</code> tem quatro palavras. O separador é o espaço — escrito como <code>" "</code>, com um espaço entre as aspas. Não é <code>""</code> (vazio) nem <code>"  "</code> (dois espaços).</p>
+<p>A frase da Ana <code>"a padaria abre cedo"</code> tem quatro palavras. O separador é o espaço — escrito como <code>" "</code>, com um espaço entre as aspas. Não é <code>""</code> (vazio) nem <code>"&nbsp;&nbsp;"</code> (dois espaços).</p>
 
 <pre class="file" data-file="palavras.alg">frase = "a padaria abre cedo"
 palavras = separa(frase, " ")
@@ -134,7 +134,7 @@ segunda: padaria
 quarta: cedo
 primeira letra da segunda: p</pre>
 
-<p>A última linha mostra que as funções se encaixam: depois de separar, você tem uma lista de textos, e cada texto pode ser cortado com <code>pedaco()</code>. É assim que se monta as iniciais de uma frase inteira, ou se pega a primeira palavra de um nome completo sem saber quantas palavras existem.</p>
+<p>A última linha mostra que as funções se encaixam: depois de separar, você tem uma lista de textos, e cada texto pode ser cortado com <code>pedaco()</code>. É assim que se montam as iniciais de uma frase inteira, ou se pega a primeira palavra de um nome completo sem saber quantas palavras existem.</p>
 
 <p>O custo de separar por espaço é que <strong>espaços repetidos contam</strong>. Duas palavras separadas por dois espaços produzem um item vazio no meio. Em texto digitado por gente, isso acontece o tempo todo — e é a razão de a próxima seção existir.</p>
 
