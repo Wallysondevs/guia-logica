@@ -138,7 +138,7 @@ código de saída: 1   « 0 quer dizer "rodou até o fim"; 1, "parou no erro"</p
 
 <h2>5. Caso 1: o parêntese que não fecha</h2>
 
-<p>É o campeão de frequência. Todo comando que recebe valores usa parênteses, e eles vêm em par: um abre, um fecha. Esquecer o de fechar é fácil porque o teclado não avisa:</p>
+<p>É o campeão de frequência. Todo comando que recebe valores usa parênteses — como o <code>escreval</code> da aula <a href="escreva.html">escreva() e escreval()</a> —, e eles vêm em par: um abre, um fecha. Esquecer o de fechar é fácil porque o teclado não avisa:</p>
 
 <pre class="file" data-file="aberto.alg">escreval("Bom dia"</pre>
 
@@ -282,7 +282,7 @@ escreval("fim")</pre>
 <pre class="term">$ logica contagem.alg
 Erro de sintaxe na linha 4: falta ")" no fim de "escreval"</pre>
 
-<p>Para quem olha o editor, o comando quebrado é "a segunda linha de código". Para o interpretador, é a linha 4. Quando as duas contagens não batem, quase sempre é por causa dos comentários e das linhas vazias acima.</p>
+<p>Para quem olha o editor, o comando quebrado é "a segunda linha de código". Para o interpretador, é a linha 4. Quando as duas contagens não batem, quase sempre é por causa dos comentários e das linhas vazias acima — é por isso que a aula <a href="comentarios.html">Comentários</a> recomenda um cabeçalho curto em vez de um bloco longo.</p>
 
 <p>Uma consequência prática: se o número apontar uma linha em branco ou um comentário, o problema está <strong>antes</strong> — provavelmente um parêntese ou uma aspa aberta que fez o interpretador engolir as linhas seguintes. Nesse caso, comece a procurar de cima para baixo, não no lugar apontado.</p>
 
