@@ -178,7 +178,7 @@ Troco: 6</pre>
 
 <p>O programa rodou, não reclamou de nada, e mostrou 6 — quando a resposta certa é 13. O teste de mesa mostra por quê: o <code>* 2</code> está multiplicando o <strong>preço</strong>, e não deveria existir. A multiplicação acontece antes da subtração, sempre, e é isso que a linha da tabela registra.</p>
 
-<p>Sem a tabela, o caminho seria adivinhar: "será que o 20 está errado? será que a conta é outra?". Com a tabela, a linha culpada é a terceira, e o conserto é apagar dois caracteres: <code>troco = pago - preco</code> passa a dar 13.</p>
+<p>Sem a tabela, o caminho seria adivinhar: "será que o 20 está errado? será que a conta é outra?". Com a tabela, a linha culpada é a terceira, e o conserto é apagar o trecho <code>* 2</code>: <code>troco = pago - preco</code> passa a dar 13.</p>
 
 <p>Esse tipo de defeito — o que não quebra o programa e só produz o valor errado — é o mais caro de achar. A aula <a href="erros-comuns.html">Os Erros Mais Comuns</a> volta a ele mais tarde; aqui o que importa é que o teste de mesa é a ferramenta certa para essa família.</p>
 

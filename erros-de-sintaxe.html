@@ -107,7 +107,7 @@ Erro na linha 2: a variável "x" não existe</pre>
 </table>
 </div>
 
-<p>Para saber qual dos dois aconteceu sem olhar a tela, existe um jeito de perguntar ao próprio programa. O modo <code>--testar</code> mostra a saída e o código de saída no fim:</p>
+<p>Para confirmar qual dos dois aconteceu, o modo <code>--testar</code> mostra a saída e, no fim, um número chamado <strong>código de saída</strong>:</p>
 
 <pre class="term">$ logica --testar quebrado.alg
 Erro de sintaxe na linha 2: falta ")" no fim de "escreval"
@@ -147,7 +147,7 @@ Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
 
 <p>A mensagem diz exatamente onde olhar e o que falta. O conserto é acrescentar um caractere: <code>escreval("Bom dia")</code>.</p>
 
-<p>Tem um detalhe que engana. O interpretador só percebe a falta quando chega ao fim da linha, então ele aponta a linha onde o parêntese foi aberto — que é a linha certa. Mas se você esquecer o parêntese e a linha seguinte também tiver parênteses, pode ficar a impressão de que o erro está na linha de baixo. Quando a mensagem falar de <code>)</code>, conte os parênteses da linha citada: abriu e não fechou é o caso mais comum.</p>
+<p>Tem um detalhe que engana. O interpretador só percebe a falta quando chega ao fim da linha, então ele aponta a linha onde o parêntese foi aberto — e essa é a linha certa, mesmo que o programa tenha outras linhas com parênteses depois. Quando a mensagem falar de <code>)</code>, conte os parênteses da linha citada: abriu e não fechou é o caso mais comum.</p>
 
 <div class="trylogica" data-goal="semerro outre:^Bom dia">
 <p class="try-task"><strong>Missão:</strong> o programa não roda porque falta um parêntese. Conserte e clique em Rodar até aparecer <code>Bom dia</code>.</p>

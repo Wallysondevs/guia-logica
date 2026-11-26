@@ -96,7 +96,7 @@ escreval("Café: ", 2)</pre>
 Pão: 6
 Café: 2</pre>
 
-<p>A primeira linha usou <code>escreva</code> e deixou o cursor parado depois dos dois-pontos. A segunda usou <code>escreval</code>: mostrou o <code>6</code> coladinho no texto anterior e só então pulou a linha. O resultado ficou melhor do que se você tivesse escrito <code>escreval("Pão: 6")</code>? Ficou igual, na verdade — mas a diferença aparece quando o número vem de uma conta ou de uma variável, e você não quer montar o texto todo à mão.</p>
+<p>A primeira linha usou <code>escreva</code> e deixou o cursor parado depois dos dois-pontos. A segunda usou <code>escreval</code>: mostrou o <code>6</code> coladinho no texto anterior e só então pulou a linha. O resultado é o mesmo de <code>escreval("Pão: 6")</code> — a diferença aparece quando o número vem de uma conta ou de uma variável, e você não quer montar o texto todo à mão: o <code>escreva</code> deixa você mostrar o valor calculado no lugar certo da frase.</p>
 
 <p>Agora o outro lado da moeda. Se <em>ninguém</em> pular a linha, tudo sai grudado:</p>
 
@@ -299,7 +299,7 @@ café custa 18.5</pre>
 
 <p>As linhas <code>produto = "café"</code> e <code>preco = 18.5</code> guardam valores em caixinhas com nome; a aula <a href="variavel.html">Variáveis</a> explica isso com calma. Para esta aula, basta ler <code>produto</code> como "o texto café" e <code>preco</code> como "o número 18.5".</p>
 
-<p>Na forma 2 aparece o <code>texto(preco)</code>: ele transforma o número em texto, porque o <code>+</code> só junta texto com texto. Sem essa conversão, o programa reclamaria. Na forma 3, o <code>escreva</code> abre a linha e o <code>escreval</code> a fecha — útil quando você quer mostrar um pedaço, decidir alguma coisa no meio e continuar na mesma linha.</p>
+<p>Na forma 2 aparece o <code>texto(preco)</code>, que transforma o número em texto antes de juntar. Aqui ele é <strong>opcional</strong>: quando um dos lados do <code>+</code> já é texto, o programa converte o outro sozinho, e <code>"café" + " custa " + 18.5</code> daria o mesmo resultado. Ele passa a ser obrigatório quando os dois lados são números — <code>2 + 3</code> soma e dá <code>5</code>, enquanto <code>texto(2) + texto(3)</code> junta e dá <code>23</code>. Quem escreve com ele deixa claro, para quem lê, que ali não há conta nenhuma para fazer. Na forma 3, o <code>escreva</code> abre a linha e o <code>escreval</code> a fecha — útil quando você quer mostrar um pedaço, decidir alguma coisa no meio e continuar na mesma linha.</p>
 
 <div class="table-wrap">
 <table class="ref">

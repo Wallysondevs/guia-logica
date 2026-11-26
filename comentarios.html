@@ -116,7 +116,7 @@ Total: 13.5
 $ logica sem.alg
 Total: 13.5</pre>
 
-<p>Byte por byte iguais na saída. É por isso que dá para comentar à vontade sem medo de quebrar o programa: se a saída mudar quando você acrescenta um comentário, o problema está em outro lugar — provavelmente em uma aspa que você deixou aberta dentro do recado.</p>
+<p>Iguais até o último caractere da saída. É por isso que dá para comentar à vontade sem medo de quebrar o programa: se a saída mudar quando você acrescenta um comentário, o problema está em outro lugar — provavelmente em uma aspa que você deixou aberta dentro do recado.</p>
 
 <p>Essa prova também serve para o contrário. Quando alguém diz "o programa ficou mais lento depois que eu comentei", você já sabe: não foi o comentário. E quando o programa roda igual depois de você apagar três parágrafos de explicação, isso quer dizer que aquelas linhas eram só texto — nada de útil se perdeu.</p>
 
@@ -238,7 +238,13 @@ Total: 13.5</pre>
 
 <p>Compare com o aperto de escrever o mesmo texto dentro de um <code>escreval</code>: ali as aspas duplas teriam de ser escapadas com <code>\"</code>, senão o texto terminaria no meio. No comentário, não: as aspas são só aspas.</p>
 
-<p>Uma coisa o comentário <strong>não</strong> faz: ele não impede erro na linha seguinte. Se você comentar uma aspa e deixar a outra solta no código, o programa quebra do mesmo jeito. O comentário protege o texto que está dentro dele, e só.</p>
+<p>Uma coisa o comentário <strong>não</strong> faz: ele não conserta o resto da linha. Se a aspa abrir antes das duas barras, o <code>//</code> passa a fazer parte do texto — e aí não comenta nada:</p>
+
+<pre class="file" data-file="aspa-antes.alg">escreval("Total // 10</pre>
+
+<pre class="out">Erro de sintaxe na linha 1: faltou fechar as aspas</pre>
+
+<p>O interpretador viu um texto que começou e não terminou, e as barras ficaram dentro dele. O comentário só protege o que está depois da marca; o que vem antes continua valendo como código.</p>
 
 <hr>
 
