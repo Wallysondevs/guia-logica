@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contador — a variável que conta as voltas | Guia Lógica</title>
+<meta name="description" content="O contador na lógica de programação: por que ele começa em 0 ou em 1, a diferença entre &lt; e &lt;=, o passo de 2 em 2 e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Contador</span></h1>
+
+<p class="intro">Antes de a <strong>Ana</strong> abrir a padaria, ela contava os pães da bandeja riscando um palito no papel para cada pão que saía. Quatro palitos, quatro pães. Ela não somava o preço de nada, nem guardava o nome de ninguém: só precisava responder "quantos?". Um <strong>contador</strong> é isso dentro do programa: uma variável que começa num número combinado e sobe (ou desce) de um em um a cada volta do laço. É a peça que faz o laço ter fim — e a que mais gente erra por um.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>contador</strong> e por que ele não é a mesma coisa que um acumulador.</li>
+  <li>Como escrever <code>vendidos = vendidos + 1</code> e o que essa linha faz de verdade.</li>
+  <li>Por que a linha do contador precisa estar <strong>dentro</strong> do laço.</li>
+  <li>Começar em 0 ou em 1: as duas convenções e o custo de cada uma.</li>
+  <li>A armadilha do <code>&lt;</code> e do <code>&lt;=</code>: contar 9 ou 11 quando você queria 10.</li>
+  <li>Contar de 2 em 2 e contar para trás.</li>
+  <li>Contar quantos valores o usuário digitou, sem saber quantos vêm.</li>
+  <li>Quanto custa contar um milhão de vezes, medido de verdade.</li>
+  <li>Os quatro erros clássicos, com a mensagem real do interpretador.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>), com arquivos <code>.alg</code> e o comando <code>logica</code>. A saída mostrada é a saída real.</p>
+
+<hr>
+
+<h2>1. A ideia: o palito no papel</h2>
+
+<p>Contar com palitos tem uma propriedade que interessa muito aqui: o papel não guarda <em>quais</em> pães saíram, só <em>quantos</em>. Cada pão novo acrescenta um risco, e o risco anterior continua lá. O número cresce de um em um, sempre a partir do que já estava escrito.</p>
+
+<p>Um contador no programa é a mesma coisa, com uma diferença: o "papel" é uma variável, e o "risco novo" é uma soma. Você começa com <code>vendidos = 0</code>, e cada volta do laço executa <code>vendidos = vendidos + 1</code>: leia o valor que está lá, some 1, guarde de volta no mesmo lugar. Ao fim do laço, a variável guarda a quantidade de voltas que o corpo executou.</p>
+
+<p>Esse é o uso mais comum de um contador: <strong>contar voltas</strong>. Mas ele também serve para contar coisas que aparecem no meio do caminho — quantos clientes aceitaram o cartão, quantas notas ficaram acima da média, quantos dias choveram. Em todos os casos, o gesto é o mesmo: começar num valor conhecido e somar 1 a cada fato que você quer contar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>O papel em branco antes do primeiro pão</td><td><code>vendidos = 0</code></td></tr>
+<tr><td>O risco novo a cada pão vendido</td><td><code>vendidos = vendidos + 1</code></td></tr>
+<tr><td>"Ainda tem pão na bandeja?"</td><td><code>enquanto vendidos &lt; 5 faca</code></td></tr>
+<tr><td>O total de riscos no fim do dia</td><td><code>escreval(vendidos)</code> depois do laço</td></tr>
+<tr><td>Contar de novo no dia seguinte</td><td>Zerar o contador antes do laço</td></tr>
+</table>
+</div>
+
+<p>Repare que o contador aparece em <strong>três lugares</strong> do programa, e nos três com papéis diferentes: zerado antes do laço (o ponto de partida), somado dentro do laço (o avanço) e comparado na condição (o limite). Um contador com um desses três pedaços faltando ou errado produz um programa que não funciona — ou, pior, que funciona e dá o número errado.</p>
+
+<hr>
+
+<h2>2. O primeiro contador</h2>
+
+<p>O programa abaixo conta cinco pães vendidos. O mesmo número que conta é o que decide se o laço continua: quando <code>vendidos</code> chega a 5, a condição <code>vendidos &lt; 5</code> fica falsa e o laço termina.</p>
+
+<pre class="file" data-file="vendidos.alg">vendidos = 0
+enquanto vendidos &lt; 5 faca
+  vendidos = vendidos + 1
+  escreval("lá se foi o pão ", vendidos)
+fimenquanto
+escreval("vendi ", vendidos, " pães")</pre>
+
+<pre class="term">$ logica vendidos.alg
+lá se foi o pão 1
+lá se foi o pão 2
+lá se foi o pão 3
+lá se foi o pão 4
+lá se foi o pão 5
+vendi 5 pães</pre>
+
+<p>Vale a pena entender por que o primeiro pão é o "1" e não o "0". <code>vendidos</code> começa em 0, mas a <strong>primeira linha do corpo</strong> soma 1 antes de escrever. Então, na hora do <code>escreval</code>, o valor já é 1. Se a ordem fosse invertida — escrever e depois somar —, a saída iria de 0 a 4 e o último <code>escreval</code> diria "vendi 5 pães" do mesmo jeito. As duas versões contam cinco pães; só uma delas numera os pães como as pessoas numeram.</p>
+
+<p>Isso não é preciosismo. É a diferença entre "quantos" e "qual": o contador responde <em>quantos</em> pães saíram; a numeração dentro da mensagem responde <em>qual</em> pão é aquele. Quando você precisa das duas coisas (o total e o número de cada item), precisa pensar na ordem das linhas — e é por isso que a seção seguinte abre a linha do contador em pedaços.</p>
+
+<div class="trylogica" data-goal="outre:^pão 1\npão 2\npão 3\npão 4\npão 5\n$">
+<p class="try-task"><strong>Missão:</strong> o programa conta só 4 pães. Faça ele contar <strong>5</strong>, sem mudar o valor inicial <code>vendidos = 0</code>.</p>
+<pre class="script" data-file="programa.alg">vendidos = 0
+enquanto vendidos &lt; 4 faca
+  vendidos = vendidos + 1
+  escreval("pão ", vendidos)
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">vendidos = 0
+enquanto vendidos &lt; 5 faca
+  vendidos = vendidos + 1
+  escreval("pão ", vendidos)
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>3. Anatomia de <code>vendidos = vendidos + 1</code></h2>
+
+<p>Essa linha é a mais importante da aula e a que mais parece impossível: como uma coisa pode ser igual a ela mesma mais um? A resposta é que, em programação, <code>=</code> não é "é igual" — é "guarde". E a ordem de execução é sempre da direita para a esquerda.</p>
+
+<dl class="anatomy">
+  <dt>vendidos</dt><dd>à esquerda do <code>=</code>, é a <strong>caixa</strong> que vai receber o resultado. É a mesma caixa de sempre; o valor antigo será substituído.</dd>
+  <dt>vendidos + 1</dt><dd>à direita, é a <strong>conta</strong>: pegue o valor que está na caixa agora e some 1. Se a caixa tem 3, a conta dá 4.</dd>
+  <dt>=</dt><dd>a atribuição: <strong>guarde</strong> o resultado da direita na caixa da esquerda. Não é comparação; comparação é <code>==</code>, com dois sinais.</dd>
+  <dt>+ 1</dt><dd>o <strong>passo</strong> do contador. Trocar esse 1 por 2 muda a contagem para 2 em 2; trocar por <code>- 1</code> faz a contagem descer.</dd>
+</dl>
+
+<p>A execução tem duas etapas, nesta ordem: primeiro o programa calcula <code>vendidos + 1</code> com o valor atual; só depois ele guarda o resultado em <code>vendidos</code>. Se você ler a linha como "o novo valor é o valor velho mais um", ela deixa de ser estranha. E há uma consequência prática: escrever <code>vendidos + 1</code> sozinho, sem o <code>vendidos =</code> na frente, não muda nada — a conta é feita, o resultado é jogado fora e a caixa continua com o valor de antes.</p>
+
+<div class="warning">
+<strong>Um contador que não muda é um laço que não termina</strong>
+<p>Se a linha do contador estiver fora do laço, ou escrita sem o <code>=</code>, a variável fica com o mesmo valor para sempre. A condição continua verdadeira, o corpo roda de novo, e o programa entra no <strong>laço infinito</strong> (aula <a href="loop-infinito.html">Loop Infinito</a>). O interpretador do guia corta em 10 milhões de voltas e avisa, mas o programa está errado do mesmo jeito.</p>
+</div>
+
+<hr>
+
+<h2>4. Começar do zero ou do um</h2>
+
+<p>Existem duas convenções para contar, e as duas são usadas no mundo real. A escolha muda o primeiro número que aparece, o último e o valor que sobra na variável depois do laço.</p>
+
+<pre class="file" data-file="do-zero.alg">i = 0
+enquanto i &lt; 5 faca
+  escreval(i)
+  i = i + 1
+fimenquanto
+escreval("acabou: i vale ", i)</pre>
+
+<pre class="term">$ logica do-zero.alg
+0
+1
+2
+3
+4
+acabou: i vale 5</pre>
+
+<p>Começando em 0: os números escritos são 0, 1, 2, 3, 4 — cinco voltas, mas o maior valor mostrado é 4. No fim, <code>i</code> vale 5, porque a última soma aconteceu antes da conferida que encerrou o laço. Essa é a convenção de quem conta <strong>posições</strong> (a primeira posição é a 0), usada em listas e índices.</p>
+
+<pre class="file" data-file="do-um.alg">i = 1
+enquanto i &lt;= 5 faca
+  escreval(i)
+  i = i + 1
+fimenquanto
+escreval("acabou: i vale ", i)</pre>
+
+<pre class="term">$ logica do-um.alg
+1
+2
+3
+4
+5
+acabou: i vale 6</pre>
+
+<p>Começando em 1: os números escritos são 1, 2, 3, 4, 5 — as mesmas cinco voltas, mas o maior valor é 5. No fim, <code>i</code> vale 6. Essa é a convenção de quem conta <strong>coisas</strong> (o primeiro pão é o pão 1), e é a mais natural para quem está começando.</p>
+
+<p>Repare no par que anda junto: começar em 0 pede <code>&lt;</code>; começar em 1 pede <code>&lt;=</code>. Trocar um dos dois sem trocar o outro é o erro de contagem mais comum de todos, e ele <strong>não dá mensagem de erro</strong>. Veja os três casos, rodados de verdade:</p>
+
+<pre class="file" data-file="limites.alg">i = 0
+quantos = 0
+enquanto i &lt; 10 faca
+  quantos = quantos + 1
+  i = i + 1
+fimenquanto
+escreval("de 0 com &lt; 10: ", quantos)
+
+i = 1
+quantos = 0
+enquanto i &lt; 10 faca
+  quantos = quantos + 1
+  i = i + 1
+fimenquanto
+escreval("de 1 com &lt; 10: ", quantos)
+
+i = 0
+quantos = 0
+enquanto i &lt;= 10 faca
+  quantos = quantos + 1
+  i = i + 1
+fimenquanto
+escreval("de 0 com &lt;= 10: ", quantos)</pre>
+
+<pre class="term">$ logica limites.alg
+de 0 com &lt; 10: 10
+de 1 com &lt; 10: 9
+de 0 com &lt;= 10: 11</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Começa em</th><th>Comparação</th><th>Quantas voltas</th><th>Serve para</th></tr>
+<tr><td>0</td><td><code>i &lt; 10</code></td><td>10</td><td>percorrer posições de 0 a 9</td></tr>
+<tr><td>1</td><td><code>i &lt;= 10</code></td><td>10</td><td>contar coisas de 1 a 10</td></tr>
+<tr><td>0</td><td><code>i &lt;= 10</code></td><td>11</td><td>uma volta a mais — quase sempre um defeito</td></tr>
+<tr><td>1</td><td><code>i &lt; 10</code></td><td>9</td><td>uma volta a menos — quase sempre um defeito</td></tr>
+</table>
+</div>
+
+<p>Não existe a combinação "certa" em abstrato: existe a combinação que dá o número de voltas que você quer. Escolha uma convenção e escreva as duas peças juntas, sempre na mesma ordem. Se um contador seu der um número a mais ou a menos, não mexa na lógica toda: confira primeiro o valor inicial e o sinal da comparação.</p>
+
+<hr>
+
+<h2>5. Contando de 2 em 2</h2>
+
+<p>O passo do contador não precisa ser 1. Se a Ana só vende pães de dois em dois (a promoção da tarde), o contador de pares avança de 2 em 2 — e o contador de <em>voltas</em> continua avançando de 1 em 1. São duas variáveis com trabalhos diferentes no mesmo laço.</p>
+
+<pre class="file" data-file="pares.alg">numero = 2
+contador = 0
+enquanto numero &lt;= 10 faca
+  contador = contador + 1
+  escreval(numero, " é o ", contador, "º par")
+  numero = numero + 2
+fimenquanto
+escreval("total de pares: ", contador)</pre>
+
+<pre class="term">$ logica pares.alg
+2 é o 1º par
+4 é o 2º par
+6 é o 3º par
+8 é o 4º par
+10 é o 5º par
+total de pares: 5</pre>
+
+<p>Aqui <code>numero</code> é o valor que anda de 2 em 2 e <code>contador</code> é o que conta quantos valores passaram. É comum precisar dos dois: um para a conta, outro para o total. Guardar essa separação na cabeça resolve muitos programas — sempre que você se pegar querendo que a mesma variável sirva para "andar" e "contar", crie a segunda.</p>
+
+<p>Com passo maior que 1 aparece o risco que já vimos na aula <a href="enquanto.html">enquanto … faca</a>: o contador pode pular o limite. De 2 em 2 até 10, o 10 é atingido em cheio e entra. De 2 em 2 até 11, o último valor seria 10 e o 11 nunca seria visitado — o laço funciona, mas não faz o que você imaginou. Antes de escrever um passo, decida se o limite precisa ser <em>atingido</em> ou apenas <em>ultrapassado</em>.</p>
+
+<hr>
+
+<h2>6. Contar quantos valores vieram do teclado</h2>
+
+<p>Este é o contador mais útil do dia a dia: você não sabe quantos valores vêm, e mesmo assim precisa do total no fim. O truque é contar <strong>a cada leitura</strong>, e não as voltas do laço — porque a última volta é justamente a que traz o valor de saída (o zero) e não deve ser contada.</p>
+
+<pre class="file" data-file="contar-lidos.alg">qtd = 0
+valor = 1
+escreval("Digite os valores (0 para sair):")
+enquanto valor != 0 faca
+  leia(valor)
+  se valor != 0 entao
+    qtd = qtd + 1
+  fimse
+fimenquanto
+escreval("você digitou ", qtd, " valores")</pre>
+
+<pre class="term">$ logica contar-lidos.alg
+Digite os valores (0 para sair):
+5
+12
+3
+0
+você digitou 3 valores</pre>
+
+<p>Três coisas para observar. Primeiro: <code>valor = 1</code> antes do laço não é um número qualquer — é um valor diferente de 0, só para que a condição possa ser conferida na primeira vez sem erro. Segundo: o <code>leia</code> está <strong>dentro</strong> do laço; se estivesse fora, o programa leria um número só e depois giraria para sempre com o mesmo valor. Terceiro: o <code>se</code> protege o contador do valor de saída — sem ele, o zero contaria como mais um valor e a resposta seria 4.</p>
+
+<p>Se você quer só a quantidade e nada mais, essa é a forma. Se quer a soma dos valores, o padrão é o mesmo com <code>total = total + valor</code> em vez de <code>qtd = qtd + 1</code> — e esse é exatamente o assunto da próxima aula, <a href="acumulador.html">Acumulador</a>.</p>
+
+<hr>
+
+<h2>7. Teste de mesa com contador</h2>
+
+<p>Contador é o tipo de variável em que o teste de mesa compensa mais, porque o defeito costuma estar numa volta específica e não no programa inteiro. Vamos acompanhar o <code>vendidos.alg</code> da seção 2, anotando o valor de <code>vendidos</code> em cada etapa:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Momento</th><th><code>vendidos</code></th><th>Condição</th><th>Saída</th></tr>
+<tr><td>antes do laço</td><td>0</td><td>—</td><td>—</td></tr>
+<tr><td>1ª conferida</td><td>0</td><td>0 &lt; 5: verdadeiro</td><td>—</td></tr>
+<tr><td>fim da 1ª volta</td><td>1</td><td>—</td><td>lá se foi o pão 1</td></tr>
+<tr><td>2ª conferida</td><td>1</td><td>1 &lt; 5: verdadeiro</td><td>—</td></tr>
+<tr><td>fim da 5ª volta</td><td>5</td><td>—</td><td>lá se foi o pão 5</td></tr>
+<tr><td>6ª conferida</td><td>5</td><td>5 &lt; 5: falso</td><td>—</td></tr>
+<tr><td>depois do laço</td><td>5</td><td>—</td><td>vendi 5 pães</td></tr>
+</table>
+</div>
+
+<p>Duas observações que valem para qualquer contador. A primeira: a variável <strong>guarda o número de voltas já feitas</strong>, não o número da volta que está começando. A segunda: depois do laço, o contador <strong>não volta a zero</strong> — ele continua com o último valor. Se você precisa contar outra coisa em seguida, zere de novo, de propósito, e não por acidente.</p>
+
+<hr>
+
+<h2>8. Quanto custa contar</h2>
+
+<p>Contar mil vezes ou um milhão de vezes custa tempos muito diferentes, e vale saber a ordem de grandeza. Rodei o programa abaixo no interpretador do guia, nesta máquina:</p>
+
+<pre class="file" data-file="milhao.alg">i = 0
+enquanto i &lt; 1000000 faca
+  i = i + 1
+fimenquanto
+escreval("contei até ", i)</pre>
+
+<pre class="term">$ logica milhao.alg
+contei até 1000000</pre>
+
+<p>Um milhão de voltas levou cerca de <strong>0,28 segundo</strong> — rápido, e por isso o programa parece instantâneo. Mas o custo cresce junto com o número de voltas: dez milhões de voltas levam por volta de <strong>1,6 segundo</strong>, e é aí que o interpretador do guia corta o programa, justamente para você não ficar esperando. Se dentro do laço houver <code>escreval</code>, o custo é bem maior: a saída é limitada a 1 milhão de caracteres e o programa para com erro muito antes disso.</p>
+
+<p>A moral prática: contar é barato; <strong>escrever dentro do laço</strong> é caro. Um contador que roda em silêncio e só mostra o total no fim é a forma mais eficiente de fazer as contas. Se você quer acompanhar as voltas para achar um defeito, escreve durante o teste e apaga depois.</p>
+
+<hr>
+
+<h2>9. O <code>para</code> conta sozinho</h2>
+
+<p>Tudo o que fizemos até aqui — preparar o contador, comparar, somar — existe pronto no <code>para</code>. Ele faz as três coisas numa linha e ainda cuida para que o contador não seja esquecido lá dentro:</p>
+
+<pre class="file" data-file="para-contador.alg">para i de 1 ate 5 faca
+  escreval("volta ", i)
+fimpara
+escreval("o para contou sozinho")</pre>
+
+<pre class="term">$ logica para-contador.alg
+volta 1
+volta 2
+volta 3
+volta 4
+volta 5
+o para contou sozinho</pre>
+
+<p>Compare com o <code>vendidos.alg</code>: são as mesmas cinco voltas e as mesmas cinco linhas, com três linhas de programa a menos e uma fonte de erro a menos. O preço é a rigidez: no <code>para</code> o contador anda sempre do mesmo jeito, e você não pode alterá-lo dentro do laço (tentar isso é erro, e a aula <a href="para.html">para … faca</a> mostra a mensagem). Quando a contagem é previsível, use <code>para</code>; quando o passo depende de algo que acontece no meio, o <code>enquanto</code> com contador na mão é o caminho.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Quatro defeitos que aparecem sempre. Só um deles avisa; os outros três produzem um número errado em silêncio, que é bem pior.</p>
+
+<div class="cenario">
+<strong>Erro 1 — o contador nasce dentro do laço</strong>
+<p>Sem a linha de preparação, a condição é conferida com uma variável que ainda não existe.</p>
+<pre class="file" data-file="sem-inicio.alg">enquanto i &lt;= 3 faca
+  i = i + 1
+fimenquanto</pre>
+<pre class="out">Erro na linha 1: a variável "i" não existe</pre>
+<p>A mensagem aparece antes de qualquer volta, na primeira conferida. O conserto é uma linha: <code>i = 0</code> (ou <code>i = 1</code>) <strong>antes</strong> do <code>enquanto</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o contador começa como texto</strong>
+<p>Aqui as aspas fazem toda a diferença: <code>"1"</code> é texto, não número, e o programa não sabe comparar texto com número.</p>
+<pre class="file" data-file="texto-contador.alg">i = "1"
+enquanto i &lt;= 3 faca
+  i = i + 1
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: não dá para comparar "1" com 3 usando &lt;=</pre>
+<p>Note que a mensagem mostra o valor com as aspas, do jeito que ele está guardado. Se aparecer aspas na mensagem, o problema é de tipo, não de conta. A aula <a href="tipos.html">Tipos de Valor</a> explica a diferença.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o contador é zerado dentro do laço</strong>
+<p>Parece inofensivo: uma linha <code>i = 1</code> no meio do corpo. Só que ela desfaz o avanço a cada volta, e a condição nunca fica falsa.</p>
+<pre class="file" data-file="zera-dentro.alg">i = 1
+voltas = 0
+enquanto i &lt;= 3 faca
+  voltas = voltas + 1
+  i = 1
+fimenquanto</pre>
+<pre class="out">Erro na linha 3: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>O interpretador corta o programa em 10 milhões de voltas. O defeito está na última linha do corpo: em vez de somar, ela redefine o valor inicial. Deve ser <code>i = i + 1</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a volta a mais (ou a menos) sem aviso</strong>
+<p>Este é o perigoso: nenhuma mensagem, nenhum aviso, só um número errado. Com <code>i = 1</code> e <code>i &lt; 10</code>, o programa conta 9 em vez de 10.</p>
+<pre class="file" data-file="nove.alg">i = 1
+quantos = 0
+enquanto i &lt; 10 faca
+  quantos = quantos + 1
+  i = i + 1
+fimenquanto
+escreval("contei ", quantos)</pre>
+<pre class="out">contei 9</pre>
+<p>O programa roda até o fim e responde com segurança um número falso. É por isso que se confere com teste de mesa: no papel, você veria que <code>i</code> chega a 10 sem que o corpo rode para o 10. Para contar de 1 a 10, use <code>i &lt;= 10</code>.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Para quê</th></tr>
+<tr><td><code>i = 0</code> antes do laço</td><td>preparar o contador (uma vez só)</td></tr>
+<tr><td><code>i = i + 1</code> dentro do laço</td><td>avançar de 1 em 1</td></tr>
+<tr><td><code>i = i + 2</code></td><td>avançar de 2 em 2</td></tr>
+<tr><td><code>i = i - 1</code></td><td>contar para trás (5, 4, 3, 2, 1)</td></tr>
+<tr><td><code>enquanto i &lt; 10 faca</code></td><td>parar antes do 10 (último valor visitado: 9)</td></tr>
+<tr><td><code>enquanto i &lt;= 10 faca</code></td><td>incluir o 10 (último valor visitado: 10)</td></tr>
+<tr><td><code>enquanto i != 0 faca</code></td><td>parar quando chegar exatamente no zero</td></tr>
+<tr><td><code>escreval(contador)</code> depois do laço</td><td>mostrar o total de voltas</td></tr>
+<tr><td><code>para i de 1 ate 10 faca</code></td><td>o mesmo trabalho, com o contador automático</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^0\n2\n4\n6\n8\n$">
+<p class="try-task"><strong>Missão final:</strong> a Ana conta as moedas de 2 em 2 reais até 8. O programa abaixo anda de 1 em 1. Faça sair <strong>só os pares</strong>, de 0 a 8, um por linha.</p>
+<pre class="script" data-file="programa.alg">i = 0
+enquanto i &lt; 10 faca
+  escreval(i)
+  i = i + 1
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">i = 0
+enquanto i &lt; 10 faca
+  escreval(i)
+  i = i + 2
+fimenquanto</pre>
+</div>
+
+<div class="trylogica" data-goal="outre:^10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nfim\n$">
+<p class="try-task"><strong>Missão final 2:</strong> a padaria está fechando e a Ana conta os pães de trás para frente, de <strong>10 até 1</strong>, e depois escreve <code>fim</code>. Hoje o programa para no 3.</p>
+<pre class="script" data-file="programa.alg">i = 10
+enquanto i &gt; 2 faca
+  escreval(i)
+  i = i - 1
+fimenquanto
+escreval("fim")</pre>
+<pre class="solucao" data-file="programa.alg">i = 10
+enquanto i &gt;= 1 faca
+  escreval(i)
+  i = i - 1
+fimenquanto
+escreval("fim")</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que <code>vendidos = vendidos + 1</code> faz?</p><label><input type="radio" name="q1"> compara o valor com 1 e devolve verdadeiro</label><label><input type="radio" name="q1"> soma 1 ao valor guardado e guarda o resultado no mesmo lugar</label><label><input type="radio" name="q1"> cria uma variável nova chamada <code>vendidos + 1</code></label><label><input type="radio" name="q1"> mostra o valor na tela</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Com <code>i = 0</code> e <code>enquanto i &lt; 10 faca</code>, quantas voltas o corpo dá?</p><label><input type="radio" name="q2"> 9</label><label><input type="radio" name="q2"> 11</label><label><input type="radio" name="q2"> 10</label><label><input type="radio" name="q2"> nenhuma, porque começa em 0</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que o contador precisa ser alterado <strong>dentro</strong> do laço?</p><label><input type="radio" name="q3"> porque é isso que faz a condição ficar falsa e o laço terminar</label><label><input type="radio" name="q3"> porque o interpretador apaga variáveis fora do laço</label><label><input type="radio" name="q3"> porque o <code>fimenquanto</code> zera o valor sozinho</label><label><input type="radio" name="q3"> porque a condição só é conferida uma vez</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">i = 0<br>quantos = 0<br>enquanto i <input data-answer="&lt; 10|&lt;10">&nbsp;10 faca<br>&nbsp;&nbsp;quantos = quantos + 1<br>&nbsp;&nbsp;i = i + 1<br>fimenquanto<br><br>// comece em 0 e conte 10 voltas, sem incluir o 10</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Um <strong>contador</strong> é uma variável que começa num valor combinado e anda de passo em passo para contar voltas ou fatos.</li>
+  <li><code>i = i + 1</code> calcula a direita com o valor atual e guarda o resultado na mesma variável.</li>
+  <li>O contador aparece em três lugares: <strong>zerado antes</strong> do laço, <strong>somado dentro</strong> e <strong>comparado na condição</strong>.</li>
+  <li>Começar em 0 pede <code>&lt;</code>; começar em 1 pede <code>&lt;=</code>. Trocar um sem o outro dá 9 ou 11 quando você queria 10.</li>
+  <li>O passo pode ser 2, 3 ou negativo; com passo maior que 1, confira se o contador chega ao limite que você quer.</li>
+  <li>Contar valores digitados exige o <code>leia</code> dentro do laço e um <code>se</code> para não contar o valor de saída.</li>
+  <li>Contar é barato (1 milhão de voltas em cerca de 0,3 s); escrever dentro do laço é caro.</li>
+  <li>O <code>para</code> faz o trabalho do contador sozinho, com menos linhas e menos chance de erro.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

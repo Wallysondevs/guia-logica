@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>enquanto … faca — repetir enquanto a condição for verdadeira | Guia Lógica</title>
+<meta name="description" content="O laço enquanto … faca para quem nunca programou: a condição conferida antes de cada volta, a linha que faz o laço terminar, teste de mesa e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">enquanto … faca</span></h1>
+
+<p class="intro">A <strong>Ana</strong> abre a padaria às seis da manhã. Enquanto o cesto de pães estiver cheio, ela vende; quando o cesto esvazia, ela para e vai assar mais. Ela não decide <em>antes</em> quantos pães vai vender — ela olha o cesto a cada venda e repete o gesto até ele estar vazio. Essa é a ideia do <code>enquanto</code>: repetir um pedaço do programa <strong>enquanto</strong> uma pergunta continuar dando <em>verdadeiro</em>. É o primeiro jeito de mandar o computador fazer a mesma coisa várias vezes sem você escrever a mesma linha várias vezes.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>laço</strong> (uma repetição) e por que ele economiza o seu trabalho.</li>
+  <li>A forma <code>enquanto … faca … fimenquanto</code>, pedaço por pedaço.</li>
+  <li>Que a condição é conferida <strong>antes</strong> de cada volta — e que um laço pode rodar <strong>zero</strong> vezes.</li>
+  <li>Qual é a linha que faz o laço terminar, e o que acontece quando ela está errada.</li>
+  <li>Como acompanhar as voltas num <strong>teste de mesa</strong>, com papel e lápis.</li>
+  <li>Como usar um número digitado no teclado para dizer quantas voltas dar.</li>
+  <li>Por que a ordem das linhas dentro do laço muda o resultado.</li>
+  <li>A diferença entre <code>enquanto</code> e <code>para</code>, e quando cada um é a escolha certa.</li>
+  <li>Os quatro erros mais comuns, com a mensagem real do interpretador.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong> — o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code>, rodando com o comando <code>logica</code>. Nada aqui foi inventado: a saída que você vê é a que saiu.</p>
+
+<hr>
+
+<h2>1. A ideia: repetir enquanto a resposta for "sim"</h2>
+
+<p>Imagine que você trabalha no caixa da padaria e a regra do dia é: <em>enquanto tiver gente na fila, atenda a próxima pessoa</em>. Você não sabe, quando chega ao balcão, se vai atender 3 ou 30 pessoas. Você sabe apenas a regra, e vai repetindo o gesto até a fila acabar. O gesto é sempre o mesmo: chamar, vender, receber, repetir.</p>
+
+<p>Um laço <code>enquanto</code> funciona assim. Ele tem uma <strong>condição</strong> (uma pergunta de sim ou não: "a fila ainda tem gente?") e um <strong>corpo</strong> (as linhas que serão repetidas: "atenda uma pessoa"). O computador faz o seguinte: pergunta, se a resposta for "sim" ele executa o corpo inteiro, e então <strong>pergunta de novo</strong>. Se a resposta for "não", ele sai do laço e continua o programa da linha seguinte ao <code>fimenquanto</code>.</p>
+
+<p>O detalhe que muda tudo: a pergunta é feita <strong>antes</strong> de cada volta, não depois. Se a fila já estiver vazia quando o laço começa, o corpo nunca roda. Isso é uma qualidade, não um defeito — um programa que vende pão com a loja fechada seria pior.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>"Enquanto tiver gente na fila…"</td><td>A condição: <code>pessoas &gt; 0</code></td></tr>
+<tr><td>"…atenda uma pessoa"</td><td>O corpo: as linhas entre <code>faca</code> e <code>fimenquanto</code></td></tr>
+<tr><td>A fila diminui a cada atendimento</td><td>A linha <code>pessoas = pessoas - 1</code></td></tr>
+<tr><td>Quando a fila zera, você para</td><td>A condição vira falsa e o laço acaba</td></tr>
+<tr><td>Se a fila já estava vazia, você nem começa</td><td>O corpo roda zero vezes</td></tr>
+</table>
+</div>
+
+<p>Repare no que o laço <strong>não</strong> faz: ele não conta voltas sozinho, não sabe quando parar e não adivinha a sua intenção. Quem decide tudo isso é você, escrevendo a condição e a linha que muda o valor da condição. É por isso que o <code>enquanto</code> é o laço mais poderoso e também o mais fácil de errar.</p>
+
+<hr>
+
+<h2>2. O primeiro <code>enquanto</code></h2>
+
+<p>O programa abaixo escreve os números de 1 a 5. Antes de o laço existir, isso exigiria cinco <code>escreval</code>; com o laço, são quatro linhas que servem para contar até cinco, até cinquenta ou até cinco mil — basta trocar o número da condição.</p>
+
+<pre class="file" data-file="contagem.alg">i = 1
+enquanto i &lt;= 5 faca
+  escreval(i)
+  i = i + 1
+fimenquanto</pre>
+
+<dl class="anatomy">
+  <dt>i = 1</dt><dd>a <strong>preparação</strong>: antes de perguntar qualquer coisa, o contador precisa existir e ter um valor. Sem esta linha, a condição lá embaixo reclamaria que <code>i</code> não existe.</dd>
+  <dt>enquanto</dt><dd>a palavra que abre o laço: "repita enquanto…". É uma palavra da língua portuguesa, como todas as desta linguagem — nada de <code>while</code>.</dd>
+  <dt>i &lt;= 5</dt><dd>a <strong>condição</strong>: uma pergunta de sim ou não. <code>&lt;=</code> quer dizer "menor ou igual". Enquanto <code>i</code> for menor ou igual a 5, a resposta é <em>verdadeiro</em> e o corpo roda.</dd>
+  <dt>faca</dt><dd>o "então" do laço: marca onde a condição termina e o corpo começa. Vem sempre no fim da linha do <code>enquanto</code>.</dd>
+  <dt>escreval(i)</dt><dd>o <strong>corpo</strong>: o que se repete. Aqui é uma linha só, mas poderia ser um bloco de dez, com decisões dentro.</dd>
+  <dt>i = i + 1</dt><dd>a linha que <strong>muda a condição</strong>: soma 1 ao contador. Sem ela, <code>i</code> ficaria 1 para sempre, a resposta seria "sim" para sempre e o laço nunca acabaria.</dd>
+  <dt>fimenquanto</dt><dd>fecha o laço. Tudo o que está entre <code>faca</code> e <code>fimenquanto</code> é o corpo; o que vem depois já roda uma vez só, no fim.</dd>
+</dl>
+
+<pre class="term">$ logica contagem.alg
+1
+2
+3
+4
+5</pre>
+
+<p>A ordem dos acontecimentos foi esta: <code>i</code> nasceu com 1; o programa perguntou "1 é menor ou igual a 5?" (sim); escreveu <code>1</code>; somou 1, e <code>i</code> virou 2; perguntou de novo ("2 é menor ou igual a 5?" — sim); e assim por diante. Quando <code>i</code> chegou a 6, a resposta virou "não" e o programa saiu do laço. Nenhuma linha foi escrita seis vezes por você: o computador repetiu.</p>
+
+<p>A <strong>indentação</strong> (os dois espaços antes de <code>escreval(i)</code> e de <code>i = i + 1</code>) não é obrigatória para o interpretador — ele sabe o que está dentro do laço pelo <code>faca</code> e pelo <code>fimenquanto</code>. Mas ela é obrigatória para quem lê: é o que mostra, de relance, o que se repete e o que não se repete. Use dois espaços, sempre, e o seu programa fica legível.</p>
+
+<div class="trylogica" data-goal="outre:^1\n2\n3\n4\n5\n$">
+<p class="try-task"><strong>Missão:</strong> este programa conta de 1 até 4. Faça ele contar de <strong>1 até 5</strong> — e nada além disso — trocando só o número da condição.</p>
+<pre class="script" data-file="programa.alg">i = 1
+enquanto i &lt; 5 faca
+  escreval(i)
+  i = i + 1
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">i = 1
+enquanto i &lt;= 5 faca
+  escreval(i)
+  i = i + 1
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>3. A pergunta é feita antes de cada volta</h2>
+
+<p>Este é o ponto em que quase todo mundo tropeça. A condição não é conferida uma vez só, no começo: ela é conferida <strong>de novo, do zero</strong>, a cada volta. E, se a primeira conferida já der "não", o corpo não roda nenhuma vez.</p>
+
+<pre class="file" data-file="nenhuma-volta.alg">i = 10
+enquanto i &lt; 5 faca
+  escreval("esta linha nunca sai")
+  i = i + 1
+fimenquanto
+escreval("o laço não rodou nenhuma vez")</pre>
+
+<pre class="term">$ logica nenhuma-volta.alg
+o laço não rodou nenhuma vez</pre>
+
+<p>O programa rodou sem nenhum erro e escreveu uma linha só. <code>i</code> começou com 10, a pergunta "10 é menor que 5?" deu "não" na primeira tentativa, e o interpretador pulou direto para depois do <code>fimenquanto</code>. Repare que a mensagem de dentro do laço não aparece — ela é uma linha que existe no arquivo e nunca é executada.</p>
+
+<p>Isso tem uma consequência prática importante: um laço com a condição errada pode dar a impressão de "não funcionar" quando na verdade ele está funcionando direitinho e só não entrando. Quando um laço seu não fizer nada, a primeira coisa a conferir é o valor inicial da variável da condição. Um laço que não roda é fácil de achar; o difícil é o laço que roda uma vez a mais (assunto da aula <a href="quando-parar.html">Quando Parar</a>).</p>
+
+<div class="tip">
+<strong>Teste mental de três segundos</strong>
+<p>Antes de rodar qualquer laço, responda de cabeça: qual é o valor da variável <em>antes</em> da primeira pergunta? Se você não souber responder, o laço é uma aposta. A aula <a href="teste-de-mesa.html">Teste de Mesa</a> transforma essa conferida num hábito.</p>
+</div>
+
+<hr>
+
+<h2>4. Quem faz o laço terminar é o corpo</h2>
+
+<p>A condição é só uma pergunta; ela não muda sozinha. O que muda o valor comparado é alguma linha <strong>dentro do corpo</strong>. No exemplo da fila, essa linha é <code>pessoas = pessoas - 1</code>: cada atendimento tira uma pessoa da fila, até a fila ficar vazia e a pergunta passar a dar "não".</p>
+
+<pre class="file" data-file="fila.alg">pessoas = 3
+enquanto pessoas &gt; 0 faca
+  escreval("atendendo a pessoa ", pessoas)
+  pessoas = pessoas - 1
+fimenquanto
+escreval("fila vazia")</pre>
+
+<pre class="term">$ logica fila.alg
+atendendo a pessoa 3
+atendendo a pessoa 2
+atendendo a pessoa 1
+fila vazia</pre>
+
+<p>Olhe a ordem das duas linhas dentro do laço: primeiro escreve, depois diminui. Se você inverter — diminuir e depois escrever — a saída começa na pessoa 2 e termina na 0, porque o valor já teria mudado na hora de mostrar. A ordem dentro do corpo <em>é</em> o resultado; não existe uma ordem "mais certa" em geral, existe a ordem que faz o que você quer.</p>
+
+<p>Há um detalhe que vale a pena guardar desde já: a linha que muda a variável precisa estar no caminho de <strong>todas</strong> as voltas. Se ela estiver dentro de um <code>se</code> que às vezes não acontece, o laço pode travar naquela volta. Uma condição que nunca fica falsa produz um <strong>laço infinito</strong> — o assunto da aula <a href="loop-infinito.html">Loop Infinito</a>. Aqui basta saber que o interpretador do guia não deixa você esperar para sempre: ele corta o programa em 10 milhões de voltas e avisa. Você vai ver a mensagem exata na seção 9.</p>
+
+<div class="trylogica" data-goal="outre:^atendendo a pessoa 3\natendendo a pessoa 2\natendendo a pessoa 1\nfila vazia\n$">
+<p class="try-task"><strong>Missão:</strong> a Ana começou a atender a pessoa <strong>0</strong>, que não existe. Faça a fila parar na pessoa 1, mudando só o sinal da condição.</p>
+<pre class="script" data-file="programa.alg">pessoas = 3
+enquanto pessoas &gt;= 0 faca
+  escreval("atendendo a pessoa ", pessoas)
+  pessoas = pessoas - 1
+fimenquanto
+escreval("fila vazia")</pre>
+<pre class="solucao" data-file="programa.alg">pessoas = 3
+enquanto pessoas &gt; 0 faca
+  escreval("atendendo a pessoa ", pessoas)
+  pessoas = pessoas - 1
+fimenquanto
+escreval("fila vazia")</pre>
+</div>
+
+<hr>
+
+<h2>5. Quantas voltas? O número pode vir do teclado</h2>
+
+<p>Até aqui o número de voltas estava escrito no programa. Na vida real, ele costuma vir de fora: quantas pessoas estão na fila hoje, quantos produtos foram comprados, quantas notas a turma tem. Para isso existe o <code>leia()</code>, que lê uma linha digitada e guarda numa variável (aula <a href="leia.html">leia()</a>).</p>
+
+<pre class="file" data-file="teclado.alg">atendidos = 0
+pessoas = 0
+escreva("Quantas pessoas na fila? ")
+leia(pessoas)
+enquanto atendidos &lt; pessoas faca
+  atendidos = atendidos + 1
+  escreval("atendendo ", atendidos, " de ", pessoas)
+fimenquanto
+escreval("fila vazia")</pre>
+
+<pre class="term">$ logica teclado.alg
+Quantas pessoas na fila? 3
+atendendo 1 de 3
+atendendo 2 de 3
+atendendo 3 de 3
+fila vazia</pre>
+
+<p>Aqui há duas variáveis com papéis diferentes. <code>pessoas</code> é o <strong>limite</strong>: ela não muda dentro do laço, foi lida do teclado e serve de teto. <code>atendidos</code> é o <strong>contador</strong>: começa em 0 e sobe uma unidade por volta. O laço repete enquanto o contador não alcançar o limite.</p>
+
+<p>Note também a linha <code>pessoas = 0</code> antes do <code>leia</code>. Ela não é enfeite: o <code>leia</code> só converte o texto digitado em número se a variável já for um número. Sem essa linha, <code>pessoas</code> não existiria e o <code>leia</code> guardaria o texto — e a comparação <code>atendidos &lt; pessoas</code> reclamaria. É por isso que o guia sempre inicializa antes de ler; a aula <a href="ler-numeros.html">Lendo Números</a> conta essa história inteira.</p>
+
+<hr>
+
+<h2>6. Teste de mesa: acompanhar as voltas no papel</h2>
+
+<p>O <strong>teste de mesa</strong> é a ferramenta mais barata que existe para entender um laço. Você desenha uma coluna para cada variável e uma linha para cada conferida da condição, e preenche à mão. Se o papel e o programa discordarem, você achou onde está o erro.</p>
+
+<p>Vamos usar o programa da padaria, que vende 6 pães e escreve cada um:</p>
+
+<pre class="file" data-file="padaria.alg">paes = 6
+vendidos = 0
+enquanto vendidos &lt; paes faca
+  vendidos = vendidos + 1
+  escreval("saiu o pão ", vendidos)
+fimenquanto
+escreval("acabou o pão")</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Conferida</th><th><code>vendidos</code></th><th><code>vendidos &lt; paes</code></th><th>O que acontece</th></tr>
+<tr><td>1ª</td><td>0</td><td>verdadeiro</td><td>entra, vira 1, escreve "saiu o pão 1"</td></tr>
+<tr><td>2ª</td><td>1</td><td>verdadeiro</td><td>entra, vira 2, escreve "saiu o pão 2"</td></tr>
+<tr><td>3ª</td><td>2</td><td>verdadeiro</td><td>entra, vira 3, escreve "saiu o pão 3"</td></tr>
+<tr><td>4ª</td><td>3</td><td>verdadeiro</td><td>entra, vira 4, escreve "saiu o pão 4"</td></tr>
+<tr><td>5ª</td><td>4</td><td>verdadeiro</td><td>entra, vira 5, escreve "saiu o pão 5"</td></tr>
+<tr><td>6ª</td><td>5</td><td>verdadeiro</td><td>entra, vira 6, escreve "saiu o pão 6"</td></tr>
+<tr><td>7ª</td><td>6</td><td>falso</td><td>sai do laço e escreve "acabou o pão"</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica padaria.alg
+saiu o pão 1
+saiu o pão 2
+saiu o pão 3
+saiu o pão 4
+saiu o pão 5
+saiu o pão 6
+acabou o pão</pre>
+
+<p>Conte as linhas da tabela: são <strong>sete</strong> conferidas da condição para <strong>seis</strong> execuções do corpo. A última conferida não entra — é ela que encerra o laço. Guarde essa diferença, porque é a origem do erro mais comum de quem começa: achar que o número de voltas é o número de conferidas. Não é.</p>
+
+<hr>
+
+<h2>7. De 3 em 3: o passo é escolha sua</h2>
+
+<p>Nada obriga o contador a subir de um em um. Se você somar 3 a cada volta, o laço pula de três em três — útil para contar de 3 em 3 reais, de 5 em 5 quilos, de 10 em 10 pontos.</p>
+
+<pre class="file" data-file="tres-em-tres.alg">i = 0
+enquanto i &lt;= 12 faca
+  escreval(i)
+  i = i + 3
+fimenquanto</pre>
+
+<pre class="term">$ logica tres-em-tres.alg
+0
+3
+6
+9
+12</pre>
+
+<p>Cinco voltas, cinco números. E aqui aparece um custo que você precisa conhecer: com passo diferente de 1, nem sempre o contador <strong>cai exatamente</strong> no limite. Se a condição fosse <code>i &lt;= 10</code>, a sequência seria 0, 3, 6, 9 e pararia, porque 12 já passou de 10. O laço funciona, mas o último valor não é o limite que você imaginou. Quando você escreve um passo, precisa saber onde a contagem vai parar — ou usar uma condição que não dependa de acertar o alvo (como <code>i &lt; 10</code>, que aceita qualquer passo que não pule o 10).</p>
+
+<p>Para contagem com passo, existe um comando feito sob medida: o <code>para</code>, que junta preparação, condição e passo numa linha só. Você vai ver que ele é mais curto e mais difícil de errar. A comparação está na próxima seção.</p>
+
+<hr>
+
+<h2>8. <code>enquanto</code> × <code>para</code>: qual usar</h2>
+
+<p>Os dois repetem. A diferença é <strong>quem controla a contagem</strong>. No <code>enquanto</code>, você escreve as três peças em lugares separados (antes do laço, na condição e no corpo) e é responsável por todas. No <code>para</code> (aula <a href="para.html">para … faca</a>), as três peças ficam na mesma linha e o contador é cuidado pelo próprio comando.</p>
+
+<pre class="file" data-file="dois-jeitos.alg">// com enquanto: três lugares para combinar
+i = 1
+enquanto i &lt;= 3 faca
+  escreval("volta ", i)
+  i = i + 1
+fimenquanto
+
+// com para: tudo na mesma linha
+para i de 1 ate 3 faca
+  escreval("volta ", i)
+fimpara</pre>
+
+<pre class="term">$ logica dois-jeitos.alg
+volta 1
+volta 2
+volta 3
+volta 1
+volta 2
+volta 3</pre>
+
+<p>As duas metades produzem a mesma saída. Então por que existem as duas formas? Porque elas servem a situações diferentes. O <code>para</code> é melhor quando você sabe <strong>quantas voltas</strong> vai dar. O <code>enquanto</code> é melhor quando você não sabe: quando a parada depende de algo que só se descobre durante o laço — a fila acabou, o total passou de 100, o usuário digitou 0.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Use</th><th>Por quê</th></tr>
+<tr><td>Ler as 30 notas da turma</td><td><code>para</code></td><td>o número de voltas é conhecido</td></tr>
+<tr><td>Atender a fila até esvaziar</td><td><code>enquanto</code></td><td>ninguém sabe o tamanho da fila antes</td></tr>
+<tr><td>Somar até o total passar de 100</td><td><code>enquanto</code></td><td>a parada depende do valor somado</td></tr>
+<tr><td>Contar de 10 até 1</td><td><code>para</code> com <code>passo -1</code></td><td>os dois extremos são conhecidos</td></tr>
+<tr><td>Repetir enquanto o usuário quiser</td><td><code>enquanto</code></td><td>o fim vem de uma resposta digitada</td></tr>
+</table>
+</div>
+
+<p>Não existe "o melhor laço". Existe o laço que descreve a sua intenção com menos linhas para errar. Se você olhar um <code>enquanto</code> e pensar "eu sei exatamente quantas voltas são", provavelmente ali cabia um <code>para</code>.</p>
+
+<hr>
+
+<h2>9. O que fica dentro e o que fica fora do laço</h2>
+
+<p>Esta é a confusão que mais custa tempo a quem está começando, porque o programa <strong>não dá erro</strong>: ele só dá o resultado errado. Compare as duas versões. A primeira zera o total a cada volta; a segunda zera uma vez, antes do laço.</p>
+
+<pre class="file" data-file="dentro-fora.alg">total = 0
+i = 1
+enquanto i &lt;= 3 faca
+  total = 0
+  total = total + i
+  i = i + 1
+fimenquanto
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica dentro-fora.alg
+total: 3</pre>
+
+<p>O total deveria ser 6 (1 + 2 + 3), mas saiu 3. O motivo é a linha <code>total = 0</code> dentro do corpo: a cada volta ela apaga o que foi somado antes, e o resultado final é só a última parcela. Movendo essa linha para antes do <code>enquanto</code>, o programa passa a acumular de verdade:</p>
+
+<pre class="file" data-file="dentro-fora-certo.alg">total = 0
+i = 1
+enquanto i &lt;= 3 faca
+  total = total + i
+  i = i + 1
+fimenquanto
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica dentro-fora-certo.alg
+total: 6</pre>
+
+<p>A regra prática: o que precisa <strong>sobreviver</strong> de uma volta para a outra (o total, o maior valor encontrado, a lista de nomes) é preparado <strong>fora</strong> e alterado <strong>dentro</strong>. O que é só do momento (uma mensagem, uma conta passageira) pode ficar dentro. Quando um acumulador seu der um número pequeno demais, desconfie de uma inicialização no lugar errado — é quase sempre isso.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>As quatro mensagens abaixo foram copiadas do interpretador, com o número da linha. Duas são erros de <strong>forma</strong> (o programa nem começa) e duas são erros de <strong>execução</strong> (o programa começa e para no meio).</p>
+
+<div class="cenario">
+<strong>Erro 1 — esqueceu o <code>faca</code></strong>
+<p>O <code>enquanto</code> sem <code>faca</code> é como uma pergunta sem o "então": o interpretador não sabe onde o corpo começa.</p>
+<pre class="file" data-file="sem-faca.alg">i = 1
+enquanto i &lt;= 5
+  i = i + 1
+fimenquanto</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "faca" no fim do "enquanto"</pre>
+<p>Repare que ele aponta a linha 2, a do <code>enquanto</code>, e não a linha seguinte. Erro de sintaxe sempre aponta onde a frase ficou incompleta.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — esqueceu o <code>fimenquanto</code></strong>
+<p>O laço abre e nunca fecha. O interpretador chega ao fim do arquivo ainda esperando o fechamento.</p>
+<pre class="file" data-file="sem-fimenquanto.alg">i = 1
+enquanto i &lt;= 5 faca
+  i = i + 1</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "fimenquanto" para fechar o "enquanto"</pre>
+<p>A mensagem diz exatamente qual palavra falta. Ela não diz "erro inesperado no fim do arquivo" — diz o nome do comando. Aproveite isso: metade dos erros de sintaxe desta linguagem já vêm com a receita do conserto.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a variável da condição não existe</strong>
+<p>Quase sempre é um nome digitado diferente do que foi criado: <code>total</code> em vez de <code>contador</code>, ou uma linha de preparação que você apagou sem querer.</p>
+<pre class="file" data-file="nome-errado.alg">contador = 0
+enquanto total &lt; 5 faca
+  contador = contador + 1
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: a variável "total" não existe</pre>
+<p>Este erro acontece <strong>na hora de conferir a condição</strong>, antes de qualquer volta. O nome entre aspas é o que o programa procurou; compare letra por letra com o que você criou.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — nada muda, e o laço não termina</strong>
+<p>Aqui não há erro de escrita: o programa faz exatamente o que foi mandado, para sempre. O interpretador do guia corta em 10 milhões de voltas para você não ficar travado.</p>
+<pre class="file" data-file="nunca-muda.alg">i = 1
+enquanto i &lt;= 5 faca
+  i = i + 0
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>O conserto é trocar <code>+ 0</code> por <code>+ 1</code>. Note que a mensagem aponta a linha do <code>enquanto</code>, mas o defeito está no corpo: a linha que deveria mudar <code>i</code> não muda nada. A aula <a href="loop-infinito.html">Loop Infinito</a> é toda sobre este caso.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>enquanto condição faca</code></td><td>abre o laço e confere a condição antes de cada volta</td></tr>
+<tr><td><code>fimenquanto</code></td><td>fecha o laço e volta para a conferida da condição</td></tr>
+<tr><td><code>i = 1</code> antes do laço</td><td>prepara o contador (sem isso, erro de variável que não existe)</td></tr>
+<tr><td><code>i = i + 1</code> dentro do laço</td><td>faz a contagem andar e permite que o laço termine</td></tr>
+<tr><td><code>i &lt;= 5</code></td><td>inclui o 5 (conta 1, 2, 3, 4, 5)</td></tr>
+<tr><td><code>i &lt; 5</code></td><td>exclui o 5 (conta 1, 2, 3, 4)</td></tr>
+<tr><td><code>pessoas &gt; 0</code></td><td>continua enquanto houver alguém; para no zero</td></tr>
+<tr><td><code>i = i + 3</code></td><td>passo de 3 em 3 (0, 3, 6, 9…)</td></tr>
+<tr><td><code>total = 0</code> antes do laço</td><td>zera o acumulador uma vez só; dentro do corpo, apagaria a soma</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^0\n2\n4\n6\n8\n10\n$">
+<p class="try-task"><strong>Missão final:</strong> a Ana conta as moedas de 2 em 2 reais até 10. O programa abaixo pula de 3 em 3. Faça a contagem sair <code>0 2 4 6 8 10</code>, uma por linha.</p>
+<pre class="script" data-file="programa.alg">i = 0
+enquanto i &lt;= 10 faca
+  escreval(i)
+  i = i + 3
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">i = 0
+enquanto i &lt;= 10 faca
+  escreval(i)
+  i = i + 2
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Quantas vezes o corpo deste laço roda? <code>i = 1</code> / <code>enquanto i &lt;= 4 faca</code> / <code>i = i + 1</code></p><label><input type="radio" name="q1"> 3 vezes</label><label><input type="radio" name="q1"> 5 vezes</label><label><input type="radio" name="q1"> 4 vezes</label><label><input type="radio" name="q1"> nenhuma vez</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Se <code>i</code> vale 10 quando o programa chega em <code>enquanto i &lt; 5 faca</code>, o que acontece?</p><label><input type="radio" name="q2"> o programa dá erro de sintaxe</label><label><input type="radio" name="q2"> o corpo não roda nenhuma vez e o programa segue</label><label><input type="radio" name="q2"> o corpo roda 10 vezes</label><label><input type="radio" name="q2"> o programa fica repetindo para sempre</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que faz o laço <code>enquanto pessoas &gt; 0 faca</code> terminar?</p><label><input type="radio" name="q3"> alguma linha do corpo diminuir <code>pessoas</code> até chegar a 0</label><label><input type="radio" name="q3"> o <code>fimenquanto</code>, que conta as voltas sozinho</label><label><input type="radio" name="q3"> a palavra <code>faca</code>, que limita o laço a dez voltas</label><label><input type="radio" name="q3"> o interpretador, que para todo laço depois de um segundo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">i = 1<br>enquanto i <input data-answer="&lt;=|<= 5|&lt;= 5|&lt;5">&nbsp;5 faca<br>&nbsp;&nbsp;escreval(i)<br>&nbsp;&nbsp;i = i + 1<br>fimenquanto<br><br>// para contar 1, 2, 3, 4 e 5, a condição precisa incluir o 5</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>enquanto condição faca … fimenquanto</code> repete o corpo <strong>enquanto</strong> a condição der <em>verdadeiro</em>.</li>
+  <li>A condição é conferida <strong>antes de cada volta</strong> — inclusive antes da primeira, por isso o corpo pode rodar <strong>zero vezes</strong>.</li>
+  <li>Quem faz o laço terminar é uma linha do <strong>corpo</strong> que muda a variável da condição; a condição sozinha não muda.</li>
+  <li>Para contar, prepare o contador antes (<code>i = 1</code>), compare na condição (<code>i &lt;= 5</code>) e some dentro (<code>i = i + 1</code>).</li>
+  <li><code>&lt;=</code> inclui o limite; <code>&lt;</code> exclui. A diferença é uma volta — e um resultado errado que não avisa.</li>
+  <li>O que precisa sobreviver de uma volta para outra (total, maior valor) é inicializado <strong>fora</strong> do laço.</li>
+  <li>Use <code>enquanto</code> quando não sabe quantas voltas serão; use <code>para</code> quando sabe.</li>
+  <li>Condição que nunca fica falsa vira <strong>laço infinito</strong>: o interpretador corta em 10 milhões de voltas e avisa com o número da linha.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
