@@ -146,7 +146,7 @@ ok    zero (0)
 
 <p>Veja o mesmo programa com <code>&gt;</code> no lugar de <code>&gt;=</code> na primeira regra. Uma letra a menos:</p>
 
-<pre class="term">$ logica bateria.alg   « trocando >= por > no arquivo
+<pre class="term">$ logica bateria.alg   « depois de trocar o primeiro >= por >
 ok    alta (8)
 FALHA na risca (7): esperava aprovado e veio recuperação
 ok    quase (6.9)
@@ -157,6 +157,20 @@ ok    zero (0)
 1 falha(s)</pre>
 
 <p>Um único caso pegou o defeito, e ele tinha nome: "na risca". É por isso que vale dar nome aos casos. A mensagem <code>FALHA na risca (7)</code> conta a história inteira em quatro palavras, e a Ana sabe exatamente o que consertar sem abrir o código.</p>
+
+<p>Agora a troca no arquivo inteiro — as duas riscas com <code>&gt;</code>:</p>
+
+<pre class="term">$ logica bateria.alg   « depois de trocar os dois &gt;= por &gt;
+ok    alta (8)
+FALHA na risca (7): esperava aprovado e veio recuperação
+ok    quase (6.9)
+FALHA na risca 2 (5): esperava recuperação e veio reprovado
+ok    quase lá (4.9)
+ok    zero (0)
+---
+2 falha(s)</pre>
+
+<p>Duas riscas, dois casos mortos. Isso não é coincidência: uma faixa como "de 5 a 6,9" tem <strong>duas</strong> pontas, e cada ponta precisa de dois casos (o valor da ponta e o vizinho de fora). Com uma regra só, são 2 casos de borda; com duas regras encadeadas, 4. A bateria de seis casos cobre tudo isso com folga — e continua sendo seis linhas de dados, não seis programas.</p>
 
 <div class="trylogica" data-goal="out:0 falha(s)">
 <p class="try-task"><strong>Missão:</strong> o programa reprova a nota 7 porque usa <code>&gt;</code> em vez de <code>&gt;=</code>. A regra é "a partir de 7". Conserte a condição para os três casos passarem.</p>
