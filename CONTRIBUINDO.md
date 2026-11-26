@@ -163,7 +163,7 @@ O motor é `tools/logica.js` (o mesmo que roda na página, em `assets/logicasim.
 
 ```bash
 cd ~/guia-logica
-export PATH=/home/wallyson/.local/node22/bin:$PATH
+export PATH="$HOME/.local/node22/bin:$PATH"
 node tools/logica.js programa.alg                 # roda
 node tools/logica.js programa.alg --digitar "7"   # responde leia()
 node tools/logica.js -e 'escreval("oi")'
@@ -190,14 +190,14 @@ linguagem" (não em todas — o guia é de lógica, não de Python).
 
 ## 7. Privacidade
 
-Proibido: `wallyson`, `/home/wallyson`, `/root`, `155.138.199.189`, `3.16.51.254`, `ip-172`, MAC,
-SSID. Só `ana@notebook` e `/home/ana`.
+Proibido: o nome do dono da máquina, o home real, o caminho de root, o IP da VPS, o IP da
+rede interna, o endereço MAC e o nome da rede Wi-Fi. Só `ana@notebook` e `/home/ana`.
 
 ## 8. Antes de entregar
 
 ```bash
 cd ~/guia-logica
-export PATH=/home/wallyson/.local/node22/bin:$PATH
+export PATH="$HOME/.local/node22/bin:$PATH"
 node tools/testar-missoes.js -q SUA-PAGINA.html
 ```
 
