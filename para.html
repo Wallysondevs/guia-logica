@@ -150,7 +150,7 @@ uma volta só:
 de 5 ate 1 sem passo:
 acabou</pre>
 
-<p>O segundo laço não roda nenhuma vez, e o programa <strong>não dá erro</strong>. Ele começa em 5 e tenta chegar a 1 somando 1 — nunca chega, então o intervalo é vazio. Isso é uma armadilha silenciosa: se você escrever <code>para i de 10 ate 1</code> esperando uma contagem regressiva, o programa simplesmente não faz nada. Para descer, é preciso dizer que o passo é negativo: <code>para i de 10 ate 1 passo -1</code>.</p>
+<p>O segundo laço não roda nenhuma vez, e o programa <strong>não dá erro</strong>. Ele começa em 5 e tenta chegar a 1 somando 1 — nunca chega, então o intervalo é vazio. Isso é uma armadilha silenciosa: se você escrever <code>para i de 10 ate 1</code> esperando uma contagem regressiva, o programa não faz nada. Para descer, é preciso dizer que o passo é negativo: <code>para i de 10 ate 1 passo -1</code>.</p>
 
 <p>Guarde as três contas: <code>de 1 ate 5</code> → 5 voltas; <code>de 1 ate 1</code> → 1 volta; <code>de 5 ate 1</code> → 0 voltas. Contar as voltas de um <code>para</code> é sempre <code>(fim - inicio) / passo + 1</code>, quando o passo aponta na direção certa.</p>
 
