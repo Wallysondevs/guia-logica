@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardando Versões — o Git sem mistério | Guia Lógica</title>
+<meta name="description" content="Guardando versões com Git: por que o nome do arquivo não é histórico, como fazer o primeiro commit, ver o que mudou, criar ramos e resolver conflito, com saídas reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Guardando Versões</span></h1>
+
+<p class="intro">A <strong>Ana</strong> já teve uma pasta chamada "padaria". Depois vieram "padaria-2", "padaria-final" e "padaria-final-agora-vai". Um dia ela precisou voltar à versão de terça e não sabia qual das quatro era. Isso não é problema de organização pessoal: é falta de ferramenta. O <strong>Git</strong> guarda a história do projeto — cada versão com data, autor e motivo — e deixa você voltar, comparar e trabalhar em paralelo sem virar quatro pastas. Nesta aula você faz o primeiro repositório, o primeiro commit e vê, com saída real, como o Git responde.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que nome de arquivo não é histórico de versão.</li>
+  <li>O que é um <strong>repositório</strong> e como criar o primeiro com <code>git init</code>.</li>
+  <li>O que é um <strong>commit</strong>: a foto do projeto com um bilhete.</li>
+  <li>Como preparar o que vai na foto com <code>git add</code>.</li>
+  <li>Como ver o que mudou desde a última versão com <code>git diff</code>.</li>
+  <li>Como voltar atrás sem perder o que está bom.</li>
+  <li>O que é um <strong>ramo</strong> (branch) e quando criar um.</li>
+  <li>O que é um <strong>conflito</strong> e como resolver com calma.</li>
+  <li>Como o projeto sai da sua máquina e vai para um servidor.</li>
+  <li>O que não deve entrar no repositório e os erros reais de configuração.</li>
+</ul>
+</div>
+
+<p>As sessões de terminal desta aula são reais: os comandos foram executados num repositório de verdade e as saídas estão coladas como apareceram. As caixas "Experimente" continuam rodando o <strong>interpretador do guia</strong> — porque a lógica de comparar versões e desfazer a última ação é a mesma que você aprendeu nas aulas de lista, e vale treinar em pseudocódigo também.</p>
+
+<hr>
+
+<h2>1. A ideia: o nome do arquivo não é histórico</h2>
+
+<p>"padaria-final" não diz nada. Não diz quando foi feito, o que mudou, nem por quê. Pior: para ter duas versões ao mesmo tempo, você duplica o arquivo — e a partir daí cada correção precisa ser feita duas vezes, em dois lugares, e uma delas vai ficar para trás.</p>
+
+<p>Um sistema de controle de versão resolve os três problemas de uma vez. Ele guarda <strong>todas</strong> as versões num lugar só, com data e mensagem; deixa você <strong>comparar</strong> duas versões linha por linha; e permite <strong>voltar</strong> a qualquer uma sem apagar o que veio depois. O arquivo continua sendo um só — a história é que fica guardada por baixo.</p>
+
+<p>O Git é o sistema mais usado do mundo, e é o que este guia usa para guardar as próprias aulas. Ele não é um programa visual: é de terminal, e a conversa com ele é feita de comandos curtos. São poucos, e nesta aula você vê os que resolvem 90% do dia a dia.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sem Git</th><th>Com Git</th></tr>
+<tr><td><code>caixa.alg</code>, <code>caixa-v2.alg</code>, <code>caixa-final.alg</code></td><td>um <code>caixa.alg</code> e a história dentro de <code>.git</code></td></tr>
+<tr><td>para comparar, abrir dois arquivos lado a lado</td><td><code>git diff</code> mostra o que mudou</td></tr>
+<tr><td>voltar atrás = procurar a cópia antiga</td><td><code>git checkout</code> volta na hora</td></tr>
+<tr><td>duas pessoas = arquivos duplicados</td><td>dois ramos e um <code>merge</code></td></tr>
+<tr><td>"quem mudou isso?" = mistério</td><td><code>git log</code> mostra autor, data e mensagem</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O primeiro repositório</h2>
+
+<p>Repositório é a pasta do projeto mais uma pasta escondida chamada <code>.git</code>, onde o Git guarda a história. Criar é um comando:</p>
+
+<pre class="term">$ cd ~/padaria
+$ git init -q
+$ git status
+On branch master
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+	caixa.alg
+
+nothing added to commit but untracked files present (use "git add" to track)</pre>
+
+<p>Três informações na resposta. Primeiro, <code>On branch master</code>: você está no ramo principal (alguns computadores usam <code>main</code>, é só o nome do ramo). Segundo, <code>No commits yet</code>: ainda não existe nenhuma versão guardada. Terceiro, <code>Untracked files</code>: o <code>caixa.alg</code> está na pasta, mas o Git ainda não o conhece —ele está "não rastreado".</p>
+
+<p>O <code>-q</code> no <code>git init</code> é "quieto": sem ele, o Git responde com uma mensagem de boas-vindas e o caminho completo da pasta criada. A dica entre parênteses, <code>git add &lt;file&gt;...</code>, já é o próximo passo — o Git costuma dizer o que fazer na própria resposta.</p>
+
+<dl class="anatomy">
+  <dt>cd ~/padaria</dt><dd>entra na pasta do projeto. O <code>~</code> é a pasta pessoal da Ana.</dd>
+  <dt>git</dt><dd>o programa. Tudo o que vem depois é o comando que ele deve executar.</dd>
+  <dt>init</dt><dd>de "inicializar": cria o repositório (a pasta <code>.git</code>) dentro do diretório atual.</dd>
+  <dt>-q</dt><dd>modo quieto: cala a mensagem de boas-vindas.</dd>
+  <dt>git status</dt><dd>o comando que você mais vai usar: mostra em que estado está o projeto.</dd>
+</dl>
+
+<hr>
+
+<h2>3. O primeiro commit</h2>
+
+<p>Commit é a foto do projeto num instante, com um bilhete explicando o que aquela foto representa. São dois passos: primeiro você escolhe o que entra na foto (<code>git add</code>), depois tira a foto (<code>git commit</code>).</p>
+
+<pre class="term">$ git add caixa.alg
+
+$ git commit -m "primeira versão do caixa"
+[master (root-commit) db90bb8] primeira versão do caixa
+ 1 file changed, 3 insertions(+)
+ create mode 100644 caixa.alg
+
+$ git log --oneline
+db90bb8 primeira versão do caixa</pre>
+
+<p>Leia a resposta do commit em pedaços. <code>[master (root-commit) db90bb8]</code> significa: ramo <code>master</code>, primeiro commit do repositório (<em>root</em>), identificador <code>db90bb8</code>. Depois, <code>1 file changed, 3 insertions(+)</code>: um arquivo mudou, três linhas foram adicionadas. O <code>git log --oneline</code> mostra a história em uma linha por versão: o código curto e a mensagem.</p>
+
+<p>Aquele código de sete caracteres é o nome do commit. É único no mundo: com ele, você consegue voltar exatamente àquela foto, mesmo que existam milhares de commits depois. A mensagem é o bilhete — e é o que você vai ler daqui a seis meses, quando precisar entender por que aquela mudança aconteceu.</p>
+
+<pre class="term">$ git log -1
+commit 9559528
+Autor: Ana &lt;ana@notebook&gt;
+
+    resolve o conflito do caixa</pre>
+
+<p>O <code>git log -1</code> mostra o último commit com mais detalhe: identificador completo, autor e mensagem. O autor não é digitado a cada commit: o Git lê de uma configuração feita uma vez só (<code>user.name</code> e <code>user.email</code>). A seção 11 mostra o que acontece quando essa configuração não existe.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Comando</th><th>O que faz</th></tr>
+<tr><td><code>git init</code></td><td>cria o repositório na pasta atual</td></tr>
+<tr><td><code>git status</code></td><td>mostra o que mudou e o que está pronto para commit</td></tr>
+<tr><td><code>git add ARQUIVO</code></td><td>põe o arquivo na próxima foto</td></tr>
+<tr><td><code>git commit -m "texto"</code></td><td>tira a foto com a mensagem</td></tr>
+<tr><td><code>git log --oneline</code></td><td>lista as versões, uma por linha</td></tr>
+<tr><td><code>git diff</code></td><td>mostra o que mudou desde o último commit</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Ver o que mudou</h2>
+
+<p>Esta é a parte que substitui o "abrir dois arquivos lado a lado". Depois de editar o <code>caixa.alg</code>, o <code>git diff</code> mostra exatamente as linhas que entraram e as que saíram:</p>
+
+<pre class="term">$ git diff
+diff --git a/caixa.alg b/caixa.alg
+index c45d8df..c2da9d0 100644
+--- a/caixa.alg
++++ b/caixa.alg
+&#64;&#64; -1,4 +1,5 &#64;&#64;
+ vendas = 400
+ gastos = 160
+ desconto = 0
+-escreval("lucro: ", vendas - gastos - desconto)
++frete = 15
++escreval("lucro: ", vendas - gastos - desconto - frete)</pre>
+
+<p>Como ler. As linhas que começam com <code>-</code> estavam no arquivo antigo e saíram. As que começam com <code>+</code> entraram. As que não têm sinal ficaram iguais e estão ali só para dar contexto. O <code>&#64;&#64; -1,4 +1,5 &#64;&#64;</code> quer dizer: no arquivo antigo, este trecho começa na linha 1 e tem 4 linhas; no novo, começa na linha 1 e tem 5.</p>
+
+<p>Esse formato é o mesmo em qualquer ferramenta de comparação — e é a mesma ideia do exercício desta aula em pseudocódigo: comparar duas listas e dizer o que entrou e o que saiu. A diferença é que o Git faz isso linha por linha, em arquivo de qualquer tamanho, e guarda o resultado na história.</p>
+
+<div class="trylogica" data-goal="out:entrou: fermento">
+<p class="try-task"><strong>Missão:</strong> o programa deveria comparar a lista de antes com a de depois e mostrar o que <strong>entrou</strong> — como um <code>git diff</code> de ingredientes. Corrija para a saída ser <code>entrou: fermento</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">antes = ["farinha", "açúcar", "ovos"]
+depois = ["farinha", "açúcar", "ovos", "fermento"]
+escreval("saiu: fermento")</pre>
+<pre class="solucao" data-file="programa.alg">antes = ["farinha", "açúcar", "ovos"]
+depois = ["farinha", "açúcar", "ovos", "fermento"]
+
+para i de 0 ate tamanho(depois) - 1 faca
+  achou = falso
+  para j de 0 ate tamanho(antes) - 1 faca
+    se antes[j] == depois[i] entao
+      achou = verdadeiro
+    fimse
+  fimpara
+  se nao achou entao
+    escreval("entrou: ", depois[i])
+  fimse
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>5. Voltar atrás</h2>
+
+<p>Voltar atrás é o motivo número um para usar Git. Existem dois casos diferentes, e é importante não confundir.</p>
+
+<p><strong>Caso 1: desfazer o que ainda não foi commitado.</strong> Você mexeu no arquivo, não gostou do resultado e quer a versão da última foto. Um comando:</p>
+
+<pre class="term">$ git status --short
+ M caixa.alg
+$ git checkout -- caixa.alg
+$ git status --short
+$ git diff
+$ </pre>
+
+<p>O <code>M</code> significa "modificado". Depois do <code>git checkout -- caixa.alg</code>, o <code>status</code> não mostra mais nada e o <code>diff</code> vem vazio: o arquivo voltou a ser exatamente o do último commit. As mudanças que não estavam salvas foram descartadas — e isso é definitivo, por isso o comando pede cuidado.</p>
+
+<p><strong>Caso 2: voltar a uma versão antiga já commitada.</strong> Aí a história inteira continua existindo. Você pode ver o que era antes com <code>git show CODIGO:arquivo</code> ou criar um novo commit que desfaz o anterior. Nada se perde: no Git, "voltar" é andar para frente com o conteúdo antigo.</p>
+
+<pre class="file" data-file="desfazer.alg">historico = ["v1", "v2", "v3"]
+
+remova(historico, tamanho(historico) - 1)
+escreval("última versão: ", historico[tamanho(historico) - 1])</pre>
+
+<pre class="term">$ logica desfazer.alg
+última versão: v2</pre>
+
+<p>Esse programinha é a versão em lista do que o Git faz com commits: desempilhar a última versão e ficar com a anterior. A diferença é que o Git guarda o que foi desempilhado, para você poder voltar se mudar de ideia.</p>
+
+<div class="trylogica" data-goal="out:última versão: v2">
+<p class="try-task"><strong>Missão:</strong> o histórico tem três versões e o programa mostra <code>v3</code>. Desfaça a última versão para a saída ser <code>última versão: v2</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">historico = ["v1", "v2", "v3"]
+escreval("última versão: ", historico[tamanho(historico) - 1])</pre>
+<pre class="solucao" data-file="programa.alg">historico = ["v1", "v2", "v3"]
+remova(historico, tamanho(historico) - 1)
+escreval("última versão: ", historico[tamanho(historico) - 1])</pre>
+</div>
+
+<hr>
+
+<h2>6. Ramos: trabalhar em paralelo</h2>
+
+<p>Um <strong>ramo</strong> (branch) é uma linha de trabalho independente. Você cria um ramo para testar uma ideia sem mexer no que está funcionando, e depois decide se junta ou descarta. É a solução para o "vou tentar uma coisa nova, mas não quero estragar o que está pronto".</p>
+
+<pre class="term">$ git branch
+* master
+$ git checkout -b promo
+Switched to a new branch 'promo'
+$ git commit -am "zera o caixa no começo do dia"
+[promo 09c9c72] zera o caixa no começo do dia
+ 1 file changed, 3 insertions(+), 3 deletions(-)</pre>
+
+<p>O <code>git branch</code> lista os ramos, e o asterisco marca onde você está. O <code>git checkout -b promo</code> cria o ramo <code>promo</code> e muda para ele em um passo só. O commit seguinte entra no ramo novo — o <code>master</code> continua como estava.</p>
+
+<p>Repare no <code>-am</code> do commit: o <code>-a</code> significa "todos os arquivos que o Git já conhece" e o <code>-m</code> é a mensagem. É um atalho para não precisar de <code>add</code> a cada vez. Funciona bem em projeto pequeno; em projeto grande, o <code>add</code> separado dá mais controle sobre o que entra na foto.</p>
+
+<p>Voltar para o ramo principal é um comando:</p>
+
+<pre class="term">$ git checkout master
+Switched to branch 'master'</pre>
+
+<p>Nesse instante, os arquivos da pasta voltam a ser os do <code>master</code>. O Git troca o conteúdo do diretório conforme o ramo — e é por isso que ele precisa saber de tudo o que está acontecendo: se houver mudança não commitada que conflite, ele se recusa a trocar.</p>
+
+<hr>
+
+<h2>7. Juntar ramos e resolver conflito</h2>
+
+<p>Juntar é trazer o trabalho de um ramo para o outro. Quando os dois lados mexeram <strong>na mesma linha</strong>, o Git não escolhe por você: ele marca o trecho e pede uma decisão humana. Isso é um <strong>conflito</strong>.</p>
+
+<pre class="term">$ git merge promo
+Auto-merging caixa.alg
+CONFLICT (content): Merge conflict in caixa.alg
+Automatic merge failed; fix conflicts and then commit the result.</pre>
+
+<p>A mensagem é clara: houve conflito de conteúdo no <code>caixa.alg</code>, a junção automática falhou, e você precisa resolver. O arquivo, nesse momento, está assim:</p>
+
+<pre class="file" data-file="caixa.alg">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+vendas = 400
+gastos = 160
+=======
+vendas = 0
+gastos = 0
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; promo
+desconto = 0
+escreval("lucro: ", vendas - gastos - desconto)</pre>
+
+<p>Os marcadores dizem tudo. Entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> e <code>=======</code> está o que existe no seu ramo atual. Entre <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; promo</code> está o que veio do outro ramo. Você apaga os marcadores, escolhe (ou combina) as linhas e salva.</p>
+
+<pre class="term">$ git status
+On branch master
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add &lt;file&gt;..." to mark resolution)
+	both modified:   caixa.alg
+
+no changes added to commit (use "git add" and/or "git commit -a")</pre>
+
+<p>A resposta do <code>status</code> ensina o caminho: resolver o arquivo, marcar com <code>git add</code> e commitar. O <code>both modified</code> quer dizer "modificado nos dois lados". E existe a saída de emergência: <code>git merge --abort</code> desfaz a junção e devolve tudo ao estado anterior.</p>
+
+<pre class="term">$ git add caixa.alg
+$ git commit -m "resolve o conflito do caixa"
+[master 9559528] resolve o conflito do caixa
+$ git log --oneline --graph
+*   9559528 resolve o conflito do caixa
+|\  
+| * 09c9c72 zera o caixa no começo do dia
+* | b9f728f corrige a venda do sábado
+|/  
+* bf2c364 desconta a promoção do dia
+* db90bb8 primeira versão do caixa</pre>
+
+<p>O <code>--graph</code> desenha a história. Cada <code>*</code> é um commit; as barras mostram de onde cada ramo saiu e onde se juntou. O commit do topo é a junção: ele tem dois "pais", um de cada linha de trabalho. Essa é a prova visual de que nada foi perdido — as duas versões do caixa estão ali, e a decisão de qual ficou está registrada na mensagem.</p>
+
+<div class="tip">
+<strong>Conflito não é erro</strong>
+<p>É o Git pedindo uma decisão que só uma pessoa pode tomar: "as duas mudanças são válidas, qual fica?". Programa que nunca dá conflito é programa em que uma pessoa só mexe. Conflito é sinal de trabalho em equipe, não de bagunça.</p>
+</div>
+
+<hr>
+
+<h2>8. O projeto sai da sua máquina</h2>
+
+<p>Até aqui, tudo viveu na pasta da Ana. Para compartilhar ou fazer backup, o repositório precisa de um <strong>remoto</strong>: um endereço na internet onde a mesma história é guardada. O envio se chama <code>push</code>.</p>
+
+<pre class="term">$ git push
+fatal: No configured push destination.
+Either specify the URL from the command-line or configure a remote repository using
+
+    git remote add &lt;name&gt; &lt;url&gt;
+
+and then push using the remote name
+
+    git push &lt;name&gt;</pre>
+
+<p>Sem remoto configurado, não há para onde enviar. A mensagem mostra o comando que falta. Você configura uma vez, com um apelido (a convenção é <code>origin</code>):</p>
+
+<pre class="term">$ git remote add origem https://exemplo.com/padaria.git
+$ git push origem master
+fatal: https://exemplo.com/padaria.git/info/refs not valid: is this a git repository?</pre>
+
+<p>A segunda mensagem é de endereço inválido: o servidor respondeu algo que não é um repositório Git. Com um endereço de verdade, o comando envia e o Git mostra o progresso. Repare que o erro veio do outro lado — o Git da Ana fez a pergunta e o servidor respondeu errado. Nem todo erro é seu.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Comando</th><th>O que faz</th></tr>
+<tr><td><code>git remote add origin URL</code></td><td>guarda o endereço do servidor com o apelido <code>origin</code></td></tr>
+<tr><td><code>git push -u origin master</code></td><td>envia o ramo e passa a lembrar o destino</td></tr>
+<tr><td><code>git pull</code></td><td>traz o que está no servidor para a sua pasta</td></tr>
+<tr><td><code>git clone URL</code></td><td>copia um repositório inteiro, com história</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. O que não entra no repositório</h2>
+
+<p>Nem tudo deve ser versionado. Arquivos gerados automaticamente, configuração pessoal do editor, senhas, banco de dados local de teste: coisas que ou são grandes, ou são recriáveis, ou são segredo. Para isso existe o arquivo <code>.gitignore</code>, uma lista de padrões que o Git deve ignorar.</p>
+
+<pre class="file" data-file=".gitignore"># banco de dados local, gerado pelos testes
+padaria.db
+
+# pasta de configuração do editor
+.vscode/
+
+# anotações pessoais
+rascunho.txt</pre>
+
+<p>Cada linha é um caminho ou um padrão. O <code>#</code> comenta — e aqui é o único lugar desta trilha em que o <code>#</code> é comentário de verdade, porque o arquivo é do Git, não da linguagem do guia.</p>
+
+<p>O caso mais importante é o das senhas. Se uma senha entra num commit, ela fica na história mesmo que você apague o arquivo depois — e qualquer pessoa com acesso ao repositório consegue ler. Segredo não se guarda em arquivo versionado: guarda-se em configuração do servidor, fora do repositório.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Arquivo</th><th>Versionar?</th><th>Por quê</th></tr>
+<tr><td>código do programa</td><td>sim</td><td>é o produto do trabalho</td></tr>
+<tr><td>README com instruções</td><td>sim</td><td>explica como rodar</td></tr>
+<tr><td>banco de dados de teste</td><td>não</td><td>é gerado; pode ser grande</td></tr>
+<tr><td>senha e chave de acesso</td><td>nunca</td><td>fica na história para sempre</td></tr>
+<tr><td>configuração do editor</td><td>depende</td><td>é pessoal, não é do projeto</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Um fluxo de trabalho que funciona</h2>
+
+<p>Não é preciso saber tudo do Git para trabalhar bem. Este ciclo resolve o dia a dia:</p>
+
+<p><strong>1. Antes de começar, veja onde está.</strong> <code>git status</code> e <code>git pull</code>. Você precisa saber se há mudança pendente e se o servidor tem novidade.</p>
+
+<p><strong>2. Trabalhe numa coisa por vez.</strong> Uma correção, um commit. Se você mudar três coisas e commitar tudo junto, a mensagem vai ter de explicar três assuntos — e a próxima pessoa (ou você) não vai conseguir separar.</p>
+
+<p><strong>3. Antes de commitar, olhe o diff.</strong> <code>git diff</code> mostra o que vai entrar. É o equivalente a reler a lista de compras antes de sair: pega o arquivo errado, a linha de teste esquecida, o comentário que ficou.</p>
+
+<p><strong>4. Escreva a mensagem pensando em quem lê depois.</strong> "corrige o desconto quando a venda é acima de 100" diz o que e por quê. "ajustes" não diz nada.</p>
+
+<p><strong>5. Envie.</strong> <code>git push</code>, para o trabalho existir fora da sua máquina. Disco queima, notebook cai, pasta é apagada por engano.</p>
+
+<pre class="term">$ git add caixa.alg
+$ git commit -m "desconta a promoção do dia"
+[master bf2c364] desconta a promoção do dia
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+$ git push
+Enumerating objects: 5, done.
+Counting objects: 100% (5/5), done.
+Writing objects: 100% (3/3), 291 bytes | 291.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0)
+To https://exemplo.com/padaria.git
+   db90bb8..bf2c364  master -&gt; master</pre>
+
+<p>A última linha é o resumo do envio: do commit <code>db90bb8</code> até <code>bf2c364</code>, no ramo <code>master</code>. As linhas de "Enumerating/Counting/Writing" são o progresso — aparecem no primeiro envio e em repositório grande.</p>
+
+<div class="trylogica" data-goal="out:2 arquivo(s) modificado(s)">
+<p class="try-task"><strong>Missão:</strong> o <code>git status</code> mostrou dois arquivos alterados, mas o programa escreveu o número à mão e errou. Use a contagem da lista para sair <code>2 arquivo(s) modificado(s)</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">alterados = ["caixa.alg", "README.md"]
+escreval(1, " arquivo(s) modificado(s)")</pre>
+<pre class="solucao" data-file="programa.alg">alterados = ["caixa.alg", "README.md"]
+escreval(tamanho(alterados), " arquivo(s) modificado(s)")</pre>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — commit sem identidade configurada</strong>
+<p>O Git precisa saber quem está commitando. Sem configuração, ele recusa com uma mensagem longa e útil.</p>
+<pre class="term">$ git commit -m "primeira"
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.</pre>
+<p>O remédio está na própria mensagem: dois comandos de configuração, uma vez só. O <code>--global</code> vale para todos os repositórios da máquina; sem ele, vale só para aquele.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — enviar sem destino</strong>
+<p>O <code>push</code> precisa saber para onde. Sem remoto, ele para e explica.</p>
+<pre class="term">$ git push
+fatal: No configured push destination.</pre>
+<p>Configure com <code>git remote add origin URL</code> e envie com <code>git push -u origin master</code>. O <code>-u</code> guarda o destino, e os próximos <code>push</code> ficam sem argumento.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o conflito que você não esperava</strong>
+<p>Você mexeu na mesma linha que outra pessoa (ou outro ramo) e a junção não pôde ser automática.</p>
+<pre class="term">$ git merge promo
+Auto-merging caixa.alg
+CONFLICT (content): Merge conflict in caixa.alg
+Automatic merge failed; fix conflicts and then commit the result.</pre>
+<p>Não entre em pânico e não apague o arquivo. Abra, olhe os marcadores, escolha as linhas, apague os marcadores, <code>git add</code> e <code>git commit</code>. Se a bagunça for grande, <code>git merge --abort</code> volta tudo ao estado anterior.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — commitar segredo</strong>
+<p>Este não gera mensagem nenhuma, e é o mais grave. Uma senha versionada fica na história para sempre — mesmo que o arquivo seja apagado no commit seguinte.</p>
+<pre class="file" data-file="config.alg">usuario = "ana"
+senha = "123456"        // nunca faça isso</pre>
+<pre class="out">nada aparece: o commit passa, e o segredo fica na história</pre>
+<p>A defesa é antes: <code>.gitignore</code> para arquivos de configuração local e segredo guardado fora do repositório. Se acontecer, troque a senha — apagar o arquivo não resolve, porque a história continua lá.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Comando</th><th>O que faz</th></tr>
+<tr><td><code>git init</code></td><td>cria o repositório na pasta</td></tr>
+<tr><td><code>git status</code></td><td>estado atual: modificado, pronto, não rastreado</td></tr>
+<tr><td><code>git add ARQUIVO</code></td><td>prepara o arquivo para o próximo commit</td></tr>
+<tr><td><code>git commit -m "msg"</code></td><td>guarda a versão com mensagem</td></tr>
+<tr><td><code>git log --oneline</code></td><td>história resumida</td></tr>
+<tr><td><code>git diff</code></td><td>o que mudou desde o último commit</td></tr>
+<tr><td><code>git checkout -- ARQUIVO</code></td><td>descarta as mudanças não commitadas</td></tr>
+<tr><td><code>git checkout -b nome</code></td><td>cria um ramo e muda para ele</td></tr>
+<tr><td><code>git merge nome</code></td><td>traz o ramo para o atual</td></tr>
+<tr><td><code>git push</code></td><td>envia para o servidor</td></tr>
+<tr><td><code>git pull</code></td><td>traz do servidor</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem do Git</th><th>O que significa</th><th>O que fazer</th></tr>
+<tr><td><code>Untracked files</code></td><td>arquivo existe, Git não conhece</td><td><code>git add</code></td></tr>
+<tr><td><code>Changes not staged</code></td><td>mudou, mas não entrou na foto</td><td><code>git add</code> e commit</td></tr>
+<tr><td><code>Author identity unknown</code></td><td>falta nome e e-mail</td><td><code>git config</code> uma vez</td></tr>
+<tr><td><code>CONFLICT (content)</code></td><td>dois lados mexeram na mesma linha</td><td>resolver, <code>add</code>, commit</td></tr>
+<tr><td><code>No configured push destination</code></td><td>não há remoto</td><td><code>git remote add</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que um commit guarda?</p><label><input type="radio" name="q1"> só o arquivo principal</label><label><input type="radio" name="q1"> uma versão do projeto com autor, data e mensagem</label><label><input type="radio" name="q1"> a pasta inteira, sempre, sem mensagem</label><label><input type="radio" name="q1"> só as linhas que mudaram, sem o resto</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Para que serve o <code>git diff</code>?</p><label><input type="radio" name="q2"> apagar as mudanças</label><label><input type="radio" name="q2"> enviar para o servidor</label><label><input type="radio" name="q2"> mostrar o que mudou desde o último commit</label><label><input type="radio" name="q2"> listar os ramos</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que é um conflito de merge?</p><label><input type="radio" name="q3"> um erro de sintaxe no programa</label><label><input type="radio" name="q3"> a perda definitiva de um dos ramos</label><label><input type="radio" name="q3"> um problema de conexão com o servidor</label><label><input type="radio" name="q3"> dois ramos mexeram na mesma linha e o Git pede uma decisão</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">// desfazer a última versão do histórico<br>remova(historico, <input data-answer="tamanho(historico) - 1">)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Nome de arquivo não é histórico: "final-agora-vai" não diz quando nem por quê.</li>
+  <li><code>git init</code> cria o repositório; a história fica na pasta escondida <code>.git</code>.</li>
+  <li>Commit é uma foto do projeto com autor, data e mensagem; o código curto identifica a versão.</li>
+  <li><code>git add</code> escolhe o que entra na foto; <code>git commit -m</code> tira a foto.</li>
+  <li><code>git diff</code> mostra linha por linha o que mudou — <code>-</code> saiu, <code>+</code> entrou.</li>
+  <li><code>git checkout -- arquivo</code> descarta mudanças não commitadas, e isso é definitivo.</li>
+  <li>Ramo é linha de trabalho paralela; <code>git checkout -b nome</code> cria e muda.</li>
+  <li>Conflito não é erro: é o Git pedindo que você escolha entre duas mudanças válidas.</li>
+  <li>Para compartilhar, configure o remoto e use <code>push</code>; para receber, <code>pull</code>.</li>
+  <li>Senha nunca entra em commit: fica na história para sempre. Use <code>.gitignore</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onde os Dados Vivem — memória, arquivo e banco | Guia Lógica</title>
+<meta name="description" content="Onde os dados vivem: memória, arquivo e banco de dados. Tabela, linha, coluna, chave, consulta, SQL de verdade rodado e os erros reais de id repetido e campo vazio.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Onde os Dados Vivem</span></h1>
+
+<p class="intro">A <strong>Ana</strong> anota as vendas do dia num papel. No fim da noite, o papel vai para a gaveta — e o dado continua lá, esperando o mês seguinte. Um programa tem três gavetas possíveis: a <strong>memória</strong>, que é rápida e some quando o programa fecha; o <strong>arquivo</strong>, que fica no disco; e o <strong>banco de dados</strong>, que guarda em tabelas, encontra rápido e não deixa duas pessoas estragarem o mesmo registro. Nesta aula você vê como os dados vivem em cada gaveta, como se escreve uma tabela e como se faz uma consulta — com SQL de verdade rodando e mostrando o resultado.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>As três gavetas onde um dado pode morar: memória, arquivo e banco.</li>
+  <li>O que é uma <strong>tabela</strong>: linhas, colunas e tipos.</li>
+  <li>O que é uma <strong>chave</strong> e por que toda tabela precisa de uma.</li>
+  <li>Como o programa guarda dados hoje, com lista de listas.</li>
+  <li>Como somar uma coluna inteira percorrendo as linhas.</li>
+  <li>Como procurar uma linha pela chave e como filtrar por condição.</li>
+  <li>Como duas tabelas se ligam por um número em comum.</li>
+  <li>O que o banco faz que a lista não faz: persistir, proteger e responder rápido.</li>
+  <li>SQL: as quatro instruções que resolvem quase tudo, rodadas de verdade.</li>
+  <li>Os erros reais: chave repetida, texto no lugar de número, campo vazio e a escrita que não foi salva.</li>
+</ul>
+</div>
+
+<p>Os programas em pseudocódigo desta aula rodaram no <strong>interpretador do guia</strong> (<code>logica arquivo.alg</code>) — o mesmo que executa as caixas "Experimente". A parte de banco rodou de verdade com o <code>sqlite3</code> que vem com o Python desta máquina, no comando <code>python3 consulta.py</code>; a saída está colada como apareceu.</p>
+
+<hr>
+
+<h2>1. A ideia: as três gavetas</h2>
+
+<p>Enquanto o programa está rodando, os dados vivem na <strong>memória</strong>, dentro das variáveis e listas. É rapidíssimo e é temporário: quando o programa termina, tudo desaparece. Se a Ana fechar o caixa e o programa fechar junto, o total do dia se foi.</p>
+
+<p>A segunda gaveta é o <strong>arquivo</strong>: o programa grava os dados num arquivo no disco e, na próxima vez, lê de volta. Resolve o problema de sumir, mas não resolve mais nada. Se duas pessoas abrirem o mesmo arquivo, quem salvar por último apaga o trabalho do outro. E procurar uma linha específica num arquivo de dez mil exige ler o arquivo inteiro.</p>
+
+<p>A terceira gaveta é o <strong>banco de dados</strong>: um programa separado, especializado em guardar e procurar. Ele mantém os dados em tabelas, garante que não haja duas linhas com a mesma chave, controla quem está escrevendo o quê e responde a consultas em milissegundos mesmo com milhões de linhas. É o que existe por trás de qualquer sistema com cadastro, pedido, estoque ou nota fiscal.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Gaveta</th><th>O dado sobrevive ao fechamento?</th><th>Duas pessoas ao mesmo tempo?</th><th>Procura rápido?</th></tr>
+<tr><td>memória (variável)</td><td>não</td><td>não se aplica</td><td>sim, por posição</td></tr>
+<tr><td>arquivo</td><td>sim</td><td>não: um sobrescreve o outro</td><td>não: lê tudo</td></tr>
+<tr><td>banco de dados</td><td>sim</td><td>sim, com controle</td><td>sim, por índice</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A tabela: linha, coluna e tipo</h2>
+
+<p>Uma tabela é uma grade. Cada <strong>linha</strong> é um registro (uma venda, um produto, um cliente). Cada <strong>coluna</strong> é um campo desse registro, com um nome e um tipo. O tipo importa: é ele que impede alguém de guardar "três" onde deveria haver 3.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>id</th><th>nome</th><th>quantidade</th><th>preco</th></tr>
+<tr><td>1</td><td>pão</td><td>3</td><td>1.5</td></tr>
+<tr><td>2</td><td>café</td><td>2</td><td>12</td></tr>
+<tr><td>3</td><td>leite</td><td>1</td><td>4.5</td></tr>
+</table>
+</div>
+
+<p>Quatro colunas: <code>id</code> (número inteiro), <code>nome</code> (texto), <code>quantidade</code> (inteiro), <code>preco</code> (decimal). Três linhas. Esse é o formato que você vai encontrar em todo lugar: planilha, sistema de estoque, aplicativo de banco. A diferença entre a planilha e o banco é que o banco <strong>cobra</strong> o tipo e a chave; a planilha aceita qualquer coisa em qualquer célula.</p>
+
+<p>Na memória, o mesmo conteúdo vira uma lista de listas. Cada linha é uma lista interna, e a posição dentro dela faz o papel de coluna:</p>
+
+<pre class="file" data-file="tabela.alg">vendas = [[1, "pão", 3, 1.5], [2, "café", 2, 12], [3, "leite", 1, 4.5]]
+
+escreval("linhas: ", tamanho(vendas))
+escreval("colunas: ", tamanho(vendas[0]))
+escreval("segunda linha, segundo campo: ", vendas[1][1])</pre>
+
+<pre class="term">$ logica tabela.alg
+linhas: 3
+colunas: 4
+segunda linha, segundo campo: café</pre>
+
+<p>Repare em como a leitura fica menos clara que a tabela: <code>vendas[1][1]</code> não diz "nome"; diz "segundo campo". É a fraqueza da lista de listas — e o motivo pelo qual, em programa de verdade, o banco guarda os nomes das colunas e o código fala em <code>nome</code>, não em "índice 1".</p>
+
+<hr>
+
+<h2>3. A chave: o número que identifica a linha</h2>
+
+<p>Para encontrar uma linha, é preciso um campo que não se repita. Esse campo é a <strong>chave</strong> — quase sempre um número inteiro chamado <code>id</code>. O pão pode ter o mesmo preço do leite, o café pode ter o mesmo nome de outro café; só o <code>id</code> é único.</p>
+
+<p>Chave não é enfeite. Sem ela, quando a Ana quiser mudar o preço do café, o programa vai ter de decidir <em>qual</em> café: o da linha 2, o primeiro que aparecer com esse nome, todos? Com chave, a resposta é uma só: "o produto de id 2".</p>
+
+<pre class="file" data-file="chave.alg">ids = [1, 2, 3]
+novo = 2
+existe = falso
+
+para i de 0 ate tamanho(ids) - 1 faca
+  se ids[i] == novo entao
+    existe = verdadeiro
+  fimse
+fimpara
+
+se existe entao
+  escreval("id ", novo, " já existe: recusado")
+senao
+  acrescente(ids, novo)
+  escreval("id ", novo, " registrado")
+fimse</pre>
+
+<pre class="term">$ logica chave.alg
+id 2 já existe: recusado</pre>
+
+<p>O programa confere antes de inserir. Bancos de dados fazem exatamente isso, só que de forma garantida e rápida — e a garantia tem nome: <em>restrição de chave primária</em>. Tentar inserir um id repetido faz o banco recusar, mesmo que dois programas tentem ao mesmo tempo.</p>
+
+<dl class="anatomy">
+  <dt>ids</dt><dd>a coluna da chave, guardada como lista. No banco, seria uma coluna com a marca de única.</dd>
+  <dt>novo = 2</dt><dd>o id que se quer inserir. É o valor que precisa ser conferido.</dd>
+  <dt>existe = falso</dt><dd>a resposta começa em "não". O laço muda a resposta se encontrar.</dd>
+  <dt>ids[i] == novo</dt><dd>a comparação de chave. Números iguais, não textos parecidos.</dd>
+  <dt>acrescente(ids, novo)</dt><dd>só acontece quando a conferência passou. Essa ordem é o que evita duplicata.</dd>
+</dl>
+
+<hr>
+
+<h2>4. Consulta 1: somar uma coluna</h2>
+
+<p>A consulta mais comum de todas: somar um campo de todas as linhas. No banco isso é uma linha de SQL; na memória, é um laço.</p>
+
+<pre class="file" data-file="somar.alg">vendas = [[1, "pão", 3, 1.5], [2, "café", 2, 12], [3, "leite", 1, 4.5]]
+
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + vendas[i][3]
+fimpara
+
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica somar.alg
+total: 18</pre>
+
+<p>O <code>vendas[i][3]</code> é a coluna de preço. Trocar o 3 por 2 somaria as quantidades (6), e o resultado continuaria "funcionando" — sem erro, com o número errado. É exatamente por isso que, em banco, você escreve o nome da coluna: <code>SUM(preco)</code> não tem como ser confundido com <code>SUM(quantidade)</code>.</p>
+
+<div class="trylogica" data-goal="out:total: 18">
+<p class="try-task"><strong>Missão:</strong> o programa está somando a coluna errada: soma as quantidades e mostra 6. Some a coluna de preço (índice 3) para a saída ser <code>total: 18</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">vendas = [[1, "pão", 3, 1.5], [2, "café", 2, 12], [3, "leite", 1, 4.5]]
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + vendas[i][2]
+fimpara
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">vendas = [[1, "pão", 3, 1.5], [2, "café", 2, 12], [3, "leite", 1, 4.5]]
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + vendas[i][3]
+fimpara
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>5. Consulta 2: procurar pela chave</h2>
+
+<p>Procurar por chave é a consulta que todo sistema faz o tempo todo: "me dá o produto 2". O banco resolve com um índice; na memória, é um laço que compara a coluna 0.</p>
+
+<pre class="file" data-file="procurar.alg">vendas = [[1, "pão", 3, 1.5], [2, "café", 2, 12], [3, "leite", 1, 4.5]]
+
+procurado = 2
+
+para i de 0 ate tamanho(vendas) - 1 faca
+  se vendas[i][0] == procurado entao
+    escreval("achei: ", vendas[i][1], " x", vendas[i][2])
+  fimse
+fimpara</pre>
+
+<pre class="term">$ logica procurar.alg
+achei: café x2</pre>
+
+<p>Uma linha no banco, um laço na memória. A diferença que não aparece na tela: com dez mil linhas, o laço faz dez mil comparações; o banco, com índice na chave, vai direto ao registro. Em programa pequeno, tanto faz; em programa com histórico de anos, é a diferença entre abrir na hora e esperar.</p>
+
+<hr>
+
+<h2>6. Consulta 3: filtrar por condição</h2>
+
+<p>Filtrar é "me dá só as linhas que obedecem a esta regra". Muda o operador da comparação, não a estrutura: percorre tudo, testa cada linha, mostra as que passam.</p>
+
+<pre class="file" data-file="filtrar.alg">produtos = [[1, "pão", 1.5], [2, "café", 12], [3, "leite", 4.5]]
+
+para i de 0 ate tamanho(produtos) - 1 faca
+  se produtos[i][2] &gt; 5 entao
+    escreval("caro: ", produtos[i][1], " (", produtos[i][2], ")")
+  fimse
+fimpara</pre>
+
+<pre class="term">$ logica filtrar.alg
+caro: café (12)</pre>
+
+<div class="trylogica" data-goal="outre:^caro: café">
+<p class="try-task"><strong>Missão:</strong> o programa mostra todos os produtos como se todos fossem caros. Filtre só os que custam mais de 5 reais — a saída precisa começar em <code>caro: café</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">produtos = [[1, "pão", 1.5], [2, "café", 12], [3, "leite", 4.5]]
+para i de 0 ate tamanho(produtos) - 1 faca
+  escreval("caro: ", produtos[i][1], " (", produtos[i][2], ")")
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">produtos = [[1, "pão", 1.5], [2, "café", 12], [3, "leite", 4.5]]
+para i de 0 ate tamanho(produtos) - 1 faca
+  se produtos[i][2] &gt; 5 entao
+    escreval("caro: ", produtos[i][1], " (", produtos[i][2], ")")
+  fimse
+fimpara</pre>
+</div>
+
+<p>Juntando as três consultas, você já tem o que 90% dos programas fazem com dados: somar, procurar e filtrar. O resto é combinação — ordenar por preço, contar quantos passaram, agrupar por tipo. Todas essas operações são laços com uma regra dentro, e todas existem prontas no banco.</p>
+
+<hr>
+
+<h2>7. Duas tabelas ligadas pela chave</h2>
+
+<p>Quando o sistema cresce, os dados se separam em tabelas com assuntos diferentes. Uma tabela de <strong>produtos</strong> e uma de <strong>vendas</strong>. A venda não repete o nome e o preço do produto: ela guarda o <code>id</code> do produto. Esse número que aponta para outra tabela se chama <strong>chave estrangeira</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>produtos: id</th><th>nome</th><th>preco</th></tr>
+<tr><td>1</td><td>pão</td><td>1.5</td></tr>
+<tr><td>2</td><td>café</td><td>12</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>vendas: id</th><th>produto_id</th><th>quantidade</th></tr>
+<tr><td>1</td><td>2</td><td>3</td></tr>
+<tr><td>2</td><td>1</td><td>10</td></tr>
+</table>
+</div>
+
+<p>Para saber quanto a venda 1 custou, o programa procura o produto de id 2 e multiplica. Isso se chama <strong>juntar</strong> tabelas, e é o coração de qualquer sistema com cadastro. Veja o programa que faz a junção à mão:</p>
+
+<pre class="file" data-file="juntar.alg">produtos = [[1, "pão", 1.5], [2, "café", 12]]
+vendas = [[1, 2, 3], [2, 1, 10]]
+
+total = 0
+
+para v de 0 ate tamanho(vendas) - 1 faca
+  produto_id = vendas[v][1]
+  quantidade = vendas[v][2]
+  preco = 0
+  para p de 0 ate tamanho(produtos) - 1 faca
+    se produtos[p][0] == produto_id entao
+      preco = produtos[p][2]
+    fimse
+  fimpara
+  escreval("venda ", vendas[v][0], ": ", quantidade, " x ", preco, " = ", quantidade * preco)
+  total = total + quantidade * preco
+fimpara
+
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica juntar.alg
+venda 1: 3 x 12 = 36
+venda 2: 10 x 1.5 = 15
+total: 51</pre>
+
+<p>Funciona, e mostra o custo: para cada venda, o programa percorre a tabela de produtos inteira. Com 10 vendas e 5 produtos, 50 comparações; com 10 mil vendas e 500 produtos, cinco milhões. O banco faz a mesma junção com índice e resolve em uma fração disso — e é por isso que ninguém faz junção à mão em sistema de verdade.</p>
+
+<div class="trylogica" data-goal="outre:^achei: café x2">
+<p class="try-task"><strong>Missão:</strong> a busca está mostrando todas as vendas em vez de só a do id 2. Use a condição para sair apenas <code>achei: café x2</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">vendas = [[1, "pão", 3, 1.5], [2, "café", 2, 12], [3, "leite", 1, 4.5]]
+procurado = 2
+para i de 0 ate tamanho(vendas) - 1 faca
+  escreval("achei: ", vendas[i][1], " x", vendas[i][2])
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">vendas = [[1, "pão", 3, 1.5], [2, "café", 2, 12], [3, "leite", 1, 4.5]]
+procurado = 2
+para i de 0 ate tamanho(vendas) - 1 faca
+  se vendas[i][0] == procurado entao
+    escreval("achei: ", vendas[i][1], " x", vendas[i][2])
+  fimse
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>8. O que o banco faz que a lista não faz</h2>
+
+<p>Quatro coisas, e todas importam em programa de verdade:</p>
+
+<p><strong>Persistência.</strong> O dado continua lá depois de desligar. A lista morre com o programa; a tabela no banco fica.</p>
+
+<p><strong>Integridade.</strong> O banco recusa id repetido, recusa texto numa coluna numérica, recusa linha sem o campo obrigatório. A lista aceita tudo — e o erro aparece depois, longe da causa.</p>
+
+<p><strong>Concorrência.</strong> Duas pessoas podem inserir venda ao mesmo tempo sem uma apagar a outra. Com arquivo, quem salva por último ganha.</p>
+
+<p><strong>Consulta rápida.</strong> O banco mantém estruturas de índice que respondem "onde está o id 9000" sem ler as 9000 linhas anteriores.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Necessidade</th><th>Variável na memória</th><th>Arquivo</th><th>Banco</th></tr>
+<tr><td>guardar durante a execução</td><td>ótimo</td><td>exagero</td><td>exagero</td></tr>
+<tr><td>guardar entre execuções</td><td>não</td><td>sim</td><td>sim</td></tr>
+<tr><td>proibir duplicata</td><td>você confere</td><td>você confere</td><td>o banco garante</td></tr>
+<tr><td>achar uma linha entre milhares</td><td>laço</td><td>lê o arquivo</td><td>índice</td></tr>
+<tr><td>duas pessoas escrevendo</td><td>não</td><td>problema</td><td>controlado</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. SQL: a língua do banco</h2>
+
+<p>Banco de dados se conversa com uma língua própria, o <strong>SQL</strong>. Quatro instruções resolvem quase tudo:</p>
+
+<ul>
+  <li><code>CREATE TABLE</code> — criar a tabela, com nome e tipo de cada coluna.</li>
+  <li><code>INSERT INTO</code> — acrescentar uma linha.</li>
+  <li><code>SELECT</code> — consultar, com <code>WHERE</code> para filtrar.</li>
+  <li><code>UPDATE</code> e <code>DELETE</code> — alterar e apagar linhas.</li>
+</ul>
+
+<p>Aqui está o ponto importante: <strong>o SQL não é a linguagem deste guia</strong>. Ele não roda no interpretador do guia, e é de propósito — cada ferramenta tem sua língua. Mas ele roda de verdade nesta máquina, com o <code>sqlite3</code> que acompanha o Python. O programa abaixo cria a tabela, insere três produtos e consulta os que custam mais de 1 real:</p>
+
+<pre class="file" data-file="consulta.py">import sqlite3
+
+banco = sqlite3.connect("padaria.db")
+banco.execute("CREATE TABLE IF NOT EXISTS produtos (id INTEGER, nome TEXT, preco REAL)")
+banco.execute("DELETE FROM produtos")
+banco.execute("INSERT INTO produtos VALUES (1, 'pao', 0.5)")
+banco.execute("INSERT INTO produtos VALUES (2, 'cafe', 12)")
+banco.execute("INSERT INTO produtos VALUES (3, 'leite', 4.5)")
+banco.commit()
+
+for linha in banco.execute("SELECT nome, preco FROM produtos WHERE preco &gt; 1"):
+    print(linha)</pre>
+
+<pre class="term">$ python3 consulta.py
+('cafe', 12.0)
+('leite', 4.5)</pre>
+
+<p>A saída é uma tupla por linha encontrada — o formato do Python, não do banco. O que importa é que a consulta <code>WHERE preco &gt; 1</code> fez exatamente o que o laço da seção 6 fazia: passou por todas as linhas, testou a condição e devolveu só as que passaram. O banco só faz isso mais rápido e com o tipo conferido.</p>
+
+<p>E a soma da coluna, que era um laço de sete linhas, vira uma linha de SQL:</p>
+
+<pre class="file" data-file="soma.py">import sqlite3
+
+banco = sqlite3.connect("padaria.db")
+for linha in banco.execute("SELECT COUNT(*), SUM(preco) FROM produtos"):
+    print(linha)</pre>
+
+<pre class="term">$ python3 soma.py
+(3, 17.0)</pre>
+
+<p>Três produtos, 17 reais somados. Compare com o programa em pseudocódigo da seção 4: mesmo resultado (18 lá, porque a tabela tinha outro conteúdo), mesma ideia. A diferença é quem faz o trabalho — lá o seu laço, aqui o banco.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você quer</th><th>Na memória (laço)</th><th>No banco (SQL)</th></tr>
+<tr><td>somar uma coluna</td><td><code>total = total + l[i][3]</code></td><td><code>SELECT SUM(preco)</code></td></tr>
+<tr><td>contar linhas</td><td><code>tamanho(l)</code></td><td><code>SELECT COUNT(*)</code></td></tr>
+<tr><td>filtrar</td><td><code>se l[i][2] &gt; 5 entao</code></td><td><code>WHERE preco &gt; 5</code></td></tr>
+<tr><td>achar pela chave</td><td>laço comparando <code>l[i][0]</code></td><td><code>WHERE id = 2</code></td></tr>
+<tr><td>ordenar</td><td>algoritmo de ordenação</td><td><code>ORDER BY preco</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — chave repetida</strong>
+<p>O programa insere sem conferir, e a tabela fica com dois produtos de id 2. Depois, "o produto 2" vira duas respostas possíveis.</p>
+<pre class="file" data-file="duplicado.alg">ids = [1, 2, 3]
+acrescente(ids, 2)
+escreval("ids: ", ids)
+escreval("quantos ids 2? ", 2)</pre>
+<pre class="out">ids: [1, 2, 3, 2]
+quantos ids 2? 2</pre>
+<p>Na lista, nada impede. No banco, a restrição de chave primária recusaria a segunda inserção. Se você guarda dados em lista, a conferência da seção 3 é obrigatória.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — texto no lugar de número</strong>
+<p>Alguém digitou "três" na coluna de quantidade. A soma continua rodando — e o resultado vira colagem.</p>
+<pre class="file" data-file="texto-na-coluna.alg">vendas = [[1, "pão", "três"]]
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + vendas[i][2]
+fimpara
+escreval(total)</pre>
+<pre class="out">0três</pre>
+<p>Zero mais o texto "três" deu o texto "0três". No banco, a coluna tem tipo e a inserção seria recusada na hora. Em lista, o defeito passa e aparece no relatório do mês.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — campo obrigatório vazio</strong>
+<p>A linha existe, mas um campo não foi preenchido. O valor guardado é <code>nulo</code>, e a conta com ele para o programa.</p>
+<pre class="file" data-file="campo-vazio.alg">vendas = [[1, "pão", 3, nulo]]
+total = 0
+para i de 0 ate tamanho(vendas) - 1 faca
+  total = total + vendas[i][3]
+fimpara
+escreval(total)</pre>
+<pre class="out">Erro na linha 4: não dá para somar 0 com nulo</pre>
+<p>Bancos têm a marca "não nulo" justamente para isso: a linha não entra sem o campo. Quando o campo pode ficar vazio de propósito, o programa precisa decidir o que fazer com o <code>nulo</code> antes de somar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a escrita que não foi salva</strong>
+<p>Este é do banco, e pega todo mundo na primeira vez. O programa insere, fecha e o dado não está lá — porque faltou a confirmação.</p>
+<pre class="file" data-file="sem-commit.py">import sqlite3
+
+banco = sqlite3.connect("padaria.db")
+banco.execute("CREATE TABLE IF NOT EXISTS produtos (id INTEGER, nome TEXT, preco REAL)")
+banco.execute("INSERT INTO produtos VALUES (1, 'pao', 0.5)")
+# faltou banco.commit()</pre>
+<pre class="out">$ python3 soma.py
+(0, None)</pre>
+<p>A consulta seguinte encontra zero produtos, porque a inserção foi descartada ao fechar a conexão. O <code>commit</code> é o "salvar" do banco: sem ele, a transação inteira é desfeita. É a diferença entre anotar no rascunho e passar a limpo.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Termo</th><th>O que é</th><th>No pseudocódigo</th></tr>
+<tr><td>tabela</td><td>conjunto de linhas com as mesmas colunas</td><td><code>vendas = [[...], [...]]</code></td></tr>
+<tr><td>linha</td><td>um registro</td><td><code>vendas[0]</code></td></tr>
+<tr><td>coluna</td><td>um campo de todas as linhas</td><td><code>vendas[i][3]</code></td></tr>
+<tr><td>chave primária</td><td>coluna que não se repete</td><td><code>vendas[i][0]</code></td></tr>
+<tr><td>chave estrangeira</td><td>coluna que aponta para outra tabela</td><td><code>vendas[v][1]</code></td></tr>
+<tr><td>consulta</td><td>pergunta feita aos dados</td><td>laço com <code>se</code></td></tr>
+<tr><td>índice</td><td>atalho que evita ler tudo</td><td>não existe: laço sempre</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr>
+<tr><td><code>0três</code> na soma</td><td>texto numa coluna numérica</td><td>conferir tipo antes de somar</td></tr>
+<tr><td><code>não dá para somar 0 com nulo</code></td><td>campo vazio</td><td>tratar <code>nulo</code> ou proibir campo vazio</td></tr>
+<tr><td>consulta devolve 0 linhas</td><td>faltou <code>commit</code></td><td>salvar a transação</td></tr>
+<tr><td>duas linhas com o mesmo id</td><td>inserção sem conferência</td><td>chave primária ou conferência</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que acontece com os dados guardados numa variável quando o programa termina?</p><label><input type="radio" name="q1"> ficam no disco</label><label><input type="radio" name="q1"> vão para o banco automaticamente</label><label><input type="radio" name="q1"> desaparecem com a memória</label><label><input type="radio" name="q1"> ficam numa planilha</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Para que serve a chave primária de uma tabela?</p><label><input type="radio" name="q2"> para deixar a tabela mais bonita</label><label><input type="radio" name="q2"> para identificar cada linha sem ambiguidade</label><label><input type="radio" name="q2"> para somar as colunas</label><label><input type="radio" name="q2"> para ordenar por nome</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Numa lista de listas, o que <code>vendas[2][1]</code> significa?</p><label><input type="radio" name="q3"> a segunda coluna da tabela inteira</label><label><input type="radio" name="q3"> o total das vendas</label><label><input type="radio" name="q3"> o primeiro campo da primeira linha</label><label><input type="radio" name="q3"> o segundo campo da terceira linha</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">total = 0<br>para i de 0 ate tamanho(vendas) - 1 faca<br>&nbsp;&nbsp;total = total + <input data-answer="vendas[i][3]"><br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Três gavetas: memória (rápida e temporária), arquivo (fica, mas não protege) e banco (fica, protege e responde rápido).</li>
+  <li>Tabela é uma grade: cada linha é um registro, cada coluna é um campo com nome e tipo.</li>
+  <li>Chave primária é a coluna que não se repete; sem ela, "o produto 2" pode ter duas respostas.</li>
+  <li>Na memória, a tabela vira lista de listas: <code>tabela[linha][coluna]</code>, com índice começando em 0.</li>
+  <li>As três consultas básicas são laços com uma regra: somar coluna, procurar por chave, filtrar por condição.</li>
+  <li>Chave estrangeira liga duas tabelas; juntar à mão custa um laço dentro de outro.</li>
+  <li>Banco garante integridade e concorrência; a lista não garante nada.</li>
+  <li>SQL tem quatro instruções essenciais: criar, inserir, consultar e alterar — e roda fora do guia, em ferramenta própria.</li>
+  <li>Sem <code>commit</code>, a escrita não fica: a consulta seguinte volta vazia.</li>
+  <li>Texto numa coluna numérica não dá erro: dá <code>0três</code> — por isso o banco cobra tipo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
