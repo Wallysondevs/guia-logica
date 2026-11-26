@@ -287,15 +287,17 @@ verdadeiro</pre>
 <p>O comando <code>leia()</code> lê uma linha e guarda na variável. O que ele lê é <strong>sempre texto</strong>, porque no teclado tudo é caractere — inclusive os dígitos. Quem decide se aquilo vai virar número é a variável que recebe: se ela já era número, o programa converte na hora e para com erro se não conseguir.</p>
 
 <pre class="file" data-file="nome.alg">nome = ""
+escreva("Seu nome: ")
 leia(nome)
 escreval("Olá, ", nome)
 escreval("Seu nome tem ", tamanho(nome), " letras")</pre>
 
-<pre class="term">$ logica nome.alg --digitar "Ana"
+<pre class="term">$ logica nome.alg
+Seu nome: Ana
 Olá, Ana
 Seu nome tem 3 letras</pre>
 
-<p>Repare em dois detalhes. Primeiro, a variável nasceu com <code>""</code>, um texto vazio, para deixar claro que ali vai texto. Segundo, no terminal de verdade a resposta ao <code>leia()</code> é digitada quando o programa pede; aqui no guia, a resposta vai no fim do comando, depois de <code>--digitar</code>, para você conseguir repetir o teste do mesmo jeito sempre.</p>
+<p>Repare em três detalhes. Primeiro, a variável nasceu com <code>""</code>, um texto vazio, para deixar claro que ali vai texto. Segundo, a linha <code>escreva("Seu nome: ")</code> é o <strong>convite</strong> para a pessoa digitar: é <code>escreva</code>, sem o <code>l</code> do fim, e é por isso que a resposta “Ana” aparece na mesma linha do convite em vez de numa linha nova — o <code>escreval</code> pula a linha, o <code>escreva</code> não. Terceiro, a linha <code>Ana</code> da sessão é o que a pessoa digitou: o terminal mostra o que foi digitado, e é assim que você vê a resposta no meio da conversa. Sem o convite, a resposta apareceria sozinha numa linha e pareceria saída do programa — um bom motivo para sempre perguntar antes de ler.</p>
 
 <p>Se a pessoa digitar espaços em volta do nome — <code> Ana </code>, com um espaço de cada lado —, o texto guardado tem cinco caracteres, e <code>tamanho()</code> devolve 5 em vez de 3. Rodando o mesmo programa com essa entrada, a saída é <code>Seu nome tem 5 letras</code>. Espaço é caractere, e essa é a razão de metade dos “nomes compridos” que aparecem em relatório.</p>
 
