@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmos Clássicos — as receitas que todo programador aprende | Guia Lógica</title>
+<meta name="description" content="Quatorze algoritmos clássicos em pseudocódigo com saída real: soma, média, maior, busca, inversão, ordenação, fatorial, Fibonacci, primo, MDC e troco.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Algoritmos Clássicos</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem um caderno de receitas da padaria: a massa do pão, o recheio do sonho, a cobertura do bolo. Ela não inventa a massa toda vez que vai assar — usa a receita que já deu certo. Em programação existe o mesmo caderno, e ele é tão antigo que os nomes viraram patrimônio: soma de acumulador, busca linear, ordenação por troca, fatorial, Fibonacci, número primo, MDC. Esta página é o caderno da Ana para código. Cada receita vem com o programa completo, a saída de verdade e o custo. Não decore: reconheça o padrão quando o problema aparecer.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que faz um algoritmo ser "clássico" e por que vale conhecê-los.</li>
+  <li>O padrão do <strong>acumulador</strong>: somar valores de uma lista.</li>
+  <li>Média, maior e menor — as três perguntas mais comuns sobre um conjunto.</li>
+  <li>Contar com condição: quantos são pares, quantos passaram.</li>
+  <li>Busca linear: encontrar um valor e saber onde ele está.</li>
+  <li>Inverter uma lista percorrendo de trás para a frente.</li>
+  <li>Ordenar por troca (o "bolha") e por que ele é lento em listas grandes.</li>
+  <li>Fatorial e Fibonacci: os dois exemplos que todo mundo usa.</li>
+  <li>Número primo e MDC: matemática que vira laço.</li>
+  <li>Troco com cédulas: o algoritmo que existe em todo caixa eletrônico.</li>
+  <li>Percorrer dígitos de um número e letras de um texto.</li>
+  <li>Os três erros que aparecem em quase todos esses algoritmos.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no interpretador do guia, e as saídas são cópias da tela. Onde aparece <code>$ logica arquivo.alg</code>, a linha seguinte é a saída real.</p>
+
+<hr>
+
+<h2>1. O que faz um algoritmo ser clássico</h2>
+
+<p>Um algoritmo é clássico quando resolve um problema que aparece em toda parte e quando a solução já foi testada tantas vezes que ninguém precisa reinventar. Somar uma lista é o exemplo mais bobo e mais usado: aparece no caixa, no boletim, no estoque, no relatório de vendas. A forma de fazer é sempre a mesma — uma variável que começa em zero e vai recebendo cada item.</p>
+
+<p>Conhecer esses padrões muda o jeito de resolver problema. Em vez de encarar cada tarefa como nova, você pergunta: "isso é uma soma? uma contagem? uma busca? uma ordenação?". Se for, já existe receita. Programadores experientes fazem isso o tempo todo, e não é preguiça: é reuso de raciocínio testado.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta que você faz</th><th>Algoritmo</th><th>Peça central</th></tr>
+<tr><td>"Quanto dá tudo junto?"</td><td>soma / acumulador</td><td><code>soma = soma + item</code></td></tr>
+<tr><td>"Qual é o valor típico?"</td><td>média</td><td>soma dividida pela quantidade</td></tr>
+<tr><td>"Qual é o maior?"</td><td>máximo</td><td>uma variável que guarda o campeão</td></tr>
+<tr><td>"Quantos são X?"</td><td>contagem com condição</td><td><code>se … entao contador = contador + 1</code></td></tr>
+<tr><td>"Onde está o item?"</td><td>busca linear</td><td>comparar item por item</td></tr>
+<tr><td>"Como fica na ordem?"</td><td>ordenação</td><td>trocar vizinhos fora de ordem</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Como ler as fichas desta página</h2>
+
+<p>Cada seção tem a mesma estrutura: o problema em uma frase, o programa completo e a saída real. Antes de rodar, faça o teste de mesa com um exemplo pequeno — três ou quatro itens. Você vai descobrir que quase todos os algoritmos daqui são o mesmo esqueleto com uma peça trocada.</p>
+
+<p>O esqueleto é sempre este: <strong>preparar</strong> (criar a variável que vai guardar a resposta), <strong>percorrer</strong> (um <code>para</code> sobre os itens) e <strong>mostrar</strong> (um <code>escreval</code> no fim). O que muda é a peça do meio. No acumulador, ela soma; no contador, ela conta; no máximo, ela compara; na busca, ela testa igualdade.</p>
+
+<pre class="file" data-file="esqueleto.alg">notas = [7, 9, 10]
+resposta = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  resposta = resposta + notas[i]
+fimpara
+escreval("resposta: ", resposta)</pre>
+
+<pre class="term">$ logica esqueleto.alg
+resposta: 26</pre>
+
+<dl class="anatomy">
+  <dt>resposta = 0</dt><dd>o <strong>preparo</strong>. A variável nasce com o valor neutro da operação: zero para soma, 1 para multiplicação, <code>falso</code> para "achei". Errar esse valor é o defeito mais comum de todos.</dd>
+  <dt>para i de 0 ate tamanho(notas) - 1 faca</dt><dd>o <strong>percurso</strong>. Vai do primeiro índice (0) até o último (<code>tamanho - 1</code>). Escrever <code>ate tamanho(notas)</code> sem o <code>- 1</code> estoura no fim.</dd>
+  <dt>resposta = resposta + notas[i]</dt><dd>a <strong>peça do meio</strong>, onde cada algoritmo se diferencia. Aqui ela acumula; em outro programa, contaria ou compararia.</dd>
+  <dt>escreval("resposta: ", resposta)</dt><dd>a <strong>mostra</strong>, feita <em>depois</em> do laço. Dentro do laço, você veria o valor parcial a cada volta — o que é ótimo para depurar e péssimo para o resultado final.</dd>
+</dl>
+
+<hr>
+
+<h2>3. Somar de 1 até n</h2>
+
+<p>O problema: quanto dá a soma de todos os números de 1 a 10? A solução com laço é a mais direta e serve para qualquer sequência. A fórmula de Gauss resolve o mesmo em uma linha, e o custo é o motivo para conhecê-la.</p>
+
+<pre class="file" data-file="soma.alg">soma = 0
+para i de 1 ate 10 faca
+  soma = soma + i
+fimpara
+escreval("soma: ", soma)
+escreval("pela fórmula: ", 10 * 11 / 2)</pre>
+
+<pre class="term">$ logica soma.alg
+soma: 55
+pela fórmula: 55</pre>
+
+<p>O laço faz 10 voltas; a fórmula faz uma conta. Para 10, tanto faz. Para um milhão, o laço faz um milhão de somas e a fórmula continua fazendo uma conta. Esse é o primeiro exemplo de uma ideia que você vai ver a vida toda: <strong>o custo de um algoritmo é o número de operações</strong>, e existe sempre a pergunta "dá para fazer menos?".</p>
+
+<p>A fórmula é <code>n * (n + 1) / 2</code>. Ela funciona porque a soma de 1 a n pode ser vista como pares: 1 com 10, 2 com 9, 3 com 8, e assim por diante — cada par dá 11, e são 5 pares. Daí 5 × 11. O programa escreveu <code>10 * 11 / 2</code> e a divisão real do guia devolveu <code>55</code>, um número inteiro, sem casas.</p>
+
+<hr>
+
+<h2>4. Média de uma lista</h2>
+
+<p>Média é soma dividida pela quantidade. A parte fácil é a soma; a parte que dá errado é a quantidade — muita gente escreve o número à mão e esquece de mudar quando a lista muda.</p>
+
+<pre class="file" data-file="media.alg">notas = [7, 9, 10]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("média: ", media)</pre>
+
+<pre class="term">$ logica media.alg
+média: 8.66666666666667</pre>
+
+<p>Aqui aparecem duas decisões. A primeira: dividir por <code>tamanho(notas)</code> em vez de <code>3</code>. Se amanhã a turma tiver quatro notas, o programa continua certo sem mexer em nada. A segunda: aceitar o resultado real. <code>8.66666666666667</code> é a resposta honesta; arredondar é uma escolha de <em>apresentação</em>, e o lugar de arredondar é na hora de mostrar — <code>escreval("média: ", arredonde(media))</code> daria <code>9</code>.</p>
+
+<p>O cuidado com lista vazia: se <code>notas = []</code>, o <code>para</code> não roda, a soma fica 0 e a divisão por <code>tamanho(notas)</code> é divisão por zero. O programa para com <code>divisão por zero</code>. Testar <code>se tamanho(notas) &gt; 0 entao</code> antes de dividir é o que separa um programa de exercício de um programa de verdade.</p>
+
+<hr>
+
+<h2>5. Maior e menor de uma lista</h2>
+
+<p>Para achar o maior, guarde o primeiro item como campeão provisório e compare cada um dos outros. Quando aparecer um maior, ele vira o novo campeão. O menor é a mesma ideia com o sinal trocado — e dá para fazer os dois no mesmo laço.</p>
+
+<pre class="file" data-file="maior.alg">notas = [7, 9, 3]
+maior = notas[0]
+menor = notas[0]
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+  fimse
+  se notas[i] &lt; menor entao
+    menor = notas[i]
+  fimse
+fimpara
+escreval("maior: ", maior)
+escreval("menor: ", menor)</pre>
+
+<pre class="term">$ logica maior.alg
+maior: 9
+menor: 3</pre>
+
+<p>Repare que o laço começa em <code>1</code>, não em <code>0</code>: o item 0 já está guardado como campeão inicial, então não precisa ser comparado consigo mesmo. Começar em 1 é uma economia pequena e uma fonte de confusão grande — se você não tiver certeza, comece em 0 e compare do mesmo jeito; o resultado é o mesmo, com uma volta a mais.</p>
+
+<p>O custo é uma passada completa: para saber o maior, não existe atalho sem olhar todos os itens. Isso parece óbvio e é uma propriedade importante: alguns problemas exigem olhar tudo, e nenhuma esperteza muda isso.</p>
+
+<hr>
+
+<h2>6. Contar com condição</h2>
+
+<p>Contar é somar 1 em vez de somar o item. Com uma condição, você conta só o que interessa — quantos alunos passaram, quantos produtos estão abaixo do mínimo, quantos números pares existem.</p>
+
+<pre class="file" data-file="pares.alg">pares = 0
+para i de 1 ate 10 faca
+  se i % 2 == 0 entao
+    pares = pares + 1
+  fimse
+fimpara
+escreval("pares de 1 a 10: ", pares)</pre>
+
+<pre class="term">$ logica pares.alg
+pares de 1 a 10: 5</pre>
+
+<p>A peça do meio virou <code>pares = pares + 1</code>, dentro de um <code>se</code>. O contador começa em zero e só cresce quando a condição é verdadeira. É o mesmo esqueleto do acumulador, com uma alteração de cada vez: primeiro a peça do meio, depois a condição em volta.</p>
+
+<p>Uma variação útil: contar itens de uma lista em vez de números de uma faixa. <code>para i de 0 ate tamanho(lista) - 1</code> e <code>se lista[i] &gt;= 7 entao aprovados = aprovados + 1</code>. O padrão é idêntico; o que muda é de onde vem o valor testado.</p>
+
+<hr>
+
+<h2>7. Busca linear</h2>
+
+<p>Procurar um valor numa lista, sem ordem nenhuma, exige olhar item por item. É a <strong>busca linear</strong>, e ela é a base de tudo o que faz "encontrar".</p>
+
+<pre class="file" data-file="busca.alg">notas = [7, 9, 10]
+procurado = 9
+achou = falso
+posicao = -1
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] == procurado e nao achou entao
+    achou = verdadeiro
+    posicao = i
+  fimse
+fimpara
+se achou entao
+  escreval("achei na posição ", posicao)
+senao
+  escreval("não achei")
+fimse</pre>
+
+<pre class="term">$ logica busca.alg
+achei na posição 1</pre>
+
+<p>Três detalhes. Primeiro: <code>achou</code> começa <code>falso</code> e é a resposta final; <code>posicao</code> começa em <code>-1</code>, um valor impossível, para você perceber se ele nunca for atualizado. Segundo: a condição <code>e nao achou</code> impede que uma segunda ocorrência sobrescreva a primeira — sem ela, o programa acharia a última. Terceiro: a posição é o <strong>índice</strong>, não a ordem humana; a nota 9 é a segunda da lista, mas está no índice 1.</p>
+
+<p>O custo é proporcional ao tamanho: no pior caso (o item não existe, ou está no fim), olha todos. Se a lista estivesse ordenada, existiria a busca binária, que olha o meio e descarta metade a cada passo — mas isso é assunto de outra etapa. Por enquanto, saiba que a busca linear é o ponto de partida e que ela está certa.</p>
+
+<hr>
+
+<h2>8. Inverter uma lista</h2>
+
+<p>Inverter é criar uma lista nova e ir colocando os itens do fim para o começo. O truque é o <code>passo -1</code> no contador, que anda de trás para a frente.</p>
+
+<pre class="file" data-file="inverter.alg">original = [1, 2, 3, 4]
+invertida = []
+para i de tamanho(original) - 1 ate 0 passo -1 faca
+  acrescente(invertida, original[i])
+fimpara
+escreval(invertida)</pre>
+
+<pre class="term">$ logica inverter.alg
+[4, 3, 2, 1]</pre>
+
+<p>O <code>para</code> com passo negativo inclui os dois extremos, então começa no último índice e termina em 0, passando por todos. A lista nova começa vazia (<code>[]</code>) e cresce com <code>acrescente</code>. O custo é uma lista a mais na memória — para quatro itens, irrelevante; para um milhão, é o dobro do espaço.</p>
+
+<p>Existe também a inversão "no lugar", que troca o primeiro com o último, o segundo com o penúltimo, e para no meio. Ela economiza memória e confunde mais. Comece pela versão que cria lista nova: é mais fácil de provar que está certa, e provar que está certa vale mais que economizar memória em quatro itens.</p>
+
+<hr>
+
+<h2>9. Ordenar: o método da bolha</h2>
+
+<p>Ordenar é colocar em ordem. O método mais simples de entender compara cada par de vizinhos e troca quando estão fora de ordem; a cada passada, o maior "borbulha" para o fim. É lento, e é o melhor primeiro algoritmo de ordenação que existe para aprender.</p>
+
+<pre class="file" data-file="bolha.alg">notas = [5, 3, 9, 1]
+n = tamanho(notas)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 - i faca
+    se notas[j] &gt; notas[j + 1] entao
+      troca = notas[j]
+      notas[j] = notas[j + 1]
+      notas[j + 1] = troca
+    fimse
+  fimpara
+fimpara
+escreval(notas)</pre>
+
+<pre class="term">$ logica bolha.alg
+[1, 3, 5, 9]</pre>
+
+<p>A troca usa uma variável auxiliar, e isso não é manha: sem ela, o primeiro valor seria perdido ao sobrescrever. Guardar em <code>troca</code>, copiar o segundo para o primeiro e o <code>troca</code> para o segundo é o único jeito de trocar dois valores sem perder nenhum.</p>
+
+<p>O <code>n - 2 - i</code> do laço interno é a economia: a cada passada, o fim da lista já está ordenado, então não precisa ser comparado de novo. Sem essa subtração, o programa continua correto e faz mais trabalho. Com quatro itens, ninguém sente; com mil, a diferença é enorme — e o custo do bolha cresce com o <strong>quadrado</strong> do tamanho: mil itens exigem cerca de um milhão de comparações.</p>
+
+<hr>
+
+<h2>10. Fatorial</h2>
+
+<p>Fatorial de n é a multiplicação de 1 até n. <code>5!</code> é 1 × 2 × 3 × 4 × 5 = 120. O acumulador agora começa em <strong>1</strong>, não em zero — e esse é o erro clássico: começando em zero, o resultado é sempre zero.</p>
+
+<pre class="file" data-file="fatorial.alg">n = 5
+fatorial = 1
+para i de 1 ate n faca
+  fatorial = fatorial * i
+fimpara
+escreval("fatorial de ", n, ": ", fatorial)</pre>
+
+<pre class="term">$ logica fatorial.alg
+fatorial de 5: 120</pre>
+
+<p>A versão recursiva é a que todo tutorial mostra, e ela é elegante: o fatorial de n é n vezes o fatorial de n − 1, e o fatorial de 1 é 1. O custo é o espaço da pilha: cada chamada fica esperando a anterior terminar. Para 5, ninguém nota; para valores grandes, o limite de 1.000 chamadas aparece.</p>
+
+<pre class="file" data-file="fatorial-rec.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+escreval(fatorial(5))</pre>
+
+<pre class="term">$ logica fatorial-rec.alg
+120</pre>
+
+<p>Compare os dois programas: o laço tem seis linhas e não precisa de explicação; a recursão tem cinco e exige que você entenda a si mesma. Para este problema, o laço é mais claro. A recursão brilha em problemas que se dividem naturalmente — uma pasta que contém pastas, uma árvore de categorias —, e é aí que ela vale o custo.</p>
+
+<hr>
+
+<h2>11. Fibonacci</h2>
+
+<p>A sequência de Fibonacci começa 1, 1, 2, 3, 5, 8, 13… e cada termo é a soma dos dois anteriores. O algoritmo iterativo guarda só dois valores por vez, o que é uma lição: para calcular o próximo, você não precisa da história inteira.</p>
+
+<pre class="file" data-file="fibonacci.alg">quantos = 10
+a = 1
+b = 1
+i = 1
+enquanto i &lt; quantos faca
+  proximo = a + b
+  a = b
+  b = proximo
+  i = i + 1
+fimenquanto
+escreval("fibonacci(", quantos, "): ", a)</pre>
+
+<pre class="term">$ logica fibonacci.alg
+fibonacci(10): 55</pre>
+
+<p>A dança das três variáveis é o coração do programa: <code>proximo</code> recebe a soma, <code>a</code> recebe o valor de <code>b</code> e <code>b</code> recebe <code>proximo</code>. A ordem importa muito — se você inverter duas linhas, um dos valores é perdido. Faça o teste de mesa com <code>quantos = 5</code> e acompanhe <code>a</code>, <code>b</code> e <code>i</code> em cada volta.</p>
+
+<p>A versão recursiva direta (cada chamada faz duas chamadas) é um desastre de desempenho: para o termo 30, são mais de um milhão de chamadas para calcular algo que o laço resolve em trinta passos. É o exemplo clássico de "elegante no papel, caro na máquina" — e uma boa razão para desconfiar de recursão quando o problema tem versão iterativa simples.</p>
+
+<hr>
+
+<h2>12. Número primo</h2>
+
+<p>Primo é o número divisível apenas por 1 e por ele mesmo. O algoritmo conta quantos divisores existem: se forem exatamente dois, é primo.</p>
+
+<pre class="file" data-file="primo.alg">n = 9
+divisores = 0
+para i de 1 ate n faca
+  se n % i == 0 entao
+    divisores = divisores + 1
+  fimse
+fimpara
+se divisores == 2 entao
+  escreval(n, " é primo")
+senao
+  escreval(n, " não é primo (tem ", divisores, " divisores)")
+fimse</pre>
+
+<pre class="term">$ logica primo.alg
+9 não é primo (tem 3 divisores)</pre>
+
+<p>O <code>%</code> faz todo o trabalho: resto zero quer dizer divisível. O programa testa todos os números de 1 a n, o que é o jeito mais lento e o mais fácil de entender. Trocar 9 por 7 no arquivo e rodar de novo dá <code>7 é primo</code> — vale conferir, porque 7 tem exatamente dois divisores.</p>
+
+<p>Duas economias que você vai encontrar em código de verdade: testar só até a metade de n (nenhum divisor próprio é maior que isso) e testar só até a raiz quadrada (se existe um divisor maior que a raiz, existe um menor que ela). Nenhuma das duas muda a resposta; as duas mudam o tempo. Para aprender, fique com a versão completa: ela é obviamente correta.</p>
+
+<hr>
+
+<h2>13. MDC pelo método de Euclides</h2>
+
+<p>O máximo divisor comum de dois números tem um algoritmo de mais de dois mil anos e que cabe em cinco linhas. A ideia: o MDC não muda quando você troca o maior pelo resto da divisão.</p>
+
+<pre class="file" data-file="mdc.alg">a = 48
+b = 18
+enquanto b != 0 faca
+  resto = a % b
+  a = b
+  b = resto
+fimenquanto
+escreval("mdc: ", a)</pre>
+
+<pre class="term">$ logica mdc.alg
+mdc: 6</pre>
+
+<p>Acompanhe no papel: 48 e 18 dão resto 12; agora 18 e 12 dão resto 6; agora 12 e 6 dão resto 0. Quando o resto é zero, o outro número é o MDC. Três voltas para um problema que, feito por tentativa, exigiria testar todos os números menores.</p>
+
+<p>Esse é o melhor exemplo da página para mostrar por que algoritmo importa. O mesmo resultado, com custos completamente diferentes: a versão ingênua testa 18 números; a de Euclides faz três contas. E a diferença cresce com o tamanho dos números.</p>
+
+<hr>
+
+<h2>14. Troco em cédulas</h2>
+
+<p>Dado um valor, quantas notas de cada tipo são necessárias? O algoritmo percorre as cédulas da maior para a menor, calcula quantas cabem e desconta do valor.</p>
+
+<pre class="file" data-file="troco.alg">valor = 187
+notas = [100, 50, 20, 10, 5, 2, 1]
+para i de 0 ate tamanho(notas) - 1 faca
+  quantas = inteiro(valor / notas[i])
+  se quantas &gt; 0 entao
+    escreval(quantas, " nota(s) de ", notas[i])
+  fimse
+  valor = valor - quantas * notas[i]
+fimpara</pre>
+
+<pre class="term">$ logica troco.alg
+1 nota(s) de 100
+1 nota(s) de 50
+1 nota(s) de 20
+1 nota(s) de 10
+1 nota(s) de 5
+1 nota(s) de 2</pre>
+
+<p><code>inteiro(valor / notas[i])</code> responde "quantas notas cabem". Depois, <code>valor - quantas * notas[i]</code> guarda o que sobrou. Se a lista tivesse uma nota de 3 no meio, o algoritmo daria errado — ele só funciona com valores em que cada cédula é múltipla das menores. É por isso que o caixa eletrônico tem cédulas "certinhas": 100, 50, 20, 10, 5, 2.</p>
+
+<p>Repare que não apareceu nenhuma linha para "7 reais em notas de 1": o valor 187 foi consumido exatamente pelas notas listadas (100+50+20+10+5+2 = 187). Se fosse 188, apareceria <code>1 nota(s) de 1</code>. Testar com valores que não fecham é a melhor forma de descobrir se o algoritmo está completo.</p>
+
+<div class="trylogica" data-goal="outre:\n1 nota\(s\) de 1\n cmd:,\s*1\]">
+<p class="try-task"><strong>Missão:</strong> com 188 reais, o programa deixa 1 real sem nota: falta a cédula de 1 na lista. Acrescente <code>1</code> ao fim da lista para aparecer a última linha <code>1 nota(s) de 1</code>.</p>
+<pre class="script" data-file="programa.alg">valor = 188
+notas = [100, 50, 20, 10, 5, 2]
+para i de 0 ate tamanho(notas) - 1 faca
+  quantas = inteiro(valor / notas[i])
+  se quantas &gt; 0 entao
+    escreval(quantas, " nota(s) de ", notas[i])
+  fimse
+  valor = valor - quantas * notas[i]
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">valor = 188
+notas = [100, 50, 20, 10, 5, 2, 1]
+para i de 0 ate tamanho(notas) - 1 faca
+  quantas = inteiro(valor / notas[i])
+  se quantas &gt; 0 entao
+    escreval(quantas, " nota(s) de ", notas[i])
+  fimse
+  valor = valor - quantas * notas[i]
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>15. Percorrer dígitos e letras</h2>
+
+<p>Nem todo item vem de uma lista. Os dígitos de um número e as letras de um texto podem ser percorridos com os mesmos padrões, usando <code>% 10</code> e <code>pedaco</code>.</p>
+
+<pre class="file" data-file="digitos.alg">n = 154
+soma = 0
+enquanto n &gt; 0 faca
+  soma = soma + n % 10
+  n = inteiro(n / 10)
+fimenquanto
+escreval("soma dos dígitos: ", soma)</pre>
+
+<pre class="term">$ logica digitos.alg
+soma dos dígitos: 10</pre>
+
+<pre class="file" data-file="vogais.alg">palavra = minusculo("Padaria")
+vogais = 0
+para i de 0 ate tamanho(palavra) - 1 faca
+  letra = pedaco(palavra, i, i + 1)
+  se letra == "a" ou letra == "e" ou letra == "i" ou letra == "o" ou letra == "u" entao
+    vogais = vogais + 1
+  fimse
+fimpara
+escreval("vogais: ", vogais)</pre>
+
+<pre class="term">$ logica vogais.alg
+vogais: 4</pre>
+
+<p>No primeiro, <code>n % 10</code> pega o último dígito e <code>inteiro(n / 10)</code> descarta esse dígito — o número encolhe até zero e o laço termina. No segundo, <code>pedaco(palavra, i, i + 1)</code> pega uma letra por vez e a compara com cada vogal. <code>minusculo</code> antes do laço resolve o problema de "P" e "p" serem letras diferentes para o computador.</p>
+
+<p>Os dois programas usam o mesmo esqueleto da soma: preparar, percorrer, mostrar. A diferença é só a peça do meio — e é essa a lição da página inteira.</p>
+
+<div class="trylogica" data-goal="cmd:fimpara out:maior: 9">
+<p class="try-task"><strong>Missão:</strong> o programa deveria achar o maior item da lista, mas ele mostra o primeiro. Percorra a lista com <code>para</code> e troque o valor de <code>maior</code> quando encontrar um item maior. A saída tem de ser <code>maior: 9</code>.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 9, 3]
+maior = notas[0]
+escreval("maior: ", maior)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 9, 3]
+maior = notas[0]
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+  fimse
+fimpara
+escreval("maior: ", maior)</pre>
+</div>
+
+<hr>
+
+<h2>16. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Cenário 1 — a lista vazia</strong>
+<p>Todo algoritmo que pega <code>lista[0]</code> como ponto de partida quebra quando a lista está vazia. E lista vazia é o caso mais comum de todos: ninguém comprou nada hoje, nenhum aluno foi cadastrado.</p>
+<pre class="file" data-file="vazia.alg">notas = []
+maior = notas[0]
+escreval(maior)</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>O conserto é testar antes: <code>se tamanho(notas) == 0 entao</code> … <code>escreval("sem notas")</code>. Colocar o teste no começo do programa custa duas linhas e evita que o programa caia na primeira execução de verdade.</p>
+</div>
+
+<div class="cenario">
+<strong>Cenário 2 — o limite do laço interno</strong>
+<p>No bolha, comparar <code>notas[j]</code> com <code>notas[j + 1]</code> exige que <code>j + 1</code> exista. Se o laço interno for até <code>n - 1</code>, a última comparação pede o índice <code>n</code>, que não existe.</p>
+<pre class="file" data-file="bolha-errada.alg">notas = [5, 3, 9, 1]
+n = tamanho(notas)
+para i de 0 ate n - 1 faca
+  para j de 0 ate n - 1 faca
+    se notas[j] &gt; notas[j + 1] entao
+      troca = notas[j]
+      notas[j] = notas[j + 1]
+      notas[j + 1] = troca
+    fimse
+  fimpara
+fimpara</pre>
+<pre class="out">Erro na linha 5: índice 4 fora da lista (tamanho 4)</pre>
+<p>A mensagem dá o índice e o tamanho; a conta que falta é <code>n - 2</code> no limite interno. Sempre que um laço acessa <code>[i + 1]</code> ou <code>[i - 1]</code>, o limite precisa de um ajuste. Esse é o famoso erro "por um" — <em>off-by-one</em> — e ele aparece nas duas pontas: uma a mais estoura, uma a menos esquece o último item.</p>
+</div>
+
+<div class="cenario">
+<strong>Cenário 3 — recursão sem caso base</strong>
+<p>A versão recursiva do fatorial sem o <code>se</code> que para nunca chega ao fim: cada chamada chama outra, até o limite do motor.</p>
+<pre class="file" data-file="sem-base.alg">funcao fatorial(n)
+  retorne n * fatorial(n - 1)
+fimfuncao
+escreval(fatorial(5))</pre>
+<pre class="out">Erro na linha 2: chamadas demais (mais de 1.000)</pre>
+<p>O caso base é a parte do algoritmo que devolve sem chamar de novo — aqui, <code>se n &lt;= 1 entao retorne 1</code>. Sem ele, não existe resposta possível: o problema é lógico, não de memória. Quando a mensagem falar de chamadas demais, procure primeiro qual <code>se</code> deveria interromper a descida.</p>
+</div>
+
+<hr>
+
+<h2>17. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Algoritmo</th><th>Ideia em uma frase</th><th>Custo</th><th>Erro típico</th></tr>
+<tr><td>soma</td><td>acumulador começa em 0 e recebe cada item</td><td>1 passada</td><td>zerar dentro do laço</td></tr>
+<tr><td>média</td><td>soma dividida pela quantidade</td><td>1 passada</td><td>dividir pelo número errado</td></tr>
+<tr><td>maior / menor</td><td>campeão começa no primeiro item</td><td>1 passada</td><td>lista vazia</td></tr>
+<tr><td>contagem</td><td>somar 1 quando a condição vale</td><td>1 passada</td><td>contar o caso errado</td></tr>
+<tr><td>busca linear</td><td>comparar item por item até achar</td><td>até 1 passada</td><td>sobrescrever a posição</td></tr>
+<tr><td>inverter</td><td>percorrer de trás para a frente</td><td>1 passada + lista nova</td><td>esquecer o <code>passo -1</code></td></tr>
+<tr><td>bolha</td><td>trocar vizinhos fora de ordem</td><td>n × n</td><td>limite interno <code>n - 2 - i</code></td></tr>
+<tr><td>fatorial</td><td>multiplicar de 1 até n</td><td>n voltas</td><td>acumulador começando em 0</td></tr>
+<tr><td>Fibonacci</td><td>cada termo é a soma dos dois anteriores</td><td>n voltas</td><td>inverter a ordem das trocas</td></tr>
+<tr><td>primo</td><td>contar divisores e comparar com 2</td><td>n voltas</td><td>esquecer o 1 como divisor</td></tr>
+<tr><td>MDC</td><td>trocar pelo resto até dar zero</td><td>poucas voltas</td><td>trocar as variáveis na ordem errada</td></tr>
+<tr><td>troco</td><td>da maior cédula para a menor</td><td>1 passada na lista de notas</td><td>lista sem a nota de 1</td></tr>
+<tr><td>dígitos</td><td><code>% 10</code> pega, <code>inteiro(/10)</code> descarta</td><td>número de dígitos</td><td>esquecer de encolher o número</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Como se escreve</th><th>Onde aparece</th></tr>
+<tr><td>acumulador</td><td><code>soma = soma + x</code></td><td>soma, média, dígitos</td></tr>
+<tr><td>contador</td><td><code>cont = cont + 1</code></td><td>pares, primos, vogais</td></tr>
+<tr><td>campeão</td><td><code>se x &gt; maior entao maior = x</code></td><td>maior, menor</td></tr>
+<tr><td>sinalizador</td><td><code>achou = verdadeiro</code></td><td>busca, validação</td></tr>
+<tr><td>troca</td><td><code>aux = a</code>, <code>a = b</code>, <code>b = aux</code></td><td>bolha, inversão no lugar</td></tr>
+<tr><td>percurso total</td><td><code>para i de 0 ate tamanho(l) - 1</code></td><td>quase todos</td></tr>
+<tr><td>percurso inverso</td><td><code>para i de tamanho(l) - 1 ate 0 passo -1</code></td><td>inverter, remover itens</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Provável causa</th><th>Teste rápido</th></tr>
+<tr><td>resultado zero em soma/produto</td><td>acumulador zerado no lugar errado</td><td>troque 0 por 1 e veja se muda</td></tr>
+<tr><td>resultado só do último item</td><td>atribuição no lugar de soma</td><td>confira se é <code>=</code> ou <code>= x +</code></td></tr>
+<tr><td>índice fora da lista</td><td>limite com <code>- 1</code> faltando</td><td>escreva o limite antes do laço</td></tr>
+<tr><td>faltou o último item</td><td>limite com <code>- 1</code> a mais</td><td>conte as voltas no papel</td></tr>
+<tr><td>número errado por 1</td><td>começou em 0 em vez de 1 (ou o contrário)</td><td>teste com 1 item só</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que o acumulador de uma soma começa em zero?</p><label><input type="radio" name="q1"> porque zero é o menor número possível</label><label><input type="radio" name="q1"> porque zero é o valor neutro da soma: não muda o resultado</label><label><input type="radio" name="q1"> porque o programa exige isso</label><label><input type="radio" name="q1"> porque o primeiro item da lista costuma ser zero</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. Numa lista de 4 itens, até que índice vai o laço que percorre todos?</p><label><input type="radio" name="q2"> até 4</label><label><input type="radio" name="q2"> até 5</label><label><input type="radio" name="q2"> até 1</label><label><input type="radio" name="q2"> até 3</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">3. O algoritmo do bolha é considerado lento porque…</p><label><input type="radio" name="q3"> usa duas variáveis</label><label><input type="radio" name="q3"> não funciona com números repetidos</label><label><input type="radio" name="q3"> o número de comparações cresce com o quadrado do tamanho</label><label><input type="radio" name="q3"> depende do valor do primeiro item</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">soma = 0<br>para i de 1 ate 10 faca<br>&nbsp;&nbsp;soma = soma <input data-answer="+ i|+i"> i<br>fimpara<br>escreval(soma) &nbsp;// 55</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Quase todo algoritmo clássico tem o mesmo esqueleto: <strong>preparar</strong>, <strong>percorrer</strong>, <strong>mostrar</strong>.</li>
+  <li>Acumulador começa no valor neutro: <code>0</code> para soma, <code>1</code> para multiplicação.</li>
+  <li>Média é soma dividida por <code>tamanho(lista)</code> — nunca por um número escrito à mão.</li>
+  <li>Maior e menor: campeão começa no primeiro item, laço do segundo em diante.</li>
+  <li>Contagem com condição: contador dentro de um <code>se</code>, dentro do <code>para</code>.</li>
+  <li>Busca linear: sinalizador <code>achou</code>, posição inicial impossível (<code>-1</code>) e a condição <code>e nao achou</code>.</li>
+  <li>Inverter usa <code>passo -1</code>; ordenar por bolha troca vizinhos e cresce com o quadrado do tamanho.</li>
+  <li>Fatorial e Fibonacci têm versão iterativa barata e versão recursiva elegante — comece pela iterativa.</li>
+  <li>Primo conta divisores com <code>%</code>; MDC troca pelo resto até zerar; troco vai da maior nota para a menor.</li>
+  <li>Dígitos com <code>% 10</code> e <code>inteiro(/10)</code>; letras com <code>pedaco</code> e <code>minúsculo</code>.</li>
+  <li>Os três erros clássicos: lista vazia, limite de laço errado por um e recursão sem caso base.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

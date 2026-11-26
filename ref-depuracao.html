@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depuração — o método para achar o defeito sem adivinhar | Guia Lógica</title>
+<meta name="description" content="Como depurar um programa em pseudocódigo: ler a mensagem, bisbilhotar variáveis, teste de mesa, reduzir o caso e bisseção, com exemplos reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Depuração</span></h1>
+
+<p class="intro">A <strong>Ana</strong> fechou o caixa e o total deu 27 reais, mas a conta no papel dava 30 com desconto de 10%. Ela olhou o programa, olhou de novo, mexeu numa linha, rodou, deu 31. Mexeu em outra, deu 27 outra vez. Passou quarenta minutos trocando linhas de lugar — o que ela estava fazendo era <em>adivinhar</em>, não depurar. Depuração é investigação: você tem uma suspeita, faz um teste que só pode dar certo se a suspeita estiver errada, e assim elimina possibilidades até sobrar uma. Esta página ensina o método, com as ferramentas que o interpretador do guia oferece.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A diferença entre adivinhar e investigar um defeito.</li>
+  <li>O método em seis passos, do "consigo repetir?" ao "quebrei outra coisa?".</li>
+  <li>Como ler a mensagem de erro procurando a causa, não o sintoma.</li>
+  <li>A ferramenta número um: o <code>escreval</code> bisbilhoteiro.</li>
+  <li>O teste de mesa em forma de tabela, linha por linha.</li>
+  <li>Reduzir o caso: transformar um programa grande num caso de três linhas.</li>
+  <li>Bisseção: comentar metade do código para saber em qual metade mora o defeito.</li>
+  <li>Os cinco defeitos que mais aparecem e a cara que cada um tem.</li>
+  <li>Como depurar um laço que dá voltas demais ou de menos.</li>
+  <li>Como depurar função com parâmetro errado ou retorno esquecido.</li>
+  <li>O hábito que evita 80% dos sustos: um teste antes de cada mudança.</li>
+</ul>
+</div>
+
+<p>As sessões desta página foram rodadas no interpretador do guia, com a saída copiada da tela. Onde aparece <code>$ logica arquivo.alg</code>, a linha seguinte é o resultado real.</p>
+
+<hr>
+
+<h2>1. Depurar é investigar, não adivinhar</h2>
+
+<p>Adivinhar tem um problema estrutural: você não aprende nada com o resultado. Se mexer numa linha e o programa funcionar, você não sabe qual foi a causa — e o mesmo defeito volta na semana seguinte. Investigar tem outro ritmo: cada teste elimina uma possibilidade, e o que sobra é a causa.</p>
+
+<p>O modelo é o do detetive de verdade, não o do filme. O detetive de filme tem um estalo; o de verdade faz uma lista de hipóteses, procura uma prova que separe uma da outra e anota o que descobriu. Depurar é isso, com uma vantagem: a prova é barata, porque rodar o programa leva um segundo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th><th>Ferramenta</th></tr>
+<tr><td>"O total veio errado"</td><td>o resultado não bate com o esperado</td><td>calcular no papel e comparar</td></tr>
+<tr><td>"Foi na hora do desconto"</td><td>suspeita sobre uma parte do código</td><td>hipótese</td></tr>
+<tr><td>"Deixa eu conferir a nota fiscal"</td><td>olhar o valor de uma variável no meio</td><td><code>escreval</code> bisbilhoteiro</td></tr>
+<tr><td>"Se não for isso, é o preço"</td><td>testar a outra possibilidade</td><td>segundo teste</td></tr>
+<tr><td>"Anota no caderno para não repetir"</td><td>guardar o que aprendeu</td><td>comentário e teste</td></tr>
+</table>
+</div>
+
+<p>Uma coisa a aceitar desde já: <strong>quase todo defeito é bobo</strong>. Nome trocado, sinal invertido, um <code>- 1</code> que faltou, um acumulador zerado no lugar errado. Não é falta de inteligência sua; é a natureza do trabalho. Programadores experientes erram tanto quanto iniciantes — a diferença é que eles acham mais rápido porque seguem um método.</p>
+
+<hr>
+
+<h2>2. O método em seis passos</h2>
+
+<p>Serve para qualquer defeito, do mais simples ao mais enrolado. A ordem importa: pular o passo 1 é o que faz você "consertar" um problema que não existe.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>Pergunta</th><th>O que você faz</th><th>Por que</th></tr>
+<tr><td>1. Reproduzir</td><td>consigo fazer o erro acontecer de novo?</td><td>anote a entrada exata que falhou</td><td>sem repetir, você não sabe se consertou</td></tr>
+<tr><td>2. Descrever</td><td>o que eu esperava e o que aconteceu?</td><td>escreva os dois valores, lado a lado</td><td>"está errado" não é informação; "deu 27, esperava 30" é</td></tr>
+<tr><td>3. Localizar</td><td>em que ponto os dois se separam?</td><td>teste de mesa, <code>escreval</code>, bisseção</td><td>a causa está sempre antes do sintoma</td></tr>
+<tr><td>4. Formular</td><td>qual é a minha suspeita?</td><td>uma frase: "o desconto está sendo 1%, não 10%"</td><td>suspeita clara gera teste claro</td></tr>
+<tr><td>5. Corrigir</td><td>uma mudança resolve?</td><td>mexa em um lugar só</td><td>duas mudanças juntas escondem a causa</td></tr>
+<tr><td>6. Verificar</td><td>funciona e continua funcionando?</td><td>rode o caso que falhou e os que funcionavam</td><td>conserto que quebra outra coisa não é conserto</td></tr>
+</table>
+</div>
+
+<p>O passo 6 é o que quase todo mundo esquece. Consertar o desconto e quebrar o cálculo do subtotal é comum, porque as duas contas usam a mesma variável. Uma lista de dois ou três casos que devem funcionar — guardada num comentário no fim do arquivo, ou num papel — transforma o passo 6 em dez segundos de trabalho.</p>
+
+<hr>
+
+<h2>3. Ler a mensagem procurando a causa</h2>
+
+<p>Quando existe mensagem de erro, ela já fez o passo 3 por você. O trabalho é traduzir a linha em causa. A mensagem aponta onde o programa <strong>parou</strong>, que nem sempre é onde o defeito <strong>está</strong>.</p>
+
+<div class="cenario">
+<strong>O sintoma longe da causa</strong>
+<p>O programa abaixo tem um defeito na linha 3: a variável que devia ser a lista está guardando um número. O erro só aparece na linha 4, quando o índice é usado.</p>
+<pre class="file" data-file="longe.alg">notas = [7, 9, 10]
+total = notas[0]
+total = 7
+escreval(total[0])</pre>
+<pre class="out">Erro na linha 4: 7 é número, não lista — não dá para usar índice</pre>
+<p>A linha 4 está correta na forma: ela usa colchetes, como se deve. O problema é que <code>total</code> deixou de ser lista na linha 3. A mensagem diz o tipo do valor (<code>7</code> é número) e isso é a pista: pergunte "por que essa variável não é uma lista?".</p>
+</div>
+
+<p>Três perguntas resolvem a maioria dos casos em que a mensagem parece não ter nada a ver com o defeito. Primeira: <strong>de onde veio esse valor?</strong> A variável foi criada na linha certa? Segunda: <strong>essa linha rodou antes?</strong> Se a mensagem fala de algo que você criou na linha 8, e o erro está na linha 4, o problema é de ordem. Terceira: <strong>é o mesmo nome?</strong> <code>Total</code> e <code>total</code> são caixas diferentes, e a mensagem mostra o nome exato que foi procurado.</p>
+
+<hr>
+
+<h2>4. A ferramenta número um: o bisbilhoteiro</h2>
+
+<p>Consiste em colocar um <code>escreval</code> provisório para ver o valor de uma variável no ponto em que você desconfia. Não há ferramenta mais simples nem mais eficaz. O truque é escrever um rótulo junto, para você saber de onde veio a linha quando houver várias.</p>
+
+<pre class="file" data-file="soma.alg">soma = 0
+para i de 1 ate 4 faca
+  soma = soma + i
+  escreval("volta ", i, " soma ", soma)
+fimpara
+escreval("resultado: ", soma)</pre>
+
+<pre class="term">$ logica soma.alg
+volta 1 soma 1
+volta 2 soma 3
+volta 3 soma 6
+volta 4 soma 10
+resultado: 10</pre>
+
+<dl class="anatomy">
+  <dt>"volta "</dt><dd>o <strong>rótulo</strong> do bisbilhoteiro. Sem ele, você veria números soltos e não saberia qual é qual. Texto entre aspas, com espaço no fim.</dd>
+  <dt>i</dt><dd>a primeira variável que você quer ver: o <strong>contador</strong>. Confirma quantas voltas o laço está dando e se o contador anda de 1 em 1.</dd>
+  <dt>" soma "</dt><dd>o segundo rótulo, entre as duas variáveis. É ele que separa visualmente os valores na saída.</dd>
+  <dt>soma</dt><dd>a segunda variável: o <strong>acumulador</strong>. Aqui você vê se a soma cresce a cada volta ou se fica parada.</dd>
+  <dt>fimpara</dt><dd>o fecho do laço. O <code>escreval</code> está <em>dentro</em> dele; se estivesse fora, apareceria uma vez só e não serviria para investigar o laço.</dd>
+</dl>
+
+<p>Com essa saída você vê a soma crescer volta a volta, e qualquer defeito no acumulador aparece na hora: se a primeira volta mostrasse <code>soma 0</code>, o problema estaria na atribuição; se mostrasse <code>soma 2</code>, o valor de <code>i</code> estaria errado; se a soma parasse de crescer, o laço não estaria repetindo. Uma linha de <code>escreval</code> responde a três hipóteses de uma vez.</p>
+
+<p>Duas regras para não transformar a ferramenta em problema. Primeira: <strong>tire os bisbilhoteiros no fim</strong> — eles não fazem parte da resposta e poluem a saída. Segunda: <strong>use um rótulo</strong> que você reconheça, tipo <code>"aqui:"</code> ou <code>"XXX"</code>, para não confundir com a saída de verdade do programa. Quando o programa tem muitas linhas, um rótulo com o nome da variável (<code>"total="</code>) vale mais que um número.</p>
+
+<div class="tip">
+<strong>O bisbilhoteiro dentro do <code>se</code></strong>
+<p>Se a dúvida é "esse <code>se</code> está entrando?", escreva dentro dos dois caminhos: <code>escreval("entrou no se")</code> e <code>escreval("entrou no senao")</code>. Só um vai aparecer, e a dúvida morre. É mais rápido do que raciocinar sobre a condição.</p>
+</div>
+
+<hr>
+
+<h2>5. Teste de mesa: a tabela que mostra onde separou</h2>
+
+<p>O teste de mesa é acompanhar o programa no papel. A versão boa dele é uma tabela com uma coluna por variável e uma linha por comando executado. Você preenche de cima para baixo, e no fim compara com a saída real.</p>
+
+<pre class="file" data-file="desconto.alg">preco = 10
+quantidade = 3
+subtotal = preco * quantidade
+desconto = subtotal * 0.1
+total = subtotal - desconto
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica desconto.alg
+total: 27</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>preco</code></th><th><code>quantidade</code></th><th><code>subtotal</code></th><th><code>desconto</code></th><th><code>total</code></th></tr>
+<tr><td><code>preco = 10</code></td><td>10</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>quantidade = 3</code></td><td>10</td><td>3</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>subtotal = preco * quantidade</code></td><td>10</td><td>3</td><td>30</td><td>—</td><td>—</td></tr>
+<tr><td><code>desconto = subtotal * 0.1</code></td><td>10</td><td>3</td><td>30</td><td>3</td><td>—</td></tr>
+<tr><td><code>total = subtotal - desconto</code></td><td>10</td><td>3</td><td>30</td><td>3</td><td>27</td></tr>
+</table>
+</div>
+
+<p>A tabela mostra que 27 é o resultado <em>certo</em> do programa — e não 30, como a Ana esperava. O defeito não está no código: está na expectativa. Ela queria que o desconto fosse aplicado sobre o preço final, mas escreveu a conta certa para outra pergunta. Isso acontece muito, e o teste de mesa é o único jeito de descobrir: sem ele, você mexe no programa para fazer aparecer o número que queria, e ele passa a estar errado de um jeito novo.</p>
+
+<p>Agora o mesmo programa com um defeito de verdade, na linha do desconto:</p>
+
+<pre class="file" data-file="desconto-errado.alg">subtotal = 30
+desconto = subtotal * 0.01
+total = subtotal - desconto
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica desconto-errado.alg
+total: 29.7</pre>
+
+<p>O teste de mesa mostra 29.7 na coluna <code>total</code>, e é exatamente o que o programa imprimiu. A comparação com o esperado (27) diz que a diferença apareceu na linha do desconto: 0.01 em vez de 0.1. Você não precisou rodar nada — a tabela já entregou a linha.</p>
+
+<hr>
+
+<h2>6. Reduzir o caso: do grande para o pequeno</h2>
+
+<p>Programa de trinta linhas com defeito é difícil; programa de cinco linhas com o mesmo defeito é fácil. Reduzir o caso é copiar só o pedaço suspeito, com valores pequenos escritos à mão, e confirmar que o defeito continua lá. Se continuar, você pode mexer sem medo no resto; se desaparecer, o problema estava na interação entre as partes.</p>
+
+<pre class="file" data-file="reduzido.alg">// o pedaço suspeito, com valores pequenos
+subtotal = 30
+desconto = subtotal * 0.01
+escreval("desconto: ", desconto)</pre>
+
+<pre class="term">$ logica reduzido.alg
+desconto: 0.3</pre>
+
+<p>Uma linha de saída resolveu: 0.3 em vez de 3. O defeito está na multiplicação, não no resto do programa. O custo dessa técnica é o tempo de copiar; o benefício é que você passa a trabalhar num arquivo que cabe na tela.</p>
+
+<p>Para laços, o "valor pequeno" é ainda mais importante. Se o defeito aparece com 100 itens, teste com 3. Se aparece com 3, teste com 1. O caso de um item só é o mais revelador de todos, porque não tem repetição: se ele já dá errado, o problema não é o laço.</p>
+
+<hr>
+
+<h2>7. Bisseção: comentar metade para saber onde está</h2>
+
+<p>Quando você não tem ideia de onde está o defeito, corte o programa em dois. Comente a segunda metade e rode: se o erro continuar, ele está na primeira; se sumir, está na segunda. Repita com a metade que sobrou. Com 16 linhas, quatro rodadas bastam para achar a linha.</p>
+
+<pre class="file" data-file="metade.alg">preco = 10
+quantidade = 3
+subtotal = preco * quantidade
+escreval("subtotal: ", subtotal)
+// desconto = subtotal * 0.01
+// total = subtotal - desconto
+// escreval("total: ", total)</pre>
+
+<pre class="term">$ logica metade.alg
+subtotal: 30</pre>
+
+<p>O subtotal saiu certo, então o defeito está na parte comentada. Na segunda rodada, você descomenta só a linha do desconto e confere o valor dela. Duas rodadas, e o defeito está isolado — sem adivinhação.</p>
+
+<p>O custo da bisseção é que ela exige ida e volta de comentários, e é fácil esquecer uma linha comentada. Marque o que comentou com um sinal (<code>// ?</code>) e desfaça tudo no fim. Nunca entregue um programa com metade comentada "só para ver se era isso".</p>
+
+<hr>
+
+<h2>8. Os cinco defeitos que mais aparecem</h2>
+
+<p>Quase todo defeito que você vai encontrar é uma variação de um destes cinco. Reconhecer a cara de cada um economiza a investigação inteira.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Defeito</th><th>Cara que tem</th><th>Como confirmar</th><th>Conserto</th></tr>
+<tr><td>acumulador no lugar errado</td><td>resultado igual ao último item</td><td><code>escreval</code> dentro do laço</td><td><code>x = x + item</code>, não <code>x = item</code></td></tr>
+<tr><td>erro por um</td><td>faltou o último ou estourou no fim</td><td>testar com 1 item só</td><td>ajustar <code>- 1</code> no limite</td></tr>
+<tr><td>texto no lugar de número</td><td>resultado colado (<code>"05"</code>, <code>"23"</code>)</td><td><code>escreval(texto(x))</code> mostra aspas?</td><td><code>numero()</code> na entrada</td></tr>
+<tr><td>comparação errada</td><td>o caso da fronteira cai no lado errado</td><td>testar com o valor exato</td><td><code>&gt;=</code> em vez de <code>&gt;</code></td></tr>
+<tr><td>variável trocada</td><td>número plausível, mas de outra conta</td><td>escrever todas as variáveis juntas</td><td>corrigir o nome</td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="acumulador.alg">total = 0
+para i de 1 ate 4 faca
+  total = i
+fimpara
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica acumulador.alg
+total: 4</pre>
+
+<p>O resultado <code>4</code> é a assinatura do acumulador que não acumula: ele guarda só o último valor. A linha certa é <code>total = total + i</code>. Esse defeito é traiçoeiro porque o programa <strong>não dá erro</strong> e o número parece razoável — quatro itens, resultado quatro. Só o teste de mesa ou o valor esperado no papel revelam.</p>
+
+<p>O erro por um tem outra assinatura: com a lista <code>[5, 3, 9, 1]</code>, o programa diz que o maior é 9 (certo) mas a soma dá 14 em vez de 18, porque a última volta não rodou. Ou estoura com <code>índice 4 fora da lista (tamanho 4)</code>, que é a versão barulhenta do mesmo problema. Nos dois casos, a pergunta é "quantas voltas esse laço dá?", e a resposta se descobre escrevendo <code>i</code> dentro do laço.</p>
+
+<hr>
+
+<h2>9. Depurar um laço</h2>
+
+<p>Laço é a estrutura em que o defeito mais se esconde, porque o programa faz a mesma coisa muitas vezes e você só vê o resultado final. A técnica é abrir a caixa: mostrar o contador e a variável importante em cada volta, e conferir as três primeiras e a última.</p>
+
+<pre class="file" data-file="laco.alg">para i de 1 ate 3 faca
+  escreval("i=", i, " dobro=", i * 2)
+fimpara
+escreval("fim")</pre>
+
+<pre class="term">$ logica laco.alg
+i=1 dobro=2
+i=2 dobro=4
+i=3 dobro=6
+fim</pre>
+
+<p>Quatro perguntas resolvem qualquer laço suspeito. Primeira: <strong>o laço entra alguma vez?</strong> Se a saída não mostra nada de dentro, a condição já era falsa na primeira avaliação. Segunda: <strong>o contador anda?</strong> No <code>enquanto</code>, se você esquece o <code>i = i + 1</code>, o laço não termina e o programa para em <code>10.000.000 de voltas</code>. Terceira: <strong>a última volta acontece?</strong> Compare o número de linhas impressas com o esperado. Quarta: <strong>o valor usado é o da volta certa?</strong> É comum o programa usar o valor <em>depois</em> de mudar, quando você queria o de antes.</p>
+
+<p>O limite do motor é uma ajuda nesse caso, não um estorvo: em vez de travar a máquina, ele para o programa com <code>o laço passou de 10.000.000 de voltas (ele não está terminando)</code>. Quando essa mensagem aparecer, procure o contador que não muda — quase sempre é isso.</p>
+
+<hr>
+
+<h2>10. Depurar uma função</h2>
+
+<p>Função tem três pontos de falha: o valor que entra, o que acontece dentro e o valor que sai. Investigue na ordem, porque o primeiro é o mais comum.</p>
+
+<pre class="file" data-file="funcao.alg">funcao media(a, b)
+  escreval("recebi: ", a, " e ", b)
+  retorne (a + b) / 2
+fimfuncao
+
+escreval(media(7, 9))</pre>
+
+<pre class="term">$ logica funcao.alg
+recebi: 7 e 9
+8</pre>
+
+<p>O bisbilhoteiro dentro da função mostra o que chegou. Se os valores estiverem trocados, o defeito está na chamada; se estiverem certos e o resultado errado, o defeito está na conta. Isso separa duas hipóteses em uma rodada.</p>
+
+<p>O segundo ponto é o <strong>retorno esquecido</strong>. Função sem <code>retorne</code> devolve <code>nulo</code>, e o <code>nulo</code> contamina a conta seguinte com uma mensagem que fala de multiplicação, não de função. Se você ver <code>não dá para multiplicar nulo com 2</code>, a primeira pergunta é "qual função desta linha não devolveu nada?".</p>
+
+<p>O terceiro é a <strong>ordem</strong>: chamar a função antes de ela ser escrita no arquivo dá <code>a função "x" não existe (a função precisa ser escrita antes de ser usada)</code>. Não é um problema de nome, é de posição. Mova o bloco para cima.</p>
+
+<hr>
+
+<h2>11. Quando não sai nada na tela</h2>
+
+<p>Programa que não imprime nada é o caso mais fácil de diagnosticar, e o mais assustador para quem começa. Se a tela ficou completamente vazia, houve um erro de <strong>sintaxe</strong>: o interpretador leu o programa, não conseguiu montar a estrutura e parou antes de executar qualquer coisa.</p>
+
+<pre class="file" data-file="nada.alg">escreval("primeira")
+se 1 &gt; 0 entao
+  escreval("segunda")</pre>
+
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+
+<p>Nenhuma das duas linhas de <code>escreval</code> rodou — nem a primeira, que estava perfeita. Isso confirma o diagnóstico: erro de forma nunca produz saída parcial. A busca é sempre a mesma: conte os pares de bloco, de cima para baixo, e veja qual abriu sem fechar.</p>
+
+<p>Se a saída mostrou <em>alguma coisa</em> e parou, é erro de execução, e a mensagem tem número de linha. E se a tela mostrou tudo e o programa terminou normalmente, então o defeito é silencioso: o programa está errado, mas não sabe disso. É o caso da seção 8.</p>
+
+<hr>
+
+<h2>12. Quando sai demais</h2>
+
+<p>Saída gigante, repetida ou infinita significa laço que não termina. A primeira providência não é olhar o código: é parar o programa (no navegador, recarregar; na linha de comando, <kbd>Ctrl</kbd>+<kbd>C</kbd>) e depois investigar a condição.</p>
+
+<p>As três causas, em ordem de frequência. Primeira: o contador não é incrementado dentro do <code>enquanto</code> — a condição continua verdadeira para sempre. Segunda: o incremento está no lugar errado, fora do laço ou dentro de um <code>se</code> que nunca entra. Terceira: a condição usa a variável errada, comparando algo que não muda.</p>
+
+<pre class="file" data-file="infinito.alg">i = 0
+enquanto i &lt; 5 faca
+  escreval("volta ", i)
+fimenquanto</pre>
+
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p>O programa acima imprime 10 milhões de linhas antes de parar — e a mensagem chega em menos de um segundo. Falta a linha <code>i = i + 1</code> dentro do laço. Quando a saída for enorme, feche o terminal ou recarregue a página: a mensagem final já foi gravada, mas ninguém precisa ler dez milhões de linhas para chegar nela.</p>
+
+<hr>
+
+<h2>13. O hábito que evita o susto</h2>
+
+<p>Depurar fica muito mais barato com uma providência tomada <strong>antes</strong> do defeito: mantenha um conjunto pequeno de casos que devem funcionar, com o resultado esperado escrito ao lado. Duas listas, três números, um caso de fronteira. Antes de cada mudança, rode os casos; depois da mudança, rode de novo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso de teste</th><th>Entrada</th><th>Esperado</th><th>O que ele pega</th></tr>
+<tr><td>lista normal</td><td><code>[7, 9, 10]</code></td><td>média 8.66666666666667</td><td>conta errada</td></tr>
+<tr><td>lista de um item</td><td><code>[7]</code></td><td>média 7</td><td>erro por um e laço que não roda</td></tr>
+<tr><td>lista vazia</td><td><code>[]</code></td><td>mensagem, não erro</td><td>divisão por zero e índice 0</td></tr>
+<tr><td>valor da fronteira</td><td>nota <code>7</code></td><td>aprovado</td><td><code>&gt;</code> em vez de <code>&gt;=</code></td></tr>
+<tr><td>valor negativo</td><td><code>-7</code></td><td>ímpar</td><td>teste com <code>% 2 == 1</code></td></tr>
+<tr><td>texto em vez de número</td><td><code>"7"</code></td><td>erro claro ou conversão</td><td>concatenação silenciosa</td></tr>
+</table>
+</div>
+
+<p>Esses seis casos custam dez minutos para montar e economizam horas. O da lista vazia e o do valor de fronteira são os que mais acham defeito, porque são justamente os que ninguém testa quando o programa está sendo escrito com pressa.</p>
+
+<div class="trylogica" data-goal="cmd:total\s*=\s*total\s*\+\s*i out:total: 10">
+<p class="try-task"><strong>Missão:</strong> o programa deveria somar 1 + 2 + 3 + 4, mas mostra <code>total: 4</code> — o acumulador guarda só o último valor. Conserte a linha de dentro do laço para a saída ser <code>total: 10</code>.</p>
+<pre class="script" data-file="programa.alg">total = 0
+para i de 1 ate 4 faca
+  total = i
+fimpara
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+para i de 1 ate 4 faca
+  total = total + i
+fimpara
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>14. Quando dá errado: três armadilhas da própria depuração</h2>
+
+<div class="cenario">
+<strong>Armadilha 1 — mudar três coisas de uma vez</strong>
+<p>O programa estava errado, você mexeu em três linhas e agora está certo. Qual das três resolveu? Você não sabe — e vai descobrir de novo na próxima vez que o defeito aparecer, porque não aprendeu a causa.</p>
+<pre class="file" data-file="tres.alg">subtotal = 30
+desconto = subtotal * 0.1
+total = subtotal - desconto
+escreval("total: ", total)</pre>
+<pre class="term">$ logica tres.alg
+total: 27</pre>
+<p>A disciplina é: uma mudança, uma rodada. Se o resultado não mudou, desfaça antes de tentar a próxima. Parece lento e é mais rápido, porque cada rodada elimina uma hipótese para sempre.</p>
+</div>
+
+<div class="cenario">
+<strong>Armadilha 2 — consertar o sintoma</strong>
+<p>O total deu 29.7 e você trocou o <code>escreval</code> para mostrar 27 na mão. O programa passou a "funcionar" e ficou mais errado: agora ele mente em qualquer compra que não seja aquela.</p>
+<pre class="file" data-file="sintoma.alg">total = 29.7
+escreval("total: ", 27)</pre>
+<pre class="term">$ logica sintoma.alg
+total: 27</pre>
+<p>O teste que pega isso é justamente a lista de casos: rode com outra entrada e o número fixo continua 27. Conserto de verdade muda a <strong>conta</strong>, não a apresentação.</p>
+</div>
+
+<div class="cenario">
+<strong>Armadilha 3 — testar só o caso que já funciona</strong>
+<p>Você roda sempre com a mesma entrada, vê a saída certa e conclui que está tudo bem. O defeito está no caso que você nunca testa: a lista vazia, o zero, o negativo, o texto.</p>
+<pre class="file" data-file="vazio.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("média: ", media)</pre>
+<pre class="out">Erro na linha 6: divisão por zero</pre>
+<p>Com três notas, o programa funciona perfeitamente. Com zero notas, quebra. O conserto é uma decisão antes da conta: <code>se tamanho(notas) == 0 entao</code> … <code>senao</code> … <code>fimse</code>.</p>
+</div>
+
+<hr>
+
+<h2>15. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Primeira ferramenta</th><th>Onde olhar</th></tr>
+<tr><td>tela vazia</td><td>ler a mensagem de sintaxe</td><td>pares de bloco abertos</td></tr>
+<tr><td>parou no meio</td><td>ler a linha da mensagem</td><td>o que essa linha usa</td></tr>
+<tr><td>número errado, sem erro</td><td>valor esperado no papel + teste de mesa</td><td>a linha onde os valores divergem</td></tr>
+<tr><td>resultado igual ao último item</td><td><code>escreval</code> dentro do laço</td><td>acumulador</td></tr>
+<tr><td>faltou ou sobrou um item</td><td>testar com 1 item</td><td>limite do laço</td></tr>
+<tr><td>saída enorme</td><td>parar e olhar a condição</td><td>contador que não anda</td></tr>
+<tr><td><code>nulo</code> numa conta</td><td>procurar função sem <code>retorne</code></td><td>última função chamada</td></tr>
+<tr><td>valor colado (<code>"05"</code>)</td><td>converter com <code>numero()</code></td><td>origem do dado</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Comando</th><th>O que mostra</th><th>Quando usar</th></tr>
+<tr><td><code>logica programa.alg</code></td><td>a saída do programa</td><td>sempre</td></tr>
+<tr><td><code>logica programa.alg --testar</code></td><td>a saída e o código de saída (0 ou 1)</td><td>para saber se terminou bem</td></tr>
+<tr><td><code>logica programa.alg --json</code></td><td>saída, erro e quantas linhas rodaram</td><td>para ver onde parou</td></tr>
+<tr><td><code>logica -e 'escreval(1+1)'</code></td><td>roda um programa de uma linha</td><td>para testar uma conta isolada</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica contas.alg --json
+{"ok":false,"saida":"","erro":"Erro na linha 2: índice 0 fora da lista (tamanho 0)","linhasExecutadas":2,"linha":2,"versao":"1.0.0"}</pre>
+
+<p>O campo <code>linhasExecutadas</code> é o mais útil dessa saída: diz quantos comandos rodaram antes de parar. Se o programa tem 20 linhas e só 2 rodaram, o problema está no começo; se rodaram 19, está no fim. É bisseção automática.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta de investigação</th><th>Elimina</th></tr>
+<tr><td>O programa chegou nessa linha?</td><td>dúvida sobre ordem de execução</td></tr>
+<tr><td>A variável existe nesse ponto?</td><td>nome errado e escopo</td></tr>
+<tr><td>O tipo é o que eu penso?</td><td>texto no lugar de número</td></tr>
+<tr><td>Quantas voltas o laço deu?</td><td>erro por um</td></tr>
+<tr><td>O valor é o de antes ou o de depois da mudança?</td><td>uso de variável no momento errado</td></tr>
+<tr><td>A função devolveu alguma coisa?</td><td>retorno esquecido</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="cmd:nota\s*&gt;=\s*7 out:situação: aprovado">
+<p class="try-task"><strong>Missão:</strong> a aluna tirou exatamente 7 e o programa a mandou para recuperação. Corrija a comparação para que a nota 7 seja aprovada e a saída seja <code>situação: aprovado</code>.</p>
+<pre class="script" data-file="programa.alg">nota = 7
+se nota &gt; 7 entao
+  escreval("situação: aprovado")
+senao
+  escreval("situação: recuperação")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">nota = 7
+se nota &gt;= 7 entao
+  escreval("situação: aprovado")
+senao
+  escreval("situação: recuperação")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O programa não imprimiu nada e mostrou uma mensagem começando com <code>Erro de sintaxe</code>. O que aconteceu?</p><label><input type="radio" name="q1"> ele rodou até o fim e esqueceu de imprimir</label><label><input type="radio" name="q1"> ele parou na metade e apagou a saída</label><label><input type="radio" name="q1"> ele nem começou: a forma do programa está errada</label><label><input type="radio" name="q1"> o computador está sem memória</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Para que serve o <code>escreval</code> bisbilhoteiro?</p><label><input type="radio" name="q2"> mostrar o valor de uma variável num ponto do programa, para testar uma suspeita</label><label><input type="radio" name="q2"> deixar o programa mais rápido</label><label><input type="radio" name="q2"> substituir a mensagem de erro do interpretador</label><label><input type="radio" name="q2"> corrigir automaticamente a conta errada</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O resultado de uma soma saiu igual ao último item da lista. Qual é a causa provável?</p><label><input type="radio" name="q3"> a lista está vazia</label><label><input type="radio" name="q3"> o laço não rodou</label><label><input type="radio" name="q3"> o <code>escreval</code> está no lugar errado</label><label><input type="radio" name="q3"> o acumulador recebe o item em vez de somar o item</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">total = 0<br>para i de 1 ate 4 faca<br>&nbsp;&nbsp;total = total <input data-answer="+ i|+i"> &nbsp;// acumula, não substitui<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Depurar é <strong>investigar</strong>: hipótese, teste que pode derrubá-la, conclusão anotada.</li>
+  <li>O método: reproduzir, descrever o esperado e o obtido, localizar, formular a suspeita, corrigir <strong>uma coisa</strong>, verificar de novo.</li>
+  <li>A mensagem aponta onde o programa parou; a causa costuma estar antes. Procure de onde veio o valor.</li>
+  <li>O <code>escreval</code> bisbilhoteiro é a ferramenta mais eficiente: rótulo claro, dentro do laço, e removido no fim.</li>
+  <li>O teste de mesa mostra a linha exata em que o valor real se separa do esperado — e às vezes mostra que o programa está certo e a expectativa errada.</li>
+  <li>Reduza o caso: valores pequenos, poucas linhas, um arquivo que caiba na tela.</li>
+  <li>Bissecção: comente metade, rode, descubra em qual metade está. Quatro rodadas resolvem 16 linhas.</li>
+  <li>Os cinco suspeitos de sempre: acumulador no lugar errado, erro por um, texto no lugar de número, comparação com <code>&gt;</code> em vez de <code>&gt;=</code>, variável trocada.</li>
+  <li>Laço: mostre o contador em cada volta e confira a primeira, a última e o número de voltas.</li>
+  <li>Função: confira o que entra, o que sai e se a função está escrita antes da chamada.</li>
+  <li>Mantenha uma lista de casos de teste — normal, um item, vazio, fronteira, negativo, texto — e rode antes e depois de cada mudança.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
