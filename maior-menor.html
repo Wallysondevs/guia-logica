@@ -158,7 +158,7 @@ escreval("menor nota: ", menor)</pre>
 <pre class="term">$ logica menor.alg
 menor nota: 5</pre>
 
-<p>O mesmo cuidado com o valor inicial: começar o menor em zero só funciona se todos os números forem positivos — e, pior, zero nem está na lista. Comece sempre pelo primeiro item. A regra vale para qualquer "extremo": maior, menor, mais caro, mais rápido.</p>
+<p>O mesmo cuidado com o valor inicial — e, no menor, o erro é ainda mais visível. Começar o menor em zero devolve <strong>zero</strong> sempre que todos os números forem positivos, porque nenhum deles é menor que zero. Só que zero nem está na lista: a resposta sai bonita e errada. O campeão do menor também começa no primeiro item. A regra vale para qualquer "extremo": maior, menor, mais caro, mais rápido.</p>
 
 <p>Se você precisa dos <strong>dois</strong> na mesma passada, dá: mantenha duas variáveis e faça duas comparações por item. Custa o dobro de comparações e economiza uma passada completa pela lista. Com listas pequenas, tanto faz; com listas grandes, a passada única ganha.</p>
 
