@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversor de Moedas — cotação, centavos e menu de câmbio | Guia Lógica</title>
+<meta name="description" content="Projeto de conversor de moedas em pseudocódigo: multiplicar e dividir pela cotação, arredondar centavos, escolher a moeda e montar uma tabela de câmbio com listas.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Conversor de Moedas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> vai viajar e quer saber quanto dinheiro levar. Ela tem R$ 3.000,00 na conta e precisa decidir: dólar, euro ou peso? No papel, ela faz a conta de cabeça e erra por dois motivos: a direção da conta (multiplicar ou dividir?) e os centavos, que somem no meio do caminho. Um conversor de moedas é um programa pequeno que ensina três coisas grandes: <strong>direção da conta</strong>, <strong>arredondamento de dinheiro</strong> e <strong>escolha entre opções</strong>. Nesta página você constrói o dele em três versões.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A diferença entre <strong>cotar</strong> e <strong>converter</strong> — e a hora de multiplicar ou dividir.</li>
+  <li>Arredondar para centavos com <code>arredonde(x * 100) / 100</code>.</li>
+  <li>Guardar a cotação numa variável para mudar em um lugar só.</li>
+  <li>Escolher entre várias moedas com <code>se</code> / <code>senao se</code>.</li>
+  <li>Comparar texto em minúsculas para aceitar <code>USD</code>, <code>usd</code> e <code>Usd</code>.</li>
+  <li>Montar tabelas paralelas de código, nome e cotação.</li>
+  <li>Escrever uma função de busca que devolve o índice achado — ou <code>-1</code>.</li>
+  <li>Repetir o atendimento num menu até o cliente sair.</li>
+  <li>Os erros reais: cotação zero, vírgula decimal, "R$" na entrada e índice <code>-1</code>.</li>
+  <li>Por que a cotação de verdade nunca deve ficar escrita dentro do programa.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>, arquivos em <code>/home/ana</code>). Uma observação importante antes de começar: as cotações usadas aqui são <strong>inventadas para o exercício</strong>. Cotação de verdade muda várias vezes por dia, e é justamente por isso que ela não pode morar dentro do código (a seção 9 volta ao assunto).</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: cotar é dizer quanto custa um</h2>
+
+<p>Uma <strong>cotação</strong> responde sempre a mesma pergunta: "quanto de uma moeda eu preciso para comprar uma unidade da outra?". Se a cotação do dólar é 5,43, isso quer dizer que <strong>um dólar custa 5 reais e 43 centavos</strong>. Toda conta de câmbio sai dessa frase.</p>
+
+<p>Para ir de dólar para real, você multiplica: 100 dólares são 100 vezes 5,43 reais, ou seja, 543 reais. Para ir de real para dólar, você divide: 543 reais são 543 dividido por 5,43, ou seja, 100 dólares. Multiplicar "para dentro" da moeda estrangeira e dividir "para fora" é a regra prática — e a origem de quase todo erro de conversor.</p>
+
+<p>Tem ainda a questão dos centavos. Uma conta de câmbio raramente dá um número redondo. Cento e dez euros a 5,92 dão 651,20; cento e onze dão 657,12. Mas 100 reais a 5,92 dão 16,89189189… — e ninguém paga 16,89189189 dólares. Dinheiro tem duas casas, e o programa precisa decidir <em>quando</em> arredondar. Arredondar uma vez, no fim, é o certo; arredondar no meio do caminho acumula erro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No balcão</th><th>No programa</th></tr>
+<tr><td>"1 dólar custa 5,43"</td><td><code>cotacao = 5.43</code></td></tr>
+<tr><td>Quanto valem 100 dólares em reais</td><td><code>100 * cotacao</code></td></tr>
+<tr><td>Quantos dólares compram 543 reais</td><td><code>543 / cotacao</code></td></tr>
+<tr><td>"Até os centavos, por favor"</td><td><code>arredonde(x * 100) / 100</code></td></tr>
+<tr><td>A lista de moedas do dia</td><td><code>codigos</code>, <code>nomes</code>, <code>cotacoes</code></td></tr>
+<tr><td>"Essa moeda está na lista?"</td><td>função <code>acha(codigo)</code> com <code>retorne -1</code> se não achar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O que o conversor precisa fazer</h2>
+
+<ol>
+  <li>Converter reais em outra moeda, e a outra moeda em reais.</li>
+  <li>Deixar o resultado com duas casas, como dinheiro.</li>
+  <li>Escolher entre dólar, euro, libra, iene e peso.</li>
+  <li>Recusar uma moeda que não está na lista, com mensagem clara.</li>
+  <li>Mostrar a cotação usada, para a Ana conferir.</li>
+  <li>Repetir a consulta quantas vezes ela quiser.</li>
+</ol>
+
+<p>As decisões de projeto:</p>
+
+<p><strong>A cotação fica escrita no programa?</strong> Na v1 e na v2, sim: é um número que a Ana edita quando chega ao balcão. Na v3, as cotações ficam em uma lista, e o programa é independente. A pergunta certa é: quem atualiza a cotação amanhã? Se é você, escreva no código; se é a Ana, não.</p>
+
+<p><strong>Multiplicar ou dividir?</strong> Duas opções: (a) guardar todas as cotações na mesma direção — reais por unidade — e escolher a operação conforme a direção da conversão; (b) guardar duas listas, uma para cada direção. A primeira tem uma regra só e mais código; a segunda tem duas fontes de verdade que podem divergir. Escolhemos a primeira.</p>
+
+<p><strong>Arredondar onde?</strong> Só no fim de cada conversão, imediatamente antes de mostrar. Se você arredondar no meio, o valor de volta pode não ser o de ida: 100 reais viram 16,89 dólares, e 16,89 dólares viram 91,71 reais. Essa diferença tem nome no mundo real — <em>spread</em> — e é assim que as casas de câmbio ganham dinheiro. Aqui ela é só um efeito do arredondamento, e você precisa saber que existe.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Decisão</th><th>Escolha</th><th>O que se ganha</th><th>O que se paga</th></tr>
+<tr><td>Onde ficam as cotações</td><td>v1 e v2 no código, v3 em lista</td><td>a v3 muda sem programar</td><td>lista a mais para alinhar</td></tr>
+<tr><td>Direção da conta</td><td>uma cotação, operação conforme a direção</td><td>uma fonte de verdade</td><td>precisa testar a direção</td></tr>
+<tr><td>Arredondamento</td><td>uma vez, no fim</td><td>conta mais fiel</td><td>o caminho de volta não fecha exato</td></tr>
+<tr><td>Moeda desconhecida</td><td>mensagem e nenhuma conta</td><td>não inventa resultado</td><td>mais um <code>se</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. v1 — uma moeda, uma cotação</h2>
+
+<pre class="file" data-file="conversor.alg">// conversor.alg — versão 1: uma moeda, uma cotação
+dolares = 100
+cotacao = 5.43
+reais = arredonde(dolares * cotacao * 100) / 100
+
+escreval("CONVERSOR DE MOEDAS")
+escreval("Cotação do dólar: R$ ", cotacao)
+escreval("US$ ", dolares, " = R$ ", reais)
+escreval("R$ 100,00 = US$ ", arredonde(100 / cotacao * 100) / 100)</pre>
+
+<dl class="anatomy">
+  <dt>cotacao = 5.43</dt><dd>o preço de <strong>um</strong> dólar em reais. Guardar a cotação numa variável, e não escrever 5.43 em cada conta, é o que permite mudar o câmbio em uma linha quando ele mudar de verdade.</dd>
+  <dt>dolares * cotacao</dt><dd>a conversão <strong>para reais</strong>: cada dólar vale 5,43, então 100 dólares valem 100 vezes isso. Multiplicar sempre que a moeda estrangeira é o ponto de partida.</dd>
+  <dt>arredonde(dolares * cotacao * 100) / 100</dt><dd>o arredondamento para centavos, em duas etapas: multiplica por 100 (54300), arredonda o inteiro e divide por 100 de volta (543). Com um valor quebrado, é o que impede a tela de mostrar <code>16.89189189189189</code>.</dd>
+  <dt>100 / cotacao</dt><dd>a conversão <strong>para dólares</strong>: divide pela cotação. Note que aqui o 100 está escrito direto na conta; na v2 ele vem do teclado, e a conta fica igual.</dd>
+  <dt>US$ e R$ no texto</dt><dd>os símbolos são só texto, entre aspas. O programa não sabe o que é dólar: ele sabe multiplicar e dividir. Quem dá sentido ao número é o texto em volta — e é por isso que a etiqueta <code>US$</code> é tão importante quanto a conta.</dd>
+</dl>
+
+<pre class="term">$ logica conversor.alg
+CONVERSOR DE MOEDAS
+Cotação do dólar: R$ 5.43
+US$ 100 = R$ 543
+R$ 100,00 = US$ 18.42</pre>
+
+<p>Duas contas, duas direções. 100 dólares dão 543 reais exatos; 100 reais dão 18,42 dólares, que é 18,4184… arredondado. Se a Ana fizer a conta de volta com 18,42, vai chegar a 99,93 — sete centavos a menos. Isso não é erro do programa: é o preço de arredondar. Todo conversor do mundo tem essa diferença, e é ela que as casas de câmbio cobram.</p>
+
+<div class="trylogica" data-goal="out:US$ 18.42">
+<p class="try-task"><strong>Missão:</strong> a Ana quer saber quantos dólares compram R$ 100,00, mas o programa multiplicou em vez de dividir e respondeu 543. Conserte a direção da conta e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">reais = 100
+cotacao = 5.43
+escreval("US$ ", arredonde(reais * cotacao * 100) / 100)</pre>
+<pre class="solucao" data-file="programa.alg">reais = 100
+cotacao = 5.43
+escreval("US$ ", arredonde(reais / cotacao * 100) / 100)</pre>
+</div>
+
+<hr>
+
+<h2>4. Centavos: arredondar uma vez, no fim</h2>
+
+<p>Dinheiro tem duas casas. O programa, não: ele guarda <code>18.41841620626151</code> se você deixar. Três caminhos aparecem na prática:</p>
+
+<p><strong>Não arredondar nada</strong> e mostrar o número feio. É o mais fiel e o mais inútil: ninguém paga 18,41841620626151 dólares.</p>
+
+<p><strong>Arredondar a cada conta</strong>, inclusive dentro de somas. Aqui mora o perigo: se você soma dez valores já arredondados, o erro de cada um se acumula. Em câmbio, isso aparece como "o total não fecha com a soma das partes".</p>
+
+<p><strong>Arredondar só na hora de mostrar</strong>, guardando o valor cheio para contas seguintes. É o jeito recomendado: a conta fica precisa e a tela fica bonita. Só é preciso lembrar que o número mostrado não é exatamente o número guardado.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Valor cheio</th><th><code>arredonde(x * 100) / 100</code></th><th><code>arredonde(x)</code></th><th><code>inteiro(x)</code></th></tr>
+<tr><td>18.4184162…</td><td>18.42</td><td>18</td><td>18</td></tr>
+<tr><td>542.5</td><td>542.5</td><td>543</td><td>542</td></tr>
+<tr><td>651.999</td><td>652</td><td>652</td><td>651</td></tr>
+<tr><td>0.0062</td><td>0.01</td><td>0</td><td>0</td></tr>
+</table>
+</div>
+
+<p>Repare na última linha: 0,0062 arredondado para centavos vira 0,01. Se você estivesse convertendo um real em pesos argentinos, isso seria desastroso — 1 real vale 161 pesos, não 0,01. Arredondar para duas casas só faz sentido na <strong>moeda de destino</strong>, e só quando ela tem centavos. Iene e peso não têm: o iene é contado em unidades inteiras.</p>
+
+<p>É por isso que a v3 mostra a tabela com <code>arredonde(1 / cotacoes[i] * 100) / 100</code>: ali o valor é "quanto vale um real", e duas casas já bastam para dar a ideia. Numa casa de câmbio de verdade, cada moeda tem a sua regra de casas — e o programa teria uma lista a mais só para isso.</p>
+
+<hr>
+
+<h2>5. v2 — o valor e a moeda vêm do teclado</h2>
+
+<pre class="file" data-file="conversor.alg">// conversor.alg — versão 2: a Ana digita valor e moeda
+funcao converte(valor, taxa)
+  retorne arredonde(valor / taxa * 100) / 100
+fimfuncao
+
+valor = 0
+escreva("Quanto você tem (em reais)? ")
+leia(valor)
+escreval(valor)
+escreva("Para qual moeda (usd, eur, gbp, jpy)? ")
+leia(moeda)
+escreval(moeda)
+
+codigo = minusculo(moeda)
+nome = ""
+taxa = 0
+se codigo == "usd" entao
+  nome = "dólar"
+  taxa = 5.43
+senao se codigo == "eur" entao
+  nome = "euro"
+  taxa = 5.92
+senao se codigo == "gbp" entao
+  nome = "libra"
+  taxa = 6.95
+senao se codigo == "jpy" entao
+  nome = "iene"
+  taxa = 0.036
+fimse
+
+escreval("")
+se taxa == 0 entao
+  escreval("Não conheço a moeda ", moeda)
+  escreval("As opções são usd, eur, gbp e jpy.")
+senao
+  convertido = converte(valor, taxa)
+  escreval("R$ ", valor, " compram ", convertido, " ", codigo)
+  escreval("Cotação: 1 ", nome, " = R$ ", taxa)
+  escreval("De volta: ", arredonde(convertido * taxa * 100) / 100, " reais")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>funcao converte(valor, taxa)</dt><dd>a conta em um lugar só. A função recebe <strong>dois números</strong> e devolve o resultado arredondado. Se amanhã a regra de arredondamento mudar, muda aqui e vale para todas as chamadas.</dd>
+  <dt>codigo = minusculo(moeda)</dt><dd>a resposta do cliente vira minúscula antes de qualquer comparação. Assim <code>USD</code>, <code>Usd</code> e <code>usd</code> caem no mesmo caminho. O que foi digitado continua em <code>moeda</code>, para a mensagem de erro mostrar o original.</dd>
+  <dt>nome = "" e taxa = 0</dt><dd>as duas caixas nascem com valor <strong>neutro</strong>. Se a escada não encontrar a moeda, elas continuam assim — e o programa usa isso como sinal de "não achei". Sem inicializar, a leitura dessas variáveis daria erro.</dd>
+  <dt>se codigo == "usd" entao … senao se … fimse</dt><dd>a escada de opções. Cada degrau só é testado se o anterior falhou. O <code>fimse</code> fecha todos de uma vez.</dd>
+  <dt>se taxa == 0 entao</dt><dd>a decisão tomada <strong>depois</strong> da escada: se nenhuma cotação foi atribuída, taxa continua zero e o programa avisa. Zero é um valor impossível para cotação — é o "nenhum" disfarçado de número.</dd>
+</dl>
+
+<pre class="term">$ logica conversor.alg --digitar "543\nUSD"
+Quanto você tem (em reais)? 543
+Para qual moeda (usd, eur, gbp, jpy)? USD
+
+R$ 543 compram 100 usd
+Cotação: 1 dólar = R$ 5.43
+De volta: 543 reais</pre>
+
+<p>A Ana digitou <code>USD</code> em maiúsculas e funcionou, porque o programa comparou <code>minusculo("USD")</code> com <code>"usd"</code>. A cotação apareceu na tela ao lado do resultado: num conversor, mostrar a cotação usada é o que permite conferir a conta sem confiar no programa.</p>
+
+<p>A última linha, <code>De volta: 543 reais</code>, existe para provar que a conta fecha. Quando o valor tem centavos, ela não fecha exatamente — e mostrar a diferença é mais honesto do que escondê-la.</p>
+
+<div class="trylogica" data-goal="out:US$ 542.5">
+<p class="try-task"><strong>Missão:</strong> a cotação é 5,425 e a Ana quer 100 dólares em reais. O programa arredondou para o inteiro e perdeu os centavos. Conserte o arredondamento e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">valor = 100
+taxa = 5.425
+convertido = arredonde(valor * taxa)
+escreval("US$ ", convertido)</pre>
+<pre class="solucao" data-file="programa.alg">valor = 100
+taxa = 5.425
+convertido = arredonde(valor * taxa * 100) / 100
+escreval("US$ ", convertido)</pre>
+</div>
+
+<p>O valor cheio é 542,5 — meio real. <code>arredonde(542.5)</code> dá 543, e o programa passou a cobrar cinquenta centavos a mais. Com <code>* 100</code> antes e <code>/ 100</code> depois, o 542,5 fica 542,5. Essa multiplicação e divisão cercando o <code>arredonde</code> é a receita de "duas casas" e vale para qualquer moeda com centavos.</p>
+
+<hr>
+
+<h2>6. v3 — o balcão de câmbio</h2>
+
+<p>A última versão é a que a Ana usaria no balcão: uma tabela de moedas, as duas direções de conversão e um menu que repete até ela sair. As cotações passam a morar em uma lista, junto com o código e o nome de cada moeda.</p>
+
+<pre class="file" data-file="conversor.alg">// conversor.alg — versão 3: o balcão de câmbio da Ana
+codigos = ["usd", "eur", "gbp", "jpy", "ars"]
+nomes = ["dólar", "euro", "libra", "iene", "peso argentino"]
+cotacoes = [5.43, 5.92, 6.95, 0.036, 0.0062]
+
+funcao acha(codigo)
+  para i de 0 ate tamanho(codigos) - 1 faca
+    se codigos[i] == codigo entao
+      retorne i
+    fimse
+  fimpara
+  retorne -1
+fimfuncao
+
+funcao converte(valor, taxa, para_reais)
+  se para_reais entao
+    retorne arredonde(valor * taxa * 100) / 100
+  fimse
+  retorne arredonde(valor / taxa * 100) / 100
+fimfuncao
+
+funcao tabela()
+  escreval("MOEDA   COTAÇÃO   QUANTO VALE R$ 1")
+  para i de 0 ate tamanho(codigos) - 1 faca
+    escreval(codigos[i], "     R$ ", cotacoes[i], "     ", arredonde(1 / cotacoes[i] * 100) / 100, " ", codigos[i])
+  fimpara
+fimfuncao
+
+tabela()
+terminou = falso
+enquanto terminou == falso faca
+  escreval("")
+  escreval("1) reais para moeda   2) moeda para reais   3) tabela   0) sair")
+  escreva("Opção: ")
+  leia(opcao)
+  escreval(opcao)
+  se opcao == nulo entao
+    terminou = verdadeiro
+  senao se opcao == "0" entao
+    terminou = verdadeiro
+  senao se opcao == "3" entao
+    tabela()
+  senao se opcao == "1" ou opcao == "2" entao
+    valor = 0
+    escreva("Valor: ")
+    leia(valor)
+    escreval(valor)
+    escreva("Moeda: ")
+    leia(moeda)
+    escreval(moeda)
+    i = acha(minusculo(moeda))
+    se i &lt; 0 entao
+      escreval("Não conheço a moeda ", moeda, ". Veja a tabela na opção 3.")
+    senao
+      se opcao == "1" entao
+        resultado = converte(valor, cotacoes[i], falso)
+        escreval("R$ ", valor, " compram ", resultado, " ", codigos[i])
+      senao
+        resultado = converte(valor, cotacoes[i], verdadeiro)
+        escreval(valor, " ", codigos[i], " valem R$ ", resultado)
+      fimse
+      escreval("Moeda: ", nomes[i])
+    fimse
+  senao
+    escreval("Opção ", opcao, " não existe — use 0, 1, 2 ou 3.")
+  fimse
+fimenquanto
+escreval("Até a próxima viagem!")</pre>
+
+<dl class="anatomy">
+  <dt>funcao acha(codigo)</dt><dd>a <strong>busca</strong>: percorre a lista de códigos e devolve a posição do que bateu. É a mesma ideia da v2, mas com a lista de opções disponível — quem manda é o dado, não o código.</dd>
+  <dt>retorne -1</dt><dd>o sinal de "não achei". Não pode ser 0, porque 0 é uma posição válida (o dólar); e não pode ser <code>nulo</code>, porque aí a comparação <code>i &lt; 0</code> quebraria. <code>-1</code> é o valor combinado, e a convenção existe em quase toda linguagem.</dd>
+  <dt>funcao converte(valor, taxa, para_reais)</dt><dd>um terceiro parâmetro <strong>lógico</strong> decide a direção. Se for verdadeiro, multiplica (moeda estrangeira para reais); se for falso, divide. Uma função, duas contas, nenhuma duplicação.</dd>
+  <dt>funcao tabela()</dt><dd>percorre as três listas com o mesmo índice e monta uma linha por moeda. Repare no <code>1 / cotacoes[i]</code>: é a cotação invertida, ou seja, quanto da moeda estrangeira um real compra.</dd>
+  <dt>se i &lt; 0 entao</dt><dd>a conferência antes de usar o índice. Se a função devolveu <code>-1</code>, não existe cotação para consultar, e o programa avisa em vez de tentar <code>cotacoes[-1]</code>.</dd>
+</dl>
+
+<pre class="term">$ logica conversor.alg --digitar "1\n543\nusd\n2\n100\neur\n7\n3\n0"
+MOEDA   COTAÇÃO   QUANTO VALE R$ 1
+usd     R$ 5.43     0.18 usd
+eur     R$ 5.92     0.17 eur
+gbp     R$ 6.95     0.14 gbp
+jpy     R$ 0.036     27.78 jpy
+ars     R$ 0.0062     161.29 ars
+
+1) reais para moeda   2) moeda para reais   3) tabela   0) sair
+Opção: 1
+Valor: 543
+Moeda: usd
+R$ 543 compram 100 usd
+Moeda: dólar
+
+1) reais para moeda   2) moeda para reais   3) tabela   0) sair
+Opção: 2
+Valor: 100
+Moeda: eur
+100 eur valem R$ 592
+Moeda: euro
+
+1) reais para moeda   2) moeda para reais   3) tabela   0) sair
+Opção: 7
+Opção 7 não existe — use 0, 1, 2 ou 3.
+
+1) reais para moeda   2) moeda para reais   3) tabela   0) sair
+Opção: 3
+MOEDA   COTAÇÃO   QUANTO VALE R$ 1
+usd     R$ 5.43     0.18 usd
+eur     R$ 5.92     0.17 eur
+gbp     R$ 6.95     0.14 gbp
+jpy     R$ 0.036     27.78 jpy
+ars     R$ 0.0062     161.29 ars
+
+1) reais para moeda   2) moeda para reais   3) tabela   0) sair
+Opção: 0
+Até a próxima viagem!</pre>
+
+<p>A sessão mostra as duas direções e o erro de digitação. Na opção 1, 543 reais viram 100 dólares; na opção 2, 100 euros viram 592 reais. Na opção 7, o programa não tenta adivinhar: avisa e volta ao menu. E a tabela mostra por que o iene parece barato: um real compra 27,78 ienes — porque um iene vale bem menos que um real.</p>
+
+<p>Repare que a tabela aparece <strong>antes</strong> do menu, na primeira linha do programa, depois das funções. É a única linha solta de código antes do laço. Chamar a função <code>tabela()</code> ali é o mesmo que escrever o bloco inteiro naquela posição — a diferença é que agora ela pode ser chamada de novo na opção 3.</p>
+
+<div class="trylogica" data-goal="semerro out:Não conheço a moeda chf">
+<p class="try-task"><strong>Missão:</strong> a Ana digitou <code>chf</code>, que não está na lista, e o programa usou <code>cotacoes[-1]</code> em vez de avisar. Faça o programa recusar com a mensagem <code>Não conheço a moeda chf</code>.</p>
+<pre class="script" data-file="programa.alg">codigos = ["usd", "eur"]
+cotacoes = [5.43, 5.92]
+moeda = "chf"
+i = -1
+para k de 0 ate tamanho(codigos) - 1 faca
+  se codigos[k] == moeda entao
+    i = k
+  fimse
+fimpara
+escreval("R$ 100 = ", arredonde(100 / cotacoes[i] * 100) / 100, " ", codigos[i])</pre>
+<pre class="solucao" data-file="programa.alg">codigos = ["usd", "eur"]
+cotacoes = [5.43, 5.92]
+moeda = "chf"
+i = -1
+para k de 0 ate tamanho(codigos) - 1 faca
+  se codigos[k] == moeda entao
+    i = k
+  fimse
+fimpara
+se i &lt; 0 entao
+  escreval("Não conheço a moeda ", moeda)
+senao
+  escreval("R$ 100 = ", arredonde(100 / cotacoes[i] * 100) / 100, " ", codigos[i])
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Teste de mesa: 543 reais em dólares</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>Variável</th><th>Valor</th></tr>
+<tr><td>digitou o valor</td><td><code>valor</code></td><td>543</td></tr>
+<tr><td>digitou a moeda</td><td><code>moeda</code></td><td>"usd"</td></tr>
+<tr><td>normalizou</td><td><code>codigo</code></td><td>"usd"</td></tr>
+<tr><td>escolheu o nome</td><td><code>nome</code></td><td>"dólar"</td></tr>
+<tr><td>escolheu a cotação</td><td><code>taxa</code></td><td>5.43</td></tr>
+<tr><td>dividiu</td><td>conta</td><td>543 / 5.43 = 100</td></tr>
+<tr><td>arredondou</td><td><code>convertido</code></td><td>100</td></tr>
+</table>
+</div>
+
+<p>O teste de mesa serve aqui para provar que a cotação é "reais por dólar" e não "dólares por real". Se a Ana tivesse guardado 0,18 como cotação (dólares por real), a conta de 543 reais seria uma multiplicação e o resultado seria 97,74 — perto o bastante para ninguém desconfiar. Guardar o significado da cotação num comentário, no topo do programa, é o que evita esse erro:</p>
+
+<pre class="file" data-file="aviso.alg">// cotacao = quantos reais custa 1 unidade da moeda estrangeira
+// 5.43 quer dizer US$ 1 = R$ 5,43</pre>
+
+<p>Comentário não muda o programa, mas muda quem lê o programa amanhã. Este é o tipo de comentário que vale a pena: ele guarda uma <strong>decisão</strong>, não uma obviedade. "Somar um" não precisa de comentário; "5,43 é reais por dólar" precisa.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — cotação zero</strong>
+<p>Uma moeda sem cotação cadastrada ficou com 0 na lista, e o programa tentou dividir por ela.</p>
+<pre class="file" data-file="erro.alg">valor = 100
+taxa = 0
+escreval(valor / taxa)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>Na v3, a proteção é nunca deixar a cotação vazia: ou a moeda está na lista com cotação, ou não está na lista. Zero não é "sem valor" — é um valor que quebra a conta. Se precisar representar "não tem", use lista menor ou um teste antes, nunca 0.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a vírgula decimal</strong>
+<p>O número escrito com vírgula não é número para o programa: a vírgula separa argumentos.</p>
+<pre class="file" data-file="erro.alg">texto = "5,43"
+escreval(numero(texto))</pre>
+<pre class="out">Erro na linha 2: "5,43" não é um número</pre>
+<p>A mensagem mostra o texto entre aspas, e é isso que denuncia o problema. No código, ponto: <code>5.43</code>. Na tela, vírgula: <code>5,43</code>. O programa guarda com ponto e imprime com ponto; trocar o separador na saída é formatação, e o guia não tem função para isso.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — "R$" digitado junto do número</strong>
+<p>O <code>leia()</code> converte o texto em número quando a variável já é numérica. Se o cliente digita <code>R$ 100</code>, não há conversão possível.</p>
+<pre class="file" data-file="erro.alg">valor = 0
+escreva("Valor: ")
+leia(valor)
+escreval(valor)</pre>
+<pre class="out">Valor: Erro de entrada na linha 3: "R$ 100" não é um número</pre>
+<p>A correção não é no programa: é no enunciado. Escreva <code>Valor (só números, sem R$): </code> e o cliente digita 100. Programa bom também educa quem usa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — índice -1 na lista de cotações</strong>
+<p>A busca não achou a moeda, devolveu <code>-1</code> e o programa usou o resultado sem conferir.</p>
+<pre class="file" data-file="erro.alg">cotacoes = [5.43, 5.92]
+i = -1
+escreval(cotacoes[i])</pre>
+<pre class="out">Erro na linha 3: índice -1 fora da lista (tamanho 2)</pre>
+<p>O <code>-1</code> é um número válido como resultado de busca e inválido como índice. A conferência <code>se i &lt; 0 entao</code> é a ponte entre os dois mundos — e é obrigatória sempre que uma função pode "não achar".</p>
+</div>
+
+<hr>
+
+<h2>9. A cotação de amanhã não é a de hoje</h2>
+
+<p>Este projeto tem uma característica que os anteriores não tinham: o dado mais importante <strong>muda sozinho</strong>, sem ninguém mexer no programa. A cotação de amanhã é diferente da de hoje, e a Ana não vai editar código todas as manhãs.</p>
+
+<p>Três caminhos existem, do mais simples ao mais correto:</p>
+
+<p><strong>1. Escrita no código</strong> (v1 e v2). Simples e errado para produção. Serve para aprender e para programa de uso único.</p>
+
+<p><strong>2. Lista atualizada por quem usa</strong> (v3, se a Ana editar as listas). Melhor: a cotação fica num lugar só, fácil de achar. Ainda exige abrir o programa.</p>
+
+<p><strong>3. Lida de fora do programa</strong>, de um arquivo ou de um serviço na internet. É o que todo conversor de verdade faz. Aprender a ler arquivo é um capítulo inteiro do guia, e fica para depois — mas a <em>ideia</em> já está aqui: o programa não deve guardar dado que muda sozinho.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Onde a cotação mora</th><th>Quem atualiza</th><th>Bom para</th><th>Ruim para</th></tr>
+<tr><td>dentro do código, solta</td><td>o programador</td><td>aprender, testar</td><td>qualquer uso diário</td></tr>
+<tr><td>numa variável no topo</td><td>o programador</td><td>programa de um dia</td><td>várias moedas</td></tr>
+<tr><td>em listas paralelas</td><td>quem edita os dados</td><td>balcão com várias moedas</td><td>cotação mudando de hora em hora</td></tr>
+<tr><td>lida de arquivo ou serviço</td><td>ninguém, vem pronto</td><td>uso real</td><td>exige assunto que ainda não foi visto</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. As três versões lado a lado</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão</th><th>O que faz</th><th>O que melhora</th><th>O que ainda falta</th></tr>
+<tr><td>v1</td><td>uma moeda, duas direções, valores fixos</td><td>mostra a conta e o arredondamento de centavos</td><td>nada vem do teclado</td></tr>
+<tr><td>v2</td><td>valor e código digitados, quatro moedas</td><td>escolha por escada e função de conversão</td><td>uma consulta só por execução</td></tr>
+<tr><td>v3</td><td>tabela, busca, duas direções, menu</td><td>o balcão atende o dia inteiro</td><td>cotação presa no programa</td></tr>
+</table>
+</div>
+
+<p>Se você quisesse ir além, o próximo passo seria <strong>validar o valor</strong>: recusar zero, negativo e texto. Hoje, um valor negativo passa e o programa devolve uma dívida em dólares. Validação é sempre a mesma pergunta — "esse dado pode entrar?" — feita antes de qualquer conta.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>valor * cotacao</code></td><td>converte moeda estrangeira em reais</td></tr>
+<tr><td><code>valor / cotacao</code></td><td>converte reais em moeda estrangeira</td></tr>
+<tr><td><code>arredonde(x * 100) / 100</code></td><td>duas casas, como dinheiro</td></tr>
+<tr><td><code>minusculo(moeda)</code></td><td>aceita usd, USD e Usd</td></tr>
+<tr><td><code>cotacoes[i]</code></td><td>a cotação da moeda na posição <code>i</code></td></tr>
+<tr><td><code>1 / cotacoes[i]</code></td><td>a cotação invertida: quanto vale um real</td></tr>
+<tr><td><code>retorne -1</code></td><td>a busca não achou — teste antes de usar como índice</td></tr>
+<tr><td><code>se i &lt; 0 entao</code></td><td>a conferência obrigatória depois de uma busca</td></tr>
+<tr><td><code>funcao converte(v, t, para_reais)</code></td><td>uma função, duas direções, escolhidas por parâmetro lógico</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Escreva a unidade no nome</strong>
+<p><code>valor</code> é ambíguo: reais ou dólares? Chame de <code>valor_em_reais</code> e <code>valor_em_dolares</code>. Custa alguns caracteres e evita a confusão que este projeto inteiro tenta ensinar a desfazer. Nome de variável é documentação que ninguém esquece de atualizar.</p>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. A cotação do euro é 5,92 (reais por euro). Para saber quantos euros compram R$ 1.184,00, você:</p><label><input type="radio" name="c1"> multiplica 1184 por 5,92</label><label><input type="radio" name="c1"> divide 1184 por 5,92</label><label><input type="radio" name="c1"> soma 1184 com 5,92</label><label><input type="radio" name="c1"> divide 5,92 por 1184</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual conta deixa o valor com duas casas?</p><label><input type="radio" name="c2"> <code>arredonde(x)</code></label><label><input type="radio" name="c2"> <code>inteiro(x * 100)</code></label><label><input type="radio" name="c2"> <code>arredonde(x * 100) / 100</code></label><label><input type="radio" name="c2"> <code>x / 100</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. A função de busca devolve <code>-1</code>. O que fazer antes de usar o resultado como índice?</p><label><input type="radio" name="c3"> testar <code>se i &lt; 0 entao</code> e avisar</label><label><input type="radio" name="c3"> usar direto, o programa corrige</label><label><input type="radio" name="c3"> somar 1 ao índice</label><label><input type="radio" name="c3"> trocar por <code>nulo</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">dolares = 50<br>cotacao = 5.43<br>escreval("R$ ", <input data-answer="dolares * cotacao">) &nbsp;// deve mostrar R$ 271.5</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Cotação é <strong>quantos reais custa uma unidade</strong> da moeda estrangeira; guarde esse significado num comentário.</li>
+  <li>Moeda estrangeira para reais: <strong>multiplica</strong>. Reais para moeda estrangeira: <strong>divide</strong>.</li>
+  <li>Duas casas: <code>arredonde(x * 100) / 100</code>, uma vez, no fim.</li>
+  <li>Arredondar no meio acumula erro; o caminho de ida e volta nunca fecha exato.</li>
+  <li><code>minusculo()</code> faz <code>USD</code>, <code>Usd</code> e <code>usd</code> caírem no mesmo caminho.</li>
+  <li>Escada de opções com <code>se</code> / <code>senao se</code>: teste a moeda e atribua nome e cotação juntos.</li>
+  <li>Listas paralelas (<code>codigos</code>, <code>nomes</code>, <code>cotacoes</code>) deixam o programa independente do código.</li>
+  <li>Busca devolve o índice ou <code>-1</code>; <code>-1</code> é sinal de "não achei", não é índice.</li>
+  <li>Zero não representa "sem cotação": quebra a divisão. Use ausência na lista ou teste antes.</li>
+  <li>Vírgula decimal não existe no código: ponto. "R$" não entra no <code>leia()</code> de número.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

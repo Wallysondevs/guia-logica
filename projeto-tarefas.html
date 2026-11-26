@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de Tarefas — acrescentar, marcar e remover | Guia Lógica</title>
+<meta name="description" content="Projeto de lista de tarefas em pseudocódigo: listas paralelas de texto e lógico, acrescentar tarefa, marcar como feita, remover com índice e menu de caderno.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Lista de Tarefas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> anota as tarefas da padaria num caderninho de capa dura. Comprar farinha, ligar para o fornecedor, pagar a conta de luz. O caderno tem duas qualidades que o programa precisa copiar: aceita tarefa nova em qualquer ordem e deixa riscar o que já foi feito. E tem um defeito que o programa pode corrigir: quando ela risca a linha dois, sobra um buraco no meio, e a numeração deixa de fazer sentido. Neste projeto você constrói a lista de tarefas em três versões — da lista fixa ao caderninho com menu.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Guardar texto em lista e mostrar numerado com <code>i + 1</code>.</li>
+  <li>Começar com lista vazia e crescer com <code>acrescente()</code>.</li>
+  <li>Conferir o tamanho antes de acessar a primeira e a última tarefa.</li>
+  <li>Manter <strong>duas listas alinhadas</strong>: o texto da tarefa e o "já fiz".</li>
+  <li>Guardar <code>verdadeiro</code> e <code>falso</code> numa lista e testar direto no <code>se</code>.</li>
+  <li>Remover item com <code>remova()</code> e ver os outros pularem para trás.</li>
+  <li>Contar pendentes percorrendo a lista de lógicos.</li>
+  <li>Fazer um menu com acrescentar, marcar, remover, listar e sair.</li>
+  <li>Os erros reais: lista vazia, remover fora do fim, listas desalinhadas e o texto <code>"falso"</code>.</li>
+  <li>Por que "não achei" e "achei na posição 0" precisam ser coisas diferentes.</li>
+</ul>
+</div>
+
+<p>Como nas outras páginas de projeto, tudo foi rodado no interpretador do guia. A Ana usa <code>ana@notebook</code>, os programas ficam em <code>/home/ana</code> e terminam em <code>.alg</code>. Os quadros de terminal são cópias da tela, com os espaços e as linhas em branco do jeito que saíram.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: a linha e o risco</h2>
+
+<p>Um caderno de tarefas guarda duas informações por linha: <strong>o que fazer</strong> e <strong>se já foi feito</strong>. Uma é texto ("comprar farinha"), a outra é sim ou não. No programa, essas duas informações viram duas listas com o mesmo tamanho: <code>tarefas</code> e <code>feitas</code>.</p>
+
+<p>O risco no papel é uma marca visual. No programa, ele é o valor <code>verdadeiro</code> guardado na posição correspondente da lista <code>feitas</code>. Quando a Ana risca a linha dois, o programa guarda <code>verdadeiro</code> na posição 1 da lista <code>feitas</code> — e a tarefa continua lá, só marcada. É importante que ela continue: tarefa feita ainda é história, e apagar o que foi feito é perder informação.</p>
+
+<p>O problema do caderno de papel aparece quando ela risca e depois quer acrescentar uma tarefa no meio: não tem espaço, e a numeração enlouquece. No programa, acontece o contrário: <code>acrescente()</code> sempre põe no fim, e <code>remova()</code> fecha o buraco puxando os outros para trás. O preço é que os números mudam — e é isso que a seção 7 mostra passo a passo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno</th><th>No programa</th></tr>
+<tr><td>O texto escrito na linha</td><td><code>tarefas = ["comprar farinha"]</code></td></tr>
+<tr><td>O risco de caneta</td><td><code>feitas = [verdadeiro]</code></td></tr>
+<tr><td>Escrever uma tarefa no fim</td><td><code>acrescente(tarefas, "pagar a luz")</code></td></tr>
+<tr><td>Riscar a linha dois</td><td><code>feitas[1] = verdadeiro</code></td></tr>
+<tr><td>Arrancar a linha e fechar o buraco</td><td><code>remova(tarefas, 1)</code></td></tr>
+<tr><td>"Quantas ainda faltam?"</td><td>contar quantos itens de <code>feitas</code> são <code>falso</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O que a lista precisa fazer</h2>
+
+<ol>
+  <li>Mostrar as tarefas numeradas.</li>
+  <li>Acrescentar tarefa nova.</li>
+  <li>Marcar uma tarefa como feita, sem apagá-la.</li>
+  <li>Remover uma tarefa que não serve mais.</li>
+  <li>Dizer quantas ainda estão pendentes.</li>
+  <li>Repetir tudo até a Ana sair.</li>
+</ol>
+
+<p>As decisões de projeto:</p>
+
+<p><strong>Uma lista de textos com "[x]" dentro, ou duas listas?</strong> Guardar <code>"[x] comprar farinha"</code> numa lista só parece mais simples, e é uma armadilha: para marcar como feita, você precisa <strong>recortar e remontar o texto</strong>, e para contar pendentes precisa procurar o "x" no começo de cada item. Duas listas — texto de um lado, lógico do outro — deixam marcar e contar em uma linha. O custo é o alinhamento, que você já conhece do estoque e do boletim.</p>
+
+<p><strong>Remover de verdade ou marcar como feita?</strong> São operações diferentes e o caderno precisa das duas. "Feita" mantém o histórico; "remover" apaga o que não interessa mais. Misturar as duas — remover quando marca — faz a lista perder a memória do que foi feito.</p>
+
+<p><strong>Onde fica a numeração?</strong> A lista não tem números guardados: o número é a posição mais um, calculado na hora de mostrar. Isso significa que, ao remover a tarefa 1, a antiga 2 vira 1. É o comportamento certo para uma lista e o motivo de o programa sempre conferir o número antes de usá-lo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Decisão</th><th>Escolha</th><th>O que se ganha</th><th>O que se paga</th></tr>
+<tr><td>Como guardar o "feito"</td><td>lista de lógicos paralela</td><td>marcar e contar em uma linha</td><td>duas listas para manter alinhadas</td></tr>
+<tr><td>Numeração</td><td>calculada com <code>i + 1</code></td><td>nunca fica velha</td><td>os números mudam ao remover</td></tr>
+<tr><td>Tarefa feita</td><td>continua na lista, marcada</td><td>guarda o histórico do dia</td><td>a lista cresce e precisa de filtro na tela</td></tr>
+<tr><td>Onde ficam os dados</td><td>v1 no código, v2 e v3 digitados</td><td>a Ana usa sozinha</td><td>nada é salvo ao fechar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. v1 — as tarefas escritas no programa</h2>
+
+<pre class="file" data-file="tarefas.alg">// tarefas.alg — versão 1: as tarefas do dia, escritas no programa
+tarefas = ["comprar farinha", "ligar para o fornecedor", "pagar a conta de luz", "limpar o balcão"]
+
+escreval("TAREFAS DE HOJE")
+escreval("================")
+para i de 0 ate tamanho(tarefas) - 1 faca
+  escreval(i + 1, ". ", tarefas[i])
+fimpara
+escreval("")
+escreval("Total de tarefas: ", tamanho(tarefas))
+escreval("Primeira da lista: ", tarefas[0])
+escreval("Última da lista: ", tarefas[tamanho(tarefas) - 1])</pre>
+
+<dl class="anatomy">
+  <dt>tarefas = ["comprar farinha", …]</dt><dd>a lista com os textos, na ordem em que a Ana escreveu. A ordem importa: é ela que dá a numeração da tela e a posição que o menu usa depois.</dd>
+  <dt>escreval(i + 1, ". ", tarefas[i])</dt><dd>o número mostrado é <code>i + 1</code>, porque a lista começa em 0 e as pessoas começam a contar em 1. O texto <code>". "</code> separa o número do nome da tarefa.</dd>
+  <dt>tamanho(tarefas)</dt><dd>quantas tarefas existem. É o número que aparece no total e o limite do laço (<code>tamanho - 1</code>). Nunca escreva 4 no código: no dia em que a lista crescer, o 4 fica errado.</dd>
+  <dt>tarefas[0]</dt><dd>a primeira da lista. A posição 0 é sempre a primeira — e é por isso que ela é um caso especial quando a lista pode estar vazia.</dd>
+  <dt>tarefas[tamanho(tarefas) - 1]</dt><dd>a última, sem precisar saber quantas são. Essa expressão é o jeito padrão de "último item" em qualquer linguagem.</dd>
+</dl>
+
+<pre class="term">$ logica tarefas.alg
+TAREFAS DE HOJE
+================
+1. comprar farinha
+2. ligar para o fornecedor
+3. pagar a conta de luz
+4. limpar o balcão
+
+Total de tarefas: 4
+Primeira da lista: comprar farinha
+Última da lista: limpar o balcão</pre>
+
+<p>A lista numerada saiu certa porque o <code>i + 1</code> acompanha a posição. Se você escrevesse só <code>i</code>, a primeira apareceria como <code>0.</code> — e a Ana ia procurar a tarefa zero. É o mesmo erro de um da casa do tabuleiro: o programa conta de 0, a pessoa conta de 1.</p>
+
+<div class="trylogica" data-goal="out:1. comprar farinha">
+<p class="try-task"><strong>Missão:</strong> a lista está numerada a partir de 0. Conserte para a primeira tarefa aparecer como <code>1. comprar farinha</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">tarefas = ["comprar farinha", "ligar para o fornecedor", "pagar a conta de luz"]
+para i de 0 ate tamanho(tarefas) - 1 faca
+  escreval(i, ". ", tarefas[i])
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">tarefas = ["comprar farinha", "ligar para o fornecedor", "pagar a conta de luz"]
+para i de 0 ate tamanho(tarefas) - 1 faca
+  escreval(i + 1, ". ", tarefas[i])
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>4. O que a v1 não faz — e o que a v2 resolve</h2>
+
+<p>A v1 mostra a lista e nada mais. Se a Ana quiser acrescentar "comprar manteiga", precisa editar o programa — e ela não é programadora. Se quiser riscar uma tarefa, também. O caderno de papel ganha da v1 em duas coisas: aceitar tarefa nova e aceitar risco.</p>
+
+<p>Tem também um detalhe que a v1 nem percebe: e se a lista estiver vazia? <code>tarefas[0]</code> quebraria o programa. Hoje isso não acontece porque a lista tem quatro itens escritos no código. Amanhã, quando a lista vier do teclado, pode não vir nada — e é aí que o programa precisa de um plano B.</p>
+
+<p>Esse é o padrão de todo projeto que cresce: a versão simples esconde os casos raros porque os dados são fixos. Quando os dados passam a vir de fora, os casos raros aparecem. Programa bom se prepara para eles <strong>antes</strong> de o cliente encontrar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Com lista fixa (v1)</th><th>Com lista digitada (v2 em diante)</th></tr>
+<tr><td>a lista nunca está vazia</td><td>pode estar — e o programa precisa responder</td></tr>
+<tr><td>a última posição é conhecida</td><td>é <code>tamanho - 1</code>, calculada</td></tr>
+<tr><td>mudar uma tarefa é editar o código</td><td>mudar é digitar durante a execução</td></tr>
+<tr><td>duas tarefas iguaizinhas não são problema</td><td>repetir a mesma tarefa é comum — e é preciso aceitar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. v2 — a Ana digita a lista</h2>
+
+<p>A segunda versão pergunta quantas tarefas e lê os textos um por um, guardando com <code>acrescente()</code>. No fim, mostra a lista numerada e as duas pontas.</p>
+
+<pre class="file" data-file="tarefas.alg">// tarefas.alg — versão 2: a Ana digita as tarefas do dia
+tarefas = []
+quantas = 0
+escreva("Quantas tarefas hoje? ")
+leia(quantas)
+escreval(quantas)
+
+para i de 1 ate quantas faca
+  escreva("Tarefa ", i, ": ")
+  leia(nova)
+  escreval(nova)
+  acrescente(tarefas, nova)
+fimpara
+
+escreval("")
+escreval("TAREFAS DE HOJE")
+escreval("================")
+para i de 0 ate tamanho(tarefas) - 1 faca
+  escreval(i + 1, ". ", tarefas[i])
+fimpara
+escreval("")
+escreval("São ", tamanho(tarefas), " tarefas.")
+se tamanho(tarefas) &gt; 0 entao
+  escreval("A primeira é: ", tarefas[0])
+  escreval("A última é: ", tarefas[tamanho(tarefas) - 1])
+senao
+  escreval("Dia livre!")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>tarefas = []</dt><dd>a lista nasce <strong>vazia</strong>, de tamanho 0. É o ponto de partida de qualquer cadastro: cada volta do laço enfia um item no fim. Se você tentasse <code>tarefas[0] = nova</code> numa lista vazia, daria erro de índice.</dd>
+  <dt>quantas = 0</dt><dd>a caixa nasce numérica para o <code>leia()</code> converter. Sem isso, <code>para i de 1 ate quantas</code> receberia o texto <code>"3"</code> e o laço não rodaria como você espera.</dd>
+  <dt>leia(nova)</dt><dd>lê a linha inteira como texto, com acentos e espaços. <code>nova</code> não existia antes: o <code>leia()</code> cria a caixa como texto, o que é exatamente o que queremos aqui.</dd>
+  <dt>acrescente(tarefas, nova)</dt><dd>põe o texto no <strong>fim</strong> da lista. Libera a posição para a próxima tarefa e aumenta o tamanho em 1. Chamar <code>acrescente</code> sem guardar o resultado funciona: a lista é alterada no lugar.</dd>
+  <dt>se tamanho(tarefas) &gt; 0 entao</dt><dd>a guarda para o caso vazio. Sem ela, um dia sem tarefas obrigaria o programa a ler <code>tarefas[0]</code> de uma lista de tamanho 0 — e ele pararia com erro em vez de dizer "Dia livre!".</dd>
+</dl>
+
+<pre class="term">$ logica tarefas.alg --digitar "3\ncomprar farinha\nligar para o fornecedor\npagar a conta de luz"
+Quantas tarefas hoje? 3
+Tarefa 1: comprar farinha
+Tarefa 2: ligar para o fornecedor
+Tarefa 3: pagar a conta de luz
+
+TAREFAS DE HOJE
+================
+1. comprar farinha
+2. ligar para o fornecedor
+3. pagar a conta de luz
+
+São 3 tarefas.
+A primeira é: comprar farinha
+A última é: pagar a conta de luz</pre>
+
+<p>O comando tem as respostas na ordem: primeiro o número de tarefas, depois os textos. Cada <code>leia()</code> consome uma linha, e as linhas que aparecem na saída — <code>Tarefa 1: comprar farinha</code> — são o eco de conferência que o programa escreve, para a Ana ver o que entrou antes de continuar.</p>
+
+<div class="trylogica" data-goal="semerro out:Dia livre!" data-entrada="0">
+<p class="try-task"><strong>Missão:</strong> a Ana respondeu 0 tarefas e o programa tentou ler a primeira da lista. Faça o dia vazio funcionar: a saída precisa ter <code>Dia livre!</code> e nenhum erro.</p>
+<pre class="script" data-file="programa.alg">tarefas = []
+quantas = 0
+escreva("Quantas tarefas hoje? ")
+leia(quantas)
+escreval(quantas)
+para i de 1 ate quantas faca
+  escreva("Tarefa ", i, ": ")
+  leia(nova)
+  escreval(nova)
+  acrescente(tarefas, nova)
+fimpara
+escreval("São ", tamanho(tarefas), " tarefas.")
+escreval("A primeira é: ", tarefas[0])</pre>
+<pre class="solucao" data-file="programa.alg">tarefas = []
+quantas = 0
+escreva("Quantas tarefas hoje? ")
+leia(quantas)
+escreval(quantas)
+para i de 1 ate quantas faca
+  escreva("Tarefa ", i, ": ")
+  leia(nova)
+  escreval(nova)
+  acrescente(tarefas, nova)
+fimpara
+escreval("São ", tamanho(tarefas), " tarefas.")
+se tamanho(tarefas) &gt; 0 entao
+  escreval("A primeira é: ", tarefas[0])
+senao
+  escreval("Dia livre!")
+fimse</pre>
+</div>
+
+<p>Testar o caso vazio é uma mania que vale a pena criar. Todo programa que lê uma quantidade deve ser rodado com 0, com 1 e com um número grande. O caso 0 é o que mais quebra, e o caso 1 é o que revela erro de um (aquele <code>- 1</code> que às vezes sobra).</p>
+
+<hr>
+
+<h2>6. v3 — o caderninho com menu</h2>
+
+<p>A versão final tem as duas listas paralelas e um menu com cinco opções. É o programa que a Ana usa de verdade: acrescenta tarefa, marca como feita, remove o que não serve, lista e sai.</p>
+
+<pre class="file" data-file="tarefas.alg">// tarefas.alg — versão 3: o caderninho com menu
+tarefas = ["comprar farinha", "pagar a conta de luz"]
+feitas = [falso, falso]
+
+funcao lista()
+  pendentes = 0
+  escreval("")
+  escreval("LISTA DE TAREFAS")
+  escreval("----------------")
+  para i de 0 ate tamanho(tarefas) - 1 faca
+    se feitas[i] entao
+      escreval(i + 1, ". [x] ", tarefas[i])
+    senao
+      escreval(i + 1, ". [ ] ", tarefas[i])
+      pendentes = pendentes + 1
+    fimse
+  fimpara
+  escreval("----------------")
+  escreval("Pendentes: ", pendentes, " de ", tamanho(tarefas))
+fimfuncao
+
+lista()
+terminou = falso
+enquanto terminou == falso faca
+  escreval("")
+  escreval("1) acrescentar   2) marcar como feita   3) remover   4) listar   0) sair")
+  escreva("Opção: ")
+  leia(opcao)
+  escreval(opcao)
+
+  se opcao == nulo entao
+    terminou = verdadeiro
+  senao se opcao == "0" entao
+    terminou = verdadeiro
+  senao se opcao == "4" entao
+    lista()
+  senao se opcao == "1" entao
+    escreva("Nova tarefa: ")
+    leia(nova)
+    escreval(nova)
+    acrescente(tarefas, nova)
+    acrescente(feitas, falso)
+    escreval("Anotada: ", nova)
+  senao se opcao == "2" ou opcao == "3" entao
+    numero = 0
+    escreva("Número da tarefa: ")
+    leia(numero)
+    escreval(numero)
+    indice = numero - 1
+    se indice &lt; 0 ou indice &gt;= tamanho(tarefas) entao
+      escreval("Não existe tarefa ", numero)
+    senao se opcao == "2" entao
+      feitas[indice] = verdadeiro
+      escreval("Feita: ", tarefas[indice])
+    senao
+      escreval("Removida: ", tarefas[indice])
+      remova(tarefas, indice)
+      remova(feitas, indice)
+    fimse
+  senao
+    escreval("Opção ", opcao, " não existe — use 0 a 4")
+  fimse
+fimenquanto
+escreval("Bom descanso!")</pre>
+
+<dl class="anatomy">
+  <dt>feitas = [falso, falso]</dt><dd>uma lista de <strong>lógicos</strong>, do mesmo tamanho da lista de textos. <code>falso</code> quer dizer pendente; <code>verdadeiro</code>, feita. As duas listas precisam nascer juntas e crescer juntas.</dd>
+  <dt>se feitas[i] entao</dt><dd>um lógico pode ser testado <strong>direto</strong>, sem comparação. <code>se feitas[i] entao</code> é o mesmo que <code>se feitas[i] == verdadeiro entao</code>, só mais curto. Isso só funciona com valor lógico de verdade (seção 9).</dd>
+  <dt>acrescente(feitas, falso)</dt><dd>toda tarefa nova entra <strong>pendente</strong>. Se você esquecer esta linha, a lista <code>feitas</code> fica menor que <code>tarefas</code> e o programa quebra na próxima listagem — é o desalinhamento clássico.</dd>
+  <dt>feitas[indice] = verdadeiro</dt><dd>guarda o "risco" na posição certa. Não apaga nem remove: a tarefa continua na lista, marcada. Este é o único lugar do programa que usa a lista <code>feitas</code> para escrever.</dd>
+  <dt>remova(tarefas, indice)</dt><dd>tira o item e <strong>fecha o buraco</strong>: a tarefa seguinte passa a ocupar aquela posição. É por isso que a linha seguinte remove o mesmo índice de <code>feitas</code> — as duas listas precisam continuar alinhadas.</dd>
+</dl>
+
+<pre class="term">$ logica tarefas.alg --digitar "1\nligar para o fornecedor\n2\n2\n4\n3\n1\n4\n0"
+
+LISTA DE TAREFAS
+----------------
+1. [ ] comprar farinha
+2. [ ] pagar a conta de luz
+----------------
+Pendentes: 2 de 2
+
+1) acrescentar   2) marcar como feita   3) remover   4) listar   0) sair
+Opção: 1
+Nova tarefa: ligar para o fornecedor
+Anotada: ligar para o fornecedor
+
+1) acrescentar   2) marcar como feita   3) remover   4) listar   0) sair
+Opção: 2
+Número da tarefa: 2
+Feita: pagar a conta de luz
+
+1) acrescentar   2) marcar como feita   3) remover   4) listar   0) sair
+Opção: 4
+
+LISTA DE TAREFAS
+----------------
+1. [ ] comprar farinha
+2. [x] pagar a conta de luz
+3. [ ] ligar para o fornecedor
+----------------
+Pendentes: 2 de 3
+
+1) acrescentar   2) marcar como feita   3) remover   4) listar   0) sair
+Opção: 3
+Número da tarefa: 1
+Removida: comprar farinha
+
+1) acrescentar   2) marcar como feita   3) remover   4) listar   0) sair
+Opção: 4
+
+LISTA DE TAREFAS
+----------------
+1. [x] pagar a conta de luz
+2. [ ] ligar para o fornecedor
+----------------
+Pendentes: 1 de 2
+
+1) acrescentar   2) marcar como feita   3) remover   4) listar   0) sair
+Opção: 0
+Bom descanso!</pre>
+
+<p>A sessão conta a história inteira. A lista começa com duas tarefas pendentes. A Ana acrescenta uma terceira, marca a segunda como feita e o programa confirma. Ao remover a primeira, "pagar a conta de luz" <strong>vira a número 1</strong>, e a lista fica com dois itens. No fim, a linha <code>Pendentes: 1 de 2</code> é a resposta que o caderno de papel não dava sem contar no dedo.</p>
+
+<p>Note o par de linhas na remoção: <code>remova(tarefas, indice)</code> e <code>remova(feitas, indice)</code>. Se você removesse só uma, o "x" da tarefa removida passaria a marcar a tarefa seguinte. O programa não dá erro nenhum — mostra a tarefa certa como feita quando ela está pendente. Defeito silencioso, de novo.</p>
+
+<div class="trylogica" data-goal="out:[x] pagar a conta de luz">
+<p class="try-task"><strong>Missão:</strong> a Ana marcou a tarefa 2 como feita, mas o programa guardou o <code>verdadeiro</code> na lista errada e a tarefa sumiu. Conserte para aparecer <code>[x] pagar a conta de luz</code>.</p>
+<pre class="script" data-file="programa.alg">tarefas = ["comprar farinha", "pagar a conta de luz"]
+feitas = [falso, falso]
+indice = 1
+tarefas[indice] = verdadeiro
+para i de 0 ate tamanho(tarefas) - 1 faca
+  se feitas[i] entao
+    escreval("[x] ", tarefas[i])
+  senao
+    escreval("[ ] ", tarefas[i])
+  fimse
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">tarefas = ["comprar farinha", "pagar a conta de luz"]
+feitas = [falso, falso]
+indice = 1
+feitas[indice] = verdadeiro
+para i de 0 ate tamanho(tarefas) - 1 faca
+  se feitas[i] entao
+    escreval("[x] ", tarefas[i])
+  senao
+    escreval("[ ] ", tarefas[i])
+  fimse
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>7. Teste de mesa: remover a tarefa 1</h2>
+
+<p>Remover é a operação que mais confunde, porque mexe com números que mudam. A tabela acompanha a lista da sessão antes e depois de <code>remova(tarefas, 0)</code> e <code>remova(feitas, 0)</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Posição</th><th>Antes: <code>tarefas</code></th><th>Antes: <code>feitas</code></th><th>Depois: <code>tarefas</code></th><th>Depois: <code>feitas</code></th></tr>
+<tr><td>0</td><td>comprar farinha</td><td><code>falso</code></td><td>pagar a conta de luz</td><td><code>verdadeiro</code></td></tr>
+<tr><td>1</td><td>pagar a conta de luz</td><td><code>verdadeiro</code></td><td>ligar para o fornecedor</td><td><code>falso</code></td></tr>
+<tr><td>2</td><td>ligar para o fornecedor</td><td><code>falso</code></td><td>—</td><td>—</td></tr>
+<tr><td>tamanho</td><td>3</td><td>3</td><td>2</td><td>2</td></tr>
+</table>
+</div>
+
+<p>Repare que os itens <strong>andaram para a esquerda</strong>: o que estava na posição 1 foi para 0, o que estava na 2 foi para 1. Isso acontece nas duas listas ao mesmo tempo, porque as duas remoções usam o mesmo índice. É o que mantém o alinhamento.</p>
+
+<p>E é também a razão de a numeração da tela mudar: "pagar a conta de luz" era a número 2 e virou número 1. Quem guardou o número 2 na cabeça vai errar na próxima ação. Um caderno de tarefas de verdade mostraria a lista de novo depois de cada remoção — que é exatamente o que o menu faz na opção 4.</p>
+
+<pre class="file" data-file="removendo.alg">// remover a primeira tarefa das duas listas
+remova(tarefas, 0)
+remova(feitas, 0)</pre>
+
+<p>Duas linhas, sempre juntas, sempre com o mesmo índice. Se você um dia vir uma delas sozinha no código, é quase certo que existe um defeito ali.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a lista vazia pedindo o primeiro item</strong>
+<p>Nenhuma tarefa foi digitada e o programa foi direto na posição 0.</p>
+<pre class="file" data-file="erro.alg">tarefas = []
+escreval(tarefas[0])</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>A mensagem é clara e o número 0 assusta quem espera índice inválido só do lado positivo. Mas uma lista vazia não tem nem a posição 0. A correção é testar <code>tamanho(tarefas) &gt; 0</code> antes de acessar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — remover uma posição que não existe</strong>
+<p>A Ana digitou 6 numa lista de duas tarefas.</p>
+<pre class="file" data-file="erro.alg">tarefas = ["comprar farinha", "pagar a conta de luz"]
+remova(tarefas, 5)</pre>
+<pre class="out">Erro na linha 2: índice 5 fora da lista (tamanho 2)</pre>
+<p>O <code>remova()</code> confere o índice e avisa. No menu, a conferência vem antes: <code>se indice &lt; 0 ou indice &gt;= tamanho(tarefas)</code>. Confira sempre antes de remover — e lembre que o número da tela é o índice mais um.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — as listas desalinhadas</strong>
+<p>A tarefa nova entrou só na lista de textos. Na hora de listar, o programa procurou o "feito" da terceira tarefa e não achou.</p>
+<pre class="file" data-file="erro.alg">tarefas = ["comprar farinha", "pagar a conta de luz"]
+feitas = [falso, falso]
+acrescente(tarefas, "ligar para o fornecedor")
+para i de 0 ate tamanho(tarefas) - 1 faca
+  se feitas[i] entao
+    escreval("[x] ", tarefas[i])
+  senao
+    escreval("[ ] ", tarefas[i])
+  fimse
+fimpara</pre>
+<pre class="out">Erro na linha 5: índice 2 fora da lista (tamanho 2)</pre>
+<p>A mensagem fala do índice 2, mas o defeito está na linha 3, onde faltou <code>acrescente(feitas, falso)</code>. Quando o erro aparecer num laço que percorre duas listas, desconfie do tamanho delas: imprima <code>tamanho(tarefas)</code> e <code>tamanho(feitas)</code> antes do laço. Se os números forem diferentes, achou o problema.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o texto "falso" que o programa lê como verdadeiro</strong>
+<p>Não dá erro nenhum e é o pior dos quatro. Se a lista <code>feitas</code> receber texto em vez de lógico, o teste <code>se</code> considera qualquer texto não vazio como verdadeiro.</p>
+<pre class="file" data-file="erro.alg">feitas = ["falso", ""]
+se feitas[0] entao
+  escreval("primeira conta como feita")
+fimse
+se feitas[1] entao
+  escreval("segunda conta como feita")
+senao
+  escreval("segunda esta pendente")
+fimse</pre>
+<pre class="out">primeira conta como feita
+segunda esta pendente</pre>
+<p>O texto <code>"falso"</code> não é o valor <code>falso</code>: é uma palavra, e palavra não vazia conta como verdadeira. Escreva <code>falso</code> e <code>verdadeiro</code> <strong>sem aspas</strong>. Se o campo vem de fora e é texto, converta antes com uma comparação: <code>feito = (resposta == "s")</code>.</p>
+</div>
+
+<hr>
+
+<h2>9. Verdadeiro, falso e o que conta como verdadeiro</h2>
+
+<p>A linguagem tem dois valores lógicos: <code>verdadeiro</code> e <code>falso</code>. Só isso. Mas, dentro de um <code>se</code>, o programa aceita outras coisas e decide sozinho o que conta como verdadeiro. A tabela abaixo é o resultado de rodar cada caso.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Valor testado</th><th>O <code>se</code> entra?</th><th>Por quê</th></tr>
+<tr><td><code>verdadeiro</code></td><td>sim</td><td>é o valor lógico verdadeiro</td></tr>
+<tr><td><code>falso</code></td><td>não</td><td>é o valor lógico falso</td></tr>
+<tr><td><code>"falso"</code></td><td>sim</td><td>texto não vazio conta como verdadeiro</td></tr>
+<tr><td><code>"não"</code></td><td>sim</td><td>idem — a palavra não muda o valor</td></tr>
+<tr><td><code>""</code></td><td>não</td><td>texto vazio conta como falso</td></tr>
+<tr><td><code>nulo</code></td><td>não</td><td>ausência de valor conta como falso</td></tr>
+<tr><td><code>0</code></td><td>não</td><td>zero conta como falso</td></tr>
+<tr><td><code>-1</code></td><td>sim</td><td>qualquer número diferente de zero</td></tr>
+</table>
+</div>
+
+<p>Essa generosidade é cômoda e perigosa. Cômoda porque permite escrever <code>se tamanho(tarefas) entao</code> em vez de comparar com zero. Perigosa porque um texto no lugar de um lógico passa batido — e o programa marca tarefas que ninguém marcou.</p>
+
+<p>A regra do guia é simples: <strong>lógico é lógico</strong>. Se a informação é sim ou não, guarde <code>verdadeiro</code>/<code>falso</code> e teste direto. Se ela vem do teclado como texto, converta na entrada com uma comparação — e nunca deixe a decisão para o <code>se</code> do fim.</p>
+
+<hr>
+
+<h2>10. As três versões lado a lado</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão</th><th>O que faz</th><th>O que melhora</th><th>O que ainda falta</th></tr>
+<tr><td>v1</td><td>lista fixa numerada, total e pontas</td><td>mostra a numeração e o acesso por índice</td><td>nada vem do teclado; lista vazia quebra</td></tr>
+<tr><td>v2</td><td>quantidade e textos digitados, guarda com <code>acrescente</code></td><td>a Ana monta o dia sozinha</td><td>não marca nem remove</td></tr>
+<tr><td>v3</td><td>menu com acrescentar, marcar, remover e listar</td><td>é o caderno completo, com pendentes contados</td><td>nada é salvo ao fechar</td></tr>
+</table>
+</div>
+
+<p>O que falta é o mesmo de todos os projetos deste bloco: <strong>persistência</strong>. Ao fechar, as duas listas somem. No dia em que o guia chegar a arquivos, a lista de tarefas será o primeiro programa a ganhar memória — e aí ela vira um aplicativo de verdade, que continua lá amanhã.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>tarefas = []</code></td><td>lista vazia, tamanho 0</td></tr>
+<tr><td><code>acrescente(tarefas, "pagar a luz")</code></td><td>põe no fim e aumenta o tamanho</td></tr>
+<tr><td><code>tarefas[0]</code></td><td>a primeira; erro se a lista estiver vazia</td></tr>
+<tr><td><code>tarefas[tamanho(tarefas) - 1]</code></td><td>a última, sem saber quantas são</td></tr>
+<tr><td><code>remova(tarefas, i)</code></td><td>tira a posição <code>i</code> e fecha o buraco</td></tr>
+<tr><td><code>feitas[i] = verdadeiro</code></td><td>marca como feita sem apagar a tarefa</td></tr>
+<tr><td><code>se feitas[i] entao</code></td><td>testa o lógico direto, sem comparação</td></tr>
+<tr><td><code>tamanho(tarefas) &gt; 0</code></td><td>a guarda antes de acessar a primeira</td></tr>
+<tr><td><code>indice &lt; 0 ou indice &gt;= tamanho(tarefas)</code></td><td>o teste de limites antes de marcar ou remover</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Duas listas, duas linhas</strong>
+<p>Toda vez que você acrescentar em <code>tarefas</code>, acrescente em <code>feitas</code> na linha seguinte. Toda vez que remover de uma, remova da outra com o mesmo índice. Se preferir, escreva uma função <code>anota(texto)</code> que faz as duas coisas — aí o par nunca se separa.</p>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Para mostrar a primeira tarefa numerada como 1, você escreve:</p><label><input type="radio" name="t1"> <code>escreval(i, ". ", tarefas[i])</code></label><label><input type="radio" name="t1"> <code>escreval(i + 1, ". ", tarefas[i])</code></label><label><input type="radio" name="t1"> <code>escreval(tamanho(tarefas), ". ", tarefas[i])</code></label><label><input type="radio" name="t1"> <code>escreval(tarefas[i] + 1)</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que <code>remova(tarefas, 1)</code> faz com os itens seguintes?</p><label><input type="radio" name="t2"> deixa um buraco na posição 1</label><label><input type="radio" name="t2"> apaga todos os itens depois dele</label><label><input type="radio" name="t2"> puxa cada um para uma posição anterior</label><label><input type="radio" name="t2"> inverte a ordem da lista</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. A lista <code>feitas</code> recebeu o texto <code>"falso"</code>. O que o <code>se feitas[i] entao</code> faz?</p><label><input type="radio" name="t3"> entra no bloco, porque texto não vazio conta como verdadeiro</label><label><input type="radio" name="t3"> não entra, porque o texto diz falso</label><label><input type="radio" name="t3"> dá erro de tipo</label><label><input type="radio" name="t3"> entra só se a lista tiver um item</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">tarefas = ["comprar farinha", "pagar a luz"]<br>feitas = [falso, falso]<br>escreval("Pendentes: ", tamanho(<input data-answer="tarefas">)) &nbsp;// deve mostrar 2</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Lista de tarefas é <strong>duas listas alinhadas</strong>: <code>tarefas</code> (texto) e <code>feitas</code> (lógico).</li>
+  <li>O número na tela é <code>i + 1</code>; o índice na lista é <code>i</code>, começando em 0.</li>
+  <li><code>acrescente()</code> põe no fim; <code>remova()</code> fecha o buraco puxando os seguintes para trás.</li>
+  <li>Marcar como feita é gravar <code>verdadeiro</code> na posição — não é remover.</li>
+  <li>Toda tarefa nova precisa entrar pendente nas duas listas, em duas linhas seguidas.</li>
+  <li>Antes de acessar a primeira tarefa, teste <code>tamanho(tarefas) &gt; 0</code>.</li>
+  <li>Antes de marcar ou remover, teste os limites com <code>indice &lt; 0 ou indice &gt;= tamanho</code>.</li>
+  <li>Um lógico pode ser testado direto: <code>se feitas[i] entao</code>.</li>
+  <li>O texto <code>"falso"</code> conta como verdadeiro — lógico se escreve sem aspas.</li>
+  <li>Nada é salvo ao fechar o programa; memória entre execuções é o próximo assunto.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
