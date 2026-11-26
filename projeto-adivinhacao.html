@@ -113,7 +113,7 @@ O número secreto é menor.</pre>
 <dl class="anatomy">
   <dt>secreto = 42</dt><dd>o <strong>dado escondido</strong>. Fica numa variável porque o programa precisa comparar com ele várias vezes, e porque na versão 3 ele vai virar sorteio. Se estivesse escrito direto em cada comparação, mudar o segredo exigiria mudar cinco linhas.</dd>
   <dt>leia(leitura)</dt><dd>lê o palpite como <strong>texto</strong>. A variável se chama <code>leitura</code> e não <code>palpite</code> de propósito: o que vem do teclado ainda não é número.</dd>
-  <dt>palpite = numero(leitura)</dt><dd>a <strong>conversão</strong>. Sem ela, <code>palpite &lt; secreto</code> seria uma comparação entre texto e número — e o motor recusa, com uma mensagem que você vai ver na seção 6.</dd>
+  <dt>palpite = numero(leitura)</dt><dd>a <strong>conversão</strong>. Sem ela, <code>palpite &lt; secreto</code> seria uma comparação entre texto e número — e o motor recusa, com uma mensagem que você vai ver na seção 7.</dd>
   <dt>se palpite == secreto entao</dt><dd>o teste do <strong>acerto</strong>, e ele vem primeiro. Se você testasse <code>&lt;</code> antes, o palpite certo cairia no ramo "menor" e o jogador nunca ganharia.</dd>
   <dt>senao se palpite &lt; secreto entao</dt><dd>o teste do <strong>chute baixo</strong>: o palpite é menor que o segredo, então o segredo é maior. Note que a condição fala do palpite e a mensagem fala do segredo — é aqui que a cabeça troca as palavras.</dd>
   <dt>senao</dt><dd>o que sobrou: palpite maior que o segredo. Não precisa de condição porque, depois dos dois testes acima, só resta esse caso.</dd>

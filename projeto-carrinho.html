@@ -45,7 +45,7 @@
 
 <p>Um carrinho de compras é a coisa mais próxima de um problema real que existe numa padaria: cada item tem nome e preço, os itens são muitos, o total muda a cada item e no fim aparece a parte chata — desconto e troco. Nada aqui é abstrato: é a mesma conta que a Ana faz no papel de pão, com duas diferenças. Primeiro, o computador não cansa e não erra a soma. Segundo, ele precisa que você diga <strong>exatamente</strong> a regra do desconto e a do troco — e é aí que programa de verdade começa.</p>
 
-<p>A estrutura de dados é a mesma da agenda: duas listas paralelas. <code>itens</code> guarda os nomes, <code>precos</code> guarda os valores, e o índice liga os dois. O total não precisa de lista nenhuma: é um acumulador que cresce a cada item. Guardar o total numa variável e os itens em listas é uma decisão importante — você não <em>precisa</em> das listas para o total, mas precisa delas para mostrar o recibo item por item e para remover algo que o cliente desistiu.</p>
+<p>A estrutura de dados é a mesma da <a href="projeto-agenda.html">agenda</a>: duas listas paralelas. <code>itens</code> guarda os nomes, <code>precos</code> guarda os valores, e o índice liga os dois. O total não precisa de lista nenhuma: é um acumulador que cresce a cada item. Guardar o total numa variável e os itens em listas é uma decisão importante — você não <em>precisa</em> das listas para o total, mas precisa delas para mostrar o recibo item por item e para remover algo que o cliente desistiu.</p>
 
 <p>As três perguntas de sempre:</p>
 
@@ -94,7 +94,7 @@ Erro na linha 1: "7,5" não é um número</pre>
 </table>
 </div>
 
-<p>A última linha é a mesma armadilha da página da Calculadora: o interpretador <strong>mostra</strong> arredondado para quinze algarismos, mas guarda o valor binário. Para um carrinho, isso quer dizer que comparar totais com <code>==</code> é uma ideia ruim. Se você precisa saber "o total passou de 100?", use <code>&gt;=</code> com um valor redondo — a comparação de grandeza sobrevive; a de igualdade, não.</p>
+<p>A última linha é a mesma armadilha da página da <a href="projeto-calculadora.html">Calculadora</a>: o interpretador <strong>mostra</strong> arredondado para quinze algarismos, mas guarda o valor binário. Para um carrinho, isso quer dizer que comparar totais com <code>==</code> é uma ideia ruim. Se você precisa saber "o total passou de 100?", use <code>&gt;=</code> com um valor redondo — a comparação de grandeza sobrevive; a de igualdade, não.</p>
 
 <div class="warning">
 <strong>Dinheiro em centavos: a solução profissional</strong>

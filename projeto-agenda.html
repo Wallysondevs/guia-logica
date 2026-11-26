@@ -47,7 +47,7 @@
 
 <p>Essa cola é forte e frágil ao mesmo tempo. Forte porque é simples: para achar o telefone de alguém, ache a posição do nome e use a mesma posição na outra lista. Frágil porque <strong>nada garante o alinhamento</strong>: se você acrescentar um nome e esquecer o telefone, todas as posições seguintes passam a apontar para o contato errado — e o programa não avisa. É o tipo de defeito que só aparece quando o cliente errado recebe a entrega.</p>
 
-<p>Existe uma alternativa: guardar cada contato como <strong>um texto só</strong>, com um separador — <code>"Ana;9999-1111"</code> — numa lista única. O alinhamento deixa de ser um problema porque há uma coisa só. O custo é ter de quebrar o texto na hora de usar, com <code>separa()</code>, e remontar com <code>junta()</code>. Este projeto usa as duas listas na versão 1 e 2 (mais fácil de ler) e mostra a alternativa na seção 11, com o custo de cada escolha.</p>
+<p>Existe uma alternativa: guardar cada contato como <strong>um texto só</strong>, com um separador — <code>"Ana;9999-1111"</code> — numa lista única. O alinhamento deixa de ser um problema porque há uma coisa só. O custo é ter de quebrar o texto na hora de usar, com <code>separa()</code>, e remontar com <code>junta()</code>. Este projeto usa as duas listas na versão 1 e 2 (mais fácil de ler, como a página <a href="lista.html">Listas</a> mostra) e mostra a alternativa na seção 11, com o custo de cada escolha.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -642,7 +642,7 @@ Caio liga para 9777-3333</pre>
 
 <p><strong>3. Busca por telefone.</strong> A mesma função <code>posicao_de</code> serve para a lista de telefones, porque ela recebe a lista como parâmetro. Depois de achar o índice no telefone, use o mesmo índice em <code>nomes</code> para dizer de quem é o número. Isso só funciona porque as listas estão alinhadas — mais um argumento a favor de manter o par numa estrutura só.</p>
 
-<p><strong>4. Salvar entre execuções.</strong> Hoje a agenda nasce do zero a cada execução. Guardar em arquivo exigiria recursos que esta linguagem não tem no nível 1 — e é exatamente por isso que bancos de dados existem. A página sobre onde os dados vivem discute o assunto.</p>
+<p><strong>4. Salvar entre execuções.</strong> Hoje a agenda nasce do zero a cada execução. Guardar em arquivo exigiria recursos que esta linguagem não tem no nível 1 — e é exatamente por isso que bancos de dados existem. A página <a href="banco-de-dados.html">Onde os Dados Vivem</a> discute o assunto.</p>
 
 <hr>
 

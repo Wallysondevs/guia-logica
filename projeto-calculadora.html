@@ -70,7 +70,7 @@
 </table>
 </div>
 
-<p>Uma última comparação, e é a que decide o desenho do programa: a calculadora de plástico <em>não</em> guarda histórico; ela mostra o resultado e esquece. O nosso programa também não vai guardar — na versão 3, cada conta é esquecida quando a próxima começa. Guardar tudo numa lista é possível (a página do Carrinho de Compras faz isso), mas custa memória e código. Para o problema da Ana, esquecer é a escolha certa.</p>
+<p>Uma última comparação, e é a que decide o desenho do programa: a calculadora de plástico <em>não</em> guarda histórico; ela mostra o resultado e esquece. O nosso programa também não vai guardar — na versão 3, cada conta é esquecida quando a próxima começa. Guardar tudo numa lista é possível (a página do <a href="projeto-carrinho.html">Carrinho de Compras</a> faz isso), mas custa memória e código. Para o problema da Ana, esquecer é a escolha certa.</p>
 
 <hr>
 
@@ -113,7 +113,7 @@ falso
 $ logica -e 'escreval(0.3 == 0.3)'
 verdadeiro</pre>
 
-<p>Leia de novo: a soma aparece como <code>0.3</code>, mas <strong>não é igual</strong> a <code>0.3</code>. O visor mente de propósito (arredonda para ficar legível) e a comparação não mente (compara bit por bit). A consequência prática é uma regra: <strong>nunca compare dois números com casas decimais usando <code>==</code></strong>. Compare a diferença com uma tolerância, ou arredonde os dois lados antes. O jeito profissional de lidar com dinheiro é <strong>trabalhar em centavos</strong> (inteiros) e dividir só na hora de mostrar — a página do Caixa Eletrônico volta nisso.</p>
+<p>Leia de novo: a soma aparece como <code>0.3</code>, mas <strong>não é igual</strong> a <code>0.3</code>. O visor mente de propósito (arredonda para ficar legível) e a comparação não mente (compara bit por bit). A consequência prática é uma regra: <strong>nunca compare dois números com casas decimais usando <code>==</code></strong>. Compare a diferença com uma tolerância, ou arredonde os dois lados antes. O jeito profissional de lidar com dinheiro é <strong>trabalhar em centavos</strong> (inteiros) e dividir só na hora de mostrar — a página do <a href="projeto-caixa-eletronico.html">Caixa Eletrônico</a> volta nisso.</p>
 
 <div class="tip">
 <strong>Por que quatro operações e não cinco?</strong>
@@ -157,7 +157,7 @@ Ana tem 28 anos
 
 <h2>4. Versão 1 — perguntar, converter, decidir</h2>
 
-<p>A primeira versão faz o essencial: três perguntas, três leituras, duas conversões e uma escada de decisões que escolhe a conta. Ela cabe em vinte e uma linhas e já resolve o problema da Ana para uma conta por vez.</p>
+<p>A primeira versão faz o essencial: três perguntas, três leituras, duas conversões e uma escada de decisões que escolhe a conta. Ela cabe em vinte linhas e já resolve o problema da Ana para uma conta por vez.</p>
 
 <pre class="file" data-file="calculadora.alg">escreval("=== Calculadora da Ana ===")
 escreva("Primeiro número: ")
@@ -203,7 +203,7 @@ Segundo número: 4
 
 <p>Funciona. Mas repare no que a saída <em>não</em> mostra: ela imprime só o número, sem dizer qual conta foi feita. Se a Ana rodar isso três vezes seguidas e olhar o papel depois, vai encontrar <code>15</code>, <code>3.5</code> e <code>6</code> sem saber de onde vieram. Isso é um problema de <strong>leitura da saída</strong>, e a versão 2 resolve.</p>
 
-<p>Antes disso, entenda por que a escada de decisões está nessa ordem. O motor testa de cima para baixo e executa <strong>só o primeiro</strong> <code>se</code> que der verdadeiro. Se você trocar a ordem, o resultado não muda — desde que as condições não se sobreponham. Aqui não se sobrepõem: <code>op</code> vale <code>"+"</code> ou <code>"-"</code>, nunca os dois. Mas quando as condições <em>podem</em> se sobrepor, a ordem é o programa inteiro: quem vem primeiro ganha. A página senao se mostra um caso em que a ordem errada reprova o aluno.</p>
+<p>Antes disso, entenda por que a escada de decisões está nessa ordem. O motor testa de cima para baixo e executa <strong>só o primeiro</strong> <code>se</code> que der verdadeiro. Se você trocar a ordem, o resultado não muda — desde que as condições não se sobreponham. Aqui não se sobrepõem: <code>op</code> vale <code>"+"</code> ou <code>"-"</code>, nunca os dois. Mas quando as condições <em>podem</em> se sobrepor, a ordem é o programa inteiro: quem vem primeiro ganha. A página <a href="senao-se.html">senao se</a> mostra um caso em que a ordem errada reprova o aluno.</p>
 
 <p>O último <code>senao</code>, sozinho, pega tudo o que não combinou — inclusive coisas que você não previu, como <code>"X"</code> maiúsculo ou a palavra <code>"mais"</code>. Ele é a rede de segurança da escada. Tire o <code>senao</code> e o programa simplesmente não diz nada quando a operação é desconhecida: silêncio, nenhuma linha de saída, e a Ana achando que travou.</p>
 
@@ -610,7 +610,7 @@ Escolhida: *</pre>
 
 <p><strong>2. Trocar as quatro contas por uma função.</strong> A escada de decisões da versão 3 tem quatro ramos que só diferem no operador. Uma função <code>calcula(a, op, b)</code> que devolve <code>nulo</code> quando não sabe a operação concentraria isso num lugar só. O custo: você perde a mensagem específica ("operação desconhecida: x" vira um <code>nulo</code> genérico) e precisa testar o retorno. A página <a href="funcao.html">Funções</a> mostra as duas formas lado a lado.</p>
 
-<p><strong>3. Guardar o histórico numa lista.</strong> Cada resultado entraria em <code>historico</code> com <code>acrescente(historico, resultado)</code>, e no fim o programa imprimiria tudo. O custo é memória e mais um laço para imprimir; o benefício é conferir o dia inteiro de contas. O padrão é o mesmo da página do Carrinho.</p>
+<p><strong>3. Guardar o histórico numa lista.</strong> Cada resultado entraria em <code>historico</code> com <code>acrescente(historico, resultado)</code>, e no fim o programa imprimiria tudo. O custo é memória e mais um laço para imprimir; o benefício é conferir o dia inteiro de contas. O padrão é o mesmo da página do <a href="projeto-carrinho.html">Carrinho</a>.</p>
 
 <p><strong>4. Trabalhar com centavos.</strong> Em vez de <code>49.90</code>, guardar <code>4990</code> e dividir por 100 só na hora de mostrar. Isso elimina o lixo dos números com casas decimais e é o que o comércio faz de verdade. O custo é converter na entrada e na saída; o benefício é uma conta que fecha no centavo.</p>
 

@@ -69,7 +69,7 @@
 </table>
 </div>
 
-<p>O saldo inicial de 150 é uma escolha de projeto, não um dado real: um caixa de verdade guarda o saldo num lugar que sobrevive ao desligamento (a página do projeto Agenda discute isso). Aqui, o saldo nasce a cada execução. O custo é que a Ana não pode fechar o programa e continuar depois; o benefício é que o programa tem dez linhas a menos e cabe inteiro na cabeça.</p>
+<p>O saldo inicial de 150 é uma escolha de projeto, não um dado real: um caixa de verdade guarda o saldo num lugar que sobrevive ao desligamento (a página do projeto <a href="projeto-agenda.html">Agenda</a> discute isso). Aqui, o saldo nasce a cada execução. O custo é que a Ana não pode fechar o programa e continuar depois; o benefício é que o programa tem dez linhas a menos e cabe inteiro na cabeça.</p>
 
 <hr>
 
@@ -405,7 +405,7 @@ fimenquanto</pre>
 
 <h2>7. Versão 3 — contar notas e não prometer o que não tem</h2>
 
-<p>A versão final junta tudo: menu que repete, validações na ordem certa, contagem de notas numa função e o fim da entrada tratado. É o programa mais longo dos seis projetos até aqui — quarenta e duas linhas — e o primeiro que parece um sistema de verdade.</p>
+<p>A versão final junta tudo: menu que repete, validações na ordem certa, contagem de notas numa função e o fim da entrada tratado. É o programa mais longo dos seis projetos até aqui — sessenta e seis linhas — e o primeiro que parece um sistema de verdade.</p>
 
 <pre class="file" data-file="caixa.alg">funcao notas_de(valor)
   descricao = ""
@@ -680,7 +680,7 @@ fimse</pre>
 
 <p><strong>1. Extrato em lista.</strong> Em vez de só mostrar o saldo, guardar cada operação numa lista de textos e imprimir tudo ao sair: <code>acrescente(extrato, "saque de " + texto(valor))</code>. O custo é memória e um laço a mais; o benefício é poder conferir a sessão inteira. É o mesmo padrão do Carrinho de Compras.</p>
 
-<p><strong>2. Senha antes do menu.</strong> Uma variável <code>senha = "1234"</code>, três tentativas num <code>para</code>, e o menu só começa depois do acerto. Cuidado: comparar senha com <code>==</code> é o mínimo; num sistema de verdade a senha nunca fica escrita no programa, e esse é um dos motivos de existir a aula de sistemas reais.</p>
+<p><strong>2. Senha antes do menu.</strong> Uma variável <code>senha = "1234"</code>, três tentativas num <code>para</code>, e o menu só começa depois do acerto. Cuidado: comparar senha com <code>==</code> é o mínimo; num sistema de verdade a senha nunca fica escrita no programa, e esse é um dos motivos de existir a página <a href="banco-de-dados.html">Onde os Dados Vivem</a>.</p>
 
 <p><strong>3. Limite de notas na gaveta.</strong> O caixa de verdade não tem notas infinitas: guardar <code>notas50 = 10</code>, <code>notas20 = 8</code> e recusar saques que precisariam de mais notas do que existem. Aqui a conta muda de "quantas cabem" para "quantas cabem <em>e</em> eu tenho" — e a ordem das notas passa a importar de verdade.</p>
 

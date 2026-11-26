@@ -304,7 +304,7 @@ Soma: 37
 Média: 9.3
 Turma aprovada</pre>
 
-<p>Os dois laços da versão 2 têm papéis diferentes, e vale não confundir. O primeiro é um laço de <strong>entrada</strong>: ele conta de 1 até 4 porque são quatro perguntas, e o número serve para escrever "Nota 1", "Nota 2" na tela. O segundo é um laço de <strong>percurso</strong>: ele conta de 0 até <code>tamanho(notas) - 1</code> porque os índices da lista começam em zero. Trocar os dois (usar 1..4 para percorrer a lista) produz o erro da caixa 3.</p>
+<p>Os dois laços da versão 2 têm papéis diferentes, e vale não confundir. O primeiro é um laço de <strong>entrada</strong>: ele conta de 1 até 4 porque são quatro perguntas, e o número serve para escrever "Nota 1", "Nota 2" na tela. O segundo é um laço de <strong>percurso</strong>: ele conta de 0 até <code>tamanho(notas) - 1</code> porque os índices da lista começam em zero. Trocar os dois (usar de 1 até 4 para percorrer a lista) produz o erro da caixa 3.</p>
 
 <p>O <code>escreval()</code> sem argumentos, depois do primeiro laço, só pula uma linha. É um detalhe de apresentação que muda tudo na leitura: sem ele, o "Notas:" sairia colado na última pergunta, e a saída pareceria um erro de digitação. Programa bom não é só o que calcula certo — é o que <em>se lê</em>.</p>
 
@@ -537,7 +537,7 @@ Erro na linha 3: o contador do "para" não pode ser alterado</pre>
 
 <h2>9. Teste de mesa: acompanhando a lista e a soma</h2>
 
-<p>Na versão 2 há duas variáveis que mudam a cada volta. O teste de mesa serve para ver as duas crescendo juntas — e para descobrir, no papel, se a sua expectativa bate com a do programa.</p>
+<p>Na versão 2 há duas variáveis que mudam a cada volta. O <a href="teste-de-mesa.html">teste de mesa</a> serve exatamente para isso. O teste de mesa serve para ver as duas crescendo juntas — e para descobrir, no papel, se a sua expectativa bate com a do programa.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -579,7 +579,7 @@ Erro na linha 3: o contador do "para" não pode ser alterado</pre>
 
 <div class="tip">
 <strong>Duas listas em paralelo</strong>
-<p>A versão 3 guarda <code>nomes</code> e <code>notas</code> em duas listas separadas, e a posição é o que as liga: <code>nomes[0]</code> é o aluno de <code>notas[0]</code>. Isso funciona e é fácil de ler, mas é frágil: se alguém acrescentar um nome sem acrescentar a nota, tudo depois desanda. A alternativa é uma lista de textos montados, como <code>"Ana;8"</code>, que a página da Agenda de Contatos usa. Cada escolha tem seu preço — guarde as duas na cabeça.</p>
+<p>A versão 3 guarda <code>nomes</code> e <code>notas</code> em duas listas separadas, e a posição é o que as liga: <code>nomes[0]</code> é o aluno de <code>notas[0]</code>. Isso funciona e é fácil de ler, mas é frágil: se alguém acrescentar um nome sem acrescentar a nota, tudo depois desanda. A alternativa é uma lista de textos montados, como <code>"Ana;8"</code>, que a página da <a href="projeto-agenda.html">Agenda de Contatos</a> usa. Cada escolha tem seu preço — guarde as duas na cabeça.</p>
 </div>
 
 <hr>
