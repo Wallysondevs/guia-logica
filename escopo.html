@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escopo — onde cada variável existe e quem pode vê-la | Guia Lógica</title>
+<meta name="description" content="Escopo explicado para quem nunca programou: variáveis que nascem dentro da função, o que a função enxerga de fora, o parâmetro que esconde um nome e o perigo de alterar o global.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Escopo</span></h1>
+
+<p class="intro">A <strong>Ana</strong> montou uma função que calculava o troco e, por comodidade, guardava o resultado numa variável chamada <code>troco</code> lá dentro. Fora da função, tentou mostrar <code>troco</code> — e o programa parou dizendo que essa variável não existia. Ela jurou que tinha acabado de criar. Tinha mesmo: dentro da função. O assunto desta aula é exatamente esse: <strong>onde</strong> cada nome existe. O lugar onde uma variável vive e o alcance que ela tem se chama <strong>escopo</strong>, e entender isso é o que separa "o programa faz coisas misteriosas" de "o programa faz exatamente o que eu escrevi".</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é <strong>escopo</strong>: o alcance de um nome dentro do programa.</li>
+  <li>O que é uma variável <strong>local</strong> — e por que ela morre no <code>fimfuncao</code>.</li>
+  <li>O que é uma variável <strong>global</strong> — e quando a função consegue enxergá-la.</li>
+  <li>Que a leitura de fora funciona, mas a <strong>ordem</strong> importa: a variável precisa existir na hora da chamada.</li>
+  <li>Que o <strong>parâmetro esconde</strong> a variável de fora com o mesmo nome.</li>
+  <li>O caso perigoso: atribuir a um nome global de dentro da função e alterar o valor de fora.</li>
+  <li>O jeito limpo de fazer o mesmo: receber, devolver e atribuir fora.</li>
+  <li>Por que duas funções podem usar o mesmo nome local sem brigar.</li>
+  <li>Que <strong>listas</strong> atravessam a fronteira do escopo e o que isso muda.</li>
+  <li>Como montar um teste de mesa com "dentro" e "fora" na mesma tabela.</li>
+</ul>
+</div>
+
+<p>Programas rodados no motor do guia, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: a bancada e a despensa</h2>
+
+<p>Imagine a cozinha da padaria. A <strong>bancada</strong> é onde a Ana trabalha agora: só cabem os ingredientes da receita que ela está fazendo. A <strong>despensa</strong> é o resto da cozinha: farinha, açúcar, sal, tudo o que qualquer receita pode buscar. Quando ela termina um bolo, o que estava na bancada é lavado e guardado — mas os potes da despensa continuam lá, para a próxima receita.</p>
+
+<p>O escopo funciona assim. Cada função tem a sua bancada: os parâmetros e as variáveis criadas ali dentro. A despensa é o programa principal, o que está fora de qualquer função. A função pode <em>buscar</em> na despensa enquanto trabalha, mas o que ela cria na bancada não fica para o resto da cozinha.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na cozinha</th><th>No programa</th></tr>
+<tr><td>A bancada de quem está cozinhando</td><td>o escopo local da função</td></tr>
+<tr><td>Os potes da despensa</td><td>as variáveis globais, criadas fora das funções</td></tr>
+<tr><td>"Pega o sal na despensa"</td><td>a função lendo uma variável global</td></tr>
+<tr><td>Uma tigela que só existe naquela bancada</td><td>a variável local, criada dentro da função</td></tr>
+<tr><td>Terminar o bolo e lavar a tigela</td><td>chegar ao <code>fimfuncao</code>: a variável local deixa de existir</td></tr>
+<tr><td>Guardar sal na despensa (é o mesmo pote de todos)</td><td>alterar uma variável global de dentro da função</td></tr>
+</table>
+</div>
+
+<p>A analogia deixa claro por que o assunto importa: se você acha que a tigela da bancada fica na despensa, vai procurá-la e não vai achar. E se você acha que tem um pote de sal só seu, mas está usando o pote comum, o sal de todo mundo muda. Os dois mal-entendidos geram defeitos reais, e os dois aparecem nesta aula com a mensagem do motor.</p>
+
+<hr>
+
+<h2>2. O que nasce dentro morre dentro</h2>
+
+<p>O primeiro fato, e o mais importante: uma variável criada dentro de uma função existe <strong>só</strong> ali. Ela nasce quando a linha é executada, vive enquanto o corpo roda e desaparece no instante em que a função termina.</p>
+
+<pre class="file" data-file="local.alg">funcao calcula()
+  interno = 10
+  escreval("dentro da função: ", interno)
+fimfuncao
+
+calcula()
+escreval("fora da função: ", interno)</pre>
+
+<pre class="term">$ logica local.alg
+dentro da função: 10
+Erro na linha 7: a variável "interno" não existe</pre>
+
+<p>Note a ordem: o programa imprimiu a linha de dentro <strong>antes</strong> de falhar. O erro não é de sintaxe; o arquivo está bem escrito. O programa rodou, a função trabalhou, a variável nasceu e morreu com ela. Na linha 7, <code>interno</code> é só um nome que ninguém definiu naquele ponto.</p>
+
+<dl class="anatomy">
+  <dt>funcao calcula()</dt><dd>abre a bancada. Tudo o que for criado entre esta linha e o <code>fimfuncao</code> pertence a este escopo.</dd>
+  <dt>interno = 10</dt><dd>cria uma variável <strong>local</strong>. O nome não existia fora, então o motor o coloca no escopo da função — e não na despensa.</dd>
+  <dt>escreval(..., interno)</dt><dd>funciona: a busca encontra <code>interno</code> na bancada, que é o escopo mais próximo.</dd>
+  <dt>fimfuncao</dt><dd>fecha a bancada e leva junto tudo o que era local. <code>interno</code> deixa de existir neste ponto.</dd>
+  <dt>calcula()</dt><dd>a chamada que faz o corpo rodar uma vez e cria a bancada.</dd>
+  <dt>escreval(..., interno)</dt><dd>falha: procura na bancada (já foi embora) e na despensa (nunca esteve lá).</dd>
+</dl>
+
+<p>Por que essa regra existe? Porque sem ela, duas funções que usassem o mesmo nome de rascunho (<code>i</code>, <code>total</code>, <code>temp</code>) brigariam entre si. Uma sobrescreveria o valor da outra sem querer, e o defeito apareceria longe de onde nasceu. A linguagem escolheu proteger você: o rascunho de dentro não vaza para fora.</p>
+
+<div class="trylogica" data-goal="semerro out:guardei: 10">
+<p class="try-task"><strong>Missão:</strong> a função cria <code>valor</code> por dentro e o programa tenta mostrá-lo por fora — e para com erro. Conserte fazendo a função <strong>devolver</strong> o 10, e mostre o valor devolvido no lugar da variável que não existe.</p>
+<pre class="script" data-file="programa.alg">funcao pega()
+  valor = 10
+fimfuncao
+
+escreval("guardei: ", valor)</pre>
+<pre class="solucao" data-file="programa.alg">funcao pega()
+  retorne 10
+fimfuncao
+
+escreval("guardei: ", pega())</pre>
+</div>
+
+<hr>
+
+<h2>3. A função enxerga a despensa</h2>
+
+<p>Agora o outro lado. Uma função <strong>pode ler</strong> as variáveis que estão fora dela. A busca sobe: o motor procura o nome primeiro na bancada (escopo local) e, se não achar, na despensa (escopo global). Se não achar em nenhum dos dois, aí sim o erro.</p>
+
+<pre class="file" data-file="le_de_fora.alg">taxa = 0.1
+
+funcao desconto(preco)
+  retorne preco * taxa
+fimfuncao
+
+escreval("desconto de 100: ", desconto(100))
+escreval("a taxa continua: ", taxa)</pre>
+
+<pre class="term">$ logica le_de_fora.alg
+desconto de 100: 10
+a taxa continua: 0.1</pre>
+
+<p>A função usa <code>taxa</code> sem receber <code>taxa</code> por parâmetro. Funciona — e é justamente por funcionar que vira armadilha. Quem lê <code>desconto(preco)</code> vê um parâmetro só e supõe que a função depende apenas dele. Mas ela também depende de <code>taxa</code>, uma variável que está em outro lugar do arquivo.</p>
+
+<p>Esse acoplamento escondido custa caro em três situações: quando alguém muda a taxa e a função passa a devolver outro valor sem ninguém tocar nela; quando você quer usar a função em outro programa e precisa lembrar de copiar a tal <code>taxa</code>; e quando a taxa tem o mesmo nome de um parâmetro, e aí a função lê outra coisa. A versão sem armadilha é receber tudo o que precisa:</p>
+
+<pre class="file" data-file="com_parametro.alg">funcao desconto(preco, taxa)
+  retorne preco * taxa
+fimfuncao
+
+taxa_do_dia = 0.1
+escreval("desconto de 100: ", desconto(100, taxa_do_dia))</pre>
+
+<pre class="term">$ logica com_parametro.alg
+desconto de 100: 10</pre>
+
+<p>O resultado é o mesmo e a função ficou <strong>independente</strong>: ela não sabe nem se importa de onde vem a taxa. Pode ser copiada para outro arquivo e vai continuar funcionando. Essa é a regra de ouro do escopo: <strong>prefira parâmetro a global</strong>.</p>
+
+<hr>
+
+<h2>4. "Não existe ainda" é diferente de "não existe"</h2>
+
+<p>As variáveis globais têm uma sutileza de tempo. A função pode ser <em>escrita</em> antes da variável, porque o corpo dela só roda na hora da chamada. O que precisa estar pronto é o momento da execução.</p>
+
+<pre class="file" data-file="cria_depois.alg">funcao mostra_total()
+  escreval("total do dia: ", total_do_dia)
+fimfuncao
+
+total_do_dia = 250
+mostra_total()</pre>
+
+<pre class="term">$ logica cria_depois.alg
+total do dia: 250</pre>
+
+<p>A função está escrita na linha 1 e usa uma variável que só nasce na linha 5. Funciona, porque quando <code>mostra_total()</code> roda, na linha 6, a variável já existe. Agora veja o mesmo programa com a chamada antes da criação:</p>
+
+<pre class="file" data-file="cedo_demais.alg">funcao desconto(preco)
+  retorne preco * taxa
+fimfuncao
+
+escreval("desconto de 100: ", desconto(100))
+taxa = 0.1</pre>
+
+<pre class="term">$ logica cedo_demais.alg
+Erro na linha 2: a variável "taxa" não existe</pre>
+
+<p>A mensagem aponta a linha 2, dentro da função — mas a culpa é da <strong>ordem</strong> do programa principal. É um erro que confunde porque o texto <code>taxa = 0.1</code> está lá, visível, logo abaixo. Só que ele ainda não tinha rodado.</p>
+
+<p>Guardar essa diferença resolve a maior parte dos erros de variável "que existe e não existe": o programa não lê o arquivo inteiro antes de executar. Ele executa uma linha por vez, e uma variável só passa a existir a partir da linha que a criou.</p>
+
+<div class="trylogica" data-goal="semerro out:preço com taxa: 10">
+<p class="try-task"><strong>Missão:</strong> o programa para porque a função procura <code>taxa</code> antes de ela existir. Faça a saída ser <code>preço com taxa: 10</code> — crie <code>taxa</code> antes da chamada.</p>
+<pre class="script" data-file="programa.alg">funcao com_taxa(preco)
+  retorne preco * taxa
+fimfuncao
+
+escreval("preço com taxa: ", com_taxa(100))
+taxa = 0.1</pre>
+<pre class="solucao" data-file="programa.alg">funcao com_taxa(preco)
+  retorne preco * taxa
+fimfuncao
+
+taxa = 0.1
+escreval("preço com taxa: ", com_taxa(100))</pre>
+</div>
+
+<hr>
+
+<h2>5. O parâmetro esconde o nome de fora</h2>
+
+<p>Quando o parâmetro tem o mesmo nome de uma variável global, dentro da função vale o parâmetro. É como se ele tapasse a despensa: a busca para no primeiro nome que encontra, e o parâmetro é o primeiro.</p>
+
+<pre class="file" data-file="parametro_esconde.alg">total = 100
+
+funcao soma_frete(total)
+  retorne total + 8
+fimfuncao
+
+escreval("com frete: ", soma_frete(32))
+escreval("total da loja: ", total)</pre>
+
+<pre class="term">$ logica parametro_esconde.alg
+com frete: 40
+total da loja: 100</pre>
+
+<p>A função devolveu 40, não 108: dentro dela, <code>total</code> era 32, o valor que veio por argumento. Fora, o <code>total</code> da loja continuou 100. Duas caixas com a mesma etiqueta, em prateleiras diferentes — e a de dentro tem prioridade.</p>
+
+<p>Isso é bom quando você escolhe de propósito (é comum usar <code>total</code> como parâmetro numa função que soma itens) e péssimo quando acontece por acidente. Se a Ana queria somar frete ao total da loja e passou 32 por engano, o programa responde 40 com toda a confiança. A defesa é dar nomes diferentes quando os papéis são diferentes: <code>soma_frete(valor_do_pedido)</code>.</p>
+
+<hr>
+
+<h2>6. O caso perigoso: alterar a variável de fora</h2>
+
+<p>Existe uma situação em que a função <strong>não</strong> cria uma variável local: quando o nome já existe fora e você atribui a ele. Aí a atribuição vai direto no pote da despensa.</p>
+
+<pre class="file" data-file="altera_fora.alg">saldo = 100
+
+funcao saca(valor)
+  saldo = saldo - valor
+  retorne saldo
+fimfuncao
+
+escreval("saque de 30: ", saca(30))
+escreval("saldo depois: ", saldo)</pre>
+
+<pre class="term">$ logica altera_fora.alg
+saque de 30: 70
+saldo depois: 70</pre>
+
+<p>A função mexeu no <code>saldo</code> do programa. Isso se chama <strong>efeito colateral</strong>: a função promete calcular um saque, mas também altera o estado do mundo. Para um caso pequeno parece prático. Para um programa de verdade é uma das principais fontes de defeito, por três motivos:</p>
+
+<ul>
+  <li><strong>Você não consegue testar a função sozinha</strong>: o resultado depende do saldo que estiver lá fora naquele momento.</li>
+  <li><strong>Chamar duas vezes não dá o mesmo resultado</strong>: <code>saca(30)</code> duas vezes tira 60, e quem lê o código não vê isso na chamada.</li>
+  <li><strong>A ordem das chamadas vira parte da lógica</strong>: se outra função também mexe no saldo, o resultado final depende de quem rodou primeiro.</li>
+</ul>
+
+<p>Pior: o defeito não aparece como erro. O programa imprime 70, e 70 pode estar certo ou errado dependendo do que a Ana esperava. Erro silencioso de novo — o tipo mais caro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Dentro da função você escreve</th><th>O nome já existe fora?</th><th>O que acontece</th></tr>
+<tr><td><code>interno = 10</code></td><td>não</td><td>cria variável local; some no <code>fimfuncao</code></td></tr>
+<tr><td><code>saldo = saldo - 30</code></td><td>sim</td><td>altera a variável global; o efeito fica</td></tr>
+<tr><td><code>total = 5</code> com <code>total</code> sendo parâmetro</td><td>sim, mas é o parâmetro</td><td>altera a cópia local; fora nada muda</td></tr>
+<tr><td><code>lista[0] = 9</code></td><td>sim</td><td>altera a lista de fora (lista é compartilhada)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. O jeito limpo: receber, devolver, atribuir</h2>
+
+<p>A mesma tarefa do saque, sem efeito colateral. A função só calcula; quem decide mudar o saldo é o programa principal, numa linha visível.</p>
+
+<pre class="file" data-file="sem_global.alg">saldo = 100
+
+funcao saca(valor)
+  retorne saldo - valor
+fimfuncao
+
+saldo = saca(30)
+escreval("saldo depois do saque: ", saldo)</pre>
+
+<pre class="term">$ logica sem_global.alg
+saldo depois do saque: 70</pre>
+
+<p>Compare as duas versões. O resultado impresso é o mesmo, mas a segunda deixa a mudança à vista: quem lê o programa principal vê que <code>saldo</code> foi atribuído. E a função pode ser testada com qualquer saldo, porque ela não depende de nenhum estado escondido — ela lê <code>saldo</code>, é verdade, mas não escreve.</p>
+
+<p>Melhor ainda seria passar o saldo como parâmetro: <code>funcao saca(saldo, valor)</code>. Aí a função não lê nada de fora, e o teste fica completo. O custo é uma chamada mais longa; o ganho é não precisar procurar nada no arquivo para entender o que ela faz.</p>
+
+<div class="trylogica" data-goal="cmd:saldo\s*=\s*saca out:saldo: 70">
+<p class="try-task"><strong>Missão:</strong> a função devolve o saldo com o saque descontado, mas ninguém guarda o valor devolvido — e o saldo continua 100. Faça a saída ser <code>saldo: 70</code> atribuindo o retorno a <code>saldo</code>.</p>
+<pre class="script" data-file="programa.alg">saldo = 100
+
+funcao saca(valor)
+  retorne saldo - valor
+fimfuncao
+
+saca(30)
+escreval("saldo: ", saldo)</pre>
+<pre class="solucao" data-file="programa.alg">saldo = 100
+
+funcao saca(valor)
+  retorne saldo - valor
+fimfuncao
+
+saldo = saca(30)
+escreval("saldo: ", saldo)</pre>
+</div>
+
+<hr>
+
+<h2>8. Cada chamada tem o seu mundo</h2>
+
+<p>Duas funções diferentes podem usar o mesmo nome de variável local sem nenhum conflito. Cada chamada monta a sua bancada, com as suas tigelas.</p>
+
+<pre class="file" data-file="duas_funcoes.alg">funcao primeira()
+  x = 1
+  retorne x
+fimfuncao
+
+funcao segunda()
+  x = 2
+  retorne x
+fimfuncao
+
+escreval("primeira: ", primeira())
+escreval("segunda: ", segunda())
+escreval("x fora: ", x)</pre>
+
+<pre class="term">$ logica duas_funcoes.alg
+primeira: 1
+segunda: 2
+Erro na linha 13: a variável "x" não existe</pre>
+
+<p>As duas funções usam <code>x</code> e não se atrapalham: cada uma tem o seu. E o erro na linha 13 confirma que nenhuma das duas criou um <code>x</code> global. Esse é o motivo pelo qual nomes curtos como <code>x</code>, <code>i</code> e <code>n</code> são aceitáveis dentro de funções pequenas: eles não vazam.</p>
+
+<p>Mas atenção: o isolamento é <strong>por chamada</strong>, não por função. Se a função se chamar de novo (recursão, duas aulas adiante), cada chamada tem a sua própria cópia dos locais. Isso é o que permite uma função recursiva funcionar sem que uma chamada apague o valor da anterior.</p>
+
+<hr>
+
+<h2>9. Listas atravessam a fronteira</h2>
+
+<p>Até aqui, número e texto foram copiados ou criados localmente. <strong>Lista</strong> é diferente: a função recebe uma referência para a mesma lista e, se alterar, a alteração fica.</p>
+
+<pre class="file" data-file="acumula.alg">funcao registra(lista, item)
+  acrescente(lista, item)
+fimfuncao
+
+historico = []
+registra(historico, "pão")
+registra(historico, "leite")
+registra(historico, "café")
+escreval(historico)
+escreval("itens: ", tamanho(historico))</pre>
+
+<pre class="term">$ logica acumula.alg
+["pão", "leite", "café"]
+itens: 3</pre>
+
+<p>A função não devolveu nada, mas a lista de fora cresceu três vezes. Para quem vem de variáveis simples, isso parece contradizer a seção 6 — não contradiz: ali a atribuição <code>saldo = ...</code> mexeu na variável global; aqui o <code>acrescente</code> mexeu no <em>conteúdo</em> do objeto apontado. Lista é um objeto compartilhado; a variável guarda o endereço dele, não uma cópia do conteúdo.</p>
+
+<p>Esse é o padrão mais usado do mundo real: uma função que preenche uma lista, outra que percorre, outra que soma. Só é preciso ter consciência do que está acontecendo. Se você quer a lista intacta, crie uma nova dentro da função e devolva (como a função <code>dobro_da_lista</code> da aula de <code>retorne</code>).</p>
+
+<hr>
+
+<h2>10. Teste de mesa com dois escopos</h2>
+
+<p>Quando o programa tem funções, o teste de mesa precisa de duas colunas de valores: uma para o que está fora, outra para o que está dentro da função em execução. Veja o programa do saque na versão que altera o global:</p>
+
+<pre class="file" data-file="conta.alg">saldo = 100
+taxa = 5
+
+funcao saca(valor)
+  saldo = saldo - valor
+  saldo = saldo - taxa
+  retorne saldo
+fimfuncao
+
+escreval("saque: ", saca(30))
+escreval("saldo: ", saldo)</pre>
+
+<pre class="term">$ logica conta.alg
+saque: 65
+saldo: 65</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th>Fora: <code>saldo</code></th><th>Fora: <code>taxa</code></th><th>Dentro: <code>valor</code></th><th>Dentro: <code>saldo</code></th><th>Dentro: <code>taxa</code></th></tr>
+<tr><td><code>saldo = 100</code></td><td>100</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>taxa = 5</code></td><td>100</td><td>5</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>saca(30)</code> entra</td><td>100</td><td>5</td><td>30</td><td>—</td><td>—</td></tr>
+<tr><td><code>saldo = saldo - valor</code></td><td>70</td><td>5</td><td>30</td><td>70</td><td>—</td></tr>
+<tr><td><code>saldo = saldo - taxa</code></td><td>65</td><td>5</td><td>30</td><td>65</td><td>5 (lido de fora)</td></tr>
+<tr><td><code>retorne saldo</code></td><td>65</td><td>5</td><td>30</td><td>sai</td><td>sai</td></tr>
+</table>
+</div>
+
+<p>A tabela mostra a busca subindo: <code>valor</code> só existe dentro; <code>saldo</code> existe nos dois, e a atribuição dentro da função altera o de fora; <code>taxa</code> só existe fora e é apenas <em>lida</em>. Escrever isso à mão, uma vez, vale mais do que ler dez explicações: é o exercício que faz o conceito colar.</p>
+
+<div class="tip">
+<strong>Uma convenção que evita quase todos os problemas</strong>
+<p>Função que calcula: recebe tudo por parâmetro e devolve o resultado. Função que monta lista: recebe a lista por parâmetro, com nome claro (<code>destino</code>, <code>historico</code>). Programa principal: guarda os valores e faz as atribuições. Se você seguir essas três linhas, o escopo deixa de ser mistério e passa a ser ferramenta.</p>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — variável local usada fora da função</strong>
+<p>O caso mais comum de todos. A variável existiu, mas só enquanto a função rodava.</p>
+<pre class="file" data-file="local.alg">funcao calcula()
+  interno = 10
+  escreval("dentro da função: ", interno)
+fimfuncao
+
+calcula()
+escreval("fora da função: ", interno)</pre>
+<pre class="out">Erro na linha 7: a variável "interno" não existe</pre>
+<p>O erro vem <strong>depois</strong> da linha de dentro ser impressa, porque o programa executa em ordem. A correção é devolver o valor com <code>retorne</code> e capturar fora com uma atribuição.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — global que ainda não existia na hora da chamada</strong>
+<p>A variável está escrita no arquivo, mas abaixo da chamada.</p>
+<pre class="file" data-file="cedo_demais.alg">funcao desconto(preco)
+  retorne preco * taxa
+fimfuncao
+
+escreval("desconto de 100: ", desconto(100))
+taxa = 0.1</pre>
+<pre class="out">Erro na linha 2: a variável "taxa" não existe</pre>
+<p>A linha apontada é a do uso, dentro da função; a causa está na ordem do programa principal. Sempre que a mensagem apontar para dentro de uma função que você não mexeu, desconfie da ordem das linhas de fora.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o parâmetro escondeu o global, e o resultado saiu diferente</strong>
+<p>Não há mensagem: há um número plausível e errado.</p>
+<pre class="file" data-file="esconde.alg">total = 100
+
+funcao soma_frete(total)
+  retorne total + 8
+fimfuncao
+
+escreval("com frete: ", soma_frete(32))
+escreval("total da loja: ", total)</pre>
+<pre class="term">$ logica esconde.alg
+com frete: 40
+total da loja: 100</pre>
+<p>Se a intenção era somar frete ao total da loja, o resultado certo seria 108. O programa não tem como saber: dentro da função, <code>total</code> é o parâmetro. A correção é renomear o parâmetro (<code>valor_do_pedido</code>) ou passar o total como argumento.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que vale</th></tr>
+<tr><td>variável criada dentro da função</td><td>local: existe só durante a chamada</td></tr>
+<tr><td>parâmetro</td><td>local: existe só durante a chamada</td></tr>
+<tr><td>variável criada fora, antes da chamada</td><td>global: a função pode ler</td></tr>
+<tr><td>variável criada fora, depois da chamada</td><td>não existe na hora do uso: erro</td></tr>
+<tr><td>parâmetro com o mesmo nome de um global</td><td>dentro vale o parâmetro</td></tr>
+<tr><td>atribuição a nome global já existente</td><td>altera o valor de fora (efeito colateral)</td></tr>
+<tr><td>atribuição a nome novo dentro da função</td><td>cria local, não vaza</td></tr>
+<tr><td>lista recebida por parâmetro</td><td>é a mesma lista: <code>acrescente</code> aparece fora</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Uma variável criada dentro de uma função, sem parâmetro nenhum com esse nome, existe fora dela?</p><label><input type="radio" name="p4q1"> sim, sempre</label><label><input type="radio" name="p4q1"> não: ela é local e morre no <code>fimfuncao</code></label><label><input type="radio" name="p4q1"> só se a função tiver <code>retorne</code></label><label><input type="radio" name="p4q1"> sim, mas com valor <code>nulo</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Dentro de uma função, o parâmetro <code>total</code> e a variável global <code>total</code> têm o mesmo nome. Qual vale ali dentro?</p><label><input type="radio" name="p4q2"> o global, porque foi criado primeiro</label><label><input type="radio" name="p4q2"> os dois somados</label><label><input type="radio" name="p4q2"> o parâmetro, que esconde o global</label><label><input type="radio" name="p4q2"> dá erro de nome repetido</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que <code>saldo = saldo - 30</code> dentro da função altera o saldo de fora?</p><label><input type="radio" name="p4q3"> porque o nome já existe no escopo global, e a atribuição escreve nele</label><label><input type="radio" name="p4q3"> porque <code>retorne</code> devolve o valor para o global</label><label><input type="radio" name="p4q3"> porque toda variável dentro de função é global</label><label><input type="radio" name="p4q3"> porque o motor copia as variáveis ao terminar</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao dobro(n)
+  <input data-answer="retorne n * 2">   // devolva o dobro sem criar variável global
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Escopo</strong> é o alcance de um nome: onde ele existe e quem consegue usá-lo.</li>
+  <li>O que nasce dentro da função (parâmetro ou variável criada ali) é <strong>local</strong> e morre no <code>fimfuncao</code>.</li>
+  <li>A função <strong>lê</strong> variáveis globais, mas elas precisam existir na hora da chamada.</li>
+  <li>Parâmetro com o mesmo nome de um global <strong>esconde</strong> o global durante a chamada.</li>
+  <li>Atribuir a um nome global já existente <strong>altera o de fora</strong> — efeito colateral, defeito difícil de achar.</li>
+  <li>O jeito limpo é receber por parâmetro, devolver com <code>retorne</code> e atribuir no programa principal.</li>
+  <li>Cada chamada tem o seu mundo: duas funções podem usar o mesmo nome local sem conflito.</li>
+  <li><strong>Listas</strong> são compartilhadas: alterar dentro da função altera fora.</li>
+  <li>No teste de mesa, separe as colunas em "fora" e "dentro" para não se perder.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

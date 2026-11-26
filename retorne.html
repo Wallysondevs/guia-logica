@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>retorne — como a função devolve um valor para quem chamou | Guia Lógica</title>
+<meta name="description" content="O comando retorne explicado do zero: ele encerra a função na hora e entrega o resultado, permite vários caminhos de saída e devolve nulo quando falta, com a saída real do motor.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">retorne</span></h1>
+
+<p class="intro">A <strong>Ana</strong> escreveu uma função que calcula o desconto e, dentro dela, colocou um <code>escreval</code> para conferir o resultado. Funcionou — mas quando ela quis somar esse desconto ao total de outra conta, não conseguiu: o número já tinha virado texto na tela. Faltava a peça que faz a função <strong>entregar</strong> o valor em vez de apenas mostrá-lo. Essa peça é o <code>retorne</code>, e ele é o que transforma uma função em algo que você pode usar dentro de outras contas, guardar numa variável ou testar separado. Nesta aula você vai ver, com a saída real do interpretador, o que acontece com as linhas que vêm depois dele e por que uma função sem <code>retorne</code> entrega <code>nulo</code>.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que o <code>retorne</code> faz e em que ponto exato ele age.</li>
+  <li>Que ele <strong>encerra a função na hora</strong>: o que vem depois não roda.</li>
+  <li>A diferença entre <strong>devolver</strong> um valor e <strong>imprimir</strong> um valor.</li>
+  <li>Como guardar o resultado numa variável e usá-lo em outras contas.</li>
+  <li>Como uma função pode ter <strong>vários <code>retorne</code></strong> — e como saber qual deles vai rodar.</li>
+  <li>Como devolver texto, lógico e lista, não só número.</li>
+  <li>Como parar uma repetição no meio usando <code>retorne</code> (a busca que para quando acha).</li>
+  <li>O que é <code>nulo</code>, o valor que aparece quando a função não devolve nada.</li>
+  <li>Por que usar <code>nulo</code> numa conta derruba o programa — e o erro real disso.</li>
+  <li>Os erros desta aula: <code>retorne</code> fora da função, <code>retorne</code> esquecido e <code>retorne</code> sem valor.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no motor do guia, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: a bandeja que volta do balcão</h2>
+
+<p>Pense no balcão da padaria. A Ana pede "um pão na chapa". O atendente não mostra o sanduíche por cima do balcão e vai embora: ele <strong>entrega</strong> o sanduíche na mão dela. Com o sanduíche na mão, ela decide o que fazer — comer, embrulhar, somar na conta do cliente. Se ele apenas apontasse e dissesse "está pronto ali", ela não teria nada em mãos.</p>
+
+<p>Uma função que só imprime é o atendente que aponta. Uma função com <code>retorne</code> é o que entrega. A diferença parece pequena na tela, porque as duas produzem texto parecido — mas no programa é enorme: o valor devolvido pode ser guardado, somado, comparado, passado para outra função. O valor impresso já foi embora; não volta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No balcão</th><th>No programa</th></tr>
+<tr><td>O sanduíche montado</td><td>o valor calculado dentro da função</td></tr>
+<tr><td>Entregar na mão do cliente</td><td><code>retorne valor</code></td></tr>
+<tr><td>Apontar e dizer "está pronto"</td><td><code>escreval(valor)</code> dentro da função</td></tr>
+<tr><td>O cliente decide o que fazer</td><td>quem chamou decide: guardar, somar, comparar</td></tr>
+<tr><td>Ninguém veio buscar</td><td>função sem <code>retorne</code>: devolve <code>nulo</code></td></tr>
+</table>
+</div>
+
+<p>Repare na última linha. Toda função <strong>sempre</strong> devolve alguma coisa. Se não houver <code>retorne</code>, ela devolve <code>nulo</code> — a palavra da linguagem para "nenhum valor". Não é erro, não é vazio silencioso: é um valor especial que existe para você poder testar. Você vai ver na seção 8 o estrago que ele faz quando entra numa conta sem aviso.</p>
+
+<hr>
+
+<h2>2. O retorne encerra a função na hora</h2>
+
+<p>Esta é a parte que mais surpreende. O <code>retorne</code> não é só "aqui está o resultado": é também "chega, sai da função agora". Tudo o que estiver escrito depois dele, dentro do mesmo bloco, nunca é executado.</p>
+
+<pre class="file" data-file="depois.alg">funcao teste()
+  escreval("entrei na função")
+  retorne 10
+  escreval("esta linha nunca roda")
+fimfuncao
+
+escreval("resultado: ", teste())</pre>
+
+<pre class="term">$ logica depois.alg
+entrei na função
+resultado: 10</pre>
+
+<p>A terceira linha do corpo não apareceu. E não apareceu nenhum aviso: o motor não reclama de código inalcançável. Ele simplesmente sai da função carregando o 10. Quando a chamada termina, a execução retoma na linha seguinte ao <code>escreval</code> que chamou <code>teste()</code> — e imprime <code>resultado: 10</code>.</p>
+
+<dl class="anatomy">
+  <dt>retorne</dt><dd>a palavra que encerra a função. Ela sempre faz <em>duas</em> coisas: define o valor devolvido e abandona o resto do corpo.</dd>
+  <dt>10</dt><dd>a expressão que vira o valor devolvido. Pode ser um número, uma variável, uma conta, uma chamada de outra função. O programa calcula antes de devolver.</dd>
+  <dt>fimfuncao</dt><dd>continua sendo o fecho do bloco. Se a execução chegar até aqui sem passar por nenhum <code>retorne</code>, a função devolve <code>nulo</code>.</dd>
+  <dt>teste()</dt><dd>a chamada que recebe o valor. Aqui ela aparece dentro do <code>escreval</code>; poderia estar numa atribuição ou numa conta.</dd>
+</dl>
+
+<p>Por que essa saída antecipada é útil? Porque permite escrever funções com "portas de saída" para os casos especiais, sem aninhar dezenas de <code>se</code>. Veja na seção 5 como isso deixa a leitura mais limpa.</p>
+
+<div class="tip">
+<strong>Um erro clássico que isso explica</strong>
+<p>Quem coloca o <code>retorne</code> cedo demais, por engano, perde as linhas seguintes sem perceber — e o programa continua rodando, só que sem fazer o resto. Se a sua função "esquece" de fazer algo, confira se não há um <code>retorne</code> antes do trecho esquecido.</p>
+</div>
+
+<hr>
+
+<h2>3. Devolver × imprimir: a diferença que decide tudo</h2>
+
+<p>As duas funções abaixo chegam ao mesmo número 5. Só uma delas entrega o 5 para quem chamou.</p>
+
+<pre class="file" data-file="dois_tipos.alg">funcao mostra_soma(a, b)
+  escreval("a soma é ", a + b)
+fimfuncao
+
+funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+mostra_soma(2, 3)
+
+guardado = soma(2, 3)
+escreval("guardei: ", guardado)
+escreval("o dobro do que guardei: ", guardado * 2)</pre>
+
+<pre class="term">$ logica dois_tipos.alg
+a soma é 5
+guardei: 5
+o dobro do que guardei: 10</pre>
+
+<p>A primeira função resolveu o problema dela e morreu. A segunda alimentou o resto do programa: <code>guardado</code> recebeu 5, e esse 5 pôde ser dobrado depois. Se você tentasse <code>mostra_soma(2, 3) * 2</code>, o programa pararia — a função de impressão devolve <code>nulo</code>, e nulo não entra em conta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Função que imprime</th><th>Função que devolve</th></tr>
+<tr><td>Mostra algo na tela?</td><td>sim</td><td>só se quem chamou imprimir</td></tr>
+<tr><td>O valor pode ser guardado?</td><td>não: o valor é <code>nulo</code></td><td>sim</td></tr>
+<tr><td>Pode entrar em outra conta?</td><td>não</td><td>sim</td></tr>
+<tr><td>Pode ser testada sem olhar a tela?</td><td>difícil</td><td>sim: compare o valor devolvido</td></tr>
+<tr><td>Pode ser reusada num relatório?</td><td>não sem repetir o texto</td><td>sim, monte o texto fora</td></tr>
+</table>
+</div>
+
+<p>A regra prática que o guia usa: <strong>calcule com <code>retorne</code>, mostre fora</strong>. Assim a mesma função serve para o recibo, para a tela e para o teste, sem espalhar impressão pelo meio da lógica.</p>
+
+<div class="trylogica" data-goal="cmd:retorne out:o dobro é 10">
+<p class="try-task"><strong>Missão:</strong> a função abaixo imprime o dobro e devolve <code>nulo</code> — por isso a linha sai como <code>o dobro é nulo</code>. Troque a impressão por um <code>retorne</code> para a saída ser <code>o dobro é 10</code>.</p>
+<pre class="script" data-file="programa.alg">funcao dobro(n)
+  escreval(n * 2)
+fimfuncao
+
+escreval("o dobro é ", dobro(5))</pre>
+<pre class="solucao" data-file="programa.alg">funcao dobro(n)
+  retorne n * 2
+fimfuncao
+
+escreval("o dobro é ", dobro(5))</pre>
+</div>
+
+<hr>
+
+<h2>4. Guardar o que voltou e usar depois</h2>
+
+<p>O valor devolvido é um valor comum: cabe onde caberia um número escrito na mão. As três formas abaixo são equivalentes em resultado e diferentes em clareza.</p>
+
+<pre class="file" data-file="formas.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+// 1) direto no escreval
+escreval(soma(2, 3))
+
+// 2) guardando numa variável
+resultado = soma(2, 3)
+escreval(resultado)
+
+// 3) usando o valor em outra conta
+total = soma(2, 3) * 10
+escreval(total)</pre>
+
+<pre class="term">$ logica formas.alg
+5
+5
+50</pre>
+
+<p>A forma 2 é a que você vai usar mais. Ela dá nome ao resultado, e nome é o que permite conversar sobre o programa: "o <code>total</code> ficou errado" é uma frase que leva a algum lugar; "aquele número ali" não leva a lugar nenhum. A forma 1 é boa quando o valor só vai ser mostrado uma vez. A forma 3 serve quando a conta é curta e óbvia; se ficar longa, quebre em duas linhas.</p>
+
+<p>Há um cuidado de tipo aqui. O valor devolvido tem o tipo que o <code>retorne</code> produziu: se a função devolve texto, <code>+</code> junta; se devolve número, <code>+</code> soma. Uma função que devolve <code>"8"</code> (texto) e uma que devolve <code>8</code> (número) parecem iguais no <code>escreval</code> e se comportam de forma oposta na conta seguinte. É por isso que a aula insiste tanto em tipo.</p>
+
+<hr>
+
+<h2>5. Vários retornos: o primeiro que roda decide</h2>
+
+<p>Uma função pode ter mais de um <code>retorne</code>. Isso não é confusão: é o jeito de dizer "dependendo do caso, devolva isto ou aquilo". O que vale é o <strong>primeiro que a execução encontra</strong>.</p>
+
+<pre class="file" data-file="maior.alg">funcao maior(a, b)
+  se a &gt; b entao
+    retorne a
+  fimse
+  retorne b
+fimfuncao
+
+escreval("maior(7, 9) = ", maior(7, 9))
+escreval("maior(9, 7) = ", maior(9, 7))
+escreval("maior(4, 4) = ", maior(4, 4))</pre>
+
+<pre class="term">$ logica maior.alg
+maior(7, 9) = 9
+maior(9, 7) = 9
+maior(4, 4) = 4</pre>
+
+<p>Acompanhe a primeira chamada: <code>a</code> vale 7, <code>b</code> vale 9. A condição <code>a > b</code> é falsa, então o bloco do <code>se</code> é pulado e a execução chega ao <code>retorne b</code>, devolvendo 9. Na segunda chamada a condição é verdadeira: o <code>retorne a</code> roda e a função <strong>sai na hora</strong> — o <code>retorne b</code> do fim nem é visitado. Na terceira, 4 não é maior que 4, então vale o <code>retorne b</code>, que também é 4.</p>
+
+<p>Esse estilo tem nome: <strong>saída antecipada</strong>. Ele evita o aninhamento. Compare as duas versões de uma função que classifica uma nota:</p>
+
+<pre class="file" data-file="aninhado.alg">// versão aninhada: um se dentro do outro
+funcao situacao_longa(media)
+  se media &gt;= 7 entao
+    retorne "aprovado"
+  senao
+    se media &gt;= 5 entao
+      retorne "recuperação"
+    senao
+      retorne "reprovado"
+    fimse
+  fimse
+fimfuncao
+
+// versão com saída antecipada: cada caso tem sua porta
+funcao situacao(media)
+  se media &gt;= 7 entao
+    retorne "aprovado"
+  fimse
+  se media &gt;= 5 entao
+    retorne "recuperação"
+  fimse
+  retorne "reprovado"
+fimfuncao
+
+escreval("Ana: ", situacao(8.5))
+escreval("Beto: ", situacao(6))
+escreval("Carla: ", situacao(3))
+escreval("mesma coisa: ", situacao_longa(6))</pre>
+
+<pre class="term">$ logica aninhado.alg
+Ana: aprovado
+Beto: recuperação
+Carla: reprovado
+mesma coisa: recuperação</pre>
+
+<p>As duas versões dão o mesmo resultado, mas a segunda é lida de cima para baixo, sem escada. Cada <code>se</code> que não devolve deixa a execução seguir; o <code>retorne</code> final é a rede de segurança. Quando o número de casos cresce, a diferença de leitura vira diferença de manutenção: na versão aninhada, acrescentar um caso novo exige abrir mais um nível e acertar os <code>fimse</code>.</p>
+
+<div class="trylogica" data-goal="out:maior(7, 9) = 9 out:maior(9, 7) = 9">
+<p class="try-task"><strong>Missão:</strong> a função deveria devolver o maior dos dois números, mas a comparação está invertida e as duas linhas saem com 7. Conserte o sinal para as duas chamadas darem 9.</p>
+<pre class="script" data-file="programa.alg">funcao maior(a, b)
+  se a &lt; b entao
+    retorne a
+  fimse
+  retorne b
+fimfuncao
+
+escreval("maior(7, 9) = ", maior(7, 9))
+escreval("maior(9, 7) = ", maior(9, 7))</pre>
+<pre class="solucao" data-file="programa.alg">funcao maior(a, b)
+  se a &gt; b entao
+    retorne a
+  fimse
+  retorne b
+fimfuncao
+
+escreval("maior(7, 9) = ", maior(7, 9))
+escreval("maior(9, 7) = ", maior(9, 7))</pre>
+</div>
+
+<hr>
+
+<h2>6. O retorno pode ser texto, lógico ou lista</h2>
+
+<p>Nada obriga a devolver número. Uma função pode montar um texto — útil para etiquetas de preço, que sempre têm o mesmo formato:</p>
+
+<pre class="file" data-file="etiqueta.alg">funcao etiqueta(nome, preco)
+  retorne nome + ": " + texto(preco)
+fimfuncao
+
+escreval(etiqueta("pão", 0.75))
+escreval(etiqueta("bolo", 12))</pre>
+
+<pre class="term">$ logica etiqueta.alg
+pão: 0.75
+bolo: 12</pre>
+
+<p>O <code>texto(preco)</code> é necessário porque <code>+</code> com texto de um lado e número do outro junta, mas o guia prefere ser explícito: quem lê vê que houve conversão de propósito, não por acidente.</p>
+
+<p>Uma função também pode devolver <strong>lógico</strong>, e aí ela vira uma pergunta que se pode usar dentro de um <code>se</code>:</p>
+
+<pre class="file" data-file="eh_par.alg">funcao eh_par(n)
+  retorne n % 2 == 0
+fimfuncao
+
+escreval("4 é par? ", eh_par(4))
+escreval("7 é par? ", eh_par(7))
+
+se eh_par(10) entao
+  escreval("10 é par, então o desconto vale")
+fimse</pre>
+
+<pre class="term">$ logica eh_par.alg
+4 é par? verdadeiro
+7 é par? falso
+10 é par, então o desconto vale</pre>
+
+<p>E pode devolver <strong>lista</strong>, desde que a monte com cuidado:</p>
+
+<pre class="file" data-file="dobro_lista.alg">funcao dobro_da_lista(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i] * 2)
+  fimpara
+  retorne nova
+fimfuncao
+
+escreval(dobro_da_lista([1, 2, 3]))
+escreval(dobro_da_lista([10, 0]))</pre>
+
+<pre class="term">$ logica dobro_lista.alg
+[2, 4, 6]
+[20, 0]</pre>
+
+<p>Atenção a um detalhe: essa função cria uma lista <em>nova</em> dentro dela e devolve a nova. A lista recebida como parâmetro não é tocada. É o oposto da função da aula de parâmetros que usava <code>acrescente</code> direto na lista recebida. As duas funcionam; a que devolve uma lista nova é mais previsível para quem chama.</p>
+
+<hr>
+
+<h2>7. Retorne dentro de uma repetição: pare quando achar</h2>
+
+<p>Um dos usos mais valiosos do <code>retorne</code> é encerrar uma busca assim que o item aparece. Sem ele, seria preciso percorrer a lista inteira mesmo depois de achar, e usar uma variável para "lembrar" o que já foi encontrado.</p>
+
+<pre class="file" data-file="procura.alg">funcao posicao(lista, alvo)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == alvo entao
+      retorne i
+    fimse
+  fimpara
+  retorne -1
+fimfuncao
+
+notas = [7, 9, 5]
+escreval("o 9 está na posição ", posicao(notas, 9))
+escreval("o 4 está na posição ", posicao(notas, 4))</pre>
+
+<pre class="term">$ logica procura.alg
+o 9 está na posição 1
+o 4 está na posição -1</pre>
+
+<p>Na primeira chamada, o laço para em <code>i = 1</code> quando encontra o 9, e o <code>retorne</code> abandona o <code>para</code> na hora. Na segunda, percorre os três itens sem achar, sai do laço e devolve −1 — a convenção de "não achei". Quem chama testa: <code>se posicao(...) == -1 entao</code>.</p>
+
+<p>Esse −1 é uma escolha, não uma regra da linguagem. Você poderia devolver <code>nulo</code>, mas aí o teste seria <code>== nulo</code> e qualquer descuido na conta viraria erro. Número é mais fácil de comparar. O custo do −1 é que ele é um índice inválido: quem recebe precisa <em>saber</em> que −1 significa "não achei" antes de usar o valor como índice.</p>
+
+<div class="trylogica" data-goal="out:não achei: -1">
+<p class="try-task"><strong>Missão:</strong> a função procura o item na lista e devolve a posição; quando não acha, ela esquece de devolver alguma coisa e a linha sai como <code>não achei: nulo</code>. Acrescente o <code>retorne</code> que falta para a saída ser <code>não achei: -1</code>.</p>
+<pre class="script" data-file="programa.alg">funcao posicao(lista, alvo)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == alvo entao
+      retorne i
+    fimse
+  fimpara
+fimfuncao
+
+notas = [7, 9, 5]
+escreval("achei: ", posicao(notas, 9))
+escreval("não achei: ", posicao(notas, 4))</pre>
+<pre class="solucao" data-file="programa.alg">funcao posicao(lista, alvo)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == alvo entao
+      retorne i
+    fimse
+  fimpara
+  retorne -1
+fimfuncao
+
+notas = [7, 9, 5]
+escreval("achei: ", posicao(notas, 9))
+escreval("não achei: ", posicao(notas, 4))</pre>
+</div>
+
+<hr>
+
+<h2>8. Função sem retorno devolve nulo</h2>
+
+<p>Agora o assunto que faz o programa cair de forma confusa se você não souber. Quando a função termina sem passar por nenhum <code>retorne</code>, o valor devolvido é <code>nulo</code>. E <code>nulo</code> não entra em conta.</p>
+
+<pre class="file" data-file="sem_retorno.alg">funcao aviso()
+  escreval("atenção, cliente sem troco")
+fimfuncao
+
+devolvido = aviso()
+escreval("a função devolveu: ", devolvido)
+escreval(devolvido + 1)</pre>
+
+<pre class="term">$ logica sem_retorno.alg
+atenção, cliente sem troco
+a função devolveu: nulo
+Erro na linha 7: não dá para somar nulo com 1</pre>
+
+<p>A primeira linha mostra que a função <em>fez</em> o que devia: imprimiu o aviso. A segunda mostra o valor dela: <code>nulo</code>. A terceira derruba o programa, porque somar nulo com 1 não existe. Note que o erro aponta a linha <strong>7</strong>, onde está a conta — não a função. Isso engana: a causa está na função, que não devolveu nada; a vítima é a conta.</p>
+
+<p>Existe também o <code>retorne</code> sozinho, sem valor, que devolve <code>nulo</code> de propósito. Ele serve para sair cedo de uma função que só trabalha por efeito:</p>
+
+<pre class="file" data-file="retorne_vazio.alg">funcao cumprimenta(nome)
+  se nome == "" entao
+    escreval("nome vazio, nada a fazer")
+    retorne
+  fimse
+  escreval("Olá, ", nome)
+fimfuncao
+
+cumprimenta("Ana")
+cumprimenta("")</pre>
+
+<pre class="term">$ logica retorne_vazio.alg
+Olá, Ana
+nome vazio, nada a fazer</pre>
+
+<p>Aqui o <code>retorne</code> vazio funciona como um "saia da função agora, não tenho valor para devolver". É limpo e é diferente de deixar a execução cair no <code>fimfuncao</code>: no caso do nome vazio, sem o <code>retorne</code>, o programa imprimiria também "Olá, " no fim. Teste mentalmente: é esse o defeito que a saída antecipada evita.</p>
+
+<hr>
+
+<h2>9. Teste de mesa: onde o retorno corta o caminho</h2>
+
+<p>Com <code>retorne</code>, o teste de mesa ganha uma coluna nova: <strong>"saiu?"</strong>. Ela marca em que linha a função abandonou o corpo. O programa abaixo calcula o preço com desconto progressivo:</p>
+
+<pre class="file" data-file="desconto.alg">funcao preco_final(valor)
+  se valor &gt;= 100 entao
+    retorne valor * 0.9
+  fimse
+  se valor &gt;= 50 entao
+    retorne valor * 0.95
+  fimse
+  retorne valor
+fimfuncao
+
+escreval("120: ", preco_final(120))
+escreval("80: ", preco_final(80))
+escreval("30: ", preco_final(30))</pre>
+
+<pre class="term">$ logica desconto.alg
+120: 108
+80: 76
+30: 30</pre>
+
+<p>Acompanhe a chamada <code>preco_final(120)</code> na tabela. A coluna "valor" é o parâmetro; "saiu?" diz em qual <code>retorne</code> a função parou:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Chamada</th><th><code>valor</code></th><th>1º se (≥ 100)</th><th>2º se (≥ 50)</th><th>Saiu em</th><th>Devolveu</th></tr>
+<tr><td><code>preco_final(120)</code></td><td>120</td><td>verdadeiro</td><td>nem testa</td><td><code>valor * 0.9</code></td><td>108</td></tr>
+<tr><td><code>preco_final(80)</code></td><td>80</td><td>falso</td><td>verdadeiro</td><td><code>valor * 0.95</code></td><td>76</td></tr>
+<tr><td><code>preco_final(30)</code></td><td>30</td><td>falso</td><td>falso</td><td><code>retorne valor</code></td><td>30</td></tr>
+</table>
+</div>
+
+<p>O valor 108 tem uma casa decimal que não aparece porque 120 × 0.9 dá exatamente 108. Se fosse 119, sairia 107.1 — o motor imprime sem zeros sobrando. Esse é o tipo de detalhe que o teste de mesa pega antes de você desconfiar do programa.</p>
+
+<div class="tip">
+<strong>Ordem dos <code>se</code> importa</strong>
+<p>Como o primeiro <code>retorne</code> vence, testar do maior para o menor é o que faz a regra funcionar. Se você inverter a ordem e testar <code>valor &gt;= 50</code> primeiro, todo valor acima de 50 ganha 5% e ninguém chega aos 10%. O programa não reclama: devolve o desconto errado.</p>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — <code>retorne</code> fora de uma função</strong>
+<p>No nível de fora, não existe "quem chamou": não há para onde voltar.</p>
+<pre class="file" data-file="fora.alg">retorne 5
+escreval("fim")</pre>
+<pre class="out">Erro de sintaxe na linha 1: o "retorne" só funciona dentro de uma função</pre>
+<p>É erro de sintaxe, detectado antes de executar. Se você queria mostrar o valor, use <code>escreval(5)</code>; se queria guardar, <code>x = 5</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a função devolve <code>nulo</code> sem você notar</strong>
+<p>Falta o <code>retorne</code>, ou ele está depois de um <code>retorne</code> anterior. A conta seguinte derruba o programa.</p>
+<pre class="file" data-file="sem_retorno.alg">funcao aviso()
+  escreval("atenção, cliente sem troco")
+fimfuncao
+
+devolvido = aviso()
+escreval("a função devolveu: ", devolvido)
+escreval(devolvido + 1)</pre>
+<pre class="out">Erro na linha 7: não dá para somar nulo com 1</pre>
+<p>A linha apontada é a da conta, não a da função. Sempre que a mensagem falar de <code>nulo</code> numa operação, investigue qual função daquela expressão não devolveu nada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — código depois do <code>retorne</code></strong>
+<p>Não gera mensagem: gera silêncio. A linha simplesmente não roda.</p>
+<pre class="file" data-file="depois.alg">funcao teste()
+  escreval("entrei na função")
+  retorne 10
+  escreval("esta linha nunca roda")
+fimfuncao
+
+escreval("resultado: ", teste())</pre>
+<pre class="term">$ logica depois.alg
+entrei na função
+resultado: 10</pre>
+<p>Este é o mais difícil de achar porque não há erro nenhum. A dica é desconfiar de qualquer <code>retorne</code> que não esteja na última linha do bloco ou dentro de um <code>se</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — <code>retorne</code> dentro do <code>se</code>, mas o caso contrário não devolve</strong>
+<p>Uma função com dois caminhos e só um <code>retorne</code> devolve <code>nulo</code> em metade dos casos.</p>
+<pre class="file" data-file="meio.alg">funcao metade(n)
+  se n % 2 == 0 entao
+    retorne n / 2
+  fimse
+fimfuncao
+
+escreval("de 8: ", metade(8))
+escreval("de 7: ", metade(7))</pre>
+<pre class="term">$ logica meio.alg
+de 8: 4
+de 7: nulo</pre>
+<p>Aqui a saída é impressa, então não há erro: só um <code>nulo</code> no meio do texto. A defesa é sempre ter um <code>retorne</code> final que cubra o caso que ninguém pensou.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>retorne 10</code></td><td>encerra a função e devolve o número 10</td></tr>
+<tr><td><code>retorne a + b</code></td><td>calcula e devolve o resultado</td></tr>
+<tr><td><code>retorne "aprovado"</code></td><td>devolve texto</td></tr>
+<tr><td><code>retorne n % 2 == 0</code></td><td>devolve <code>verdadeiro</code> ou <code>falso</code></td></tr>
+<tr><td><code>retorne</code> (vazio)</td><td>sai da função devolvendo <code>nulo</code></td></tr>
+<tr><td>chegar ao <code>fimfuncao</code> sem <code>retorne</code></td><td>devolve <code>nulo</code></td></tr>
+<tr><td><code>x = f(2)</code></td><td>guarda o valor devolvido em <code>x</code></td></tr>
+<tr><td><code>escreval(f(2) * 3)</code></td><td>usa o valor devolvido dentro de uma conta</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que acontece com as linhas do corpo de uma função que vêm <em>depois</em> de um <code>retorne</code> executado?</p><label><input type="radio" name="p3q1"> rodam normalmente</label><label><input type="radio" name="p3q1"> rodam antes do retorno</label><label><input type="radio" name="p3q1"> nunca rodam</label><label><input type="radio" name="p3q1"> geram erro de sintaxe</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Uma função só tem <code>escreval("oi")</code> no corpo. O que ela devolve?</p><label><input type="radio" name="p3q2"> o texto "oi"</label><label><input type="radio" name="p3q2"> <code>nulo</code></label><label><input type="radio" name="p3q2"> <code>verdadeiro</code></label><label><input type="radio" name="p3q2"> nada: dá erro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Numa função com três <code>retorne</code>, qual valor é devolvido?</p><label><input type="radio" name="p3q3"> o do primeiro <code>retorne</code> que a execução encontrar</label><label><input type="radio" name="p3q3"> o do último <code>retorne</code> do texto</label><label><input type="radio" name="p3q3"> a soma dos três</label><label><input type="radio" name="p3q3"> o primeiro, porque os outros são ignorados pelo motor</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao metade(n)
+  <input data-answer="retorne n / 2">   // devolva a metade de n
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>retorne</code> faz duas coisas ao mesmo tempo: define o valor devolvido e <strong>encerra</strong> a função.</li>
+  <li>O que estiver escrito depois dele, dentro do corpo, nunca roda — e isso não gera aviso.</li>
+  <li>Devolver é diferente de imprimir: só o valor devolvido pode ser guardado, somado ou comparado.</li>
+  <li>Uma função pode ter vários <code>retorne</code>; vence o primeiro que a execução encontrar.</li>
+  <li>Saída antecipada (cada caso com seu <code>retorne</code>) evita escadas de <code>se</code> aninhados.</li>
+  <li><code>retorne</code> dentro de uma repetição abandona o laço — é o jeito natural de parar uma busca.</li>
+  <li>Função sem <code>retorne</code> (ou com <code>retorne</code> vazio) devolve <code>nulo</code>.</li>
+  <li><code>nulo</code> em conta derruba o programa: <code>não dá para somar nulo com 1</code>.</li>
+  <li><code>retorne</code> só existe dentro de função; fora dela é erro de sintaxe.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
