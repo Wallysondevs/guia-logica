@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisando o Próprio Código — o checklist de quem revisa | Guia Lógica</title>
+<meta name="description" content="Revisar o próprio código na lógica: um checklist de dez perguntas, como achar laço que começa no lugar errado, número mágico e caso vazio, com a saída real antes e depois.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Revisando o Próprio Código</span></h1>
+
+<p class="intro">Antes de sair de casa, a <strong>Ana</strong> relê a lista de compras. Não porque não sabe escrever, mas porque na pressa ela já voltou do mercado sem o fermento duas vezes. Revisar é isso: conferir com calma o que foi feito com pressa. Nesta aula você aprende a revisar o <strong>seu próprio programa</strong> com um checklist curto, a testar os casos que ninguém testa e a encontrar três defeitos que passariam batidos: o laço que começa no lugar errado, o número que devia ser uma conta e o caso vazio que ninguém lembrou de tratar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que revisar o próprio código é diferente de revisar o código dos outros — e mais difícil.</li>
+  <li>Como começar a revisão pela saída, e não pelas linhas.</li>
+  <li>Um checklist de dez perguntas para passar em qualquer programa.</li>
+  <li>Como encontrar um laço que começa no lugar errado (e por que ele engana).</li>
+  <li>Por que número fixo no meio da conta é dívida, não atalho.</li>
+  <li>Como testar o caso vazio e o caso de um item só.</li>
+  <li>O valor de reler o programa no dia seguinte, e de ler de baixo para cima.</li>
+  <li>O truque de explicar o código em voz alta para achar o defeito.</li>
+  <li>Quando dá errado: lista vazia, índice fora, teste que passa por acaso e comparação de texto com número.</li>
+  <li>Um antes e depois completo, com as duas saídas reais lado a lado.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: a lista relida antes de sair</h2>
+
+<p>Revisar a própria lista de compras tem uma armadilha: você lê o que <em>quis</em> escrever, não o que escreveu. O cérebro completa as palavras faltando. Quem escreveu "fermento" lê "fermento" mesmo quando está escrito "fermento" em outra linha, ou quando a palavra está abreviada de um jeito que só faz sentido na sua cabeça.</p>
+
+<p>Com programa é igual, e um pouco pior, porque o programa tem duas leituras: a que você quis e a que a máquina faz. Revisar é comparar as duas. Existem três formas de fazer isso, e todas funcionam melhor juntas:</p>
+
+<ul>
+  <li><strong>Rodar e conferir a saída</strong> contra o que você esperava, com números que você calculou de cabeça.</li>
+  <li><strong>Ler o código</strong> com um checklist na mão, procurando padrões conhecidos de defeito.</li>
+  <li><strong>Explicar em voz alta</strong> linha por linha, como se estivesse ensinando.</li>
+</ul>
+
+<p>A revisão não é uma etapa de luxo: é o que separa "funciona no exemplo que eu testei" de "funciona". A diferença entre esses dois estados é quase sempre um caso que ninguém pensou — a lista vazia, o zero, o item repetido.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na lista de compras</th><th>No programa</th></tr>
+<tr><td>Reler antes de sair</td><td>reler antes de entregar</td></tr>
+<tr><td>Conferir se o fermento está lá</td><td>conferir a saída com a conta feita à mão</td></tr>
+<tr><td>Ler de novo no dia seguinte</td><td>revisar com a cabeça descansada</td></tr>
+<tr><td>"Será que eu quis dizer 2 quilos?"</td><td>"será que esse 3 é a quantidade de notas?"</td></tr>
+<tr><td>Voltar do mercado sem um item</td><td>descobrir o caso vazio em produção</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A revisão começa pela saída</h2>
+
+<p>O primeiro passo não é olhar o código: é olhar o resultado. Pegue o programa, rode, e compare a saída com a conta que você fez à mão. Se bater, ótimo — mas isso é o começo, não o fim. O programa abaixo calcula a média de três notas. Faça a conta antes de ler a saída: (7 + 9 + 10) / 3.</p>
+
+<pre class="file" data-file="boletim.alg">notas = [7, 9, 10]
+soma = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / 3
+escreval("média da turma: ", media)</pre>
+
+<pre class="term">$ logica boletim.alg
+média da turma: 6.33333333333333</pre>
+
+<p>A conta certa dá 8,666… e o programa mostrou 6,333…. A diferença não é pequena: é a diferença entre "a turma foi bem" e "a turma quase reprovou". O defeito está lá, e é aqui que a revisão começa — pela saída, com a conta feita de cabeça, antes de qualquer olhada nas linhas.</p>
+
+<p>Esse primeiro passo pega a maior parte dos defeitos de lógica, e custa um minuto. O perigo é o programador que confia no programa: ele roda, vê um número com casas decimais, acha plausível e segue. Número plausível é o esconderijo preferido do defeito.</p>
+
+<dl class="anatomy">
+  <dt>notas = [7, 9, 10]</dt><dd>os dados de teste. Três notas. A média deveria ser 8,67.</dd>
+  <dt>para i de 1 ate ...</dt><dd>aqui está o primeiro suspeito: o índice começa em 1, e o primeiro item da lista é o índice 0.</dd>
+  <dt>tamanho(notas) - 1</dt><dd>o limite superior. Com 3 notas, vai até 2 — então o laço percorre 1 e 2, e <strong>pula</strong> o 0.</dd>
+  <dt>soma / 3</dt><dd>o segundo suspeito: o 3 está escrito à mão. Se a turma tiver quatro notas, o divisor continua 3.</dd>
+  <dt>média da turma</dt><dd>o rótulo. A palavra "média" merece desconfiança: média de quê, com quantos itens?</dd>
+</dl>
+
+<hr>
+
+<h2>3. O checklist de dez perguntas</h2>
+
+<p>Não é preciso inventar a revisão toda vez. Estas dez perguntas cobrem os defeitos que aparecem com mais frequência em programa de quem está começando. Passe uma por uma, na ordem — a ordem vai do mais barato ao mais caro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>#</th><th>Pergunta</th><th>O que ela pega</th></tr>
+<tr><td>1</td><td>A saída bate com a conta feita à mão?</td><td>defeito de lógica</td></tr>
+<tr><td>2</td><td>Os nomes dizem o que os valores são?</td><td>leitura difícil, erro de variável</td></tr>
+<tr><td>3</td><td>Algum número está escrito à mão que deveria ser uma conta?</td><td>número mágico</td></tr>
+<tr><td>4</td><td>Os laços começam em 0 e terminam em <code>tamanho - 1</code>?</td><td>item pulado, índice fora</td></tr>
+<tr><td>5</td><td>O que acontece com lista vazia?</td><td>divisão por zero, índice fora</td></tr>
+<tr><td>6</td><td>O que acontece com um item só?</td><td>média igual ao item, laço que não roda</td></tr>
+<tr><td>7</td><td>Alguma conta divide por algo que pode ser zero?</td><td>divisão por zero</td></tr>
+<tr><td>8</td><td>Tem código repetido que poderia ser função?</td><td>duplicação, mudança em dois lugares</td></tr>
+<tr><td>9</td><td>Algum comentário ficou desatualizado?</td><td>comentário que mente</td></tr>
+<tr><td>10</td><td>Eu consigo explicar cada linha em voz alta?</td><td>tudo o que passou batido</td></tr>
+</table>
+</div>
+
+<p>Dez perguntas parecem muitas para um programa de oito linhas. Na prática, depois de algumas revisões, elas ficam automáticas: você olha o laço e já vê o começo e o fim; olha a divisão e já procura o zero. O checklist é muleta no começo e reflexo no fim.</p>
+
+<hr>
+
+<h2>4. Defeito 1: o laço que começa no lugar errado</h2>
+
+<p>O primeiro defeito do boletim é o mais comum de todos: o índice começa em 1 em vez de 0. A lista tem três notas nos índices 0, 1 e 2; o laço vai de 1 até 2, então soma 9 e 10 e esquece o 7.</p>
+
+<pre class="file" data-file="pula-o-primeiro.alg">notas = [7, 9, 10]
+soma = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  escreval("somando a nota ", notas[i])
+  soma = soma + notas[i]
+fimpara
+escreval("soma: ", soma)</pre>
+
+<pre class="term">$ logica pula-o-primeiro.alg
+somando a nota 9
+somando a nota 10
+soma: 19</pre>
+
+<p>Esse truque — imprimir cada item somado — é a revisão que funciona: em vez de discutir com o código, você o obriga a mostrar o que está fazendo. A saída prova que o 7 nunca entrou na soma. Quando a suspeita é um laço, imprima o índice e o item; a resposta aparece na hora.</p>
+
+<p>Repare que esse defeito <strong>não gera erro</strong>: o programa roda, soma dois de três itens e mostra um número. É o tipo de problema que só a conferência pega. Se o laço fosse de 0 até <code>tamanho(notas)</code> (sem o "-1"), o defeito seria outro — e esse dá erro, como a seção 11 mostra: ele tentaria o índice 3 numa lista de três itens.</p>
+
+<div class="trylogica" data-goal="out:média da turma: 8.66666666666667">
+<p class="try-task"><strong>Missão:</strong> o laço pula a primeira nota e a média sai 6,33 em vez de 8,67. Conserte o laço para a saída ser <code>média da turma: 8.66666666666667</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 9, 10]
+soma = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / 3
+escreval("média da turma: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 9, 10]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / 3
+escreval("média da turma: ", media)</pre>
+</div>
+
+<hr>
+
+<h2>5. Defeito 2: o número que devia ser uma conta</h2>
+
+<p>O <code>3</code> do divisor é o segundo defeito. Ele funciona hoje porque há três notas. Amanhã, com quatro, o programa continua dividindo por três — e o resultado passa a ser maior que a maior nota, o que é impossível:</p>
+
+<pre class="file" data-file="quatro-notas.alg">notas = [7, 9, 10, 8]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / 3
+escreval("média da turma: ", media)</pre>
+
+<pre class="term">$ logica quatro-notas.alg
+média da turma: 11.3333333333333</pre>
+
+<p>Quatro notas entre 7 e 10 não podem dar média 11,33. O sinal é claro — mas só para quem olha a saída com atenção. A correção é trocar o número pela conta que ele representa:</p>
+
+<pre class="file" data-file="divisor-certo.alg">notas = [7, 9, 10, 8]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("média da turma: ", media)</pre>
+
+<pre class="term">$ logica divisor-certo.alg
+média da turma: 8.5</pre>
+
+<p>Agora o programa funciona com três, quatro ou trezentas notas. A regra que vale é essa: <strong>se o número pode ser calculado, calcule</strong>. Número escrito à mão é uma promessa de que o mundo não vai mudar — e o mundo muda na segunda-feira.</p>
+
+<div class="trylogica" data-goal="out:média da turma: 8.5">
+<p class="try-task"><strong>Missão:</strong> a turma agora tem quatro notas, e o divisor continua fixo em 3: a média saiu 11,33. Troque o número pela contagem de notas para sair <code>média da turma: 8.5</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 9, 10, 8]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / 3
+escreval("média da turma: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 9, 10, 8]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("média da turma: ", media)</pre>
+</div>
+
+<hr>
+
+<h2>6. Defeito 3: o caso vazio que ninguém testou</h2>
+
+<p>Turma sem notas acontece: começo do semestre, aluno transferido, planilha ainda não preenchida. Com a lista vazia, a soma fica 0 e o divisor vira 0 — e o programa para. A revisão pega isso com uma pergunta só: "e se a lista estiver vazia?".</p>
+
+<pre class="file" data-file="turma-vazia.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("média da turma: ", media)</pre>
+
+<pre class="term">$ logica turma-vazia.alg
+Erro na linha 6: divisão por zero</pre>
+
+<p>A correção não é "evitar a lista vazia" — é tratar o caso com uma resposta honesta. Turma sem notas não tem média zero: não tem média nenhuma.</p>
+
+<pre class="file" data-file="turma-vazia-tratada.alg">notas = []
+
+se tamanho(notas) == 0 entao
+  escreval("sem notas para calcular")
+senao
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[i]
+  fimpara
+  media = soma / tamanho(notas)
+  escreval("média da turma: ", media)
+fimse</pre>
+
+<pre class="term">$ logica turma-vazia-tratada.alg
+sem notas para calcular</pre>
+
+<p>O mesmo raciocínio se aplica ao caso de <strong>um item só</strong>: a média é o próprio item, o laço roda uma vez, e não há nada de especial — mas vale rodar para ter certeza de que o <code>tamanho - 1</code> não virou zero de um jeito que pule o laço. Testar com 1, 2 e 0 itens é o mínimo para qualquer função que percorre lista.</p>
+
+<div class="trylogica" data-goal="out:sem notas para calcular">
+<p class="try-task"><strong>Missão:</strong> a turma não tem notas e o programa mente: mostra <code>média da turma: 0</code>, como se a turma tivesse tirado zero. Responda com uma frase em vez de um número inventado: a saída precisa ser <code>sem notas para calcular</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = []
+se tamanho(notas) &gt; 0 entao
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[i]
+  fimpara
+  escreval("média da turma: ", soma / tamanho(notas))
+senao
+  escreval("média da turma: 0")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">notas = []
+se tamanho(notas) &gt; 0 entao
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[i]
+  fimpara
+  escreval("média da turma: ", soma / tamanho(notas))
+senao
+  escreval("sem notas para calcular")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. A versão revisada</h2>
+
+<p>Junte as três correções num programa só. Ele é um pouco maior que o original, e faz três coisas que o original não fazia: percorre todos os itens, divide pela contagem certa e responde quando não há dados.</p>
+
+<pre class="file" data-file="boletim-revisado.alg">notas = [7, 9, 10]
+
+se tamanho(notas) == 0 entao
+  escreval("sem notas para calcular")
+senao
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[i]
+  fimpara
+
+  media = soma / tamanho(notas)
+  escreval("média da turma: ", media)
+fimse</pre>
+
+<pre class="term">$ logica boletim-revisado.alg
+média da turma: 8.66666666666667</pre>
+
+<p>Compare as duas saídas, a de antes e a de agora:</p>
+
+<pre class="term">$ logica boletim.alg
+média da turma: 6.33333333333333
+$ logica boletim-revisado.alg
+média da turma: 8.66666666666667</pre>
+
+<p>A mesma máquina, o mesmo tipo de programa, resultados diferentes. E o mais importante: a versão revisada tem resposta para os casos que a original nem considerava. Ela não é "mais bonita" — é <strong>mais verdadeira</strong>.</p>
+
+<p>Vale notar uma coisa que a revisão também ensina: o programa revisado é maior. Corrigir custa linhas, e é normal. Quem revisa esperando que o código fique menor costuma desistir na primeira correção necessária.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta do checklist</th><th>Antes</th><th>Depois</th></tr>
+<tr><td>1. a saída bate com a conta?</td><td>não (6,33)</td><td>sim (8,67)</td></tr>
+<tr><td>4. o laço percorre tudo?</td><td>não, começa em 1</td><td>sim, de 0 a <code>tamanho - 1</code></td></tr>
+<tr><td>3. número fixo na conta?</td><td>sim, o 3</td><td>não, usa <code>tamanho(notas)</code></td></tr>
+<tr><td>5. e com lista vazia?</td><td>divisão por zero</td><td>"sem notas para calcular"</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Revisar amanhã, e de baixo para cima</h2>
+
+<p>Existe um limite biológico para a revisão imediata: depois de escrever, você lê o que pretendia. Duas técnicas contornam isso sem precisar de outra pessoa.</p>
+
+<p><strong>Revisar no dia seguinte.</strong> Durma, volte, leia de novo. Em vinte e quatro horas a memória do que você quis fazer esfria, e o texto passa a ser lido pelo que está escrito. É a técnica mais eficiente que existe, e a mais barata.</p>
+
+<p><strong>Ler de baixo para cima.</strong> Comece pela última linha e suba. Isso quebra o ritmo da leitura automática, e cada linha passa a ser vista isoladamente. Defeitos de variável trocada aparecem com uma facilidade impressionante nesse modo — porque você não tem a "história" na cabeça empurrando a leitura.</p>
+
+<p>Uma terceira técnica, para quando o programa é grande: <strong>revisar por pergunta, não por linha</strong>. Escolha uma pergunta do checklist e passe o arquivo inteiro procurando só aquilo. Depois outra pergunta. É mais rápido que tentar ver tudo de uma vez, e evita o cansaço de quem lê 200 linhas sem achar nada.</p>
+
+<div class="tip">
+<strong>O teste de uma linha</strong>
+<p>Antes de entregar, escolha a linha mais importante do programa e pergunte: "se eu apagar esta linha, a saída muda?". Se não muda, a linha não está fazendo nada — e linha que não faz nada é candidata a sair.</p>
+</div>
+
+<hr>
+
+<h2>9. Explicar em voz alta</h2>
+
+<p>Existe um truque antigo entre programadores: explicar o código para um objeto na mesa — um pato de borracha, no caso famoso. A explicação em voz alta força o cérebro a percorrer cada passo, e é aí que a inconsistência aparece: você começa a frase "e aqui o programa soma todas as notas" e percebe, no meio, que ele soma a partir da segunda.</p>
+
+<p>Funciona também por escrito. Explique o programa em cinco frases, num papel, sem olhar o código. Depois compare com o código. Onde a explicação e o código divergirem, há um defeito — em um dos dois.</p>
+
+<pre class="file" data-file="explicacao.alg">// o que o programa faz, em português:
+// 1. guarda as três notas da turma
+// 2. começa a soma em zero
+// 3. percorre a lista do primeiro ao último item
+// 4. divide a soma pela quantidade de notas
+// 5. mostra a média na tela
+
+notas = [7, 9, 10]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("média da turma: ", media)</pre>
+
+<pre class="term">$ logica explicacao.alg
+média da turma: 8.66666666666667</pre>
+
+<p>Esse comentário de cinco linhas no topo é diferente dos comentários que a aula de <a href="comentarios-uteis.html">Comentários Úteis</a> recomenda evitar: ele não repete o código, ele <strong>descreve o plano</strong>. Serve para duas coisas — conferir se o plano é o que você queria, e permitir que outra pessoa entenda o programa em cinco segundos. Em programa de estudo, vale muito.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — laço que passa do fim</strong>
+<p>Falta o "-1". O laço tenta o índice 3 numa lista de três itens, e o programa para. É o irmão do defeito da seção 4, só que esse faz barulho.</p>
+<pre class="file" data-file="passa-do-fim.alg">notas = [7, 9, 10]
+para i de 0 ate tamanho(notas) faca
+  escreval(notas[i])
+fimpara</pre>
+<pre class="out">Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<p>A mensagem entrega os dois números: índice pedido (3) e tamanho (3). Índice igual ao tamanho é sempre sinal de laço sem o "-1". Índice maior indica outra conta errada no meio do caminho.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — pegar o primeiro item de uma lista vazia</strong>
+<p>O caso vazio testado no lugar errado: antes de conferir o tamanho.</p>
+<pre class="file" data-file="primeiro-item.alg">notas = []
+maior = notas[0]
+escreval("maior nota: ", maior)</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>Quando a mensagem diz "tamanho 0", a correção é sempre a mesma: perguntar antes se há itens. E a resposta para "não há" precisa ser uma frase, não um número inventado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o teste que passa por acaso</strong>
+<p>Este é o mais perigoso porque não gera mensagem nenhuma. O programa com o divisor fixo em 3 acerta enquanto a turma tem três notas — e o teste feito com três notas "prova" que está tudo bem.</p>
+<pre class="file" data-file="tres-notas.alg">notas = [7, 9, 10]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / 3
+escreval("média da turma: ", media)</pre>
+<pre class="out">média da turma: 8.66666666666667</pre>
+<p>Com três notas, a saída está certa. Com quatro, o mesmo programa mostra 11,33. Um teste que usa só o caso favorável não prova nada — prova apenas que o caso favorável funciona. Todo conjunto de testes precisa de um caso que <strong>não</strong> é o do exemplo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — comparar texto com número</strong>
+<p>Outro que passa batido: a comparação entre <code>"8"</code> (texto) e <code>8</code> (número) é falsa, porque são valores de tipos diferentes. E o <code>+</code> entre eles cola em vez de somar.</p>
+<pre class="file" data-file="texto-numero.alg">escreval("8" == 8)
+escreval("8" + 8)</pre>
+<pre class="out">falso
+88</pre>
+<p>Moral para a revisão: quando um valor vem de <code>leia</code>, confira se a variável nasceu número. Texto e número parecem iguais na tela e se comportam de forma completamente diferente no código.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma na revisão</th><th>O que provavelmente é</th><th>Como conferir</th></tr>
+<tr><td>média maior que a maior nota</td><td>divisor fixo errado</td><td><code>soma / tamanho(lista)</code></td></tr>
+<tr><td>resultado menor que o esperado</td><td>laço começando depois do primeiro item</td><td>imprimir índice e item dentro do laço</td></tr>
+<tr><td>erro de índice logo no começo</td><td>lista vazia sem teste</td><td><code>se tamanho(lista) == 0 entao</code></td></tr>
+<tr><td>erro de índice no fim</td><td>falta o "-1" no <code>para</code></td><td><code>tamanho(lista) - 1</code></td></tr>
+<tr><td>número colado em texto</td><td>variável nasceu texto</td><td>inicializar com <code>0</code> antes do <code>leia</code></td></tr>
+<tr><td>comentário que não bate</td><td>código mudou e comentário ficou</td><td>reler comentário e código juntos</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Quando revisar</th><th>Por quê</th></tr>
+<tr><td>ao terminar de escrever</td><td>pega o óbvio: erro de digitação, conta invertida</td></tr>
+<tr><td>no dia seguinte</td><td>o olho perde a memória da intenção e lê o que está escrito</td></tr>
+<tr><td>de baixo para cima</td><td>quebra a leitura automática, revela troca de variável</td></tr>
+<tr><td>explicando em voz alta</td><td>força percorrer cada passo; a inconsistência aparece na fala</td></tr>
+<tr><td>com os quatro casos ruins</td><td>zero, vazio, negativo, texto: os defeitos moram aqui</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é o primeiro passo de uma boa revisão?</p><label><input type="radio" name="q1"> renomear todas as variáveis</label><label><input type="radio" name="q1"> rodar e comparar a saída com a conta feita à mão</label><label><input type="radio" name="q1"> acrescentar comentários em todas as linhas</label><label><input type="radio" name="q1"> dividir o programa em funções</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. O laço <code>para i de 0 ate tamanho(lista) faca</code> tem qual problema?</p><label><input type="radio" name="q2"> tenta um índice além do último item e o programa para</label><label><input type="radio" name="q2"> pula o primeiro item</label><label><input type="radio" name="q2"> nunca executa</label><label><input type="radio" name="q2"> nenhum, está correto</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">3. Por que um teste com três notas não prova que a média está certa?</p><label><input type="radio" name="q3"> porque três é pouco</label><label><input type="radio" name="q3"> porque a média de três notas é sempre exata</label><label><input type="radio" name="q3"> porque o divisor fixo em 3 acerta justamente nesse caso, e erra nos outros</label><label><input type="radio" name="q3"> porque o interpretador arredonda</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 0 ate tamanho(notas) <input data-answer="-"> 1 faca<br>&nbsp;&nbsp;soma = soma + notas[i]<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Revisar é comparar o que você quis com o que o programa faz — e as duas leituras raramente coincidem de primeira.</li>
+  <li>Comece pela saída: rode o programa e confira com a conta feita à mão.</li>
+  <li>Dez perguntas cobrem a maioria dos defeitos: saída, nomes, números fixos, laços, casos vazios, divisões, repetição, comentários, explicação.</li>
+  <li>Laço que começa em 1 pula o primeiro item sem gerar erro — imprima índice e item para ver.</li>
+  <li>Se o número pode ser calculado, calcule: <code>tamanho(lista)</code> em vez de <code>3</code>.</li>
+  <li>Lista vazia é caso obrigatório: responda com uma frase, não com um número inventado.</li>
+  <li>Releia no dia seguinte e leia de baixo para cima: a leitura automática é a maior inimiga da revisão.</li>
+  <li>Explicar em voz alta revela a inconsistência que o olho pulou.</li>
+  <li>Teste que usa só o caso favorável não prova nada; inclua um caso que não é o do exemplo.</li>
+  <li>Texto e número se parecem na tela e se comportam de forma diferente no código.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

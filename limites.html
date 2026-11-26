@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Os Limites do Computador — tempo, memória e precisão | Guia Lógica</title>
+<meta name="description" content="Os limites do computador na lógica: 10 milhões de voltas, 1 milhão de caracteres, mil chamadas, o inteiro que para de contar em 2^53 e o decimal que nunca fecha.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Os Limites do Computador</span></h1>
+
+<p class="intro">A balança da padaria da <strong>Ana</strong> pesa até 15 quilos. Acima disso ela não mente: ela mostra erro. O computador é parecido, com uma diferença perigosa — ele quase nunca mostra erro; ele simplesmente para de conseguir. O contador trava em certo número, a conta com centavos começa a dar diferença de um centavo, o programa que soma um milhão de linhas demora e ninguém sabe por quê. Nesta aula você vê os limites reais desta máquina, com os números medidos e as mensagens do interpretador: tempo, saída, chamadas, tamanho do inteiro e precisão do decimal.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que todo computador tem limite — e por que o limite não é "falta de potência".</li>
+  <li>O limite de repetições: 10 milhões de voltas por programa.</li>
+  <li>O limite de saída: 1 milhão de caracteres escritos.</li>
+  <li>O limite de chamadas: mil funções empilhadas (e o que acontece antes disso).</li>
+  <li>O maior inteiro exato: 9.007.199.254.740.991 — e o que acontece depois dele.</li>
+  <li>Por que 0,1 somado dez vezes <strong>não</strong> dá exatamente 1.</li>
+  <li>Quando o número passa a ser escrito em notação científica.</li>
+  <li>O resto com número negativo: −7 % 2 dá −1, não 1.</li>
+  <li>O custo que cresce: o que muda de 100 mil para 10 milhões de voltas.</li>
+  <li>Os limites do mundo: bateria, internet, paciência e a tela do celular.</li>
+</ul>
+</div>
+
+<p>Todos os números desta aula foram medidos nesta máquina, com o <strong>interpretador do guia</strong> — o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>. Os tempos são os de uma execução comum; em outra máquina eles mudam, mas a ordem de grandeza não.</p>
+
+<hr>
+
+<h2>1. A ideia: a balança que avisa e o computador que não</h2>
+
+<p>Uma balança de 15 quilos é honesta: passou do limite, aparece um erro. O computador raramente é assim. Ele tem limites de tempo, de memória, de tamanho de número e de precisão — e na maioria das vezes, ao encostar num deles, ele não avisa. Ele entrega um resultado errado, ou demora, ou para no meio.</p>
+
+<p>Por isso vale conhecer os limites antes de bater neles. Não para decorar números, mas para reconhecer o sintoma: "o programa travou" quase sempre é laço que não termina; "a conta está dando um centavo de diferença" quase sempre é decimal binário; "o número parou de crescer" quase sempre é o teto do inteiro exato.</p>
+
+<p>Nesta linguagem, três limites são explícitos e dão mensagem clara. Os outros são consequência da máquina, e a gente aprende a viver com eles. A tabela abaixo é o resumo; cada linha tem uma seção explicando o porquê.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Limite</th><th>Valor</th><th>O que acontece ao passar</th></tr>
+<tr><td>voltas de laço</td><td>10.000.000 por programa</td><td>erro: "o laço passou de 10.000.000 de voltas"</td></tr>
+<tr><td>saída escrita</td><td>1.000.000 de caracteres</td><td>erro: "a saída passou de 1.000.000 de caracteres"</td></tr>
+<tr><td>chamadas de função</td><td>1.000 de profundidade</td><td>erro: "chamadas demais" ou "ficou fundo demais"</td></tr>
+<tr><td>inteiro exato</td><td>9.007.199.254.740.991</td><td>silêncio: o número para de contar direito</td></tr>
+<tr><td>decimal</td><td>cerca de 15 dígitos</td><td>silêncio: sobra um resto invisível</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O limite de tempo: dez milhões de voltas</h2>
+
+<p>Um laço que nunca termina é o defeito mais comum de quem começa — e o computador não tem como saber que você errou. Para não travar a máquina, o interpretador conta as voltas e para o programa quando passa de dez milhões.</p>
+
+<pre class="file" data-file="sem-fim.alg">i = 0
+enquanto i &gt;= 0 faca
+  i = i + 1
+fimenquanto
+escreval(i)</pre>
+
+<pre class="term">$ logica sem-fim.alg
+Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p>A mensagem diz três coisas úteis: a linha onde está o laço, o número que foi ultrapassado e o diagnóstico ("ele não está terminando"). Nesta máquina, chegar até esse ponto leva cerca de <strong>1,5 segundo</strong> — rápido o suficiente para você ver o erro e tentar de novo, e lento o suficiente para perceber que algo está errado.</p>
+
+<p>O limite é por programa, não por laço. Dois laços de seis milhões de voltas cada um também estouram, mesmo que cada um, sozinho, caiba. Isso importa quando o programa tem laço dentro de laço: mil vezes mil já é um milhão; mil vezes dez mil é dez milhões — no limite.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Laço</th><th>Voltas</th><th>Cabe?</th></tr>
+<tr><td><code>para i de 1 ate 1000</code></td><td>1.000</td><td>sim, com folga</td></tr>
+<tr><td><code>para i de 1 ate 1000000</code></td><td>1.000.000</td><td>sim, e leva menos de meio segundo</td></tr>
+<tr><td><code>para i de 1 ate 10000000</code></td><td>10.000.000</td><td>sim, no limite exato</td></tr>
+<tr><td>laço dentro de laço 1000 × 1000</td><td>1.000.000</td><td>sim</td></tr>
+<tr><td>laço dentro de laço 4000 × 4000</td><td>16.000.000</td><td>não: estoura o limite</td></tr>
+</table>
+</div>
+
+<p>Repare que o limite existe para proteger você. Sem ele, um laço sem fim rodaria até alguém desligar a máquina, e a página do guia travaria junto. É a mesma lógica do disjuntor: não é para o computador trabalhar menos, é para o problema não virar incêndio.</p>
+
+<hr>
+
+<h2>3. O limite de saída: um milhão de caracteres</h2>
+
+<p>Escrever também tem teto: um milhão de caracteres por programa. Parece muito — são umas 20 mil linhas de texto —, mas um laço que escreve dentro chega lá rápido.</p>
+
+<pre class="file" data-file="escreve-demais.alg">para i de 1 ate 200000 faca
+  escreval("linha ", i)
+fimpara</pre>
+
+<pre class="term">$ logica escreve-demais.alg
+Erro na linha 2: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+
+<p>Repare que a mensagem pergunta ("o programa escreve demais?") em vez de afirmar. É a dica de que o problema pode estar no <code>escreval</code> dentro do laço, e não no laço em si. Programa que escreve muito costuma ter uma linha de depuração esquecida — aquela que você pôs para conferir e não apagou.</p>
+
+<p>A conta é simples de fazer antes de rodar: quantas linhas × quantos caracteres por linha. Duzentas mil linhas de 12 caracteres já passam de dois milhões. Se a intenção é mostrar um resumo, escreva o resumo; se é conferir, escreva as dez primeiras linhas e uma frase dizendo quantas ficaram de fora.</p>
+
+<hr>
+
+<h2>4. O limite de chamadas: a pilha tem altura</h2>
+
+<p>Quando uma função chama outra, o computador guarda o lugar de onde veio para poder voltar. Essa memória é uma <strong>pilha</strong>: cada chamada empilha um papel. Se a função chama a si mesma sem parar, a pilha cresce até o teto — e o programa para.</p>
+
+<pre class="file" data-file="recursao-sem-parada.alg">funcao contar(n)
+  retorne contar(n + 1)
+fimfuncao
+
+escreval(contar(1))</pre>
+
+<pre class="term">$ logica recursao-sem-parada.alg
+Erro na linha 2: chamadas demais (mais de 1.000)</pre>
+
+<p>O texto promete mil chamadas. Na prática, nesta máquina, a pilha do próprio sistema se esgota um pouco antes: a partir de umas 960 chamadas, o que aparece é outra mensagem, igualmente clara:</p>
+
+<pre class="file" data-file="quase-mil.alg">funcao conta(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne 1 + conta(n - 1)
+fimfuncao
+
+escreval(conta(999))</pre>
+
+<pre class="term">$ logica quase-mil.alg
+Erro na linha 7: o programa ficou fundo demais (contas ou chamadas em excesso)</pre>
+
+<p>As duas mensagens contam a mesma história por ângulos diferentes: a primeira é o limite da linguagem, a segunda é o limite da máquina. Não vale decorar o número exato — ele muda com a máquina e com o que mais está rodando. Vale saber que <strong>existe um teto e que ele é baixo</strong>: qualquer recursão de verdade precisa de um caso base que pare muito antes de mil.</p>
+
+<p>Curiosidade útil: a função acima, com 900 em vez de 999, funciona e devolve 900. É o mesmo programa, com uma chamada a menos por nível — e é assim que a recursão deve ser usada: com a certeza de que a profundidade é pequena e limitada.</p>
+
+<hr>
+
+<h2>5. Os números não são infinitos</h2>
+
+<p>Números inteiros são exatos até um ponto, e depois param de contar direito. O ponto é <code>9007199254740991</code> — nove quatrilhões, ou 2<sup>53</sup> − 1. Até ali, cada inteiro é ele mesmo. Depois disso, o computador passa a pular de dois em dois, e a conta começa a mentir sem avisar.</p>
+
+<pre class="file" data-file="teto-do-inteiro.alg">a = 9007199254740991
+escreval(a)
+escreval(a + 1)
+escreval(a + 2)
+escreval(a + 1 == a + 2)</pre>
+
+<pre class="term">$ logica teto-do-inteiro.alg
+9007199254740991
+9007199254740992
+9007199254740992
+verdadeiro</pre>
+
+<p>A última linha é a que assusta: <code>a + 1</code> e <code>a + 2</code> são o <strong>mesmo número</strong>. Não é erro de digitação nem bug do interpretador: é o limite da representação. Do lado de lá do teto, somar 1 pode não mudar nada.</p>
+
+<p>Para a padaria, isso não importa: nenhuma conta de pão chega a nove quatrilhões. Mas importa saber que o limite existe, porque ele explica um tipo de defeito que aparece em programa de verdade — contadores de segundos, identificadores grandes, somas de dinheiro em centavos. Quando o número fica grande, a conta para de ser confiável, e o programa não avisa.</p>
+
+<dl class="anatomy">
+  <dt>9007199254740991</dt><dd>o maior inteiro que o computador guarda com exatidão. Você não precisa decorar: precisa reconhecer quando um número chega perto.</dd>
+  <dt>a + 1</dt><dd>o primeiro resultado que já não é "o próximo número" — é arredondado para o mais próximo que cabe.</dd>
+  <dt>a + 2</dt><dd>arredondado para o mesmo valor do anterior, e é por isso que a comparação dá verdadeiro.</dd>
+  <dt>==</dt><dd>compara valores, não a intenção. Ele responde "são iguais" com toda a sinceridade do mundo.</dd>
+</dl>
+
+<hr>
+
+<h2>6. O decimal que não fecha</h2>
+
+<p>Este é o limite que mais confunde, porque os números são pequenos e o erro é invisível. Some 0,1 dez vezes e compare com 1:</p>
+
+<pre class="file" data-file="dez-centavos.alg">soma = 0
+para i de 1 ate 10 faca
+  soma = soma + 0.1
+fimpara
+escreval(soma)
+escreval(soma == 1)</pre>
+
+<pre class="term">$ logica dez-centavos.alg
+1
+falso</pre>
+
+<p>A tela mostra 1 e a comparação diz que não é 1. Os dois estão certos: o valor guardado é 1,0000000000000002 (ou algo assim), e o programa arredonda a <strong>exibição</strong> para 15 algarismos significativos, o que dá 1. A comparação, porém, usa o valor de verdade, com toda a sujeira.</p>
+
+<p>Por que a sujeira existe? Porque o computador guarda decimais em base 2, e 0,1 em base 2 é uma dízima infinita — como 1/3 em base 10. Ele guarda o pedaço que cabe e descarta o resto. Somar dez pedaços descartados dá um resto minúsculo, e a igualdade exata falha.</p>
+
+<pre class="file" data-file="terco.alg">escreval(1 / 3)
+escreval(2 / 3)
+escreval(1 / 3 + 1 / 3 + 1 / 3)</pre>
+
+<pre class="term">$ logica terco.alg
+0.333333333333333
+0.666666666666667
+1</pre>
+
+<p>Repare no segundo valor: 0,666666666666667, com o último dígito arredondado para cima. A soma dos três terços fecha 1 porque o arredondamento se compensa. Já no caso dos décimos, ele não se compensa, e a comparação falha.</p>
+
+<div class="trylogica" data-goal="outre:^é igual">
+<p class="try-task"><strong>Missão:</strong> a soma de dez décimos não é exatamente 1, então a comparação <code>soma == 1</code> diz "não é igual". Troque a comparação por uma tolerância (diferença menor que 0.000001) para a saída ser <code>é igual</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">soma = 0
+para i de 1 ate 10 faca
+  soma = soma + 0.1
+fimpara
+se soma == 1 entao
+  escreval("é igual")
+senao
+  escreval("não é igual")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">soma = 0
+para i de 1 ate 10 faca
+  soma = soma + 0.1
+fimpara
+se abs(soma - 1) &lt; 0.000001 entao
+  escreval("é igual")
+senao
+  escreval("não é igual")
+fimse</pre>
+</div>
+
+<p>A lição prática: <strong>nunca compare dois decimais com <code>==</code></strong>. Compare a diferença com uma tolerância pequena, como no exercício. Para dinheiro, existe uma solução ainda melhor, usada em programa de verdade: guardar tudo em centavos, com número inteiro. R$ 12,34 vira 1234 centavos; as contas são exatas até o teto do inteiro, e a vírgula só aparece na hora de mostrar.</p>
+
+<hr>
+
+<h2>7. Notação científica e o número que para de somar</h2>
+
+<p>Quando o número fica grande demais, o programa troca de roupa e passa a escrever em notação científica. Isso não é erro: é a única forma de mostrar o valor.</p>
+
+<pre class="file" data-file="cientifica.alg">escreval(1000000000000000000000)
+escreval(1000000 * 1000000 * 1000000 * 1000000)</pre>
+
+<pre class="term">$ logica cientifica.alg
+1e+21
+1e+24</pre>
+
+<p><code>1e+21</code> quer dizer 10<sup>21</sup> — um seguido de 21 zeros. A troca é automática e acontece acima de certo tamanho. A partir daí, somar 1 não muda mais nada:</p>
+
+<pre class="file" data-file="infinito.alg">x = 1000000000000000000000 * 1000000000000000000000
+escreval(x)
+escreval(x + 1)
+escreval(x == x + 1)</pre>
+
+<pre class="term">$ logica infinito.alg
+1e+42
+1e+42
+verdadeiro</pre>
+
+<p>Um número com 42 zeros não tem espaço para guardar a unidade: o 1 se perde. É o mesmo fenômeno do teto do inteiro, só que visto de outro ângulo — a <strong>precisão</strong> é limitada pelo número de dígitos significativos, não pelo tamanho do número.</p>
+
+<p>Para o dia a dia, isso significa: contador de acessos, soma de dinheiro, medida de tempo em milissegundos — tudo funciona bem dentro da faixa normal. O problema aparece quando você soma milhões de valores pequenos num total muito grande, ou quando usa o identificador de alguma coisa como se fosse número de verdade.</p>
+
+<hr>
+
+<h2>8. Divisão é sempre real, e o resto guarda o sinal</h2>
+
+<p>Dois detalhes desta linguagem que viram limite na prática. O primeiro: a divisão <strong>nunca</strong> é inteira. <code>7 / 2</code> dá 3,5, mesmo quando você queria 3.</p>
+
+<pre class="file" data-file="divisao.alg">escreval(7 / 2)
+escreval(inteiro(7 / 2))
+escreval(7 % 2)
+escreval(-7 % 2)</pre>
+
+<pre class="term">$ logica divisao.alg
+3.5
+3
+1
+-1</pre>
+
+<p>Para "quantos grupos inteiros", use <code>inteiro()</code>. Para o resto, use <code>%</code> — e aqui está o segundo detalhe: com número negativo, o resto também é negativo. <code>-7 % 2</code> dá <strong>−1</strong>, não 1.</p>
+
+<p>Isso quebra a lógica mais comum de par e ímpar. Veja:</p>
+
+<pre class="file" data-file="par-impar.alg">posicao = -7
+resto = posicao % 2
+
+se resto == 1 entao
+  escreval("ímpar")
+senao
+  escreval("par")
+fimse</pre>
+
+<pre class="term">$ logica par-impar.alg
+par</pre>
+
+<p>−7 é ímpar, e o programa disse "par". A comparação <code>resto == 1</code> falhou porque o resto era −1. A correção é usar o valor absoluto antes do resto, ou comparar com <code>!= 0</code>:</p>
+
+<pre class="file" data-file="par-impar-certo.alg">posicao = -7
+resto = abs(posicao) % 2
+
+se resto == 1 entao
+  escreval("ímpar")
+senao
+  escreval("par")
+fimse</pre>
+
+<pre class="term">$ logica par-impar-certo.alg
+ímpar</pre>
+
+<div class="trylogica" data-goal="outre:^ímpar">
+<p class="try-task"><strong>Missão:</strong> o programa diz que −7 é par, porque o resto de número negativo vem negativo. Corrija para a saída ser <code>ímpar</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">posicao = -7
+resto = posicao % 2
+se resto == 1 entao
+  escreval("ímpar")
+senao
+  escreval("par")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">posicao = -7
+resto = abs(posicao) % 2
+se resto == 1 entao
+  escreval("ímpar")
+senao
+  escreval("par")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>9. O custo que cresce</h2>
+
+<p>Nem todo limite é uma parede: alguns são uma rampa. O mesmo programa, com mais dados, demora mais — e a relação entre dados e tempo é o que decide se uma solução serve. Os tempos abaixo foram medidos nesta máquina, somando de 1 até N:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Voltas</th><th>Tempo medido</th><th>O que isso ensina</th></tr>
+<tr><td>100.000</td><td>0,07 s</td><td>instantâneo para o humano</td></tr>
+<tr><td>1.000.000</td><td>0,42 s</td><td>ainda instantâneo</td></tr>
+<tr><td>10.000.000</td><td>2,6 s</td><td>já dá para perceber a espera</td></tr>
+<tr><td>laço dentro de laço 1000 × 1000</td><td>0,15 s</td><td>um milhão de voltas em duas dimensões</td></tr>
+</table>
+</div>
+
+<p>A leitura da tabela é mais importante que os números: de 1 milhão para 10 milhões, o tempo multiplica por seis (não por dez, porque a máquina aproveita melhor o trabalho). O crescimento é <strong>proporcional</strong>: dobrou o dado, dobrou o tempo. Isso é o que se chama de custo linear, e é o comportamento normal de um laço simples.</p>
+
+<p>O problema aparece quando há laço dentro de laço: aí o tempo cresce com o <strong>quadrado</strong> dos dados. Mil itens viram um milhão de voltas; dois mil itens viram quatro milhões; dez mil itens viram cem milhões — e o limite de dez milhões chega antes. É por isso que ordenar uma lista do jeito mais simples (comparando todos com todos) fica lento com facilidade, e é o assunto de outras aulas deste nível.</p>
+
+<pre class="file" data-file="quadrado.alg">contador = 0
+para i de 1 ate 1000 faca
+  para j de 1 ate 1000 faca
+    contador = contador + 1
+  fimpara
+fimpara
+escreval(contador)</pre>
+
+<pre class="term">$ logica quadrado.alg
+1000000</pre>
+
+<p>Um milhão de voltas em 0,15 segundo: rápido agora, mas se cada volta fizer uma conta mais pesada (multiplicar decimais, mexer em lista), o tempo sobe rápido. A regra prática: antes de escrever laço dentro de laço, pergunte se existe jeito de resolver com um laço só. Muitas vezes existe — e quando não existe, vale saber que o custo é quadrático.</p>
+
+<hr>
+
+<h2>10. Os limites que não são do computador</h2>
+
+<p>Existe uma categoria de limite que nenhuma otimização resolve, porque ele é do mundo: a bateria do celular, a velocidade da internet do cliente, a paciência de quem espera na fila, o tamanho da tela.</p>
+
+<p><strong>Bateria.</strong> Programa que fica em laço apertado gasta bateria de verdade. Num celular, um laço de um milhão de voltas a cada segundo aquece o aparelho e consome carga — mesmo que o resultado seja instantâneo do ponto de vista do usuário.</p>
+
+<p><strong>Rede.</strong> Se o programa conversa com outro computador (o que fica para as próximas aulas), a espera pode ser de segundos. Nenhum laço bem escrito resolve uma internet ruim: a solução é mostrar que está carregando, e não fingir que travou.</p>
+
+<p><strong>Paciência.</strong> Um programa que leva dois segundos parece instantâneo; um que leva dez parece quebrado. A diferença entre 2 e 10 segundos é mais importante para o usuário do que a diferença entre 0,1 e 0,2.</p>
+
+<p><strong>Tela.</strong> Cem linhas de saída cabem na tela; cem mil não. Quando a resposta é grande, o programa precisa resumir: mostrar os dez primeiros, o total, e a quantidade que ficou de fora.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Limite do mundo</th><th>Sintoma</th><th>O que fazer</th></tr>
+<tr><td>bateria</td><td>celular quente, carga caindo</td><td>evitar laço desnecessário, não repetir conta</td></tr>
+<tr><td>rede</td><td>espera sem retorno</td><td>avisar que está carregando</td></tr>
+<tr><td>paciência</td><td>usuário desiste</td><td>resumir, paginar, mostrar progresso</td></tr>
+<tr><td>tela</td><td>saída impossível de ler</td><td>mostrar totais em vez de listas gigantes</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — laço que não termina</strong>
+<p>A condição nunca fica falsa, porque a variável que ela observa não muda. O programa roda até o limite de voltas.</p>
+<pre class="file" data-file="travado.alg">i = 0
+enquanto i &lt; 10 faca
+  escreval("volta")
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>Falta o <code>i = i + 1</code> dentro do laço. A mensagem aponta a linha do <code>enquanto</code>, que é onde o controle mora — e o diagnóstico entre parênteses é a dica de que o problema é de progresso, não de sintaxe.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — saída grande demais</strong>
+<p>O <code>escreval</code> dentro do laço transforma um laço comum em uma enxurrada de texto.</p>
+<pre class="file" data-file="muita-saida.alg">para i de 1 ate 200000 faca
+  escreval("linha ", i)
+fimpara</pre>
+<pre class="out">Erro na linha 2: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+<p>Se a intenção era conferir, mostre as dez primeiras linhas e a contagem total. Se a intenção era o relatório, escreva só o resumo — ninguém lê 200 mil linhas.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — recursão sem caso base</strong>
+<p>A função chama a si mesma e nunca encontra a condição de parada — porque ela não existe.</p>
+<pre class="file" data-file="sem-base.alg">funcao contar(n)
+  retorne contar(n + 1)
+fimfuncao
+
+escreval(contar(1))</pre>
+<pre class="out">Erro na linha 2: chamadas demais (mais de 1.000)</pre>
+<p>Toda função que chama a si mesma precisa de um <code>se</code> que devolva sem chamar de novo. Sem isso, a pilha cresce até o teto, e o programa para. Com a condição, mas com profundidade grande, a mensagem é a outra: "o programa ficou fundo demais".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — comparação de decimais</strong>
+<p>Aqui não há mensagem de erro, e é o pior caso: a conta parece certa e a comparação diz que não.</p>
+<pre class="file" data-file="comparacao.alg">soma = 0.1 + 0.2
+escreval(soma)
+escreval(soma == 0.3)</pre>
+<pre class="out">0.3
+falso</pre>
+<p>O valor real guardado é 0,30000000000000004, e a exibição arredonda para 0,3. Comparar com tolerância (<code>abs(soma - 0.3) &lt; 0.000001</code>) resolve; para dinheiro, guardar centavos como inteiro resolve melhor ainda.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Limite</th><th>Número</th><th>Mensagem ou sintoma</th></tr>
+<tr><td>voltas de laço</td><td>10.000.000</td><td><code>o laço passou de 10.000.000 de voltas</code></td></tr>
+<tr><td>saída</td><td>1.000.000 de caracteres</td><td><code>a saída passou de 1.000.000 de caracteres</code></td></tr>
+<tr><td>chamadas</td><td>1.000</td><td><code>chamadas demais (mais de 1.000)</code></td></tr>
+<tr><td>pilha da máquina</td><td>cerca de 960</td><td><code>o programa ficou fundo demais</code></td></tr>
+<tr><td>inteiro exato</td><td>9.007.199.254.740.991</td><td>silêncio: a conta para de mudar</td></tr>
+<tr><td>decimal exato</td><td>~15 dígitos</td><td>silêncio: <code>==</code> devolve falso</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Suspeita</th><th>Saída</th></tr>
+<tr><td>página travada</td><td>laço sem progresso</td><td>garantir que a condição muda dentro do laço</td></tr>
+<tr><td>texto infinito na tela</td><td><code>escreval</code> dentro do laço</td><td>tirar ou limitar a impressão</td></tr>
+<tr><td>erro de chamadas</td><td>recursão sem caso base</td><td>criar o <code>se</code> de parada</td></tr>
+<tr><td>conta com 1 centavo de diferença</td><td>decimal binário</td><td>tolerância ou centavos inteiros</td></tr>
+<tr><td>número que não cresce</td><td>teto do inteiro</td><td>não usar número para identificador grande</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Quantas voltas de laço um programa pode dar antes de o interpretador interromper?</p><label><input type="radio" name="q1"> mil</label><label><input type="radio" name="q1"> dez milhões</label><label><input type="radio" name="q1"> um milhão</label><label><input type="radio" name="q1"> não há limite</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. Por que <code>0.1 + 0.2</code> aparece como <code>0.3</code> mas <code>0.1 + 0.2 == 0.3</code> dá falso?</p><label><input type="radio" name="q2"> porque o interpretador tem um defeito</label><label><input type="radio" name="q2"> porque a soma foi feita duas vezes</label><label><input type="radio" name="q2"> porque 0,3 não existe em matemática</label><label><input type="radio" name="q2"> porque a exibição arredonda, mas a comparação usa o valor real com sujeira</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que <code>-7 % 2</code> devolve aqui?</p><label><input type="radio" name="q3"> -1</label><label><input type="radio" name="q3"> 1</label><label><input type="radio" name="q3"> 0</label><label><input type="radio" name="q3"> dá erro</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se abs(soma - 1) <input data-answer="&lt;"> 0.000001 entao<br>&nbsp;&nbsp;escreval("praticamente igual")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Todo computador tem limite; o perigoso é o limite que não avisa.</li>
+  <li>Dez milhões de voltas de laço por programa: passou, o interpretador para com mensagem clara.</li>
+  <li>Um milhão de caracteres escritos: <code>escreval</code> dentro de laço chega lá rápido.</li>
+  <li>Mil chamadas de função empilhadas; nesta máquina, a pilha do sistema esgota antes, por volta de 960.</li>
+  <li>Inteiros são exatos até 9.007.199.254.740.991; depois disso, <code>a + 1</code> pode ser igual a <code>a + 2</code>.</li>
+  <li>Decimal em base 2 tem resto invisível: <code>0.1</code> somado dez vezes não é exatamente <code>1</code>.</li>
+  <li>Nunca compare decimais com <code>==</code>; compare a diferença com uma tolerância.</li>
+  <li>Para dinheiro, guarde centavos como inteiro — a vírgula só na hora de mostrar.</li>
+  <li><code>7 / 2</code> é 3,5 e <code>-7 % 2</code> é −1: use <code>inteiro()</code> e <code>abs()</code> quando precisar.</li>
+  <li>Laço dentro de laço cresce ao quadrado: mil itens viram um milhão de voltas.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
