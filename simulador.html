@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Interpretador por Dentro — como o programa vira execução, e onde ele para | Guia Lógica</title>
+<meta name="description" content="Como o interpretador do guia funciona por dentro: as três fases, os limites de laço, saída e chamadas, como os números vivem e o que ele não é, com honestidade.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">O Interpretador por Dentro</span></h1>
+
+<p class="intro">A <strong>Ana</strong> já escreveu programas que funcionam e programas que quebram. O que ela nunca viu é o que acontece entre apertar "Rodar" e ver o texto na tela — e é justamente aí que moram as mensagens que ela lê. Quando o interpretador diz <code>o laço passou de 10.000.000 de voltas</code>, de onde vem esse número? Quando diz <code>a função precisa ser escrita antes de ser usada</code>, por que a ordem importa? Esta página abre a máquina. Não é para decorar: é para você parar de tratar o erro como caixa-preta e passar a entender o que o programa faz com o seu código.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um interpretador e o que é um compilador.</li>
+  <li>As três fases de toda execução: ler, montar a estrutura, executar.</li>
+  <li>Por que um erro de sintaxe não produz saída nenhuma.</li>
+  <li>Os três limites do motor: voltas, caracteres escritos e chamadas encaixadas.</li>
+  <li>Um quarto limite que não está na documentação: a pilha do próprio JavaScript.</li>
+  <li>Como os números vivem por dentro — e por que <code>0.1 + 0.2</code> não é exatamente <code>0.3</code>.</li>
+  <li>Por que duas variáveis podem apontar para a mesma lista.</li>
+  <li>O que é escopo e por que a função precisa existir antes da chamada.</li>
+  <li>Como o <code>leia</code> recebe dados do teclado, de um arquivo ou de uma caixa do site.</li>
+  <li>Que o interpretador do site é exatamente o mesmo da linha de comando.</li>
+  <li>O que este motor <strong>não</strong> é, sem enfeite.</li>
+  <li>As diferenças reais entre este interpretador e uma linguagem de produção.</li>
+</ul>
+</div>
+
+<p>Os números desta página foram medidos nesta máquina, com a versão <code>1.0.0</code> do motor. Onde aparece um comando e uma saída, a saída é a de verdade.</p>
+
+<hr>
+
+<h2>1. O que é um interpretador</h2>
+
+<p>Um interpretador é um programa que lê outro programa e o executa. Ele fica no meio do caminho: o seu texto não vira um arquivo executável, ele vira ação. Cada vez que você roda, o interpretador lê de novo.</p>
+
+<p>O outro jeito de fazer isso é o <strong>compilador</strong>, que traduz o programa inteiro para a linguagem da máquina antes de rodar e entrega um arquivo pronto. A diferença prática aparece no uso: o interpretador começa mais rápido (não precisa traduzir tudo antes) e roda mais devagar (traduz a cada passo); o compilador faz o contrário.</p>
+
+<p>O motor do guia é um interpretador pequeno e completo: lê o arquivo <code>.alg</code>, entende a estrutura, executa comandando a máquina. Ele tem cerca de mil e duzentas linhas de JavaScript, sem nenhuma biblioteca externa. Isso é pequeno o bastante para caber na cabeça e grande o bastante para ensinar tudo o que importa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Aspecto</th><th>Interpretador (o nosso)</th><th>Compilador</th></tr>
+<tr><td>O que você entrega</td><td>o arquivo <code>.alg</code></td><td>o programa traduzido, executável</td></tr>
+<tr><td>Quando o erro de sintaxe aparece</td><td>toda vez que roda</td><td>uma vez, na compilação</td></tr>
+<tr><td>Velocidade de execução</td><td>menor, porque relê a cada passo</td><td>maior, porque já está traduzido</td></tr>
+<tr><td>Facilidade de testar</td><td>altíssima: edita e roda</td><td>exige uma etapa a mais</td></tr>
+<tr><td>Exemplo do mundo real</td><td>Python, JavaScript, Ruby</td><td>C, C++, Go, Rust</td></tr>
+</table>
+</div>
+
+<p>Repare que Python está na coluna de interpretador e é usado em produção no mundo inteiro. "Interpretado" não quer dizer "de brinquedo". O que separa o motor do guia de uma linguagem de produção não é ser interpretado: são os recursos que ele decidiu não ter. Você vai ver a lista na seção 12.</p>
+
+<hr>
+
+<h2>2. As três fases de uma execução</h2>
+
+<p>Toda vez que você roda um programa, o motor faz três coisas, nesta ordem. Entender a ordem explica metade das mensagens de erro que você já viu.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Fase</th><th>O que acontece</th><th>O que o leitor percebe</th></tr>
+<tr><td>1. Leitura</td><td>cada linha é quebrada em pedaços (números, textos, nomes, palavras da linguagem); comentários e linhas vazias são jogados fora</td><td>erro de sintaxe, e nenhuma saída</td></tr>
+<tr><td>2. Montagem</td><td>os pedaços viram uma estrutura em forma de árvore, com os blocos encaixados</td><td>erro de bloco (<code>falta "fimse"</code>), e nenhuma saída</td></tr>
+<tr><td>3. Execução</td><td>a árvore é percorrida de cima para baixo, comando por comando</td><td>saída parcial, e erro de execução no meio</td></tr>
+</table>
+</div>
+
+<p>As duas primeiras fases acontecem antes de qualquer coisa aparecer na tela. É por isso que este programa não imprime nada, embora a primeira linha esteja perfeita:</p>
+
+<pre class="file" data-file="nao-roda.alg">escreval("primeira")
+se 1 &gt; 0 entao
+  escreval("segunda")</pre>
+
+<pre class="term">$ logica nao-roda.alg
+Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+
+<p>Nenhuma saída. O motor leu a linha 1 sem problema, chegou na linha 2, montou um bloco <code>se</code> e não achou o fecho. Parou ali, e a fase 3 nunca começou. Isso é diferente do que acontece com um erro de execução:</p>
+
+<pre class="file" data-file="parou.alg">escreval("primeira")
+escreval(total)
+escreval("terceira")</pre>
+
+<pre class="term">$ logica parou.alg
+primeira
+Erro na linha 2: a variável "total" não existe</pre>
+
+<p>Aqui a fase 3 começou, executou a linha 1, tentou a 2 e parou. A linha 3 nunca rodou. Guarde a diferença: <strong>sintaxe não produz saída; execução produz saída parcial</strong>. É o primeiro diagnóstico de qualquer defeito.</p>
+
+<hr>
+
+<h2>3. A anatomia de uma mensagem do motor</h2>
+
+<p>As mensagens do guia têm formato fixo, e desmontá-las uma vez serve para todas. Use a do limite de laço, que é a mais longa de todas.</p>
+
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<dl class="anatomy">
+  <dt>Erro</dt><dd>a <strong>família</strong>. Sem "de sintaxe" e sem "de entrada", é um erro de execução: o programa já estava rodando.</dd>
+  <dt>na linha 2</dt><dd>a linha <strong>em execução</strong> quando o motor desistiu. Aqui é a linha do <code>enquanto</code>, não a do comando de dentro.</dd>
+  <dt>passou de 10.000.000</dt><dd>o <strong>limite</strong>, escrito com pontos para facilitar a leitura. São dez milhões de voltas somadas no programa inteiro, não por laço.</dd>
+  <dt>de voltas</dt><dd>a <strong>unidade</strong>: cada passagem completa pelo corpo de um laço conta uma volta, mesmo que o corpo esteja vazio.</dd>
+  <dt>(ele não está terminando)</dt><dd>a <strong>interpretação</strong> do motor. Ele não tem como saber se o seu laço é infinito de propósito; ele só sabe que passou do limite e diz o que isso costuma significar.</dd>
+</dl>
+
+<p>O número com pontos é uma escolha de quem escreveu o motor: <code>10.000.000</code> é mais fácil de ler que <code>10000000</code>. E a frase entre parênteses existe porque a máquina não sabe a sua intenção — ela só sabe o que mediu.</p>
+
+<hr>
+
+<h2>4. O que a linguagem aceita, em uma tabela</h2>
+
+<p>A gramática inteira do guia cabe numa página. Cada linha da tabela é uma forma que o motor reconhece; tudo o que não está aqui é recusado com uma mensagem que ensina o equivalente.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Exemplo</th><th>O que o motor faz</th></tr>
+<tr><td><code>nome = expressão</code></td><td><code>total = preco * 2</code></td><td>calcula e guarda; cria a variável se ela não existir</td></tr>
+<tr><td><code>nome[índice] = expressão</code></td><td><code>notas[0] = 7</code></td><td>troca um item da lista; não cria lista</td></tr>
+<tr><td><code>escreva(...)</code> / <code>escreval(...)</code></td><td><code>escreval("oi")</code></td><td>escreve sem / com quebra de linha</td></tr>
+<tr><td><code>leia(nome)</code></td><td><code>leia(idade)</code></td><td>lê uma linha e guarda; converte se a variável já era número</td></tr>
+<tr><td><code>se … entao … senao … fimse</code></td><td><code>se x &gt; 0 entao</code></td><td>executa um dos dois caminhos</td></tr>
+<tr><td><code>enquanto … faca … fimenquanto</code></td><td><code>enquanto i &lt; 10 faca</code></td><td>repete enquanto a condição valer</td></tr>
+<tr><td><code>para i de a ate b passo p faca … fimpara</code></td><td><code>para i de 1 ate 10 faca</code></td><td>repete contando, incluindo os extremos</td></tr>
+<tr><td><code>funcao nome(a, b) … fimfuncao</code></td><td><code>funcao soma(a, b)</code></td><td>registra a função para uso posterior</td></tr>
+<tr><td><code>retorne expressão</code></td><td><code>retorne a + b</code></td><td>devolve o valor e sai da função</td></tr>
+<tr><td><code>// texto</code></td><td><code>// total do dia</code></td><td>descarta até o fim da linha</td></tr>
+</table>
+</div>
+
+<p>Fora dessas formas, não existe nada. Não há declaração de tipo, não há <code>import</code>, não há tratamento de exceção, não há <code>pare</code>, não há atribuição composta (<code>+=</code>). A linguagem é pequena de propósito: cada recurso a menos é uma coisa a menos para aprender antes de aprender a pensar.</p>
+
+<hr>
+
+<h2>5. Os três limites do motor</h2>
+
+<p>Um interpretador que executa o programa do leitor precisa de freios. Sem eles, um laço infinito travaria a aba do navegador e o leitor perderia o que estava fazendo. O motor tem três limites fixos, e todos produzem mensagem clara.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Limite</th><th>Valor</th><th>Mensagem</th><th>Bate quando</th></tr>
+<tr><td>voltas de laço</td><td>10.000.000 no programa inteiro</td><td><code>o laço passou de 10.000.000 de voltas (ele não está terminando)</code></td><td>a condição nunca fica falsa</td></tr>
+<tr><td>caracteres escritos</td><td>1.000.000</td><td><code>a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</code></td><td>laço que escreve sem parar</td></tr>
+<tr><td>chamadas encaixadas</td><td>1.000</td><td><code>chamadas demais (mais de 1.000)</code></td><td>recursão sem caso base</td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="infinito.alg">x = 0
+enquanto verdadeiro faca
+  x = x + 1
+fimenquanto</pre>
+
+<pre class="term">$ logica infinito.alg
+Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p>Essa mensagem chega em cerca de dois segundos nesta máquina, mesmo somando dez milhões de voltas. O motor conta as voltas de todos os laços juntos: se um laço faz um milhão e outro faz nove, o limite chega no segundo. É um limite global, e é isso que impede um programa com vários laços grandes de rodar para sempre.</p>
+
+<p>O limite de saída é o mais rápido de bater, porque escrever é barato: um <code>enquanto verdadeiro faca escreva("x") fimenquanto</code> chega a um milhão de caracteres em menos de meio segundo. E o limite de chamadas é o único que depende de recursão — sem função que chama a si mesma, ele nunca aparece.</p>
+
+<div class="cenario">
+<strong>Cenário 1 — o limite de chamadas e a pilha escondida</strong>
+<p>Toda chamada de função guarda o ponto de retorno. Se a função chama a si mesma sem parar, essa pilha cresce até o limite de mil.</p>
+<pre class="file" data-file="recursao.alg">funcao conta(n)
+  retorne conta(n + 1)
+fimfuncao
+escreval(conta(1))</pre>
+<pre class="out">Erro na linha 2: chamadas demais (mais de 1.000)</pre>
+<p>A mensagem é exatamente a da tabela. Mas existe uma segunda versão do mesmo problema, e ela aparece quando cada chamada faz mais trabalho antes de chamar a próxima:</p>
+<pre class="file" data-file="recursao2.alg">funcao fatorial(n)
+  retorne n * fatorial(n - 1)
+fimfuncao
+escreval(fatorial(5))</pre>
+<pre class="out">Erro na linha 4: o programa ficou fundo demais (contas ou chamadas em excesso)</pre>
+<p>Por que a mensagem mudou? Porque o motor roda dentro do JavaScript, que tem a sua própria pilha. Cada chamada da linguagem usa várias posições dessa pilha; multiplicando por mil, o JavaScript estoura antes de o contador do motor chegar a mil. A mensagem <code>ficou fundo demais</code> é a tradução desse estouro. As duas querem dizer a mesma coisa — <strong>a recursão não tem fim</strong> — e o conserto é o mesmo: o caso base. Vale saber as duas para não estranhar quando aparecer.</p>
+</div>
+
+<hr>
+
+<h2>6. Como os números vivem por dentro</h2>
+
+<p>O motor guarda todo número no formato de ponto flutuante de precisão dupla, o mesmo do JavaScript e do Python. Isso quer dizer que frações como <code>0.1</code> não têm representação exata em binário — do mesmo jeito que <code>1/3</code> não tem representação exata em decimal.</p>
+
+<pre class="file" data-file="numeros.alg">escreval(0.1 + 0.2)
+escreval(0.1 + 0.2 == 0.3)
+escreval(1 / 3)
+escreval(2 / 3 * 3)</pre>
+
+<pre class="term">$ logica numeros.alg
+0.3
+falso
+0.333333333333333
+2</pre>
+
+<p>A primeira linha mostra <code>0.3</code> e a segunda diz que o valor não é igual a <code>0.3</code>. As duas estão certas: o valor guardado é <code>0.30000000000000004</code>, e o motor arredonda para 15 algarismos significativos na hora de imprimir. A comparação, porém, é feita antes do arredondamento, com o valor de verdade.</p>
+
+<p>A terceira linha mostra o mesmo arredondamento em ação: <code>1/3</code> é <code>0.333333333333333</code>, não uma dízima infinita. E a quarta mostra que <code>2/3*3</code> volta a dar <code>2</code> — porque o erro de representação, nesse caso, se cancela. Essa é a razão pela qual código de dinheiro usa centavos inteiros: com inteiros, não existe erro de representação.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que fica guardado</th><th>O que aparece</th></tr>
+<tr><td><code>0.1</code></td><td><code>0.1000000000000000055511…</code></td><td><code>0.1</code></td></tr>
+<tr><td><code>0.1 + 0.2</code></td><td><code>0.3000000000000000444089…</code></td><td><code>0.3</code></td></tr>
+<tr><td><code>1 / 3</code></td><td><code>0.3333333333333333148296…</code></td><td><code>0.333333333333333</code></td></tr>
+<tr><td><code>99999999999999999999</code></td><td><code>100000000000000000000</code></td><td><code>100000000000000000000</code></td></tr>
+</table>
+</div>
+
+<p>A última linha é a que mais assusta: um número com vinte dígitos não cabe exatamente no formato, e o motor arredonda <em>na leitura</em>, não na impressão. Não há erro nem aviso — é o limite do formato, e ele vale para toda linguagem que usou o mesmo padrão.</p>
+
+<hr>
+
+<h2>7. Listas: o mesmo objeto, dois nomes</h2>
+
+<p>Uma lista não é um valor que se copia: é um objeto na memória, e a variável guarda uma referência a ele. Quando você passa a lista para uma função, está passando a referência. É por isso que <code>acrescente</code> altera a lista original e devolve a mesma lista.</p>
+
+<pre class="file" data-file="listas.alg">a = [1, 2, 3]
+b = a
+acrescente(b, 4)
+escreval(a)
+escreval(b)
+escreval(a == b)</pre>
+
+<pre class="term">$ logica listas.alg
+[1, 2, 3, 4]
+[1, 2, 3, 4]
+verdadeiro</pre>
+
+<p>A linha <code>b = a</code> não copiou nada: deu à lista um segundo nome. Mexer em <code>b</code> é mexer em <code>a</code>. Se você quer uma lista independente, construa outra: <code>b = []</code> e um laço copiando item por item.</p>
+
+<p>A comparação <code>a == b</code> devolveu <code>verdadeiro</code> porque, para listas, o motor compara item por item — e não a identidade dos objetos. Duas listas construídas separadamente, com o mesmo conteúdo, também seriam iguais. É uma escolha de projeto, e é diferente de outras linguagens, que comparam endereços.</p>
+
+<hr>
+
+<h2>8. Escopo e a ordem das funções</h2>
+
+<p>Quando o motor executa, ele mantém uma <strong>gaveta de nomes</strong> com duas camadas: a global e a da função que está rodando. A função enxerga as duas; o programa global enxerga só a dele. Isso explica a mensagem mais comum sobre escopo:</p>
+
+<pre class="file" data-file="escopo.alg">funcao cria()
+  escondida = 5
+  retorne escondida
+fimfuncao
+escreval(cria())
+escreval(escondida)</pre>
+
+<pre class="term">$ logica escopo.alg
+5
+Erro na linha 6: a variável "escondida" não existe</pre>
+
+<p>E explica também a regra que surpreende quem vem de Python: a função precisa estar <strong>escrita antes</strong> da chamada no arquivo. O motor registra cada <code>funcao</code> quando passa por ela, durante a execução. Se a chamada vem antes, a função ainda não está registrada.</p>
+
+<pre class="file" data-file="depois.alg">escreval(dobro(4))
+
+funcao dobro(x)
+  retorne x * 2
+fimfuncao</pre>
+
+<pre class="out">Erro na linha 1: a função "dobro" não existe (a função precisa ser escrita antes de ser usada)</pre>
+
+<p>A mensagem é literal: a função precisa ser escrita antes. Não é uma limitação do leitor, é a ordem em que o programa é percorrido. Mover o bloco para cima resolve.</p>
+
+<hr>
+
+<h2>9. O <code>leia</code> por dentro</h2>
+
+<p>O <code>leia</code> é o único comando que depende do mundo de fora. O motor recebe uma lista de linhas e consome uma por chamada. Se a variável já existia e era número, o texto lido é convertido; se não era, fica texto. Quando as linhas acabam, o valor guardado é <code>nulo</code> — sem erro.</p>
+
+<pre class="file" data-file="leia.alg">nome = ""
+idade = 0
+leia(nome)
+leia(idade)
+escreval(nome, " tem ", idade, " anos")</pre>
+
+<pre class="term">$ logica leia.alg --digitar "Ana" --digitar "28"
+Ana tem 28 anos</pre>
+
+<p>Duas formas de alimentar esse comando. A primeira é o <code>--digitar</code>, que serve uma linha fixa por vez e é o que os testes usam, porque o resultado é sempre o mesmo. A segunda é o <code>stdin</code>: quando você encanela um arquivo ou digita no teclado, o <code>leia</code> vai buscar ali. As duas funcionam, e o <code>--digitar</code> tem prioridade quando os dois estão presentes.</p>
+
+<pre class="term">$ printf 'Ana\n28\n' | logica leia.alg
+Ana tem 28 anos</pre>
+
+<p>Sobre o eco do que foi digitado: num terminal de verdade, a resposta aparece depois da pergunta, porque o terminal mostra o que você digita. Quando a entrada vem de um tubo (<code>printf … |</code>), não existe eco — as linhas não aparecem na saída, e é por isso que as sessões desta página mostram a resposta no comando, com <code>--digitar</code>, em vez de fingir uma conversa.</p>
+
+<hr>
+
+<h2>10. O interpretador do site é o mesmo da linha de comando</h2>
+
+<p>Existe uma tentação, ao escrever um guia, de ter dois motores: um de mentira para o navegador e um de verdade para o terminal. Aqui não: o bloco do motor é idêntico nos dois arquivos, e há um conferidor que reprova quando eles se separam.</p>
+
+<pre class="term">$ node tools/empacotar.js --checar
+empacotar: assets/logicasim.js já está igual a tools/logica.js (1235 linhas de motor).</pre>
+
+<p>O site usa esse motor para rodar as caixas "Experimente": ele lê o código do editor, executa com a entrada do <code>data-entrada</code> e compara o resultado com a meta do <code>data-goal</code>. Quando você clica em Rodar, está rodando o mesmo programa que roda no terminal — com a mesma saída, os mesmos erros e os mesmos limites.</p>
+
+<p>Isso tem uma consequência prática para quem estuda: <strong>se funcionou na caixa, funciona no terminal</strong>, e vice-versa. Não existe "aqui é diferente". A única diferença é o ambiente: no navegador, o resultado aparece embaixo do botão; no terminal, no stdout e no stderr.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Opção</th><th>O que faz</th><th>Exemplo</th></tr>
+<tr><td>(sem opção)</td><td>roda o arquivo; o <code>leia</code> busca o stdin</td><td><code>logica p.alg</code></td></tr>
+<tr><td><code>--digitar</code></td><td>responde ao <code>leia</code> com um texto fixo (tem prioridade)</td><td><code>logica p.alg --digitar "Ana"</code></td></tr>
+<tr><td><code>-e</code> / <code>--codigo</code></td><td>roda o código escrito na própria linha</td><td><code>logica -e 'escreval(1)'</code></td></tr>
+<tr><td><code>--testar</code></td><td>mostra o código de saída no fim</td><td><code>logica p.alg --testar</code></td></tr>
+<tr><td><code>--json</code></td><td>devolve tudo em uma linha de JSON</td><td><code>logica p.alg --json</code></td></tr>
+<tr><td><code>--versao</code></td><td>mostra a versão do motor</td><td><code>logica --versao</code></td></tr>
+<tr><td><code>--ajuda</code></td><td>mostra o resumo das opções</td><td><code>logica --ajuda</code></td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica infinito.alg --json
+{"ok":false,"saida":"","erro":"Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)","linhasExecutadas":10000002,"linha":2,"versao":"1.0.0"}</pre>
+
+<p>O campo <code>linhasExecutadas</code> é o mais útil para investigar: dez milhões e duas linhas executadas dizem que o problema está dentro do laço, não antes. Num programa normal, esse número é pequeno e serve para saber se o programa chegou onde você achava.</p>
+
+<hr>
+
+<h2>11. O que este motor não é</h2>
+
+<p>Honestidade é parte do ensino. Este interpretador é didático, e isso quer dizer que ele deixa coisas de fora de propósito. A lista abaixo não é defeito: é o recorte.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Não existe</th><th>Por quê</th><th>O que usar no lugar</th></tr>
+<tr><td>vários arquivos no mesmo programa</td><td>um arquivo é o suficiente para aprender a lógica</td><td><code>funcao</code> no mesmo arquivo</td></tr>
+<tr><td>leitura e escrita de arquivos</td><td>tira o foco da lógica e cria risco</td><td><code>leia</code> e <code>escreval</code></td></tr>
+<tr><td>tratamento de erro (<code>tente</code>/<code>capture</code>)</td><td>o erro precisa ser entendido, não escondido</td><td><code>se</code> antes da operação perigosa</td></tr>
+<tr><td>dicionários e objetos</td><td>duas listas paralelas resolvem os casos do nível 1</td><td>listas paralelas ou listas de listas</td></tr>
+<tr><td><code>pare</code> e <code>continue</code></td><td>dificultam provar que o laço termina</td><td>condição no <code>enquanto</code></td></tr>
+<tr><td>bibliotecas e <code>import</code></td><td>a caixa de funções prontas já cobre o básico</td><td>as funções prontas do motor</td></tr>
+<tr><td>classes e orientação a objetos</td><td>assunto de outro patamar</td><td>funções que recebem e devolvem valores</td></tr>
+<tr><td>depurador com pontos de parada</td><td>a interface é a página, não um IDE</td><td><code>escreval</code> bisbilhoteiro</td></tr>
+</table>
+</div>
+
+<p>Também vale dizer o que ele <strong>não faz bem</strong>: não é rápido como uma linguagem compilada, não tem garantia de memória, não tem ferramentas de análise e não aceita programas grandes com a mesma naturalidade de uma linguagem de produção. Ele faz uma coisa e faz direito: mostrar, com fidelidade, o que o seu pseudocódigo faz.</p>
+
+<hr>
+
+<h2>12. Interpretador didático × linguagem de produção</h2>
+
+<p>A comparação a seguir é honesta: sem número inventado e sem desmerecer nenhum dos dois lados. Os tempos foram medidos nesta máquina, com o mesmo algoritmo de ordenação por bolha em 1.000 números.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Aspecto</th><th>O motor do guia</th><th>Python 3</th><th>Linguagem compilada (C)</th></tr>
+<tr><td>Como executa</td><td>percorre a árvore a cada comando</td><td>compila para bytecode e executa numa máquina virtual</td><td>vira código de máquina antes de rodar</td></tr>
+<tr><td>Tamanho do programa</td><td>um arquivo, dezenas de linhas</td><td>vários arquivos, milhares de linhas</td><td>vários arquivos, milhões de linhas</td></tr>
+<tr><td>Bibliotecas</td><td>as funções prontas do motor</td><td>milhares, prontas para instalar</td><td>milhares, mais as do sistema</td></tr>
+<tr><td>Tratamento de erro</td><td>mensagem e fim do programa</td><td>exceções, com <code>try</code>/<code>except</code></td><td>códigos de retorno e sinais</td></tr>
+<tr><td>Limites artificiais</td><td>sim: 10 milhões de voltas, 1 milhão de caracteres, 1.000 chamadas</td><td>não; o limite é a memória</td><td>não; o limite é o sistema</td></tr>
+<tr><td>Velocidade (bolha, 1.000 números)</td><td>cerca de meio segundo</td><td>cerca de três décimos de segundo</td><td>muito mais rápido</td></tr>
+<tr><td>Objetivo</td><td>ensinar lógica, sem distração</td><td>produção, com ecossistema</td><td>desempenho e controle</td></tr>
+</table>
+</div>
+
+<p>A diferença de velocidade entre o motor e o Python, nesse teste, foi pequena — menos de duas vezes. Isso surpreende quem espera "brinquedo lento × ferramenta rápida", e a explicação é simples: o trabalho pesado do bolha são as comparações e as trocas, e os dois fazem a mesma quantidade. A distância cresce quando o programa faz muita coisa pequena por item, porque aí o custo de interpretar cada comando aparece. E a diferença real entre este motor e o Python não é velocidade: é <strong>o que dá para construir</strong> com cada um.</p>
+
+<p>Também é importante não confundir "interpretado" com "frágil". Python é interpretado, roda em bancos, em servidores e em ciência de dados. O que faz o motor do guia ser didático não é ser interpretador: são os limites artificiais, a ausência de bibliotecas e o recorte de recursos — decisões conscientes para que você aprenda o essencial sem se perder.</p>
+
+<hr>
+
+<h2>13. Quando dá errado: os limites na prática</h2>
+
+<div class="cenario">
+<strong>Cenário 2 — a saída que não termina</strong>
+<p>Um laço que escreve sem parar não trava a página: ele bate no limite de um milhão de caracteres e o motor desiste.</p>
+<pre class="file" data-file="escreve-demais.alg">enquanto verdadeiro faca
+  escreva("x")
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+<p>A mensagem pergunta "o programa escreve demais?" porque a resposta quase sempre é "sim, e não era a intenção". O conserto não é aumentar o limite: é consertar a condição do laço. Se o seu programa precisa mesmo de muita saída, ele deve escrever menos ou calcular antes de imprimir.</p>
+</div>
+
+<div class="cenario">
+<strong>Cenário 3 — a saída misturada com o erro</strong>
+<p>Quando um programa escreve, imprime e depois quebra, a saída e a mensagem saem por caminhos diferentes: a saída vai para o <code>stdout</code>, o erro para o <code>stderr</code>. No terminal, os dois aparecem juntos; num arquivo, não.</p>
+<pre class="file" data-file="dois-canais.alg">escreval("começando")
+escreval(10 / 0)</pre>
+<pre class="term">$ logica dois-canais.alg
+começando
+Erro na linha 2: divisão por zero</pre>
+<p>Se você rodar <code>logica dois-canais.alg &gt; saida.txt</code>, o arquivo fica com <code>começando</code> e a mensagem aparece na tela. É por isso que o código de saída existe: <code>0</code> quer dizer "terminou bem", <code>1</code> quer dizer "o programa parou com erro", <code>2</code> quer dizer "o comando foi usado errado" — arquivo que não existe, opção desconhecida. Um script que roda outro programa olha esse número, não o texto.</p>
+</div>
+
+<div class="trylogica" data-goal="erro:chamadas demais cmd:retorne\s+conta\(">
+<p class="try-task"><strong>Missão:</strong> prove o limite de chamadas. Crie uma função <code>conta(n)</code> que devolve <code>conta(n + 1)</code> — sem caso base — e chame com 1. A caixa aprova quando aparecer o erro de chamadas demais.</p>
+<pre class="script" data-file="programa.alg">funcao conta(n)
+  se n &gt; 3 entao
+    retorne n
+  fimse
+  retorne conta(n + 1)
+fimfuncao
+escreval(conta(1))</pre>
+<pre class="solucao" data-file="programa.alg">funcao conta(n)
+  retorne conta(n + 1)
+fimfuncao
+escreval(conta(1))</pre>
+</div>
+
+<hr>
+
+<h2>14. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Número</th><th>O que é</th><th>Onde aparece</th></tr>
+<tr><td>1.000</td><td>chamadas encaixadas</td><td>mensagem de recursão sem fim</td></tr>
+<tr><td>10.000.000</td><td>voltas de laço no total</td><td>mensagem de laço que não termina</td></tr>
+<tr><td>1.000.000</td><td>caracteres escritos</td><td>mensagem de saída demais</td></tr>
+<tr><td>1.235</td><td>linhas do bloco do motor, iguais nos dois arquivos</td><td><code>empacotar.js --checar</code></td></tr>
+<tr><td>1.0.0</td><td>versão do motor</td><td><code>logica --versao</code></td></tr>
+<tr><td>15</td><td>algarismos significativos na impressão</td><td><code>1 / 3</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Se você vê</th><th>Significa</th><th>Onde está o conserto</th></tr>
+<tr><td>saída vazia + erro de sintaxe</td><td>o programa nem começou</td><td>forma do bloco, aspas, parênteses</td></tr>
+<tr><td>saída parcial + efeito</td><td>parou no meio</td><td>valores usados na linha indicada</td></tr>
+<tr><td><code>chamadas demais</code></td><td>recursão sem caso base</td><td>o <code>se</code> que interrompe a descida</td></tr>
+<tr><td><code>ficou fundo demais</code></td><td>o mesmo problema, com pilha mais funda</td><td>idem</td></tr>
+<tr><td><code>passou de 10.000.000 de voltas</code></td><td>condição nunca fica falsa</td><td>o contador ou a condição do laço</td></tr>
+<tr><td><code>a saída passou de 1.000.000</code></td><td>escreve sem parar</td><td>tirar o <code>escrever</code> de dentro do laço infinito</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="cmd:0\.1\s*\+\s*0\.2 outre:^falso\s*$">
+<p class="try-task"><strong>Missão:</strong> prove que <code>0.1 + 0.2</code> não é exatamente <code>0.3</code>. Troque a comparação para somar <code>0.1 + 0.2</code> e comparar com <code>0.3</code> — a saída tem de ser <code>falso</code>.</p>
+<pre class="script" data-file="programa.alg">escreval(0.3 == 0.3)</pre>
+<pre class="solucao" data-file="programa.alg">escreval(0.1 + 0.2 == 0.3)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Por que um erro de sintaxe não mostra nenhuma saída, mesmo com um <code>escreval</code> correto na primeira linha?</p><label><input type="radio" name="q1"> porque o <code>escreval</code> da primeira linha está errado</label><label><input type="radio" name="q1"> porque o terminal apaga a saída quando há erro</label><label><input type="radio" name="q1"> porque o motor lê e monta o programa inteiro antes de executar</label><label><input type="radio" name="q1"> porque falta o <code>fimse</code> da primeira linha</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que acontece quando um <code>enquanto verdadeiro faca</code> roda sem nada que o interrompa?</p><label><input type="radio" name="q2"> o programa trava a máquina para sempre</label><label><input type="radio" name="q2"> ao passar de 10.000.000 de voltas, o motor para com uma mensagem</label><label><input type="radio" name="q2"> o laço é ignorado</label><label><input type="radio" name="q2"> o programa termina normalmente, sem nada na tela</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que o programa escreve em <code>escreval(0.1 + 0.2)</code>?</p><label><input type="radio" name="q3"> 0.30000000000000004</label><label><input type="radio" name="q3"> dá erro, porque o número não é exato</label><label><input type="radio" name="q3"> 0.4</label><label><input type="radio" name="q3"> 0.3, porque a impressão arredonda para 15 algarismos</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">// o mesmo motor nos dois arquivos:<br>node tools/empacotar.js <input data-answer="--checar"> &nbsp;// confere a cópia</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Interpretador lê e executa a cada rodada; compilador traduz antes. Python é interpretado e usado em produção.</li>
+  <li>Três fases: <strong>leitura</strong>, <strong>montagem da árvore</strong> e <strong>execução</strong>. As duas primeiras acontecem antes de qualquer saída.</li>
+  <li>Erro de sintaxe: nenhuma saída. Erro de execução: saída parcial e parada no meio.</li>
+  <li>Três limites: <strong>10 milhões de voltas</strong>, <strong>1 milhão de caracteres escritos</strong>, <strong>1.000 chamadas encaixadas</strong>.</li>
+  <li>Existe um quarto limite escondido: a pilha do JavaScript. Ele explica a mensagem <code>ficou fundo demais</code> no lugar de <code>chamadas demais</code>.</li>
+  <li>Números são ponto flutuante duplo: <code>0.1 + 0.2</code> não é exatamente <code>0.3</code>, mas aparece como <code>0.3</code> porque a impressão arredonda.</li>
+  <li>Listas são objetos compartilhados: <code>b = a</code> dá um segundo nome à mesma lista.</li>
+  <li>Função precisa estar escrita antes da chamada; variável local não existe fora da função.</li>
+  <li>O motor do site e o da linha de comando são o mesmo bloco de código, conferido por <code>empacotar.js --checar</code>.</li>
+  <li>Saída vai para o <code>stdout</code>, erro para o <code>stderr</code>; código de saída 0, 1 ou 2.</li>
+  <li>O que ele não é: rápido como C, completo como Python, nem uma linguagem de produção. É um recorte consciente para ensinar lógica.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercícios Extras — vinte e três problemas com gabarito real | Guia Lógica</title>
+<meta name="description" content="Lista de exercícios de lógica de programação em pseudocódigo, em quatro grupos mais desafios, com gabarito rodado no interpretador e saída real.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Exercícios Extras</span></h1>
+
+<p class="intro">A <strong>Ana</strong> aprendeu a fazer a conta do troco lendo sobre troco. Na primeira vez que um cliente pagou com uma nota de cinquenta e pediu dois pães e um café, ela travou — e percebeu que ler não é a mesma coisa que fazer. Programação é igual: o conhecimento entra quando você digita, erra, roda e conserta. Esta página é uma lista de <strong>vinte e três problemas</strong> em ordem de dificuldade, todos com gabarito rodado no interpretador. A regra é tentar antes de olhar; a segunda regra é olhar mesmo quando acerta, porque a solução do gabarito pode ser mais simples que a sua.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Como treinar com exercício sem cair na tentação de só ler.</li>
+  <li>O critério objetivo de "acertou": a saída bate, letra por letra.</li>
+  <li>Cinco exercícios de variáveis, contas e entrada.</li>
+  <li>Cinco exercícios de decisão, incluindo fronteira e classificação.</li>
+  <li>Cinco exercícios de repetição: tabuada, contagem regressiva, soma com filtro.</li>
+  <li>Cinco exercícios de lista e função: média, maior, contagem, desconto.</li>
+  <li>Três desafios que juntam tudo: FizzBuzz, primos e inversão de número.</li>
+  <li>Os três erros de quem está resolvendo, e não de quem está escrevendo a linguagem.</li>
+  <li>Um roteiro de dez minutos para quando você travar num exercício.</li>
+</ul>
+</div>
+
+<p>Todos os gabaritos rodaram no interpretador do guia. Onde aparece <code>$ logica arquivo.alg</code>, a linha seguinte é a saída de verdade — copie o enunciado no seu editor, rode e compare.</p>
+
+<hr>
+
+<h2>1. Como usar esta lista</h2>
+
+<p>Existe um jeito de estudar que parece produtivo e não é: ler o enunciado, pensar "eu faria assim", ler a solução e concordar. Você sente que aprendeu, e na hora de escrever não sai nada. O cérebro reconhece, mas não treinou. Para programar, a mão precisa digitar.</p>
+
+<p>Então o combinado é este: pegue o enunciado, escreva o programa do zero num arquivo, rode, compare com a saída esperada. Só depois abra o gabarito. Se o seu programa funcionou de um jeito diferente do gabarito, ótimo — os dois estão certos. Programação tem mais de um caminho, e o seu pode ser melhor para o seu jeito de pensar.</p>
+
+<p>Se travar, use o roteiro da seção 13. Ele transforma "não sei fazer" em uma sequência de perguntas que quase sempre termina numa resposta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tempo que você tem</th><th>O que fazer</th><th>Por que</th></tr>
+<tr><td>10 minutos</td><td>um exercício do grupo 1</td><td>aquecer sem pressão</td></tr>
+<tr><td>30 minutos</td><td>dois exercícios de um grupo novo</td><td>o segundo fixa o primeiro</td></tr>
+<tr><td>1 hora</td><td>um grupo inteiro</td><td>repete o mesmo conceito cinco vezes</td></tr>
+<tr><td>sem ideia do que fazer</td><td>refaça um exercício que já funcionou, sem olhar</td><td>memória de teclado vale mais que leitura</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O critério de "acertou"</h2>
+
+<p>Um programa está certo quando a <strong>saída</strong> é exatamente a esperada. Não "parecida": exatamente. Espaço a mais, acento a menos, quebra de linha sobrando — tudo conta. Esse rigor parece chato e é a base do trabalho: é assim que se compara o que o programa faz com o que ele deveria fazer.</p>
+
+<p>Compare com calma as três saídas abaixo. As três "parecem" iguais na leitura rápida, e só uma está certa.</p>
+
+<pre class="file" data-file="certo.alg">escreval("Total: ", 30)</pre>
+
+<pre class="term">$ logica certo.alg
+Total: 30</pre>
+
+<p>O correto tem espaço depois dos dois pontos e número inteiro. As variações erradas seriam <code>Total:30</code> (sem espaço, porque não há espaço dentro do texto), <code>Total: 30.0</code> (real onde se esperava inteiro) e <code>total: 30</code> (minúscula no começo). Nenhuma delas dá erro — todas rodam e todas estão erradas em relação ao enunciado.</p>
+
+<p>É por isso que os enunciados desta página dizem a saída esperada entre aspas ou num bloco de terminal. Sem esse alvo, não existe "certo".</p>
+
+<hr>
+
+<h2>3. Grupo 1 — variáveis, contas e entrada</h2>
+
+<p>Cinco exercícios para aquecer: criar variável, fazer conta, mostrar. Nenhum precisa de decisão nem de laço. O objetivo é ganhar confiança com o <code>escreval</code> e sentir na mão a diferença entre texto e número.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nº</th><th>Enunciado</th><th>Saída esperada</th></tr>
+<tr><td>1</td><td>Guarde 8 e 5 em duas variáveis e mostre a soma.</td><td><code>soma: 13</code></td></tr>
+<tr><td>2</td><td>Uma compra de 37.5 foi paga com 50. Mostre o troco.</td><td><code>troco: 12.5</code></td></tr>
+<tr><td>3</td><td>Leia um nome e cumprimente.</td><td><code>Olá, Ana</code> (entrada <code>Ana</code>)</td></tr>
+<tr><td>4</td><td>Converta 1.75 metros em centímetros.</td><td><code>175 cm</code></td></tr>
+<tr><td>5</td><td>Calcule 15% de 200.</td><td><code>15%: 30</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Gabarito do grupo 1</h2>
+
+<pre class="file" data-file="ex01.alg">a = 8
+b = 5
+escreval("soma: ", a + b)</pre>
+
+<pre class="term">$ logica ex01.alg
+soma: 13</pre>
+
+<dl class="anatomy">
+  <dt>a = 8</dt><dd>a <strong>entrada</strong> do exercício, escrita como literal. Nos exercícios de leitura, essa linha vira <code>leia(a)</code>.</dd>
+  <dt>escreval(</dt><dd>a <strong>saída</strong>. Todo o formato esperado — maiúsculas, dois pontos, espaço — mora dentro dos parênteses.</dd>
+  <dt>"soma: "</dt><dd>o <strong>rótulo</strong>, entre aspas. O espaço depois dos dois pontos é obrigatório: sem ele, a saída vira <code>soma:13</code> e o exercício está errado.</dd>
+  <dt>a + b</dt><dd>a <strong>conta</strong>, feita na hora de mostrar. Numa variável ficaria <code>total = a + b</code> antes do <code>escreval</code> — as duas formas valem.</dd>
+  <dt>)</dt><dd>o fecho da chamada. Faltando, o erro é <code>falta ")" no fim de "escreval"</code>.</dd>
+</dl>
+
+<p>O gabarito usa duas variáveis em vez de somar direto no <code>escreval</code>. Os dois jeitos funcionam; o com variável é mais fácil de mudar quando os números mudarem.</p>
+
+<pre class="file" data-file="ex02.alg">pago = 50
+compra = 37.5
+escreval("troco: ", pago - compra)</pre>
+
+<pre class="term">$ logica ex02.alg
+troco: 12.5</pre>
+
+<p>Aqui aparece a primeira armadilha: se você escrever <code>37,5</code> com vírgula, o programa entende dois argumentos e a saída sai errada. Ponto decimal, sempre.</p>
+
+<pre class="file" data-file="ex03.alg">nome = ""
+leia(nome)
+escreval("Olá, ", nome)</pre>
+
+<pre class="term">$ logica ex03.alg --digitar "Ana"
+Olá, Ana</pre>
+
+<p>A linha <code>nome = ""</code> poderia ser omitida, porque texto é o tipo padrão de uma variável nova. Escrever assim deixa claro que a variável é texto — e o hábito vale quando a variável for número, porque aí a linha é obrigatória.</p>
+
+<pre class="file" data-file="ex04.alg">metros = 1.75
+escreval(metros * 100, " cm")</pre>
+
+<pre class="term">$ logica ex04.alg
+175 cm</pre>
+
+<p>Repare no espaço antes de <code>cm</code>. Sem ele, a saída seria <code>175cm</code> — errada em relação ao enunciado. O <code>escreval</code> não coloca espaço entre os argumentos; quem coloca é você.</p>
+
+<pre class="file" data-file="ex05.alg">valor = 200
+escreval("15%: ", valor * 15 / 100)</pre>
+
+<pre class="term">$ logica ex05.alg
+15%: 30</pre>
+
+<p>Porcentagem é multiplicação e divisão: 15% de 200 é <code>200 * 15 / 100</code>. Dá para escrever <code>200 * 0.15</code>, que é a mesma coisa e mais curto. Escolha uma forma e mantenha no programa inteiro — misturar as duas é como misturar quilo e grama.</p>
+
+<hr>
+
+<h2>5. Grupo 2 — decisões</h2>
+
+<p>Agora o programa precisa escolher. Repare que dois dos cinco exercícios são sobre a <strong>fronteira</strong>: o valor exato que separa um caso do outro. É onde quase todo mundo erra, porque é o único caso que ninguém testa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nº</th><th>Enunciado</th><th>Saída esperada</th></tr>
+<tr><td>6</td><td>Diga se 7 é par ou ímpar.</td><td><code>7 é ímpar</code></td></tr>
+<tr><td>7</td><td>Mostre o maior entre 9 e 4.</td><td><code>maior: 9</code></td></tr>
+<tr><td>8</td><td>Com nota 6.5 e corte em 7, diga se está aprovado.</td><td><code>reprovado</code></td></tr>
+<tr><td>9</td><td>Compra de 250 com 10% de desconto acima de 200.</td><td><code>total: 225</code></td></tr>
+<tr><td>10</td><td>Classifique a idade 15 em criança, adolescente ou adulto.</td><td><code>adolescente</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Gabarito do grupo 2</h2>
+
+<pre class="file" data-file="ex06.alg">n = 7
+se n % 2 == 0 entao
+  escreval(n, " é par")
+senao
+  escreval(n, " é ímpar")
+fimse</pre>
+
+<pre class="term">$ logica ex06.alg
+7 é ímpar</pre>
+
+<p>A condição vem do resto da divisão: par é quem divide por 2 sem sobrar nada. A mensagem junta o número, um texto e a palavra final — e o número aparece sem aspas, como valor.</p>
+
+<pre class="file" data-file="ex07.alg">a = 9
+b = 4
+se a &gt; b entao
+  escreval("maior: ", a)
+senao
+  escreval("maior: ", b)
+fimse</pre>
+
+<pre class="term">$ logica ex07.alg
+maior: 9</pre>
+
+<p>O caminho do <code>senao</code> cobre também o caso de empate: se <code>a</code> e <code>b</code> fossem iguais, o programa mostraria <code>b</code>, e estaria certo. Decidir o que fazer no empate é parte do exercício — o enunciado não disse, então qualquer resposta coerente serve.</p>
+
+<pre class="file" data-file="ex08.alg">nota = 6.5
+se nota &gt;= 7 entao
+  escreval("aprovado")
+senao
+  escreval("reprovado")
+fimse</pre>
+
+<pre class="term">$ logica ex08.alg
+reprovado</pre>
+
+<p>A fronteira aqui é 7: com <code>&gt;=</code>, quem tira 7 passa. Se você usasse <code>&gt;</code>, o aluno de nota exatamente 7 seria reprovado — e o programa rodaria sem nenhum aviso.</p>
+
+<pre class="file" data-file="ex09.alg">compra = 250
+se compra &gt; 200 entao
+  total = compra * 0.9
+senao
+  total = compra
+fimse
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica ex09.alg
+total: 225</pre>
+
+<p>Este exercício ensina um padrão que você vai repetir muito: a variável <code>total</code> recebe um valor <strong>nos dois caminhos</strong>. Assim, depois do <code>fimse</code>, ela sempre existe e sempre tem o valor certo. Atribuir em um caminho só e usar depois é uma das causas mais comuns de <code>a variável não existe</code>.</p>
+
+<pre class="file" data-file="ex10.alg">idade = 15
+se idade &gt;= 18 entao
+  escreval("adulto")
+senao se idade &gt;= 13 entao
+  escreval("adolescente")
+senao
+  escreval("criança")
+fimse</pre>
+
+<pre class="term">$ logica ex10.alg
+adolescente</pre>
+
+<p>A ordem das condições importa muito aqui. Testar <code>&gt;= 13</code> primeiro mandaria o adulto de 30 anos para "adolescente". A regra é testar do caso mais restrito para o mais amplo — ou, como neste gabarito, do mais velho para o mais novo, com a última condição implícita no <code>senao</code>.</p>
+
+<hr>
+
+<h2>7. Grupo 3 — repetições</h2>
+
+<p>Cinco exercícios com laço. Em todos, a pergunta antes de escrever é a mesma: <strong>quantas voltas</strong> e <strong>o que muda a cada volta</strong>. Responder essas duas no papel economiza três tentativas no editor.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nº</th><th>Enunciado</th><th>Saída esperada</th></tr>
+<tr><td>11</td><td>Mostre a tabuada do 3, de 1 a 5, uma linha por vez.</td><td><code>3 x 1 = 3</code> … <code>3 x 5 = 15</code></td></tr>
+<tr><td>12</td><td>Conte de 5 até 1 e escreva "fim".</td><td><code>5</code>, <code>4</code>, <code>3</code>, <code>2</code>, <code>1</code>, <code>fim</code></td></tr>
+<tr><td>13</td><td>Some os números pares de 1 a 20.</td><td><code>soma dos pares: 110</code></td></tr>
+<tr><td>14</td><td>Conte quantos múltiplos de 3 existem de 1 a 30.</td><td><code>múltiplos de 3: 10</code></td></tr>
+<tr><td>15</td><td>Calcule 6! (fatorial de 6).</td><td><code>6! = 720</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Gabarito do grupo 3</h2>
+
+<pre class="file" data-file="ex11.alg">para i de 1 ate 5 faca
+  escreval("3 x ", i, " = ", 3 * i)
+fimpara</pre>
+
+<pre class="term">$ logica ex11.alg
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15</pre>
+
+<p>O <code>3 * i</code> é a única parte que muda a cada linha. O resto é texto fixo — e os espaços em volta do <code>x</code> e do <code>=</code> fazem parte da saída esperada. Errar um espaço reprova o exercício.</p>
+
+<pre class="file" data-file="ex12.alg">para i de 5 ate 1 passo -1 faca
+  escreval(i)
+fimpara
+escreval("fim")</pre>
+
+<pre class="term">$ logica ex12.alg
+5
+4
+3
+2
+1
+fim</pre>
+
+<p>A contagem para trás precisa do <code>passo -1</code>; sem ele, o <code>para</code> de 5 até 1 não roda nenhuma vez, porque o contador andaria para cima e a condição já seria falsa na primeira avaliação. O <code>fim</code> fica fora do laço, depois do <code>fimpara</code>.</p>
+
+<pre class="file" data-file="ex13.alg">soma = 0
+para i de 1 ate 20 faca
+  se i % 2 == 0 entao
+    soma = soma + i
+  fimse
+fimpara
+escreval("soma dos pares: ", soma)</pre>
+
+<pre class="term">$ logica ex13.alg
+soma dos pares: 110</pre>
+
+<p>Dois níveis: o laço percorre todos os números, e o <code>se</code> escolhe quais entram na soma. A saída fica fora dos dois. Se você esquecer o <code>se</code>, soma todos e obtém 210; se esquecer o acumulador (<code>soma = i</code>), obtém 20.</p>
+
+<pre class="file" data-file="ex14.alg">quantos = 0
+para i de 1 ate 30 faca
+  se i % 3 == 0 entao
+    quantos = quantos + 1
+  fimse
+fimpara
+escreval("múltiplos de 3: ", quantos)</pre>
+
+<pre class="term">$ logica ex14.alg
+múltiplos de 3: 10</pre>
+
+<p>Contar é somar 1, não somar o item. A diferença com o exercício anterior está só em <code>quantos = quantos + 1</code> no lugar de <code>soma = soma + i</code>. É o mesmo esqueleto com a peça do meio trocada — e você vai encontrar essa frase muitas vezes nesta página.</p>
+
+<pre class="file" data-file="ex15.alg">fatorial = 1
+para i de 1 ate 6 faca
+  fatorial = fatorial * i
+fimpara
+escreval("6! = ", fatorial)</pre>
+
+<pre class="term">$ logica ex15.alg
+6! = 720</pre>
+
+<p>O acumulador começa em <strong>1</strong>. Começando em 0, qualquer multiplicação dá 0 — e o programa mostraria <code>6! = 0</code> com toda a tranquilidade do mundo.</p>
+
+<div class="trylogica" data-goal="out:3 x 5 = 15 cmd:de\s+1\s+ate\s+5">
+<p class="try-task"><strong>Missão:</strong> esta é a tabuada do 3, mas só até o 3. Faça o laço ir até 5 para a última linha ser <code>3 x 5 = 15</code>.</p>
+<pre class="script" data-file="programa.alg">para i de 1 ate 3 faca
+  escreval("3 x ", i, " = ", 3 * i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 1 ate 5 faca
+  escreval("3 x ", i, " = ", 3 * i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>9. Grupo 4 — listas e funções</h2>
+
+<p>Os cinco últimos exercícios juntam listas, laço e função. Todos são variações do mesmo esqueleto — preparar, percorrer, mostrar —, com a peça do meio mudando. Se você resolver os cinco sem olhar o gabarito, pode considerar que a base está firme.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nº</th><th>Enunciado</th><th>Saída esperada</th></tr>
+<tr><td>16</td><td>Calcule a média da lista <code>[8, 6, 10, 9]</code>.</td><td><code>média: 8.25</code></td></tr>
+<tr><td>17</td><td>Encontre o maior valor de <code>[4, 8, 2, 9, 5]</code>.</td><td><code>maior: 9</code></td></tr>
+<tr><td>18</td><td>Conte quantos de <code>[7, 5, 9, 10, 6]</code> são 7 ou mais.</td><td><code>passaram: 3</code></td></tr>
+<tr><td>19</td><td>Crie uma função que aplique 10% de desconto e chame com 80.</td><td><code>com desconto: 72</code></td></tr>
+<tr><td>20</td><td>Crie uma função que devolva <code>"Olá, " + nome</code> e chame com "Ana".</td><td><code>Olá, Ana</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Gabarito do grupo 4</h2>
+
+<pre class="file" data-file="ex16.alg">notas = [8, 6, 10, 9]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / tamanho(notas))</pre>
+
+<pre class="term">$ logica ex16.alg
+média: 8.25</pre>
+
+<p>Duas escolhas para conferir: o laço vai até <code>tamanho(notas) - 1</code> (o último índice) e a divisão usa <code>tamanho(notas)</code>, não um número escrito à mão. Com essas duas, o programa funciona para qualquer lista de notas.</p>
+
+<pre class="file" data-file="ex17.alg">numeros = [4, 8, 2, 9, 5]
+maior = numeros[0]
+para i de 1 ate tamanho(numeros) - 1 faca
+  se numeros[i] &gt; maior entao
+    maior = numeros[i]
+  fimse
+fimpara
+escreval("maior: ", maior)</pre>
+
+<pre class="term">$ logica ex17.alg
+maior: 9</pre>
+
+<p>O campeão começa no primeiro item e o laço começa em 1. Se a lista pudesse estar vazia, seria preciso testar antes — o gabarito supõe que há pelo menos um número, como o enunciado diz.</p>
+
+<pre class="file" data-file="ex18.alg">notas = [7, 5, 9, 10, 6]
+passaram = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    passaram = passaram + 1
+  fimse
+fimpara
+escreval("passaram: ", passaram)</pre>
+
+<pre class="term">$ logica ex18.alg
+passaram: 3</pre>
+
+<p>São três de cinco: 7, 9 e 10. Note que o 7 entrou — a condição é <code>&gt;=</code>. Se você tivesse usado <code>&gt;</code>, a resposta seria 2, e o programa rodaria sem reclamar.</p>
+
+<pre class="file" data-file="ex19.alg">funcao com_desconto(preco)
+  retorne preco * 0.9
+fimfuncao
+escreval("com desconto: ", com_desconto(80))</pre>
+
+<pre class="term">$ logica ex19.alg
+com desconto: 72</pre>
+
+<p>A função precisa vir <strong>antes</strong> da chamada no arquivo. E precisa do <code>retorne</code>: sem ele, devolveria <code>nulo</code> e a saída seria <code>com desconto: nulo</code>.</p>
+
+<pre class="file" data-file="ex20.alg">funcao saudacao(nome)
+  retorne "Olá, " + nome
+fimfuncao
+escreval(saudacao("Ana"))</pre>
+
+<pre class="term">$ logica ex20.alg
+Olá, Ana</pre>
+
+<p>O <code>+</code> aqui não soma nada: os dois lados são texto, então ele junta. Repare no espaço depois da vírgula em <code>"Olá, "</code> — sem ele, sairia <code>Olá,Ana</code>.</p>
+
+<hr>
+
+<h2>11. Desafios</h2>
+
+<p>Três problemas que juntam os quatro grupos. Se algum travar, não é falta de talento: é sinal de que falta decompor. Volte à seção 13 e siga o roteiro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nº</th><th>Enunciado</th><th>Saída esperada</th></tr>
+<tr><td>21</td><td>FizzBuzz de 1 a 6: múltiplo de 3 vira "Fizz", de 5 vira "Buzz", dos dois vira "FizzBuzz".</td><td><code>1</code>, <code>2</code>, <code>Fizz</code>, <code>4</code>, <code>Buzz</code>, <code>Fizz</code></td></tr>
+<tr><td>22</td><td>Mostre os primos de 2 a 20, separados por espaço.</td><td><code>2 3 5 7 11 13 17 19</code></td></tr>
+<tr><td>23</td><td>Inverta os dígitos de 1234.</td><td><code>invertido: 4321</code></td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="ex21.alg">para i de 1 ate 6 faca
+  se i % 3 == 0 e i % 5 == 0 entao
+    escreval("FizzBuzz")
+  senao se i % 3 == 0 entao
+    escreval("Fizz")
+  senao se i % 5 == 0 entao
+    escreval("Buzz")
+  senao
+    escreval(i)
+  fimse
+fimpara</pre>
+
+<pre class="term">$ logica ex21.alg
+1
+2
+Fizz
+4
+Buzz
+Fizz</pre>
+
+<p>O detalhe que faz este exercício valer a pena é a <strong>ordem das condições</strong>: o caso "dos dois" tem de ser testado primeiro, senão 15 cairia em "Fizz" e nunca em "FizzBuzz". É o mesmo raciocínio da classificação por idade — do mais restrito para o mais amplo.</p>
+
+<pre class="file" data-file="ex22.alg">para n de 2 ate 20 faca
+  divisores = 0
+  para i de 1 ate n faca
+    se n % i == 0 entao
+      divisores = divisores + 1
+    fimse
+  fimpara
+  se divisores == 2 entao
+    escreva(n, " ")
+  fimse
+fimpara
+escreval()</pre>
+
+<pre class="term">$ logica ex22.alg
+2 3 5 7 11 13 17 19 </pre>
+
+<p>Laço dentro de laço: para cada candidato <code>n</code>, o laço interno conta os divisores. O <code>escreva</code> (sem o "l") mantém tudo na mesma linha, e o <code>escreval()</code> do fim só pula a linha. Repare no espaço depois do último número: ele existe porque cada número é seguido de um espaço. Um padrão melhor seria só separar quando não for o primeiro — mas o exercício pede a saída simples.</p>
+
+<pre class="file" data-file="ex23.alg">n = 1234
+invertido = 0
+enquanto n &gt; 0 faca
+  invertido = invertido * 10 + n % 10
+  n = inteiro(n / 10)
+fimenquanto
+escreval("invertido: ", invertido)</pre>
+
+<pre class="term">$ logica ex23.alg
+invertido: 4321</pre>
+
+<p>A conta <code>invertido * 10 + n % 10</code> empurra o que já existe para a esquerda e coloca o último dígito na direita. E <code>n = inteiro(n / 10)</code> tira esse último dígito. Acompanhe no papel com 1234: 4, 43, 432, 4321. O laço termina quando <code>n</code> chega a zero.</p>
+
+<hr>
+
+<h2>12. Quando dá errado ao resolver</h2>
+
+<p>Estes três não são erros da linguagem: são erros de quem está resolvendo o exercício. Todos rodam sem reclamar, e todos fazem o exercício ser reprovado.</p>
+
+<div class="cenario">
+<strong>Erro 1 — mostrar dentro do laço</strong>
+<p>O <code>escreval</code> foi para dentro do <code>para</code>, e o programa mostra todos os valores parciais em vez do resultado final.</p>
+<pre class="file" data-file="parcial.alg">soma = 0
+para i de 1 ate 4 faca
+  soma = soma + i
+  escreval("parcial: ", soma)
+fimpara</pre>
+<pre class="out">parcial: 1
+parcial: 3
+parcial: 6
+parcial: 10</pre>
+<p>A saída está correta para o que o programa faz, e não é o que o exercício pede. Mostrar dentro do laço é ótimo para depurar e errado para entregar. Tire a linha ou recue-a para fora do <code>fimpara</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — dois <code>se</code> em vez de <code>senao se</code></strong>
+<p>Na classificação, dois <code>se</code> independentes não se excluem: quem tira 9 é aprovado no primeiro e também entra em recuperação no segundo.</p>
+<pre class="file" data-file="dois-se.alg">nota = 9
+se nota &gt;= 7 entao
+  escreval("aprovado")
+fimse
+se nota &gt;= 5 entao
+  escreval("recuperação")
+fimse</pre>
+<pre class="out">aprovado
+recuperação</pre>
+<p>As duas mensagens apareceram, e o programa não viu nada de errado. Quando os casos são mutuamente exclusivos — só pode ser um —, use <code>senao</code> ou <code>senao se</code>, que garantem um caminho só.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — <code>=</code> no lugar de <code>==</code></strong>
+<p>Na condição, o sinal de guardar não serve: o programa precisa de uma pergunta.</p>
+<pre class="file" data-file="diferença.alg">n = 7
+se n % 2 = 0 entao
+  escreval("par")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "= 0 entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem fala de <code>entao</code>, o que confunde — mas o problema real é o <code>=</code>. Troque por <code>==</code> e o programa roda. Se você já sabe que dentro de <code>se</code> é sempre <code>==</code>, esse erro nunca vai te pegar.</p>
+</div>
+
+<hr>
+
+<h2>13. O roteiro de dez minutos</h2>
+
+<p>Quando você travar num exercício, não fique olhando a tela. Siga as perguntas na ordem; em quase todos os casos, uma delas destrava.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Se a resposta for "não", faça isso</th></tr>
+<tr><td>Eu sei qual é a <strong>entrada</strong> e qual é a <strong>saída</strong>?</td><td>escreva as duas num papel antes de programar</td></tr>
+<tr><td>Eu consigo resolver com 2 ou 3 valores, à mão?</td><td>resolva no papel e anote os passos — eles são o algoritmo</td></tr>
+<tr><td>Preciso de decisão, de repetição, ou dos dois?</td><td>escolha o bloco e escreva o esqueleto vazio primeiro</td></tr>
+<tr><td>Preciso guardar valores para usar depois?</td><td>crie as variáveis no começo, com valor inicial</td></tr>
+<tr><td>O resultado esperado muda por item?</td><td>a peça do meio vai dentro do laço</td></tr>
+<tr><td>Já escrevi o programa e deu outro número?</td><td>use o <code>escreval</code> bisbilhoteiro dentro do laço</td></tr>
+<tr><td>Deu erro de sintaxe?</td><td>conte os pares de bloco e confira os <code>entao</code>/<code>faca</code></td></tr>
+</table>
+</div>
+
+<p>Um conselho que parece óbvio e economiza horas: comece pelo exercício mais fácil do grupo, mesmo que você queira fazer o mais interessante. O primeiro programa do dia aquece a mão e o cérebro; o segundo sai três vezes mais rápido.</p>
+
+<div class="trylogica" data-goal="cmd:i\s*%\s*2\s*==\s*0 out:soma: 30">
+<p class="try-task"><strong>Missão:</strong> o programa soma todos os números de 1 a 10 e mostra <code>soma: 55</code>. Some apenas os <strong>pares</strong> (2, 4, 6, 8, 10) para a saída ser <code>soma: 30</code>.</p>
+<pre class="script" data-file="programa.alg">soma = 0
+para i de 1 ate 10 faca
+  soma = soma + i
+fimpara
+escreval("soma: ", soma)</pre>
+<pre class="solucao" data-file="programa.alg">soma = 0
+para i de 1 ate 10 faca
+  se i % 2 == 0 entao
+    soma = soma + i
+  fimse
+fimpara
+escreval("soma: ", soma)</pre>
+</div>
+
+<hr>
+
+<h2>14. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Exercício</th><th>Conceito cobrado</th><th>Peça central</th></tr>
+<tr><td>1 a 5</td><td>variável, conta, entrada, texto × número</td><td><code>escreval</code> com vírgulas</td></tr>
+<tr><td>6</td><td>resto da divisão</td><td><code>n % 2 == 0</code></td></tr>
+<tr><td>7</td><td>comparação e dois caminhos</td><td><code>se … senao … fimse</code></td></tr>
+<tr><td>8 e 9</td><td>fronteira e atribuição nos dois caminhos</td><td><code>&gt;=</code> e <code>total</code> sempre definido</td></tr>
+<tr><td>10</td><td>classificação em cadeia</td><td><code>senao se</code> na ordem certa</td></tr>
+<tr><td>11 e 12</td><td>laço contado, crescente e decrescente</td><td><code>para … ate … passo</code></td></tr>
+<tr><td>13 e 14</td><td>filtro dentro do laço</td><td><code>se</code> dentro de <code>para</code></td></tr>
+<tr><td>15</td><td>acumulador multiplicativo</td><td>começar em 1</td></tr>
+<tr><td>16 a 18</td><td>lista, média, maior, contagem</td><td><code>tamanho(lista) - 1</code></td></tr>
+<tr><td>19 e 20</td><td>função com parâmetro e retorno</td><td><code>retorne</code></td></tr>
+<tr><td>21 a 23</td><td>tudo junto</td><td>ordem das condições e laço dentro de laço</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma no seu programa</th><th>Causa provável</th><th>Conserto</th></tr>
+<tr><td>saída com várias linhas parciais</td><td><code>escreval</code> dentro do laço</td><td>mover para depois do <code>fimpara</code></td></tr>
+<tr><td>duas mensagens ao mesmo tempo</td><td>dois <code>se</code> independentes</td><td>usar <code>senao se</code></td></tr>
+<tr><td>resultado igual ao último item</td><td>acumulador sem somar</td><td><code>x = x + item</code></td></tr>
+<tr><td>índice fora da lista</td><td>limite sem <code>- 1</code></td><td><code>tamanho(l) - 1</code></td></tr>
+<tr><td><code>nulo</code> na saída</td><td>função sem <code>retorne</code></td><td>devolver o valor</td></tr>
+<tr><td>saída colada (<code>175cm</code>)</td><td>falta espaço no texto</td><td><code>" cm"</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Saída esperada</th><th>Como se escreve</th><th>Cuidado</th></tr>
+<tr><td><code>soma: 13</code></td><td><code>escreval("soma: ", a + b)</code></td><td>espaço dentro do texto</td></tr>
+<tr><td><code>7 é ímpar</code></td><td><code>escreval(n, " é ímpar")</code></td><td>número sem aspas</td></tr>
+<tr><td><code>média: 8.25</code></td><td><code>escreval("média: ", soma / n)</code></td><td>ponto, não vírgula</td></tr>
+<tr><td><code>1</code> por linha</td><td><code>escreval(i)</code> dentro do laço</td><td>um por linha, sem texto extra</td></tr>
+<tr><td><code>2 3 5 7</code></td><td><code>escreva(n, " ")</code> e <code>escreval()</code> no fim</td><td>sem "l" para não quebrar linha</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O enunciado pede <code>média: 8.25</code> e o seu programa mostra <code>média: 8,25</code>. O que aconteceu?</p><label><input type="radio" name="q1"> a conta está errada</label><label><input type="radio" name="q1"> a saída usou vírgula em vez de ponto</label><label><input type="radio" name="q1"> o programa não rodou</label><label><input type="radio" name="q1"> o número é negativo</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O exercício pede o total de uma compra e o seu programa mostra quatro linhas com totais parciais. Qual é a causa?</p><label><input type="radio" name="q2"> o acumulador começou em 1</label><label><input type="radio" name="q2"> faltou o <code>fimpara</code></label><label><input type="radio" name="q2"> o <code>escreval</code> ficou dentro do laço</label><label><input type="radio" name="q2"> a lista tem itens demais</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. No FizzBuzz, por que o caso "múltiplo de 3 e de 5" precisa ser testado primeiro?</p><label><input type="radio" name="q3"> porque 15 também é múltiplo de 3 e cairia no caso "Fizz" antes</label><label><input type="radio" name="q3"> porque o <code>se</code> só aceita uma condição</label><label><input type="radio" name="q3"> porque 15 não é múltiplo de 5</label><label><input type="radio" name="q3"> porque o programa lê de baixo para cima</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [7, 5, 9, 10, 6]<br>passaram = 0<br>para i de 0 ate tamanho(notas) - 1 faca<br>&nbsp;&nbsp;se notas[i] <input data-answer="&gt;="> 7 entao<br>&nbsp;&nbsp;&nbsp;&nbsp;passaram = passaram + 1<br>&nbsp;&nbsp;fimse<br>fimpara &nbsp;// passaram: 3</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Exercício se resolve <strong>digitando</strong>: ler a solução dá a sensação de aprender sem o aprendizado.</li>
+  <li>Acertou quando a saída é exatamente a esperada — espaço, acento e quebra de linha contam.</li>
+  <li>Grupo 1: variável, conta, entrada. Ponto decimal, nunca vírgula.</li>
+  <li>Grupo 2: decisão, com atenção à <strong>fronteira</strong> (<code>&gt;=</code>) e à ordem das condições na classificação.</li>
+  <li>Grupo 3: laço contado, decrescente com <code>passo -1</code>, filtro dentro do laço e acumulador multiplicativo começando em 1.</li>
+  <li>Grupo 4: lista percorrida de <code>0</code> a <code>tamanho - 1</code>, divisão por <code>tamanho</code>, função antes da chamada e com <code>retorne</code>.</li>
+  <li>Desafios: ordem das condições (FizzBuzz), laço dentro de laço (primos) e dígitos com <code>% 10</code> (inversão).</li>
+  <li>Os erros de quem resolve: <code>escreval</code> dentro do laço, dois <code>se</code> no lugar de <code>senao se</code>, <code>=</code> no lugar de <code>==</code>.</li>
+  <li>Travou? Siga o roteiro: entrada e saída, caso pequeno no papel, escolha do bloco, variáveis, peça do meio.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
