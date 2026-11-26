@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percorrendo uma Lista — o laço que visita cada item | Guia Lógica</title>
+<meta name="description" content="Como percorrer uma lista em lógica de programação: o laço para com índice, o erro de um a mais, percorrer de trás para frente e o enquanto equivalente, com saída real.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Percorrendo uma Lista</span></h1>
+
+<p class="intro">A <strong>Ana</strong> fecha o caixa às sete da noite e precisa conferir as notas da turma uma por uma: ler a nota, comentar com a professora, passar para a próxima. Com quatro notas, ela faz à mão. Com quarenta, cansa. Num programa, esse "uma por uma" tem nome: <strong>percorrer</strong> a lista. É o mesmo <code>para</code> que você já usou para contar de 1 a 10 — só que agora o contador serve de <strong>índice</strong>, e cada volta visita uma casa diferente. Esta aula mostra o laço certo, o erro de um a mais (o mais comum de todos) e o que fazer quando você precisa mexer na lista durante a visita.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que significa <strong>percorrer</strong> uma lista e por que isso economiza linhas.</li>
+  <li>O laço padrão: <code>para i de 0 ate tamanho(lista) - 1 faca</code>.</li>
+  <li>Por que o <code>- 1</code> existe e o que acontece quando ele falta.</li>
+  <li>Como usar o índice para numerar a saída e para ligar duas listas paralelas.</li>
+  <li>Como percorrer de trás para frente com <code>passo -1</code>.</li>
+  <li>O <code>enquanto</code> equivalente e quando ele é melhor.</li>
+  <li>Que esta linguagem não tem "para cada" — e o que se ganha com isso.</li>
+  <li>O que acontece com uma lista vazia.</li>
+  <li>Como construir uma lista nova durante a visita.</li>
+  <li>Os erros reais: índice fora da lista, <code>fimpara</code> esquecido e contador alterado dentro do laço.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: visitar cada casa uma vez</h2>
+
+<p>Percorrer é passar por todas as casas da lista, na ordem, fazendo a mesma coisa em cada uma. É o que a Ana faz ao conferir as notas: pega a primeira, olha, anota; pega a segunda, olha, anota. O trabalho dentro da casa é sempre o mesmo; o que muda é a casa.</p>
+
+<p>Sem laço, você escreveria uma linha para cada item — e precisaria saber quantos são:</p>
+
+<pre class="file" data-file="sem-laco.alg">notas = [7, 9, 5, 10]
+escreval("nota 1: ", notas[0])
+escreval("nota 2: ", notas[1])
+escreval("nota 3: ", notas[2])
+escreval("nota 4: ", notas[3])</pre>
+
+<pre class="term">$ logica sem-laco.alg
+nota 1: 7
+nota 2: 9
+nota 3: 5
+nota 4: 10</pre>
+
+<p>Quatro linhas para quatro notas. Se a turma tiver trinta alunos, trinta linhas — e uma linha nova a cada aluno novo. Pior: o programa "sabe" o tamanho da lista só porque você contou na mão. Se alguém acrescentar uma nota, o programa não mostra.</p>
+
+<p>Com um laço, o número de linhas do programa não depende do tamanho da lista. Você escreve <strong>uma</strong> vez o que acontece em cada casa, e o contador cuida de visitar todas:</p>
+
+<pre class="file" data-file="notas.alg">notas = [7, 9, 5, 10]
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval("nota ", i + 1, ": ", notas[i])
+fimpara</pre>
+
+<pre class="term">$ logica notas.alg
+nota 1: 7
+nota 2: 9
+nota 3: 5
+nota 4: 10</pre>
+
+<p>A saída é idêntica; o programa é menor e continua certo com quatro, quarenta ou quatrocentas notas. Esse é o ganho. O custo é que agora existe um índice para cuidar — e é nele que mora o erro da seção 4.</p>
+
+<hr>
+
+<h2>2. O laço padrão, peça por peça</h2>
+
+<p>O laço tem três partes que trabalham juntas. Vale ler cada uma com calma, porque esse formato vai aparecer em quase toda aula daqui para frente.</p>
+
+<pre class="file" data-file="padrao.alg">frutas = ["pão", "leite", "café"]
+para i de 0 ate tamanho(frutas) - 1 faca
+  escreval(i, " → ", frutas[i])
+fimpara</pre>
+
+<dl class="anatomy">
+  <dt>para i</dt><dd><code>i</code> é o <strong>contador</strong>, e ao mesmo tempo o índice da casa que está sendo visitada. O nome pode ser outro (<code>pos</code>, <code>k</code>), mas <code>i</code> é o costume.</dd>
+  <dt>de 0</dt><dd>o primeiro valor do contador. É 0 porque a primeira casa da lista é 0 — os dois "zeros" são o mesmo zero.</dd>
+  <dt>ate tamanho(frutas) - 1</dt><dd>o último valor do contador. <code>tamanho(frutas)</code> é 3, então o fim é 2: a última casa. O <code>para</code> <strong>inclui</strong> os dois extremos, por isso o <code>- 1</code>.</dd>
+  <dt>faca</dt><dd>a palavra que abre o bloco. Sem ela, o programa reclama de sintaxe.</dd>
+  <dt>frutas[i]</dt><dd>o item da vez. Na primeira volta <code>i</code> vale 0; na segunda, 1; na terceira, 2. O mesmo código visita casas diferentes porque o índice muda.</dd>
+  <dt>fimpara</dt><dd>fecha o bloco. Todo <code>para</code> precisa do seu <code>fimpara</code>, como todo <code>se</code> precisa do <code>fimse</code>.</dd>
+</dl>
+
+<pre class="term">$ logica padrao.alg
+0 → pão
+1 → leite
+2 → café</pre>
+
+<p>Repare na ordem em que as coisas acontecem. O programa calcula o fim <strong>uma vez</strong>, antes de começar: 3 - 1 = 2. Depois executa o corpo com <code>i</code> = 0, 1, 2, e para. O fim <strong>não</strong> é recalculado a cada volta — esse detalhe importa na seção 10.</p>
+
+<p>E note que o corpo pode usar o índice para duas coisas ao mesmo tempo: para <strong>buscar</strong> o item (<code>frutas[i]</code>) e para <strong>mostrar a posição</strong> (<code>i</code>). É a vantagem de percorrer com um contador em vez de "para cada item": você tem o número da casa à mão.</p>
+
+<div class="trylogica" data-goal="out:3. café">
+<p class="try-task"><strong>Missão:</strong> a lista tem três itens, mas o laço para no segundo. Faça ele visitar a lista inteira e mostrar <code>3. café</code>.</p>
+<pre class="script" data-file="programa.alg">compras = ["pão", "leite", "café"]
+para i de 0 ate 1 faca
+  escreval(i + 1, ". ", compras[i])
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">compras = ["pão", "leite", "café"]
+para i de 0 ate tamanho(compras) - 1 faca
+  escreval(i + 1, ". ", compras[i])
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>3. Numerando a saída e ligando listas</h2>
+
+<p>Uma lista de nomes não tem números visíveis. Se a Ana quer uma lista de presença numerada, o número vem do índice, não dos dados:</p>
+
+<pre class="file" data-file="presenca.alg">nomes = ["Ana", "Bia", "Caio"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(i + 1, ". ", nomes[i])
+fimpara</pre>
+
+<pre class="term">$ logica presenca.alg
+1. Ana
+2. Bia
+3. Caio</pre>
+
+<p>Por que <code>i + 1</code>? Porque o índice começa em 0 e a lista de presença começa em 1. Você soma 1 <strong>só na hora de mostrar</strong>; o índice continua sendo 0, 1, 2 para acessar as casas. Misturar as duas numerações é o que produz aquele erro de um a mais.</p>
+
+<p>Outro uso do índice: ligar duas listas paralelas. O mesmo <code>i</code> pega o item e o preço correspondente:</p>
+
+<pre class="file" data-file="precos.alg">itens = ["pão", "leite", "café"]
+precos = [0.5, 4.2, 18.9]
+para i de 0 ate tamanho(itens) - 1 faca
+  escreval(itens[i], " — R$ ", precos[i])
+fimpara</pre>
+
+<pre class="term">$ logica precos.alg
+pão — R$ 0.5
+leite — R$ 4.2
+café — R$ 18.9</pre>
+
+<p>As duas listas precisam ter o mesmo tamanho. Se não tiverem, o laço vai até o fim da primeira e quebra ao pedir <code>precos[i]</code> de uma casa que não existe. A conferência é barata: <code>se tamanho(itens) != tamanho(precos) entao</code> avise e pare antes do laço.</p>
+
+<hr>
+
+<h2>4. O erro de um a mais</h2>
+
+<p>Este é o campeão de audiência. O raciocínio errado é: "a lista tem 3 itens, então vou de 0 até 3". Só que as casas são 0, 1 e 2 — a casa 3 não existe.</p>
+
+<pre class="file" data-file="fora.alg">notas = [7, 9, 5]
+para i de 0 ate tamanho(notas) faca
+  escreval(notas[i])
+fimpara</pre>
+
+<pre class="term">$ logica fora.alg
+7
+9
+5
+Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+
+<p>Leia a saída com atenção: as três notas apareceram <strong>antes</strong> do erro. Isso confunde muita gente. O programa não "sabe" que vai errar; ele executa as voltas 0, 1 e 2 normalmente, imprime as três notas e, na quarta volta, tenta a casa 3 e cai. A mensagem aponta a linha <strong>3</strong> — a linha do acesso <code>notas[i]</code>, não a do <code>para</code>. Por isso a dica: quando o erro é "índice fora da lista" e a saída parece completa, desconfie do limite do laço.</p>
+
+<p>A correção é uma conta: <code>ate tamanho(notas) - 1</code>. E há uma segunda forma, que usa o operador <code>&lt;</code> em vez de <code>&lt;=</code>, na seção 6.</p>
+
+<div class="cenario">
+<strong>Erro real — esquecer o <code>fimpara</code></strong>
+<p>O bloco do laço precisa de fim. Sem ele, o programa nem começa a executar.</p>
+<pre class="file" data-file="sem-fim.alg">para i de 0 ate 2 faca
+  escreval(i)</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "fimpara" para fechar o "para"</pre>
+<p>A mensagem diz qual palavra falta e em que linha o bloco começou. Erros de sintaxe são os mais fáceis: nada foi executado, então basta corrigir a forma.</p>
+</div>
+
+<hr>
+
+<h2>5. De trás para frente</h2>
+
+<p>O <code>para</code> aceita <code>passo</code>, inclusive negativo. Para visitar do último ao primeiro, comece em <code>tamanho - 1</code> e vá até 0, com <code>passo -1</code>:</p>
+
+<pre class="file" data-file="reves.alg">nomes = ["Ana", "Bia", "Caio"]
+para i de tamanho(nomes) - 1 ate 0 passo -1 faca
+  escreval(nomes[i])
+fimpara</pre>
+
+<pre class="term">$ logica reves.alg
+Caio
+Bia
+Ana</pre>
+
+<p>Repare que os extremos se inverteram: o início é a última casa e o fim é 0. Se você deixar <code>de 0 ate tamanho - 1</code> com <code>passo -1</code>, o laço não roda nenhuma vez — o contador já começa "depois" do fim. Nenhum erro, nenhuma mensagem, só nada acontecendo. É um defeito silencioso, dos piores de achar.</p>
+
+<p>Percorrer de trás para frente é a ferramenta certa quando você vai <strong>remover</strong> itens durante a visita (seção 10): o item que desce para a casa do removido já foi visitado, então nada é pulado. Guarde esse truque; ele resolve uma família inteira de bugs.</p>
+
+<hr>
+
+<h2>6. O <code>enquanto</code> equivalente</h2>
+
+<p>Tudo o que o <code>para</code> faz com índice, o <code>enquanto</code> também faz — com mais linhas e mais controle:</p>
+
+<pre class="file" data-file="enquanto.alg">notas = [7, 9, 5]
+i = 0
+enquanto i &lt; tamanho(notas) faca
+  escreval(i, ": ", notas[i])
+  i = i + 1
+fimenquanto</pre>
+
+<pre class="term">$ logica enquanto.alg
+0: 7
+1: 9
+2: 5</pre>
+
+<p>Três diferenças que importam. Primeira: você <strong>cria</strong> o contador (<code>i = 0</code>) e você o <strong>incrementa</strong> (<code>i = i + 1</code>) — o <code>para</code> fazia isso por você. Esquecer o incremento é laço infinito na certa. Segunda: a condição é testada <strong>antes</strong> de cada volta, e pode ser qualquer coisa, não só um intervalo — <code>enquanto i &lt; tamanho(notas) e nao achou</code> é o que você vai usar para parar a busca assim que achar (aula <strong>Procurando um Item</strong>). Terceira: como o limite é reavaliado a cada teste, mexer no tamanho da lista durante o laço muda o comportamento — o que é flexibilidade ou armadilha, dependendo do caso.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Quando usar</th><th>Cuidado</th></tr>
+<tr><td><code>para i de 0 ate tamanho(v) - 1</code></td><td>visitar a lista inteira, do começo ao fim</td><td>o <code>- 1</code> é obrigatório</td></tr>
+<tr><td><code>para i de tamanho(v) - 1 ate 0 passo -1</code></td><td>de trás para frente; remover durante a visita</td><td>inverter os extremos junto com o passo</td></tr>
+<tr><td><code>enquanto i &lt; tamanho(v)</code></td><td>parar antes do fim, por uma condição</td><td>incrementar <code>i</code> dentro do bloco</td></tr>
+<tr><td><code>para i de 1 ate 10</code></td><td>contar de 1 a 10 (sem lista)</td><td>nada a ver com índices</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:olá, Caio">
+<p class="try-task"><strong>Missão:</strong> o <code>enquanto</code> para antes do terceiro nome. Faça a condição usar <code>tamanho(nomes)</code> para cumprimentar os três.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Ana", "Bia", "Caio"]
+i = 0
+enquanto i &lt; 2 faca
+  escreval("olá, ", nomes[i])
+  i = i + 1
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Ana", "Bia", "Caio"]
+i = 0
+enquanto i &lt; tamanho(nomes) faca
+  escreval("olá, ", nomes[i])
+  i = i + 1
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>7. Não existe "para cada" — e isso é bom</h2>
+
+<p>Em outras linguagens existe um laço que diz "para cada item da lista, faça". Aqui não existe: o único jeito é com índice. Quem vem de fora estranha, então vale entender o porquê.</p>
+
+<p>Com o índice, você tem <strong>duas informações</strong> por volta: o item e a posição. Isso permite numerar a saída, comparar com outra lista na mesma casa, trocar o item de lugar (aula <strong>Ordenando</strong>) e saber "em que posição estava o maior" (aula <strong>Maior e Menor</strong>). O "para cada" esconde a posição; quando você precisa dela, tem que pedir de novo. O custo do índice é escrever <code>v[i]</code> em vez de <code>item</code>; o benefício é não ficar sem a posição na hora em que ela importa.</p>
+
+<p>Há um caso em que o índice atrapalha: quando o corpo do laço é longo e você só quer o valor. A saída é guardar numa variável local logo na primeira linha do bloco — <code>nota = notas[i]</code> — e trabalhar com <code>nota</code> dali para baixo. Fica mais legível e o índice aparece uma vez só.</p>
+
+<hr>
+
+<h2>8. Lista vazia: o laço não roda</h2>
+
+<p>Uma lista pode ter zero itens. O laço padrão, com ela, não executa nenhuma volta — o fim é <code>0 - 1 = -1</code>, e o contador já começa depois do fim:</p>
+
+<pre class="file" data-file="vazia.alg">v = []
+escreval("itens: ", tamanho(v))
+para i de 0 ate tamanho(v) - 1 faca
+  escreval("nunca aparece")
+fimpara
+escreval("fim")</pre>
+
+<pre class="term">$ logica vazia.alg
+itens: 0
+fim</pre>
+
+<p>Isso é conveniente: você não precisa de um <code>se</code> especial para o caso vazio. Mas cuidado com o que vem <strong>depois</strong> do laço: se o programa calcula a média dividindo pelo tamanho, com lista vazia a divisão é por zero e o programa para. O laço em si é seguro; o que você faz com o resultado pode não ser.</p>
+
+<p>Também é seguro percorrer com lista de um item só: o início é 0 e o fim é 0 — uma volta. O caso de um item é o que mais quebra código escrito com "se a lista tem mais de um…", então prefira sempre a fórmula com <code>tamanho</code>.</p>
+
+<hr>
+
+<h2>9. Construir uma lista nova durante a visita</h2>
+
+<p>Percorrer não serve só para mostrar. Um padrão muito comum é criar uma segunda lista a partir da primeira: começar vazia e acrescentar o resultado de cada casa.</p>
+
+<pre class="file" data-file="dobro.alg">notas = [7, 9, 5]
+dobradas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  acrescente(dobradas, notas[i] * 2)
+fimpara
+escreval(notas)
+escreval(dobradas)</pre>
+
+<pre class="term">$ logica dobro.alg
+[7, 9, 5]
+[14, 18, 10]</pre>
+
+<p>Três coisas fazem esse padrão funcionar. A lista nova nasce <strong>antes</strong> do laço e vazia — se nascesse dentro, cada volta apagaria a anterior. O <code>acrescente</code> fica dentro do laço, para cada item virar um item da nova lista. E a lista original não é tocada: você lê dela e escreve em outra.</p>
+
+<p>Esse "ler de uma, escrever em outra" é a forma segura de transformar dados. Alterar a lista que está sendo percorrida é o assunto da próxima seção, e o resultado não é bonito.</p>
+
+<hr>
+
+<h2>10. Não mexa na lista que está percorrendo</h2>
+
+<p>O <code>para</code> calcula o fim uma vez só. Se a lista encolher no meio do caminho, o contador continua indo até o fim antigo e tenta acessar casas que não existem mais:</p>
+
+<pre class="file" data-file="remover.alg">v = [1, 2, 3, 4]
+para i de 0 ate tamanho(v) - 1 faca
+  escreval("visitando ", v[i])
+  remova(v, i)
+fimpara
+escreval(v)</pre>
+
+<pre class="term">$ logica remover.alg
+visitando 1
+visitando 3
+Erro na linha 3: índice 2 fora da lista (tamanho 2)</pre>
+
+<p>Veja o que aconteceu. Na volta 0, visitou o 1 e o removeu: a lista virou <code>[2, 3, 4]</code>, e o 2 desceu para a casa 0. Na volta 1, o programa leu a casa 1 — que agora é o 3 — e removeu. Lista: <code>[2, 4]</code>. Na volta 2, tentou a casa 2 de uma lista de duas casas: erro. O item 2 nunca foi visitado, e o programa morreu.</p>
+
+<p>Se a lista <strong>crescer</strong> dentro do laço, o fim antigo é respeitado e o programa termina — mas os itens novos não são visitados. O efeito é sutil: <code>[1, 2]</code> com <code>acrescente(v, v[i] * 2)</code> vira <code>[1, 2, 2, 4]</code>, porque só as duas casas originais foram percorridas.</p>
+
+<p>A saída é sempre a mesma: <strong>decida antes</strong>. Para remover, percorra de trás para frente (<code>passo -1</code>), e aí o deslocamento não afeta as casas que faltam visitar. Para transformar, escreva numa lista nova (seção 9). Para filtrar, idem: leia da original, acrescente na nova só o que passa no teste.</p>
+
+<div class="cenario">
+<strong>Erro real — alterar o contador do <code>para</code></strong>
+<p>Dentro do laço, o contador é do laço: quem manda nele é o <code>para</code>. Tentar somar 1 à mão para o programa.</p>
+<pre class="file" data-file="contador.alg">para i de 0 ate 3 faca
+  escreval(i)
+  i = i + 1
+fimpara</pre>
+<pre class="out">Erro na linha 3: o contador do "para" não pode ser alterado</pre>
+<p>A mensagem é didática de propósito. Se você precisa pular casas, use <code>passo</code> (<code>para i de 0 ate 8 passo 2</code>) ou troque para <code>enquanto</code>, em que o contador é seu.</p>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado: o resumo dos tropeços</h2>
+
+<div class="cenario">
+<strong>Erro 1 — índice fora da lista no fim do laço</strong>
+<p>Saída completa seguida de erro. O limite do <code>para</code> está um a mais.</p>
+<pre class="file" data-file="um-a-mais.alg">notas = [7, 9, 5]
+para i de 0 ate tamanho(notas) faca
+  escreval(notas[i])
+fimpara</pre>
+<pre class="out">Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<p>Corrija o limite para <code>tamanho(notas) - 1</code>. E note que, no terminal, as três notas aparecem antes da mensagem — o erro não desfaz o que já foi escrito.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — <code>fimpara</code> esquecido</strong>
+<p>Sem o fecho, o programa não executa nada.</p>
+<pre class="file" data-file="fimpara.alg">para i de 0 ate 2 faca
+  escreval(i)
+escreval("fim")</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "fimpara" para fechar o "para"</pre>
+<p>Repare que o erro aponta a linha 1 — onde o bloco abriu —, mesmo que o problema esteja no fim. É assim que o interpretador pensa: "abri um <code>para</code> e nunca fechei".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — variável do contador trocada no acesso</strong>
+<p>Aqui não há mensagem de erro, e é pior. O programa usa <code>j</code> no lugar de <code>i</code>.</p>
+<pre class="file" data-file="trocado.alg">notas = [7, 9, 5]
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval(notas[0])
+fimpara</pre>
+<pre class="out">7
+7
+7</pre>
+<p>Sem erro: o programa obedeceu. Mostrou a casa 0 três vezes. Quando a saída se repete e você esperava valores diferentes, o primeiro lugar para olhar é o índice dentro dos colchetes.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Código</th></tr>
+<tr><td>visitar todos, na ordem</td><td><code>para i de 0 ate tamanho(v) - 1 faca</code></td></tr>
+<tr><td>visitar todos, de trás para frente</td><td><code>para i de tamanho(v) - 1 ate 0 passo -1 faca</code></td></tr>
+<tr><td>parar por uma condição</td><td><code>enquanto i &lt; tamanho(v) e nao achou faca</code></td></tr>
+<tr><td>numerar a partir de 1</td><td><code>escreval(i + 1, ". ", v[i])</code></td></tr>
+<tr><td>ligar duas listas</td><td><code>escreval(itens[i], precos[i])</code></td></tr>
+<tr><td>criar uma lista transformada</td><td><code>acrescente(nova, v[i] * 2)</code> dentro do laço</td></tr>
+<tr><td>percorrer lista vazia</td><td>não roda nenhuma volta — nada a fazer</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:[14, 18, 10]">
+<p class="try-task"><strong>Missão final:</strong> monte a lista <code>dobradas</code> com o <strong>dobro</strong> de cada nota, na mesma ordem. A saída deve ser <code>[14, 18, 10]</code>.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 9, 5]
+dobradas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  acrescente(dobradas, notas[i] + 2)
+fimpara
+escreval(dobradas)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 9, 5]
+dobradas = []
+para i de 0 ate tamanho(notas) - 1 faca
+  acrescente(dobradas, notas[i] * 2)
+fimpara
+escreval(dobradas)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Uma lista tem 6 itens. Qual é o limite correto do <code>para</code> para visitar todos?</p><label><input type="radio" name="q1"> <code>ate 6</code></label><label><input type="radio" name="q1"> <code>ate 5</code></label><label><input type="radio" name="q1"> <code>ate tamanho(v) - 1</code></label><label><input type="radio" name="q1"> <code>ate tamanho(v)</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que acontece ao percorrer uma lista vazia com o laço padrão?</p><label><input type="radio" name="q2"> dá erro de índice</label><label><input type="radio" name="q2"> nenhuma volta é executada</label><label><input type="radio" name="q2"> executa uma volta com valor nulo</label><label><input type="radio" name="q2"> o programa entra em laço infinito</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que percorrer de trás para frente ajuda a remover itens?</p><label><input type="radio" name="q3"> porque o item que desce já foi visitado, então nada é pulado</label><label><input type="radio" name="q3"> porque o <code>remova</code> só funciona no fim da lista</label><label><input type="radio" name="q3"> porque o laço fica mais rápido</label><label><input type="radio" name="q3"> porque o <code>para</code> não aceita passo positivo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nomes = ["Ana", "Bia", "Caio"]<br>para i de 0 ate <input data-answer="tamanho(nomes) - 1|tamanho(nomes)-1"> faca<br>&nbsp;&nbsp;escreval(nomes[i])<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Percorrer</strong> é visitar cada casa da lista, uma vez, sempre na mesma ordem.</li>
+  <li>O laço padrão é <code>para i de 0 ate tamanho(v) - 1 faca</code> — o <code>- 1</code> existe porque o <code>para</code> inclui os dois extremos.</li>
+  <li>O índice serve para pegar o item (<code>v[i]</code>) e para numerar a saída (<code>i + 1</code>).</li>
+  <li>Sem o <code>- 1</code>, o programa imprime tudo e só então para com <code>índice N fora da lista</code>.</li>
+  <li><code>passo -1</code> percorre de trás para frente; inverter só o passo (sem inverter os extremos) faz o laço não rodar.</li>
+  <li><code>enquanto</code> é o mesmo percurso com o contador na sua mão — e o jeito de parar antes do fim.</li>
+  <li>Lista vazia: o laço simplesmente não roda; o perigo está no que vem depois (divisão por zero).</li>
+  <li>Para transformar ou filtrar, escreva numa <strong>lista nova</strong>; para remover durante a visita, vá de trás para frente.</li>
+  <li>O contador do <code>para</code> não pode ser alterado dentro do bloco — use <code>passo</code> ou <code>enquanto</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

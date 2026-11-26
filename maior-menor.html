@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maior e Menor — o campeão de uma lista | Guia Lógica</title>
+<meta name="description" content="Achar o maior e o menor valor de uma lista em lógica de programação: por que começar pelo primeiro item, guardar a posição do campeão, empates e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Maior e Menor</span></h1>
+
+<p class="intro">A <strong>Ana</strong> organiza o campeonato de futebol da padaria. No fim do dia, ela precisa dizer qual foi o time com mais gols e qual teve menos. Ela não lê todos os placares e "sente" o resultado: ela vai comparando — o primeiro vira o campeão provisório, e cada novo placar só toma o lugar se for melhor. Essa é a receita desta aula, e ela resolve dois problemas de uma vez: o <strong>maior</strong> e o <strong>menor</strong> valor de uma lista. São quatro linhas de código, e um único detalhe (com que valor começar) separa o programa certo do programa que responde zero para tudo.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é o <strong>campeão provisório</strong> e por que ele anda junto com o laço.</li>
+  <li>Por que o campeão começa no <strong>primeiro item</strong> da lista, nunca em 0.</li>
+  <li>O programa do maior, linha por linha, com a saída real.</li>
+  <li>Como fazer o <strong>teste de mesa</strong> do campeão e prever a resposta.</li>
+  <li>Que o menor é a mesma receita com o sinal trocado.</li>
+  <li>Como guardar a <strong>posição</strong> do campeão, não só o valor.</li>
+  <li>O que muda no <strong>empate</strong>: primeiro ou último a aparecer.</li>
+  <li>O que acontece com lista vazia e com lista de um item só.</li>
+  <li>O atalho <code>max()</code> e <code>min()</code> para dois números — e por que ele não resolve lista.</li>
+  <li>Os erros reais: começar do zero, comparar com o primeiro item e acessar lista vazia.</li>
+</ul>
+</div>
+
+<p>Programas rodados no <strong>interpretador do guia</strong>. Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: o campeão provisório</h2>
+
+<p>Como se acha o maior número de uma lista sem olhar todos de uma vez? Do mesmo jeito que se escolhe o campeão de um torneio: alguém começa como campeão, e cada desafiante entra na disputa. Se o desafiante for melhor, ele vira o novo campeão; se não, o campeão continua.</p>
+
+<p>No papel, com as notas <code>7, 9, 5, 10, 8</code>, funciona assim: o 7 começa como campeão. O 9 desafia e ganha (9 &gt; 7). O 5 desafia e perde. O 10 desafia e ganha. O 8 desafia e perde. No fim, o campeão é 10. Uma passada pela lista, cinco comparações, nenhuma volta atrás.</p>
+
+<p>O que torna essa receita boa é que ela <strong>não precisa guardar todos os candidatos</strong>: em cada momento existe um único campeão, e é ele que você carrega. A memória necessária é a de um valor só. O custo é uma comparação por item — com mil itens, mil comparações; com um milhão, um milhão. Não existe jeito mais barato sem ordenar antes, e ordenar custa mais (aula <strong>Ordenando</strong>).</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No torneio</th><th>No programa</th></tr>
+<tr><td>O primeiro competidor é declarado campeão</td><td><code>maior = notas[0]</code></td></tr>
+<tr><td>Cada desafiante entra na disputa</td><td>o laço visita <code>notas[i]</code> do segundo ao último</td></tr>
+<tr><td>"Você é melhor que o campeão?"</td><td><code>se notas[i] &gt; maior entao</code></td></tr>
+<tr><td>Troca de campeão</td><td><code>maior = notas[i]</code></td></tr>
+<tr><td>Placar final</td><td><code>escreval(maior)</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A regra de ouro: comece pelo primeiro item</h2>
+
+<p>A pergunta "com que valor o campeão começa?" tem uma resposta certa e uma errada que parece certa. A certa: <strong>com o primeiro item da lista</strong>. A errada: com zero.</p>
+
+<p>Começar com zero funciona por acidente quando todos os números são positivos. Com notas de 0 a 10, ninguém percebe. Mas a padaria também anota temperaturas da câmara fria, e no inverno elas são negativas: <code>-3, -7, -1</code>. Com o campeão começando em 0, <strong>nenhum</strong> desses valores é maior que zero, então o campeão nunca é substituído — e o programa responde 0, um número que nem está na lista.</p>
+
+<p>Começar pelo primeiro item resolve isso porque o campeão já é um dado real: ele é maior ou igual a si mesmo, e qualquer valor da lista tem chance honesta de vencê-lo. E não há risco de "não ter primeiro item" sem antes conferir: se a lista estiver vazia, <code>notas[0]</code> para o programa com uma mensagem clara (seção 8).</p>
+
+<p>Uma consequência prática: o laço pode começar em <strong>1</strong>, não em 0. A casa 0 já está no campeão; compará-la consigo mesma é uma volta perdida. Uma comparação economizada não muda nada em cinco itens, mas o hábito é bom — e deixa claro para quem lê que o primeiro já foi considerado.</p>
+
+<hr>
+
+<h2>3. O programa do maior</h2>
+
+<pre class="file" data-file="maior.alg">notas = [7, 9, 5, 10, 8]
+maior = notas[0]
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+  fimse
+fimpara
+escreval("maior nota: ", maior)</pre>
+
+<dl class="anatomy">
+  <dt>maior = notas[0]</dt><dd>o <strong>campeão provisório</strong>. Recebe o primeiro item antes do laço, porque precisa existir alguém para ser desafiado.</dd>
+  <dt>para i de 1</dt><dd>o laço começa na <strong>segunda</strong> casa: a primeira já é o campeão.</dd>
+  <dt>ate tamanho(notas) - 1</dt><dd>vai até a última casa válida, como em toda visita a lista.</dd>
+  <dt>se notas[i] &gt; maior</dt><dd>a <strong>disputa</strong>: o desafiante é o item da vez; o campeão é a variável <code>maior</code>. O sinal é <code>&gt;</code> porque queremos o maior.</dd>
+  <dt>maior = notas[i]</dt><dd>a <strong>troca de campeão</strong>. Só acontece quando o desafiante ganha; nas outras voltas, nada muda.</dd>
+  <dt>escreval(maior)</dt><dd>depois do laço, <code>maior</code> guarda o campeão final. Mostrar dentro do laço mostraria o campeão de cada momento.</dd>
+</dl>
+
+<pre class="term">$ logica maior.alg
+maior nota: 10</pre>
+
+<p>O ponto que mais confunde: <code>maior</code> muda de valor <strong>várias vezes</strong> durante o programa. Não é "o maior" desde o começo; é "o maior até agora". No fim, quando todas as casas foram visitadas, "o maior até agora" passa a ser "o maior". É o mesmo raciocínio da variável que guarda o saldo: o conteúdo muda, o nome fica.</p>
+
+<div class="trylogica" data-goal="out:Maior: 12">
+<p class="try-task"><strong>Missão:</strong> a lista tem três notas, mas o laço para cedo e o campeão acaba sendo 9. Faça o laço visitar a última casa para achar <code>Maior: 12</code>.</p>
+<pre class="script" data-file="programa.alg">notas = [4, 9, 12]
+maior = notas[0]
+para i de 1 ate tamanho(notas) - 2 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+  fimse
+fimpara
+escreval("Maior: ", maior)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [4, 9, 12]
+maior = notas[0]
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+  fimse
+fimpara
+escreval("Maior: ", maior)</pre>
+</div>
+
+<hr>
+
+<h2>4. Teste de mesa: acompanhe o campeão</h2>
+
+<p>Antes de rodar, vale prever. A tabela abaixo acompanha o programa da seção 3, uma volta por vez. A coluna <code>maior</code> mostra o valor <strong>depois</strong> da volta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>i</code></th><th><code>notas[i]</code></th><th>Comparação</th><th><code>maior</code> no fim da volta</th></tr>
+<tr><td>antes do laço</td><td>—</td><td>—</td><td>—</td><td>7</td></tr>
+<tr><td>1ª</td><td>1</td><td>9</td><td>9 &gt; 7? sim</td><td>9</td></tr>
+<tr><td>2ª</td><td>2</td><td>5</td><td>5 &gt; 9? não</td><td>9</td></tr>
+<tr><td>3ª</td><td>3</td><td>10</td><td>10 &gt; 9? sim</td><td>10</td></tr>
+<tr><td>4ª</td><td>4</td><td>8</td><td>8 &gt; 10? não</td><td>10</td></tr>
+</table>
+</div>
+
+<p>Duas linhas "sim" e duas "não". Se o seu teste de mesa terminar com outro número, o defeito está na linha onde a sua tabela e o programa se separaram — e não no fim. Esse é o valor do exercício: ele aponta o lugar, não só o erro.</p>
+
+<p>Repare também no que <strong>não</strong> acontece: a lista nunca é alterada. O programa só lê; quem muda é a variável <code>maior</code>. É uma diferença importante em relação às aulas seguintes, em que a lista será modificada de verdade (troca de posições, ordenação).</p>
+
+<hr>
+
+<h2>5. O menor é a mesma receita</h2>
+
+<p>Para achar o menor, troque o sinal da comparação de <code>&gt;</code> para <code>&lt;</code>. O resto é idêntico: campeão começando na casa 0, laço de 1 até o fim, troca quando o desafiante é menor.</p>
+
+<pre class="file" data-file="menor.alg">notas = [7, 9, 5, 10, 8]
+menor = notas[0]
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &lt; menor entao
+    menor = notas[i]
+  fimse
+fimpara
+escreval("menor nota: ", menor)</pre>
+
+<pre class="term">$ logica menor.alg
+menor nota: 5</pre>
+
+<p>O mesmo cuidado com o valor inicial: começar o menor em zero só funciona se todos os números forem positivos — e, pior, zero nem está na lista. Comece sempre pelo primeiro item. A regra vale para qualquer "extremo": maior, menor, mais caro, mais rápido.</p>
+
+<p>Se você precisa dos <strong>dois</strong> na mesma passada, dá: mantenha duas variáveis e faça duas comparações por item. Custa o dobro de comparações e economiza uma passada completa pela lista. Com listas pequenas, tanto faz; com listas grandes, a passada única ganha.</p>
+
+<hr>
+
+<h2>6. Onde está o campeão, não só quanto ele vale</h2>
+
+<p>Muitas vezes o número não basta: a Ana quer saber <em>qual aluno</em> tirou a maior nota. A posição resolve, e ela se guarda junto com o valor — as duas mudam na mesma hora, dentro do mesmo <code>se</code>.</p>
+
+<pre class="file" data-file="posicao.alg">notas = [7, 9, 5, 10, 8]
+maior = notas[0]
+posicao = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+    posicao = i
+  fimse
+fimpara
+escreval("maior: ", maior, " na casa ", posicao)</pre>
+
+<pre class="term">$ logica posicao.alg
+maior: 10 na casa 3</pre>
+
+<p>O erro tentador é atualizar só o valor e esquecer a posição (ou o contrário). Se as duas linhas não estiverem dentro do mesmo <code>se</code>, o programa termina com o maior valor de um item e a posição de outro — sem nenhum aviso. Uma forma de evitar: em vez de guardar a posição, guarde o valor e descubra a posição depois, com uma busca (aula <strong>Procurando um Item</strong>). Custa uma passada extra e não tem como dessincronizar.</p>
+
+<p>Aqui a posição é a <strong>casa</strong> (0 a 4). Para mostrar ao usuário, some 1 — "aluno 4" em vez de "casa 3". A regra é a mesma da aula anterior: some 1 só na hora de mostrar.</p>
+
+<hr>
+
+<h2>7. Empate: primeiro ou último?</h2>
+
+<p>Quando dois itens têm o mesmo valor máximo, quem é o campeão? Depende do sinal. Com <code>&gt;</code>, o primeiro que chega ao topo fica lá, porque o empate não é "melhor". Com <code>&gt;=</code>, o último empata e toma o lugar.</p>
+
+<pre class="file" data-file="empate.alg">notas = [10, 7, 10]
+maior = notas[0]
+posicao = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+    posicao = i
+  fimse
+fimpara
+escreval("com &gt; : casa ", posicao)
+
+maior = notas[0]
+posicao = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= maior entao
+    maior = notas[i]
+    posicao = i
+  fimse
+fimpara
+escreval("com &gt;=: casa ", posicao)</pre>
+
+<pre class="term">$ logica empate.alg
+com > : casa 0
+com >=: casa 2</pre>
+
+<p>Nenhum dos dois está errado: são respostas diferentes para perguntas diferentes. "Qual é a primeira nota máxima?" pede <code>&gt;</code>. "Qual foi a última vez que alguém tirou a nota máxima?" pede <code>&gt;=</code>. Escolha de acordo com o que o programa deve responder, e <strong>escreva no comentário</strong> qual você escolheu — quem ler depois vai agradecer.</p>
+
+<p>O valor final é o mesmo nos dois casos (10); só a posição muda. É por isso que o empate passa despercebido em programas que mostram apenas o valor.</p>
+
+<div class="trylogica" data-goal="out:Posição: 0">
+<p class="try-task"><strong>Missão:</strong> há duas notas 10. O programa está devolvendo a posição da <strong>última</strong>; faça devolver a posição da <strong>primeira</strong> (casa 0).</p>
+<pre class="script" data-file="programa.alg">notas = [10, 7, 10]
+maior = notas[0]
+posicao = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= maior entao
+    maior = notas[i]
+    posicao = i
+  fimse
+fimpara
+escreval("Posição: ", posicao)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [10, 7, 10]
+maior = notas[0]
+posicao = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; maior entao
+    maior = notas[i]
+    posicao = i
+  fimse
+fimpara
+escreval("Posição: ", posicao)</pre>
+</div>
+
+<hr>
+
+<h2>8. Lista vazia e lista de um item</h2>
+
+<p>A receita começa lendo a casa 0. Se a lista está vazia, não há casa 0 — e o programa para antes de qualquer comparação:</p>
+
+<pre class="file" data-file="vazia.alg">notas = []
+maior = notas[0]
+escreval(maior)</pre>
+
+<pre class="term">$ logica vazia.alg
+Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+
+<p>Isso é melhor do que devolver zero: um zero silencioso seria confundido com "o maior valor é zero". Mas o programa para, e num sistema de verdade parar não é opção. A proteção é perguntar antes:</p>
+
+<pre class="file" data-file="maior-protegido.alg">notas = []
+se tamanho(notas) == 0 entao
+  escreval("não há notas para comparar")
+senao
+  maior = notas[0]
+  para i de 1 ate tamanho(notas) - 1 faca
+    se notas[i] &gt; maior entao
+      maior = notas[i]
+    fimse
+  fimpara
+  escreval("maior: ", maior)
+fimse</pre>
+
+<pre class="term">$ logica maior-protegido.alg
+não há notas para comparar</pre>
+
+<p>Com um item só, o laço não roda (o início 1 já passou do fim 0) e o campeão é o próprio item. Nenhum caso especial necessário — outra vantagem de começar pelo primeiro em vez de zero.</p>
+
+<hr>
+
+<h2>9. Sem lista × com lista</h2>
+
+<p>Sem lista, o programa precisa de uma variável por valor e de um <code>se</code> por comparação, escritos à mão:</p>
+
+<pre class="file" data-file="sem-lista.alg">n1 = 7
+n2 = 9
+n3 = 5
+maior = n1
+se n2 &gt; maior entao
+  maior = n2
+fimse
+se n3 &gt; maior entao
+  maior = n3
+fimse
+escreval("maior: ", maior)</pre>
+
+<pre class="term">$ logica sem-lista.alg
+maior: 9</pre>
+
+<p>Três valores, dois <code>se</code>. Com dez valores, nove <code>se</code> — e a chance de esquecer um é grande. Com lista, o número de linhas não muda quando a lista cresce:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Sem lista</th><th>Com lista</th></tr>
+<tr><td>Guardar os valores</td><td>um nome por valor</td><td>um nome para todos</td></tr>
+<tr><td>Comparar</td><td>um <code>se</code> escrito à mão por valor</td><td>um <code>se</code> dentro do laço</td></tr>
+<tr><td>Trocar 3 por 30 valores</td><td>reescrever o programa</td><td>nada muda</td></tr>
+<tr><td>Risco</td><td>esquecer um valor</td><td>errar o limite do laço</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. O atalho <code>max()</code> e <code>min()</code></h2>
+
+<p>A linguagem tem duas funções prontas que comparam <strong>dois</strong> números: <code>max(a, b)</code> devolve o maior; <code>min(a, b)</code>, o menor. Elas não recebem lista — só dois valores. Ainda assim, ajudam a encurtar o <code>se</code>:</p>
+
+<pre class="file" data-file="atalho.alg">maior = 7
+maior = max(maior, 9)
+maior = max(maior, 4)
+escreval(maior)
+escreval(min(3, 8))</pre>
+
+<pre class="term">$ logica atalho.alg
+9
+3</pre>
+
+<p>Dentro de um laço, <code>maior = max(maior, notas[i])</code> faz o mesmo que o <code>se</code> de três linhas. Qual usar? O <code>se</code> mostra a decisão e permite fazer <strong>outras coisas</strong> quando o campeão muda (como atualizar a posição). O <code>max()</code> é mais curto e não tem como errar o sinal. Para iniciantes, o guia prefere o <code>se</code>: você vê a comparação acontecendo, e é ela que vai reaparecer na ordenação.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Quando usar</th><th>Limite</th></tr>
+<tr><td><code>se v[i] &gt; maior entao</code></td><td>quando precisa saber <em>quando</em> o campeão muda</td><td>três linhas por comparação</td></tr>
+<tr><td><code>maior = max(maior, v[i])</code></td><td>quando só interessa o valor final</td><td>não guarda posição nem histórico</td></tr>
+<tr><td><code>max(a, b)</code></td><td>dois valores soltos, sem lista</td><td>não aceita lista</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — campeão começando em zero</strong>
+<p>O programa roda, não dá erro e responde um valor que não está na lista. É o pior tipo de defeito.</p>
+<pre class="file" data-file="zero.alg">temperaturas = [-3, -7, -1]
+maior = 0
+para i de 0 ate tamanho(temperaturas) - 1 faca
+  se temperaturas[i] &gt; maior entao
+    maior = temperaturas[i]
+  fimse
+fimpara
+escreval("maior: ", maior)</pre>
+<pre class="out">maior: 0</pre>
+<p>Nenhuma temperatura é maior que zero, então a troca nunca acontece. Corrija começando pelo primeiro item: <code>maior = temperaturas[0]</code>. Se você testou só com números positivos, esse defeito passa despercebido — por isso a lista de testes precisa incluir negativos.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — lista vazia</strong>
+<p>A casa 0 não existe, e o programa para na primeira linha da receita.</p>
+<pre class="file" data-file="sem-notas.alg">notas = []
+maior = notas[0]</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>A mensagem diz o tamanho (0), o que identifica o caso na hora. Antes de começar, pergunte <code>se tamanho(notas) &gt; 0 entao</code> e trate o caso vazio com uma mensagem.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — comparar com o primeiro item em vez do campeão</strong>
+<p>Aqui o programa compara cada nota com <code>notas[0]</code>, que é fixo. O resultado é o último valor maior que o primeiro, não o maior de todos.</p>
+<pre class="file" data-file="fixo.alg">notas = [7, 9, 5, 10, 8]
+maior = notas[0]
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; notas[0] entao
+    maior = notas[i]
+  fimse
+fimpara
+escreval("maior: ", maior)</pre>
+<pre class="out">maior: 8</pre>
+<p>Oito? Sim: 8 é o último valor maior que 7. O campeão tem de ser a <strong>variável</strong> que muda, não o primeiro item. Quando a resposta parece "quase certa", desconfie de qual valor está sendo comparado.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Código</th></tr>
+<tr><td>preparar o campeão</td><td><code>maior = notas[0]</code></td></tr>
+<tr><td>visitar do segundo ao último</td><td><code>para i de 1 ate tamanho(notas) - 1 faca</code></td></tr>
+<tr><td>disputar</td><td><code>se notas[i] &gt; maior entao</code></td></tr>
+<tr><td>trocar o campeão</td><td><code>maior = notas[i]</code></td></tr>
+<tr><td>guardar a posição</td><td><code>posicao = i</code> dentro do mesmo <code>se</code></td></tr>
+<tr><td>primeiro empate</td><td>comparar com <code>&gt;</code></td></tr>
+<tr><td>último empate</td><td>comparar com <code>&gt;=</code></td></tr>
+<tr><td>menor</td><td>trocar <code>&gt;</code> por <code>&lt;</code> e o nome da variável</td></tr>
+<tr><td>dois valores soltos</td><td><code>max(a, b)</code> / <code>min(a, b)</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:Menor: 2">
+<p class="try-task"><strong>Missão final:</strong> o programa deveria achar o <strong>menor</strong> valor, mas está achando o maior. Troque só o sinal da comparação.</p>
+<pre class="script" data-file="programa.alg">numeros = [7, 2, 9, 5]
+menor = numeros[0]
+para i de 1 ate tamanho(numeros) - 1 faca
+  se numeros[i] &gt; menor entao
+    menor = numeros[i]
+  fimse
+fimpara
+escreval("Menor: ", menor)</pre>
+<pre class="solucao" data-file="programa.alg">numeros = [7, 2, 9, 5]
+menor = numeros[0]
+para i de 1 ate tamanho(numeros) - 1 faca
+  se numeros[i] &lt; menor entao
+    menor = numeros[i]
+  fimse
+fimpara
+escreval("Menor: ", menor)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Com que valor o campeão deve começar?</p><label><input type="radio" name="q1"> com zero</label><label><input type="radio" name="q1"> com o maior número possível</label><label><input type="radio" name="q1"> com o primeiro item da lista</label><label><input type="radio" name="q1"> com nulo</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Em <code>[7, 9, 5, 10, 8]</code>, quantas vezes o campeão troca de dono, começando pelo 7?</p><label><input type="radio" name="q2"> 2 vezes (9 e 10)</label><label><input type="radio" name="q2"> 1 vez (10)</label><label><input type="radio" name="q2"> 4 vezes</label><label><input type="radio" name="q2"> nenhuma</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que muda ao usar <code>&gt;=</code> no lugar de <code>&gt;</code>?</p><label><input type="radio" name="q3"> o valor final do maior</label><label><input type="radio" name="q3"> o programa dá erro no empate</label><label><input type="radio" name="q3"> nada, os dois são iguais</label><label><input type="radio" name="q3"> a posição guardada passa a ser a do último empate</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [7, 9, 5]<br>maior = <input data-answer="notas[0]"> &nbsp;// o campeão provisório<br>para i de 1 ate tamanho(notas) - 1 faca<br>&nbsp;&nbsp;se notas[i] <input data-answer="&gt;"> maior entao<br>&nbsp;&nbsp;&nbsp;&nbsp;maior = notas[i]<br>&nbsp;&nbsp;fimse<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Para achar o maior, mantenha um <strong>campeão provisório</strong> e compare cada item com ele.</li>
+  <li>O campeão começa no <strong>primeiro item</strong> (<code>v[0]</code>), nunca em zero — senão listas só com negativos devolvem zero.</li>
+  <li>O laço vai de 1 até <code>tamanho(v) - 1</code>; a casa 0 já está no campeão.</li>
+  <li>A troca (<code>maior = v[i]</code>) fica dentro do <code>se</code>, e só acontece quando o desafiante ganha.</li>
+  <li>O menor usa a mesma receita com <code>&lt;</code> no lugar de <code>&gt;</code>.</li>
+  <li>Para saber <strong>onde</strong> está o campeão, guarde <code>posicao = i</code> no mesmo <code>se</code> que troca o valor.</li>
+  <li><code>&gt;</code> fica com o primeiro empate; <code>&gt;=</code> fica com o último. Escolha e documente.</li>
+  <li>Lista vazia para o programa em <code>v[0]</code>: pergunte o tamanho antes de começar.</li>
+  <li><code>max(a, b)</code> e <code>min(a, b)</code> comparam dois valores, não listas.</li>
+  <li>Custo: uma comparação por item, uma passada só.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
