@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordenação Bolha — comparando vizinhos até a lista ficar em ordem | Guia Lógica</title>
+<meta name="description" content="Ordenação bolha em pseudocódigo, passo a passo: uma passada, o laço duplo, a parada antecipada com trocou, contagem de comparações e trocas, e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Ordenação Bolha</span></h1>
+
+<p class="intro">A <strong>Ana</strong> recebeu a lista de compras fora de ordem e quer deixá-la em ordem alfabética — mas ela tem uma regra estranha: só sabe comparar dois itens vizinhos e trocá-los de lugar. Nada de olhar a lista inteira e escolher o menor. Com essa regra, o jeito é percorrer a lista comparando cada par de vizinhos e trocando quando estão fora de ordem. No fim de uma passada, o maior item "borbulhou" até o fim. Repita a passada algumas vezes e a lista inteira fica ordenada. Esse é o algoritmo da <strong>bolha</strong>: o mais simples dos que ordenam, o mais fácil de entender e o mais lento deles. Nesta aula você vê a passada acontecer, conta as comparações, aprende a parar cedo quando a lista já está em ordem e descobre onde o algoritmo costuma quebrar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que uma passada da bolha faz e por que o maior item termina no fim.</li>
+  <li>Por que uma passada só não basta — e quantas são necessárias.</li>
+  <li>O laço duplo: <code>i</code> conta passadas, <code>j</code> compara vizinhos.</li>
+  <li>Por que o limite interno pode encolher a cada passada (<code>- i</code>).</li>
+  <li>A parada antecipada com a bandeira <code>trocou</code>, que economiza passadas.</li>
+  <li>Como contar comparações e trocas e o que esses números dizem.</li>
+  <li>Ordenar textos em ordem alfabética, com a mesma estrutura.</li>
+  <li>Inverter para ordem decrescente trocando um único sinal.</li>
+  <li>O erro do limite: <code>lista[j + 1]</code> quando <code>j</code> já é o último índice.</li>
+  <li>Quando a bolha é a escolha certa e quando ela é a escolha preguiçosa.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Todas as saídas de terminal são cópias da execução, e é por isso que você pode rodar os mesmos programas e obter as mesmas linhas.</p>
+
+<hr>
+
+<h2>1. A ideia: o maior borbulha até o fim</h2>
+
+<p>Imagine uma fila de pessoas de alturas diferentes, e você só pode pedir que dois vizinhos troquem de lugar. Se você caminhar pela fila comparando cada par e mandando trocar quando o mais alto está à frente do mais baixo, o mais alto da fila vai sendo empurrado para trás, par por par, até o fim. Ele "borbulha" até a superfície.</p>
+
+<p>Uma passada completa garante uma coisa só, e é uma coisa valiosa: <strong>o maior item da lista termina na última posição</strong>. Não importa onde ele começava — se estava no começo, ele é empurrado em todas as comparações; se estava no meio, é empurrado até o fim.</p>
+
+<p>Mas a lista ainda não está ordenada. O segundo maior pode estar em qualquer lugar. A solução é repetir a passada — agora ignorando a última posição, que já está no lugar certo. A cada passada, mais uma posição fica definitiva, no fim da lista. Em n − 1 passadas, todas ficam.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na fila</th><th>No programa</th></tr>
+<tr><td>Comparar dois vizinhos</td><td><code>se lista[j] &gt; lista[j + 1]</code></td></tr>
+<tr><td>Mandá-los trocar de lugar</td><td>as três linhas com <code>temp</code></td></tr>
+<tr><td>Caminhar até o fim da fila</td><td><code>j</code> de 0 até <code>n - 2</code></td></tr>
+<tr><td>Repetir a caminhada</td><td><code>i</code> de 0 até <code>n - 2</code></td></tr>
+<tr><td>Parar quando ninguém trocou</td><td>bandeira <code>trocou</code> = <code>falso</code></td></tr>
+</table>
+</div>
+
+<p>O custo é o ponto fraco. Com n itens, são cerca de n passadas de n comparações: n × n. Para 10 itens, 100 comparações; para 1.000, um milhão; para 100.000, dez bilhões. Os números crescem rápido, e é por isso que a bolha não é usada em programas de verdade — mas é excelente para aprender, porque cada passo é visível.</p>
+
+<hr>
+
+<h2>2. Uma passada, para ver o que acontece</h2>
+
+<p>Antes do laço duplo, veja uma passada sozinha. Ela compara cada par de vizinhos e troca quando o da esquerda é maior.</p>
+
+<pre class="file" data-file="passada.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para j de 0 ate n - 2 faca
+  se lista[j] &gt; lista[j + 1] entao
+    temp = lista[j]
+    lista[j] = lista[j + 1]
+    lista[j + 1] = temp
+  fimse
+fimpara
+escreval(junta(lista, " "))</pre>
+
+<pre class="term">$ logica passada.alg
+4 7 2 9</pre>
+
+<p>O 9 saiu da primeira posição e chegou à última em três comparações. Os outros itens se mexeram um pouco, mas nada garante que estejam em ordem: 4, 7 e 2 continuam fora de ordem entre si (o 2 devia estar antes do 4).</p>
+
+<p>A tabela mostra o que aconteceu em cada comparação. Note que <code>j</code> só vai até <code>n - 2</code>, porque a comparação usa <code>j + 1</code>:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>j</code></th><th>Comparação</th><th>Troca?</th><th>Lista depois</th></tr>
+<tr><td>0</td><td>9 &gt; 4</td><td>sim</td><td>4 9 7 2</td></tr>
+<tr><td>1</td><td>9 &gt; 7</td><td>sim</td><td>4 7 9 2</td></tr>
+<tr><td>2</td><td>9 &gt; 2</td><td>sim</td><td>4 7 2 9</td></tr>
+</table>
+</div>
+
+<p>O 9 percorreu a lista inteira em três trocas. Se o maior item estivesse no começo, ele seria trocado em todas as comparações; se já estivesse no fim, nenhuma troca aconteceria e a passada só faria comparações.</p>
+
+<p>Repare também no que a passada <strong>não</strong> faz: ela não "ordena". Ela apenas empurra o maior para o fim. Essa distinção é a chave para entender por que o laço de fora existe — e para não se decepcionar quando a saída de uma passada não estiver ordenada.</p>
+
+<hr>
+
+<h2>3. Várias passadas: o laço duplo</h2>
+
+<p>Com uma passada dentro de outra, a lista fica ordenada. O laço de fora conta as passadas; o de dentro compara vizinhos.</p>
+
+<pre class="file" data-file="bolha.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+  escreval("passada ", i + 1, ": ", junta(lista, " "))
+fimpara
+escreval("ordenada: ", junta(lista, " "))</pre>
+
+<pre class="term">$ logica bolha.alg
+passada 1: 4 7 2 9
+passada 2: 4 2 7 9
+passada 3: 2 4 7 9
+ordenada: 2 4 7 9</pre>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate n - 2</dt><dd>o laço das <strong>passadas</strong>. São n − 1 passadas: com 4 itens, 3. A última passada deixa os dois primeiros em ordem por consequência — não é preciso uma quarta.</dd>
+  <dt>para j de 0 ate n - 2</dt><dd>o laço das <strong>comparações</strong> dentro de cada passada. Vai até n − 2 porque cada comparação olha <code>j</code> e <code>j + 1</code> — o último par começa em n − 2.</dd>
+  <dt>se lista[j] &gt; lista[j + 1]</dt><dd>a pergunta: o da esquerda é maior que o da direita? Se sim, estão fora de ordem e precisam trocar. O sinal <code>&gt;</code> define a ordem crescente.</dd>
+  <dt>temp = lista[j] …</dt><dd>a troca, com as três linhas da aula anterior. Sem a temporária, um dos valores se perde e a lista termina com itens repetidos.</dd>
+  <dt>escreval("passada ", i + 1, …)</dt><dd>um rastro para acompanhar o que cada passada fez. Faz parte do estudo, não do algoritmo: num programa de verdade, essa linha sai.</dd>
+</dl>
+
+<p>Leia a saída como uma narrativa. Na primeira passada, o 9 chegou ao fim. Na segunda, o 7 — que era o maior dos que sobraram — chegou à penúltima posição. Na terceira, o 4 e o 2 se acertaram. Cada passada "resolve" uma posição, da direita para a esquerda.</p>
+
+<p>É por isso que a última comparação da última passada é desnecessária: quando sobra um item, ele já está no lugar. O algoritmo faz um pouco de trabalho a mais, e isso é normal nos algoritmos simples — a versão da seção 5 corrige parte disso.</p>
+
+<div class="trylogica" data-goal="out:ordenada: 2 4 7 9">
+<p class="try-task"><strong>Missão:</strong> o laço de dentro vai até <code>n - 1</code> e o programa para com índice fora da lista. Corrija o limite para <code>n - 2</code> e a lista sair ordenada.</p>
+<pre class="script" data-file="bolha.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 1 faca
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval("ordenada: ", junta(lista, " "))</pre>
+<pre class="solucao" data-file="bolha.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval("ordenada: ", junta(lista, " "))</pre>
+</div>
+
+<hr>
+
+<h2>4. O limite que encolhe: <code>n - 2 - i</code></h2>
+
+<p>Depois da primeira passada, a última posição está resolvida. Depois da segunda, as duas últimas. Comparar de novo os pares do fim é trabalho jogado fora. O limite interno pode encolher junto com as passadas:</p>
+
+<pre class="file" data-file="encolhe.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+comparacoes = 0
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 - i faca
+    comparacoes = comparacoes + 1
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval("ordenada: ", junta(lista, " "))
+escreval("comparações: ", comparacoes)</pre>
+
+<pre class="term">$ logica encolhe.alg
+ordenada: 2 4 7 9
+comparações: 6</pre>
+
+<p>Seis comparações em vez das nove da versão anterior. A economia vem de não repetir o que já está resolvido: na primeira passada, 3 comparações; na segunda, 2; na terceira, 1. A soma 3 + 2 + 1 é o formato clássico do custo da bolha — para n itens, n(n − 1)/2 comparações.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Itens</th><th>Comparações (n − 1)²</th><th>Comparações n(n − 1)/2</th></tr>
+<tr><td>4</td><td>9</td><td>6</td></tr>
+<tr><td>10</td><td>81</td><td>45</td></tr>
+<tr><td>100</td><td>9.801</td><td>4.950</td></tr>
+<tr><td>1.000</td><td>998.001</td><td>499.500</td></tr>
+</table>
+</div>
+
+<p>A economia é de aproximadamente metade — e as duas colunas continuam crescendo com o quadrado do tamanho. Dobrar a lista quadruplica o trabalho. Guarde isso: é o que a aula de comparação de algoritmos vai colocar em perspectiva.</p>
+
+<hr>
+
+<h2>5. Parar cedo: a bandeira <code>trocou</code></h2>
+
+<p>Se uma passada inteira não troca nada, a lista já está em ordem. Não há motivo para continuar. Uma bandeira registra se houve troca na passada e serve de condição de parada.</p>
+
+<pre class="file" data-file="otim.alg">lista = [4, 2, 9, 7]
+n = tamanho(lista)
+comparacoes = 0
+i = 0
+trocou = verdadeiro
+enquanto trocou e i &lt; n - 1 faca
+  trocou = falso
+  para j de 0 ate n - 2 - i faca
+    comparacoes = comparacoes + 1
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+      trocou = verdadeiro
+    fimse
+  fimpara
+  escreval("passada ", i + 1, ": ", junta(lista, " "))
+  i = i + 1
+fimenquanto
+escreval("comparações: ", comparacoes)
+escreval("ordenada: ", junta(lista, " "))</pre>
+
+<pre class="term">$ logica otim.alg
+passada 1: 2 4 7 9
+passada 2: 2 4 7 9
+comparações: 5
+ordenada: 2 4 7 9</pre>
+
+<p>Nesse caso a lista ficou ordenada numa passada só. A segunda passada não trocou nada, a bandeira ficou falsa e o laço terminou. Cinco comparações no total, contra as seis da versão sem bandeira — e, numa lista já ordenada de mil itens, a economia é de 499.500 comparações para 999.</p>
+
+<p>Três detalhes fazem essa versão funcionar. Primeiro: <code>trocou</code> começa <code>verdadeiro</code> <strong>antes</strong> do laço, senão o <code>enquanto</code> nem começa. Segundo: <code>trocou = falso</code> no começo de cada passada, senão o valor da passada anterior nunca é esquecido. Terceiro: a bandeira vira <code>verdadeiro</code> <strong>dentro</strong> do <code>se</code>, junto com a troca — se ela virasse fora, o laço nunca pararia.</p>
+
+<p>Por que usar <code>enquanto</code> e não <code>para</code>? Porque o número de passadas deixou de ser conhecido: pode ser de 1 a n − 1, dependendo da lista. O <code>para</code> serviria se você sempre fizesse todas as passadas; como agora você quer sair antes, precisa de <code>enquanto</code> — e de um contador manual, aqui o <code>i = i + 1</code> no fim do corpo.</p>
+
+<div class="trylogica" data-goal="outre:comparações: 5">
+<p class="try-task"><strong>Missão:</strong> esta versão faz todas as passadas e gasta 6 comparações com <code>[4, 2, 9, 7]</code>, que fica ordenada na primeira. Troque o <code>para</code> externo por um <code>enquanto</code> com a bandeira <code>trocou</code>, para o programa parar assim que uma passada não trocar nada e mostrar <code>comparações: 5</code>.</p>
+<pre class="script" data-file="bandeira.alg">lista = [4, 2, 9, 7]
+n = tamanho(lista)
+comparacoes = 0
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 - i faca
+    comparacoes = comparacoes + 1
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval("comparações: ", comparacoes)</pre>
+<pre class="solucao" data-file="bandeira.alg">lista = [4, 2, 9, 7]
+n = tamanho(lista)
+comparacoes = 0
+i = 0
+trocou = verdadeiro
+enquanto trocou e i &lt; n - 1 faca
+  trocou = falso
+  para j de 0 ate n - 2 - i faca
+    comparacoes = comparacoes + 1
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+      trocou = verdadeiro
+    fimse
+  fimpara
+  i = i + 1
+fimenquanto
+escreval("comparações: ", comparacoes)</pre>
+</div>
+
+<p>Cinco comparações em vez de seis pode parecer pouco — e é. O ganho de verdade aparece quando a lista já está ordenada: aí a primeira passada não troca nada e o programa termina, gastando 3 comparações onde a versão sem bandeira gastaria 6. Numa lista de mil itens já ordenada, a diferença é de 999 contra 499.500.</p>
+
+<div class="trylogica" data-goal="outre:9 7 4 2">
+<p class="try-task"><strong>Missão:</strong> a Ana precisa da lista do maior para o menor. Inverta a comparação do <code>se</code> para a saída ser <code>9 7 4 2</code>.</p>
+<pre class="script" data-file="decrescente.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval(junta(lista, " "))</pre>
+<pre class="solucao" data-file="decrescente.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    se lista[j] &lt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval(junta(lista, " "))</pre>
+</div>
+
+<p>Um único sinal separa as duas ordens. Com <code>&gt;</code>, o programa empurra o maior para o fim e a lista termina crescente. Com <code>&lt;</code>, empurra o menor para o fim e a lista termina decrescente. Todo o resto — os laços, a troca, a contagem — fica igual.</p>
+
+<hr>
+
+<h2>6. Ordenar textos</h2>
+
+<p>A mesma estrutura ordena textos, porque a comparação com <code>&gt;</code> funciona entre textos e usa a ordem alfabética. Não é preciso mudar nada além dos dados.</p>
+
+<pre class="file" data-file="nomes.alg">nomes = ["Carlos", "Ana", "Bia"]
+n = tamanho(nomes)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    se nomes[j] &gt; nomes[j + 1] entao
+      temp = nomes[j]
+      nomes[j] = nomes[j + 1]
+      nomes[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval(junta(nomes, ", "))</pre>
+
+<pre class="term">$ logica nomes.alg
+Ana, Bia, Carlos</pre>
+
+<p>Ordem alfabética para o computador é ordem de código de caractere: letras maiúsculas vêm antes das minúsculas, e letras acentuadas vêm depois das sem acento. Isso explica dois comportamentos que surpreendem. Primeiro, "Zé" pode vir antes de "ana", porque o Z maiúsculo tem código menor que o a minúsculo. Segundo, "Ávila" vem depois de "Zuleica" na comparação crua, porque o Á acentuado tem código maior.</p>
+
+<p>Para uma ordenação que pareça alfabética de verdade, o caminho é converter tudo com <code>minusculo()</code> antes de comparar — e aceitar que os acentos continuam fora do lugar, porque a linguagem não tem uma função de ordenação que ignore acentuação. É uma limitação honesta, e é bom conhecê-la antes de prometer ao usuário uma lista "em ordem alfabética".</p>
+
+<hr>
+
+<h2>7. O custo: contando comparações e trocas</h2>
+
+<p>Ordenar é uma operação caríssima comparada a somar ou procurar. Vale medir. O programa abaixo conta as duas coisas que importam: quantas comparações foram feitas e quantas trocas.</p>
+
+<pre class="file" data-file="custo.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+comparacoes = 0
+trocas = 0
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    comparacoes = comparacoes + 1
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+      trocas = trocas + 1
+    fimse
+  fimpara
+fimpara
+escreval("ordenada: ", junta(lista, " "))
+escreval("comparações: ", comparacoes, "  trocas: ", trocas)</pre>
+
+<pre class="term">$ logica custo.alg
+ordenada: 2 4 7 9
+comparações: 9  trocas: 5</pre>
+
+<p>Quatro itens, nove comparações, cinco trocas. Cada troca custa três atribuições (as três linhas da temporária), então o trabalho real é maior do que os números sugerem: 9 comparações + 5 × 3 atribuições. Em linguagens de verdade, as trocas costumam ser a parte cara, e é por isso que a ordenação por seleção — que troca menos — às vezes ganha da bolha mesmo fazendo o mesmo número de comparações.</p>
+
+<p>O número de comparações não depende dos dados: é sempre o mesmo, para o mesmo tamanho. Já o número de trocas depende de quanto a lista está fora de ordem. Uma lista já ordenada faz zero trocas; uma lista invertida faz o máximo possível. É essa diferença que a bandeira <code>trocou</code> explora: se não houve troca, a lista já estava pronta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Lista de entrada</th><th>Passadas (com bandeira)</th><th>Trocas</th></tr>
+<tr><td>já ordenada</td><td>1</td><td>0</td></tr>
+<tr><td>invertida</td><td>n − 1</td><td>o máximo</td></tr>
+<tr><td>embaralhada</td><td>entre 2 e n − 1</td><td>depende</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Os erros reais da bolha</h2>
+
+<div class="cenario">
+<strong>O limite interno em <code>n - 1</code></strong>
+<p>A comparação usa <code>j + 1</code>, então o último <code>j</code> válido é <code>n - 2</code>. Ir até <code>n - 1</code> pede uma posição inexistente.</p>
+<pre class="file" data-file="fora.alg">lista = [9, 4, 7]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 1 faca
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara</pre>
+<pre class="out">Erro na linha 5: índice 3 fora da lista (tamanho 3)</pre>
+<p>A mensagem aponta a linha da comparação, mas o defeito está no cabeçalho do laço de dentro. Sempre que o corpo usa <code>j + 1</code>, o limite é <code>n - 2</code> (ou <code>n - 2 - i</code>, se você está encolhendo). É o mesmo raciocínio do <code>tamanho(lista) - 1</code>, com um a menos.</p>
+</div>
+
+<div class="cenario">
+<strong>A troca sem temporária</strong>
+<p>Ao escrever a troca "mais curta", um dos valores some — e aparecem itens repetidos no lugar dos originais.</p>
+<pre class="file" data-file="perde.alg">lista = [9, 4, 7]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    se lista[j] &gt; lista[j + 1] entao
+      lista[j] = lista[j + 1]
+      lista[j + 1] = lista[j]
+    fimse
+  fimpara
+fimpara
+escreval(junta(lista, " "))</pre>
+<pre class="out">4 4 7</pre>
+<p>O 9 desapareceu: na primeira troca, <code>lista[0]</code> recebeu 4 e o 9 não estava guardado em lugar nenhum. A lista ficou com dois 4 e nenhum 9 — um item a menos de variedade, e uma lista que não é mais a sua. Como sempre, sem mensagem de erro. Se você rodar a bolha e a saída tiver repetidos, a primeira coisa a conferir é a temporária.</p>
+</div>
+
+<div class="cenario">
+<strong>A comparação com <code>j - 1</code> no começo do laço</strong>
+<p>Trocar <code>lista[j] &gt; lista[j + 1]</code> por <code>lista[j - 1] &gt; lista[j]</code> parece equivalente — mas o primeiro <code>j</code> é 0.</p>
+<pre class="file" data-file="negativo.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  para j de 0 ate n - 2 faca
+    se lista[j - 1] &gt; lista[j] entao
+      temp = lista[j - 1]
+      lista[j - 1] = lista[j]
+      lista[j] = temp
+    fimse
+  fimpara
+fimpara</pre>
+<pre class="out">Erro na linha 5: índice -1 fora da lista (tamanho 4)</pre>
+<p>Não existe índice −1. Se você preferir comparar com o anterior, o laço precisa <strong>começar em 1</strong>, e não em 0. A mensagem mostra o índice negativo, o que é a pista mais direta que existe para esse tipo de erro.</p>
+</div>
+
+<hr>
+
+<h2>9. Quando a bolha é a escolha certa</h2>
+
+<p>A bolha tem má fama, e com razão: para listas grandes, ela é lenta. Mas existem situações em que ela é a escolha certa, e vale reconhecê-las.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Bolha é boa?</th><th>Por quê</th></tr>
+<tr><td>lista com menos de 20 itens</td><td>sim</td><td>a diferença de tempo é imperceptível</td></tr>
+<tr><td>lista quase ordenada</td><td>sim, com a bandeira</td><td>uma ou duas passadas resolvem</td></tr>
+<tr><td>você está aprendendo</td><td>sim</td><td>cada passo é visível e verificável</td></tr>
+<tr><td>lista com milhares de itens</td><td>não</td><td>o custo cresce com o quadrado</td></tr>
+<tr><td>precisa ordenar várias vezes por segundo</td><td>não</td><td>existem algoritmos muito melhores</td></tr>
+</table>
+</div>
+
+<p>Há ainda um motivo didático que não aparece em tabela: a bolha ensina o padrão do <strong>laço duplo</strong>, que você vai reencontrar em matrizes, em tabelas de frequência e na ordenação por seleção. Entender por que o limite interno encolhe é entender uma classe inteira de algoritmos.</p>
+
+<p>E existe um uso honesto no mundo real: detectar se uma lista já está ordenada. Uma passada com a bandeira responde isso em n − 1 comparações, sem trocar nada. É um teste barato e comum.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Código</th><th>Para que serve</th></tr>
+<tr><td>passadas</td><td><code>para i de 0 ate n - 2</code></td><td>repetir a varredura n − 1 vezes</td></tr>
+<tr><td>comparações</td><td><code>para j de 0 ate n - 2</code></td><td>visitar todos os pares de vizinhos</td></tr>
+<tr><td>limite que encolhe</td><td><code>ate n - 2 - i</code></td><td>economizar metade das comparações</td></tr>
+<tr><td>a decisão</td><td><code>se lista[j] &gt; lista[j + 1]</code></td><td>crescente; troque por <code>&lt;</code> para decrescente</td></tr>
+<tr><td>a troca</td><td>três linhas com <code>temp</code></td><td>inverter os dois vizinhos</td></tr>
+<tr><td>parada antecipada</td><td><code>trocou</code> + <code>enquanto</code></td><td>sair quando a lista já está em ordem</td></tr>
+<tr><td>mostrar</td><td><code>junta(lista, " ")</code></td><td>ver a lista numa linha só</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th></tr>
+<tr><td><code>índice N fora da lista</code> na comparação</td><td>laço interno até <code>n - 1</code> em vez de <code>n - 2</code></td></tr>
+<tr><td><code>índice -1 fora da lista</code></td><td>comparação com <code>j - 1</code> e laço começando em 0</td></tr>
+<tr><td>itens repetidos na saída</td><td>troca sem a variável temporária</td></tr>
+<tr><td>ordem invertida</td><td>sinal da comparação trocado</td></tr>
+<tr><td>a lista não muda</td><td>a troca está fora do <code>se</code> ou o <code>se</code> nunca é verdadeiro</td></tr>
+<tr><td>muito lento com lista grande</td><td>é o custo n² do algoritmo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Depois de uma passada completa da bolha, o que está garantido?</p><label><input type="radio" name="q1"> a lista inteira está em ordem</label><label><input type="radio" name="q1"> o maior item está na última posição</label><label><input type="radio" name="q1"> o menor item está na primeira posição</label><label><input type="radio" name="q1"> todos os itens se mexeram</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que o laço de dentro vai até <code>n - 2</code> e não até <code>n - 1</code>?</p><label><input type="radio" name="q2"> porque <code>n - 1</code> daria uma passada a mais</label><label><input type="radio" name="q2"> porque o último item nunca precisa ser comparado</label><label><input type="radio" name="q2"> porque a comparação usa <code>j + 1</code>, que precisa existir</label><label><input type="radio" name="q2"> porque <code>tamanho()</code> devolve n − 1</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Para que serve a bandeira <code>trocou</code>?</p><label><input type="radio" name="q3"> para parar quando uma passada inteira não troca nada</label><label><input type="radio" name="q3"> para contar quantas trocas aconteceram</label><label><input type="radio" name="q3"> para trocar os itens sem variável temporária</label><label><input type="radio" name="q3"> para ordenar em ordem decrescente</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se lista[j] <input data-answer="&gt;|maior"> lista[j + 1] entao &nbsp;// ordem crescente</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A bolha compara <strong>vizinhos</strong> e troca quando estão fora de ordem.</li>
+  <li>Uma passada garante uma coisa: o <strong>maior item vai para o fim</strong>.</li>
+  <li>São necessárias <strong>n − 1 passadas</strong>; cada uma resolve mais uma posição, da direita para a esquerda.</li>
+  <li>O laço de dentro vai até <code>n - 2</code> porque compara <code>j</code> com <code>j + 1</code>.</li>
+  <li><code>ate n - 2 - i</code> encolhe o limite e economia cerca de metade das comparações.</li>
+  <li>A bandeira <code>trocou</code>, com <code>enquanto</code>, encerra o algoritmo antes quando a lista já está em ordem.</li>
+  <li>O custo é n²: dobrar a lista quadruplica o trabalho.</li>
+  <li>Textos também são ordenados com <code>&gt;</code>, mas maiúsculas e acentos mudam a ordem aparente.</li>
+  <li>Trocar <code>&gt;</code> por <code>&lt;</code> inverte para ordem decrescente.</li>
+  <li>Troca sem <code>temp</code> apaga um valor: a saída fica com repetidos.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
