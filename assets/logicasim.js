@@ -762,6 +762,21 @@
     }
   }
 
+  /* De onde vem a próxima linha do leia: da lista pronta (texto/array) ou do leitor ao
+     vivo (o CLI passa uma função que lê o stdin). Devolve null quando a entrada acabou. */
+  function proximaEntrada(estado) {
+    var texto = null;
+    if (estado.leitor) {
+      texto = estado.leitor();
+      if (texto === undefined) texto = null;
+      else if (texto !== null && !ehTexto(texto)) texto = String(texto);
+    } else if (estado.entradaPos < estado.entrada.length) {
+      texto = estado.entrada[estado.entradaPos];
+    }
+    if (texto !== null) estado.entradaPos++;
+    return texto;
+  }
+
   function escrever(estado, texto, linha) {
     estado.saida += texto;
     if (estado.saida.length > LIMITE_SAIDA) {
@@ -1096,8 +1111,7 @@
         return;
 
       case "leia":
-        var textoLido = estado.entradaPos < estado.entrada.length ? estado.entrada[estado.entradaPos] : null;
-        if (textoLido !== null) estado.entradaPos++;
+        var textoLido = proximaEntrada(estado);
         if (textoLido === null) valor = null;
         else {
           atual = procurarEscopo(escopo, cmd.nome);
@@ -1196,11 +1210,13 @@
 
   function executar(codigo, opcoes) {
     opcoes = opcoes || {};
+    var leitor = typeof opcoes.entrada === "function" ? opcoes.entrada : null;
     var estado = {
       saida: "",
       linhaAtual: null,
       linhasExecutadas: 0,
-      entrada: normalizarEntrada(opcoes.entrada),
+      entrada: leitor ? [] : normalizarEntrada(opcoes.entrada),
+      leitor: leitor,
       entradaPos: 0,
       profundidade: 0,
       voltas: 0,

@@ -13,7 +13,7 @@
  *   3. METAS      out / outre / cmd / semerro / erro do assets/logicasim.js.
  *   4. INTERFACE  as caixas .trylogica montadas num DOM falso: botões, saída, entrada,
  *                 verificação, reiniciar e Ctrl+Enter.
- *   5. CLI        -e, arquivo, --digitar, --testar, --json e os códigos de saída.
+ *   5. CLI        -e, arquivo, stdin (pipe e pty), --digitar, --testar, --json e os códigos.
  *   6. PACOTE     assets/logicasim.js tem o mesmo motor de tools/logica.js e não usa
  *                 require/process (o navegador não tem).
  *
@@ -898,6 +898,40 @@ function secaoCli() {
 
   r = cli([arq, "--digitar", "Ana\\n28"]);
   checar("--digitar entende \\n", r.stdout === "Olá, Ana!\n" && r.status === 0, JSON.stringify(r.stdout));
+
+  /* sem --digitar, o leia lê o stdin (é o que o leitor vê quando roda na máquina dele) */
+  const arqSoma = path.join(dir, "soma.alg");
+  fs.writeFileSync(arqSoma, 'a = 0\nb = 0\nleia(a)\nleia(b)\nescreval("soma: ", a + b)\n', "utf8");
+  r = cli([arqSoma], "7\n9\n");
+  checar("stdin com pipe alimenta o leia", r.stdout === "soma: 16\n" && r.status === 0,
+    "stdout=" + JSON.stringify(r.stdout) + " stderr=" + JSON.stringify(r.stderr));
+
+  r = cli([arqSoma], "7\n9");
+  checar("stdin sem quebra de linha no fim entrega a última linha", r.stdout === "soma: 16\n" && r.status === 0,
+    "stdout=" + JSON.stringify(r.stdout));
+
+  const arqNome = path.join(dir, "nome.alg");
+  fs.writeFileSync(arqNome, 'nome = ""\nleia(nome)\nse nome == nulo entao\n  escreval("sem entrada")\nsenao\n  escreval("veio: ", nome)\nfimse\n', "utf8");
+  r = cli([arqNome], "");
+  checar("stdin vazio devolve nulo", r.stdout === "sem entrada\n" && r.status === 0,
+    "stdout=" + JSON.stringify(r.stdout));
+
+  r = cli([arqNome, "--digitar", "Bia"], "Ignorada\n");
+  checar("--digitar tem prioridade sobre o stdin", r.stdout === "veio: Bia\n" && r.status === 0,
+    "stdout=" + JSON.stringify(r.stdout));
+
+  /* o mesmo, num pty de verdade: o eco é do terminal, como na transcrição do guia */
+  const temScript = spawnSync("script", ["--version"], { encoding: "utf8" }).status === 0;
+  if (!temScript) {
+    registrar("cli", "pty (pulado: sem o comando script)", true);
+    if (!QUIETO) console.log("  " + COR.dim + "aviso: sem o comando \"script\"; o caso do pty não rodou" + COR.fim);
+  } else {
+    const pty = spawnSync("script", ["-qc", JSON.stringify(process.execPath) + " " + JSON.stringify(ARQ_MOTOR) + " " + JSON.stringify(arqSoma), "/dev/null"],
+      { encoding: "utf8", input: "7\n9\n", timeout: 20000 });
+    checar("num pty, o leia lê o que foi digitado (com eco)",
+      !pty.error && /soma: 16/.test(pty.stdout),
+      "stdout=" + JSON.stringify(pty.stdout) + " erro=" + (pty.error ? pty.error.code : ""));
+  }
 
   r = cli(["--testar", arq, "--digitar", "Bia"]);
   checar("--testar mostra a saída e o código de saída",

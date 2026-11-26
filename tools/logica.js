@@ -15,7 +15,9 @@
  *
  * Como módulo:
  *   var logica = require("./tools/logica.js");
- *   logica.executar(codigo, { entrada: "Ana\n28" })
+ *   logica.executar(codigo, { entrada: "Ana\n28" })            // texto, uma linha por \n
+ *   logica.executar(codigo, { entrada: ["Ana", "28"] })        // lista de linhas
+ *   logica.executar(codigo, { entrada: funcao })               // leitor ao vivo: funcao() -> linha|null
  *     -> { ok, saida, erro, linhasExecutadas, linha, entradasUsadas, versao }
  *
  * Regras de ouro:
@@ -759,6 +761,21 @@
     }
   }
 
+  /* De onde vem a próxima linha do leia: da lista pronta (texto/array) ou do leitor ao
+     vivo (o CLI passa uma função que lê o stdin). Devolve null quando a entrada acabou. */
+  function proximaEntrada(estado) {
+    var texto = null;
+    if (estado.leitor) {
+      texto = estado.leitor();
+      if (texto === undefined) texto = null;
+      else if (texto !== null && !ehTexto(texto)) texto = String(texto);
+    } else if (estado.entradaPos < estado.entrada.length) {
+      texto = estado.entrada[estado.entradaPos];
+    }
+    if (texto !== null) estado.entradaPos++;
+    return texto;
+  }
+
   function escrever(estado, texto, linha) {
     estado.saida += texto;
     if (estado.saida.length > LIMITE_SAIDA) {
@@ -1093,8 +1110,7 @@
         return;
 
       case "leia":
-        var textoLido = estado.entradaPos < estado.entrada.length ? estado.entrada[estado.entradaPos] : null;
-        if (textoLido !== null) estado.entradaPos++;
+        var textoLido = proximaEntrada(estado);
         if (textoLido === null) valor = null;
         else {
           atual = procurarEscopo(escopo, cmd.nome);
@@ -1193,11 +1209,13 @@
 
   function executar(codigo, opcoes) {
     opcoes = opcoes || {};
+    var leitor = typeof opcoes.entrada === "function" ? opcoes.entrada : null;
     var estado = {
       saida: "",
       linhaAtual: null,
       linhasExecutadas: 0,
-      entrada: normalizarEntrada(opcoes.entrada),
+      entrada: leitor ? [] : normalizarEntrada(opcoes.entrada),
+      leitor: leitor,
       entradaPos: 0,
       profundidade: 0,
       voltas: 0,
@@ -1254,14 +1272,15 @@
     "logica — a linguagem do Guia Lógica de Programação (v" + MOTOR_VERSAO + ")",
     "",
     "uso:",
-    "  logica programa.alg                 roda o programa",
-    "  logica programa.alg --digitar \"Ana\"  responde ao leia() (uma linha por vez)",
+    "  logica programa.alg                 roda o programa (o leia() lê o stdin)",
+    "  logica programa.alg --digitar \"Ana\"  responde ao leia() sem olhar o stdin (tem prioridade)",
     "  logica -e 'escreval(\"oi\")'          roda direto da linha",
     "  logica --testar programa.alg         mostra a saída e o código de saída",
     "  logica --json programa.alg           saída em JSON (ok, saida, erro, linhasExecutadas)",
     "",
     "opções:",
-    "  --digitar TEXTO   cada linha vira uma resposta do leia (aceita \\n)",
+    "  --digitar TEXTO   cada linha vira uma resposta do leia (aceita \\n); sem ele, o leia",
+    "                    lê o stdin (pipe, arquivo ou o teclado; Ctrl-D encerra a entrada)",
     "  -e, --codigo TXT  o programa vem do argumento, não do arquivo",
     "  --testar          acrescenta \"código de saída: 0|1\" no fim",
     "  --json            tudo em uma linha de JSON",
@@ -1272,6 +1291,55 @@
 
   function decodificarDigitar(texto) {
     return String(texto).replace(/\\n/g, "\n");
+  }
+
+  /* O que o leia() recebe quando NÃO há --digitar: o stdin, uma linha por vez.
+     - num pipe (`printf '7\n9\n' | logica prog.alg`) as linhas chegam prontas;
+     - num pty (`printf '7\n9\n' | script -qc "logica prog.alg" /dev/null`) o terminal
+       ecoa o que foi digitado e a leitura devolve as mesmas linhas;
+     - num terminal de verdade, a leitura espera a pessoa digitar (Ctrl-D encerra);
+     - sem entrada nenhuma, a primeira leitura devolve null e o leia vira nulo.
+     Só é chamado quando o programa chega a um leia — programa sem leia não toca no stdin. */
+  function criarLeitorDeStdin() {
+    var fs = require("fs");
+    var pendente = Buffer.alloc(0);
+    var terminou = false;
+    var pausa = null;
+
+    function respirar() {          // EAGAIN: o fd está sem dados agora, não é o fim
+      if (pausa === null) {
+        try { pausa = new Int32Array(new SharedArrayBuffer(4)); } catch (e) { pausa = false; }
+      }
+      if (pausa) { try { Atomics.wait(pausa, 0, 0, 2); } catch (e) { /* segue */ } }
+    }
+
+    return function proximaLinha() {
+      for (;;) {
+        var corte = pendente.indexOf(10);                 // \n
+        if (corte >= 0) {
+          var linha = pendente.subarray(0, corte).toString("utf8").replace(/\r$/, "");
+          pendente = pendente.subarray(corte + 1);
+          return linha;
+        }
+        if (terminou) {
+          if (!pendente.length) return null;
+          var resto = pendente.toString("utf8").replace(/\r$/, "");
+          pendente = Buffer.alloc(0);
+          return resto;
+        }
+        var pedaco = Buffer.allocUnsafe(4096);
+        var lidos;
+        try {
+          lidos = fs.readSync(0, pedaco, 0, pedaco.length, null);
+        } catch (e) {
+          if (e && (e.code === "EAGAIN" || e.code === "EWOULDBLOCK")) { respirar(); continue; }
+          terminou = true;
+          continue;
+        }
+        if (lidos <= 0) { terminou = true; continue; }
+        pendente = Buffer.concat([pendente, pedaco.subarray(0, lidos)]);
+      }
+    };
   }
 
   function lerArgumentos(argv) {
@@ -1320,7 +1388,8 @@
       }
     }
 
-    var entrada = opcoes.entrada.length ? opcoes.entrada.join("\n") : "";
+    /* --digitar manda (é o modo determinístico dos testes); sem ele, o leia lê o stdin */
+    var entrada = opcoes.entrada.length ? opcoes.entrada.join("\n") : criarLeitorDeStdin();
     var r = executar(codigo, { entrada: entrada });
 
     if (opcoes.json) {

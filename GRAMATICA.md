@@ -199,11 +199,27 @@ Detalhes que as aulas de texto usam:
 ## 11. Linha de comando (é daqui que saem os `pre.term` do guia)
 
 ```bash
-logica programa.alg                  # roda o programa
-logica programa.alg --digitar "Ana"  # responde ao leia()
+logica programa.alg                  # roda o programa (o leia() lê o stdin)
+logica programa.alg --digitar "Ana"  # responde ao leia() sem olhar o stdin (tem prioridade)
 logica -e 'escreval("oi")'           # roda direto da linha
 logica --testar programa.alg         # modo do testador: mostra a saída e o código de saída
 ```
+
+O `leia()` lê o **stdin**, uma linha por vez:
+
+```bash
+printf '7\n9\n' | logica media.alg                            # leia recebe 7 e depois 9
+logica media.alg < respostas.txt                               # o mesmo, vindo de um arquivo
+printf '7\n9\n' | script -qc "logica media.alg" /dev/null     # num pty, com o eco do terminal
+```
+
+- Num **pipe** ou arquivo, as linhas chegam prontas; ao acabar, `leia` devolve `nulo`.
+- Num **pty** (`script -qc`), o que o leitor digita é ecoado pelo terminal — é essa a
+  transcrição que vira `pre.term`, então nada a fazer além de rodar assim.
+- Num **terminal** sem redirecionamento, o `leia` espera a linha ser digitada (`Ctrl-D`
+  encerra a entrada e devolve `nulo`); programa sem `leia` nunca toca no stdin.
+- `--digitar` continua mandando: quando ele existe, o stdin nem é lido (é o modo
+  determinístico usado pelos testes).
 
 Saída de erro vai para o `stderr` e o código de saída é `1`.
 
