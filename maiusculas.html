@@ -408,13 +408,11 @@ escreval(maiusculo(pedaco(nome, 0, 1)) + minusculo(pedaco(nome, 1, tamanho(nome)
 
 <ul>
   <li>Para o programa, <code>A</code> e <code>a</code> são caracteres diferentes — e <code>"Ana" == "ana"</code> é <code>falso</code>.</li>
-  <li><code>maiusculo(t)</code> e <code>minusculo(t)</code> devolvem um texto novo, sem alterar o original.</li>
+  <li><code>maiusculo(t)</code> e <code>minusculo(t)</code> devolvem um texto novo, sem alterar o original. O tamanho não muda ao trocar a caixa: as posições continuam as mesmas.</li>
   <li>Os acentos continuam certos: <code>"coração"</code> vira <code>"CORAÇÃO"</code>.</li>
-  <li>O tamanho não muda ao trocar a caixa: as posições continuam as mesmas.</li>
   <li>Normalizar antes de comparar resolve o caso do "SIM" digitado com a tecla travada.</li>
   <li><code>contem(minusculo(t), minusculo(x))</code> busca sem se importar com a caixa.</li>
-  <li>A primeira letra maiúscula é <code>maiusculo(pedaco(t, 0, 1)) + minusculo(pedaco(t, 1, tamanho(t)))</code>.</li>
-  <li>Nome com várias palavras exige olhar letra por letra e usar uma bandeira de "palavra nova".</li>
+  <li>A primeira letra maiúscula é <code>maiusculo(pedaco(t, 0, 1)) + minusculo(pedaco(t, 1, tamanho(t)))</code>. Nome com várias palavras exige olhar letra por letra e usar uma bandeira de "palavra nova".</li>
   <li><code>letra != minusculo(letra)</code> é o teste de "esta letra é maiúscula".</li>
   <li>Essas funções não tiram espaço nem acento — para isso, outro trabalho.</li>
 </ul>

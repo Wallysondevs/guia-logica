@@ -264,7 +264,7 @@ total: 12.75</pre>
 
 <p>Sem o <code>numero()</code>, o <code>+</code> faria o que ele faz com texto: colaria. O resultado seria <code>"03.502.007.25"</code>, um texto enorme e sem sentido — e nenhuma mensagem de erro. Conversão explícita é o que separa "somar" de "colar".</p>
 
-<p>Repare também no <code>+ 0</code> inicial: <code>total = 0</code> precisa ser número antes da primeira soma. Se você começasse com <code>total = ""</code>, tudo viraria texto e o programa colaria tudo. O tipo do acumulador decide o que o <code>+</code> faz, e essa decisão é sua.</p>
+<p>Repare também no zero inicial: <code>total = 0</code> precisa ser número antes da primeira soma. Se você começasse com <code>total = ""</code>, tudo viraria texto e o programa colaria tudo. O tipo do acumulador decide o que o <code>+</code> faz, e essa decisão é sua.</p>
 
 <p>E se um dos valores não for número? <code>numero("dois")</code> para o programa com a mensagem <code>"dois" não é um número</code>, que aparece na seção 10. Em dados de gente, isso vai acontecer — e é melhor parar com mensagem clara do que somar lixo.</p>
 
@@ -308,7 +308,7 @@ nenhum item informado</pre>
 
 <h2>10. Quando dá errado</h2>
 
-<p>Três mensagens reais desta aula, todas de tipo ou de quantidade de argumentos. A quarta é uma armadilha silenciosa que vale conhecer.</p>
+<p>Os quatro defeitos abaixo incluem três mensagens reais do interpretador e uma armadilha silenciosa: a soma que vira colagem.</p>
 
 <div class="cenario">
 <strong>Erro 1 — separar um número</strong>
@@ -408,8 +408,7 @@ escreval("total: ", total)</pre>
   <li>O separador é consumido no corte — quem o recoloca é o <code>junta()</code>.</li>
   <li>Espaços em volta de cada item entram no item: <code>" leite"</code> é diferente de <code>"leite"</code>.</li>
   <li>Itens que vêm de <code>separa()</code> são texto: use <code>numero()</code> antes de somar.</li>
-  <li>Sem separador, a lista tem um item; separador repetido cria item vazio; separador no fim cria item vazio no fim.</li>
-  <li><code>separa("", ",")</code> tem tamanho <strong>1</strong> — teste <code>tamanho(t) == 0</code> antes de separar.</li>
+  <li>Sem separador, a lista tem um item; separador repetido cria item vazio; separador no fim cria item vazio no fim. <code>separa("", ",")</code> tem tamanho <strong>1</strong> — teste <code>tamanho(t) == 0</code> antes de separar.</li>
   <li><code>junta(itens, "\n")</code> imprime um item por linha sem precisar de laço.</li>
 </ul>
 

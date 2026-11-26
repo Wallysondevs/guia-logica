@@ -542,11 +542,10 @@ escreval("problemas: ", p)</pre>
 
 <ul>
   <li>Validar é conferir <strong>todas</strong> as regras e explicar cada uma, em vez de só recusar.</li>
-  <li>Tamanho: <code>tamanho(t) &lt; 8</code> — espaço conta como caractere.</li>
+  <li>Tamanho: <code>tamanho(t) &lt; 8</code> — espaço conta como caractere. Um contador <code>problemas</code> soma as falhas; a função devolve o total.</li>
   <li>Maiúscula: <code>letra != minusculo(letra)</code> dentro de um laço, com <code>retorne verdadeiro</code> no achado.</li>
   <li>Número: <code>contem("0123456789", letra)</code> — o texto grande vem primeiro.</li>
   <li>Espaço: <code>contem(t, " ")</code>, e o problema existe quando a resposta é <code>verdadeiro</code>.</li>
-  <li>Um contador <code>problemas</code> soma as falhas; a função devolve o total.</li>
   <li>Funções que respondem sim ou não precisam de <strong>dois</strong> <code>retorne</code>: um no achado, um no fim.</li>
   <li>Senha é texto sempre: crie <code>senha = ""</code> antes de <code>leia(senha)</code>.</li>
   <li>Teste a senha boa primeiro; se ela falhar, o defeito é de regra, não de fluxo.</li>

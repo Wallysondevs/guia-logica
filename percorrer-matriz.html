@@ -411,8 +411,7 @@ escreval("soma: ", soma)</pre>
 
 <ul>
   <li>Percorrer matriz = <strong>um <code>para</code> dentro de outro</strong>: o de fora escolhe a linha, o de dentro anda pelas colunas.</li>
-  <li>O limite do laço de fora é <code>tamanho(m) - 1</code>; o do de dentro é <code>tamanho(m[i]) - 1</code>.</li>
-  <li>O <code>j</code> <strong>reinicia em 0</strong> a cada volta do <code>i</code>; por isso a saída sai em ordem de leitura.</li>
+  <li>O limite do laço de fora é <code>tamanho(m) - 1</code>; o do de dentro é <code>tamanho(m[i]) - 1</code>. O <code>j</code> <strong>reinicia em 0</strong> a cada volta do <code>i</code>; por isso a saída sai em ordem de leitura.</li>
   <li>O miolo roda <code>linhas × colunas</code> vezes — confira essa conta quando o resultado parecer estranho.</li>
   <li><code>escreva</code> mantém a linha, <code>escreval</code> pula; o <code>escreval()</code> vazio é quem fecha a linha da tabela.</li>
   <li><code>junta(m[i], " | ")</code> imprime a linha inteira sem laço interno, quando você não precisa tratar cada casa.</li>

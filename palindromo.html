@@ -537,8 +537,7 @@ escreval("Ana: ", eh_palindromo("Ana"))</pre>
 
 <ul>
   <li>Palíndromo é o texto igual ao seu invertido; <code>"arara"</code> é, <code>"casa"</code> não é.</li>
-  <li>Inverter é um laço de <code>tamanho(t) - 1</code> até 0 com <code>passo -1</code>, colando letras num acumulador de texto.</li>
-  <li>O acumulador nasce <code>""</code>; <code>saida = saida + letra</code> monta o resultado.</li>
+  <li>Inverter é um laço de <code>tamanho(t) - 1</code> até 0 com <code>passo -1</code>, colando letras num acumulador de texto. O acumulador nasce <code>""</code>; <code>saida = saida + letra</code> monta o resultado.</li>
   <li>O outro jeito é <code>saida = letra + saida</code> com um laço normal.</li>
   <li><code>eh_palindromo</code> é <code>limpo == inverter(limpo)</code> — sem <code>se</code>, porque a comparação já devolve lógico.</li>
   <li>Maiúscula e espaço fazem diferença: limpe com <code>minusculo()</code> e ignore o espaço antes de comparar.</li>

@@ -406,8 +406,7 @@ escreval(pedaco(t, tamanho(t) - 3, tamanho(t)))</pre>
   <li>O tamanho de um pedaço é <code>fim - início</code>; o início entra, o fim não entra.</li>
   <li><code>pedaco(t, 0, 3)</code> pega o começo; <code>pedaco(t, tamanho(t) - 3, tamanho(t))</code> pega o fim.</li>
   <li>Uma letra é <code>pedaco(t, i, i + 1)</code>; início igual ao fim devolve texto vazio.</li>
-  <li>Espaço é caractere: conta no tamanho e aparece nas posições.</li>
-  <li>Texto vazio tem tamanho 0 — teste antes de cortar qualquer coisa.</li>
+  <li>Espaço é caractere: conta no tamanho e aparece nas posições. Texto vazio tem tamanho 0 — teste antes de cortar qualquer coisa.</li>
   <li>Guarda de tamanho: verifique <code>se n &gt;= 3</code> antes de calcular <code>n - 3</code>.</li>
   <li>Contar letras é laço + <code>pedaco</code> + comparação + contador.</li>
   <li>As iniciais de um nome saem olhando a letra anterior: começo ou depois de espaço.</li>

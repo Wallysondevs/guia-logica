@@ -414,8 +414,7 @@ escreval("total: ", total)</pre>
   <li>O acumulador nasce onde a faixa começa: dentro do laço de fora para totais por linha, fora de tudo para o total geral.</li>
   <li><code>soma = 0</code> esquecido não gera erro: gera números que se acumulam (16, 34, 47) e um total dobrado.</li>
   <li>Para somar todas as colunas, o laço de fora é o <code>j</code>; o acesso continua sendo <code>m[i][j]</code>, nunca <code>m[j][i]</code>.</li>
-  <li>A média de uma linha é <code>soma / tamanho(m[i])</code> — usar o tamanho real evita reescrever o programa quando os dados mudam.</li>
-  <li>Divisão por zero acontece quando a linha vem vazia; teste <code>tamanho(m[i]) &gt; 0</code> antes.</li>
+  <li>A média de uma linha é <code>soma / tamanho(m[i])</code> — usar o tamanho real evita reescrever o programa quando os dados mudam. Divisão por zero acontece quando a linha vem vazia; teste <code>tamanho(m[i]) &gt; 0</code> antes.</li>
   <li>O maior total de linha guarda duas variáveis: <code>melhor</code> (o valor) e <code>campeao</code> (de quem é).</li>
   <li>Matriz torta quebra a soma por coluna: a coluna pode não existir em todas as linhas.</li>
   <li>Antes de confiar no programa, faça o teste de mesa de <em>uma</em> faixa — três linhas de tabela pegam o erro.</li>

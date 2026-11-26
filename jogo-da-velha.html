@@ -594,8 +594,7 @@ escreval(venceu(jogo))</pre>
 <ul>
   <li>O tabuleiro é uma <strong>matriz 3 por 3 de texto</strong>: <code>"-"</code> para vazio, <code>"X"</code> e <code>"O"</code> para as marcas.</li>
   <li>Guardar com dois colchetes não existe no motor; a função <code>marcar(t, i, j, marca)</code> resolve trocando a linha.</li>
-  <li>Uma função por responsabilidade: marcar, mostrar, verificar vitória, verificar empate.</li>
-  <li>As funções precisam vir <strong>antes</strong> do uso, no começo do arquivo.</li>
+  <li>Uma função por responsabilidade: marcar, mostrar, verificar vitória, verificar empate. As funções precisam vir <strong>antes</strong> do uso, no começo do arquivo.</li>
   <li>Vitória é uma das <strong>oito retas</strong>: três linhas, três colunas, duas diagonais.</li>
   <li>O <code>retorne falso</code> fica fora do laço; dentro, ele encerraria a verificação cedo demais.</li>
   <li>Empate é <code>cheio(t)</code> <em>e</em> ninguém venceu — tabuleiro cheio com vencedor não é empate.</li>
