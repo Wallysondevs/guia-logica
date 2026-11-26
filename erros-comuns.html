@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Os Erros Mais Comuns — dez defeitos que todo mundo repete | Guia Lógica</title>
+<meta name="description" content="Os dez erros mais comuns de quem começa a programar: = no lugar de ==, índice começando em 1, acumulador sem criar, aspas em número e o laço que não termina.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Os Erros Mais Comuns</span></h1>
+
+<p class="intro">A <strong>Ana</strong> mostrou o programa da padaria para a prima, que está aprendendo a programar. A prima olhou, apontou três linhas e disse: "esse aqui foi o meu erro da semana passada, esse foi o de anteontem, e esse eu cometi hoje de manhã". Não era adivinhação. Os erros de quem começa a programar são <strong>poucos e repetidos</strong>: o índice que começa em 1, o acumulador que ninguém criou, o <code>=</code> que devia ser <code>==</code>, o laço que nunca termina. Nesta aula você vê os dez mais comuns — com a mensagem real do interpretador, o motivo de cada um e o conserto. Ler essa lista antes de precisar dela economiza tardes inteiras.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que os mesmos dez erros aparecem em quase todo programa de quem está começando.</li>
+  <li>O <code>=</code> no lugar do <code>==</code> — e a mensagem esquisita que ele produz.</li>
+  <li>O índice que começa em 1: o erro de contagem mais comum do nível 2.</li>
+  <li>O laço que vai até <code>tamanho(lista)</code> sem tirar 1.</li>
+  <li>O acumulador usado sem ter sido criado e o acumulador zerado dentro do laço.</li>
+  <li>Aspas em número: o programa não reclama, e o resultado vira outro.</li>
+  <li>Divisão por zero, divisão que não é inteira e o <code>%</code> com zero.</li>
+  <li>Contador e acumulador trocados — o defeito que não gera mensagem.</li>
+  <li><code>e</code> e <code>ou</code> trocados, e a condição invertida.</li>
+  <li>O laço que não termina e o limite que o interpretador impõe.</li>
+  <li>O nome trocado por uma maiúscula ou uma letra.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no interpretador do guia — o mesmo das caixas "Experimente" — na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As mensagens de erro são cópias literais da saída, com o número da linha do arquivo de exemplo.</p>
+
+<hr>
+
+<h2>1. A ideia: os erros são poucos e voltam</h2>
+
+<p>Existe uma frase que todo programador experiente já disse: "esse erro eu já vi". Não porque ele seja mais inteligente, mas porque a variedade de erros é pequena. Um programa tem entrada, conta, decisão, repetição e saída; cada uma dessas partes tem dois ou três jeitos clássicos de dar errado. Junte tudo e você chega a dez ou doze.</p>
+
+<p>Isso é uma boa notícia. Significa que reconhecer o erro vale mais do que entender o programa inteiro na hora do aperto. Quando a mensagem diz <code>índice 4 fora da lista (tamanho 4)</code>, você não precisa reler o programa todo: precisa olhar o cabeçalho do laço. É o mesmo reflexo do padeiro que sente a massa e já sabe que faltou fermento.</p>
+
+<p>O catálogo abaixo está em ordem de frequência aproximada. Cada item tem três partes: <strong>como aparece</strong> (a mensagem ou a saída), <strong>por que acontece</strong> e <strong>como consertar</strong>. Ler de ponta a ponta leva dez minutos; consultar item por item leva menos.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>#</th><th>Erro</th><th>Sintoma</th></tr>
+<tr><td>1</td><td><code>=</code> no lugar de <code>==</code></td><td>erro de sintaxe com uma mensagem estranha</td></tr>
+<tr><td>2</td><td>índice começando em 1</td><td><code>índice N fora da lista</code></td></tr>
+<tr><td>3</td><td>laço até <code>tamanho()</code> sem −1</td><td>o mesmo erro, na última volta</td></tr>
+<tr><td>4</td><td>acumulador sem criar</td><td><code>a variável "soma" não existe</code></td></tr>
+<tr><td>5</td><td>aspas em número</td><td>resultado errado ou "não dá para multiplicar"</td></tr>
+<tr><td>6</td><td>divisão por zero</td><td><code>divisão por zero</code></td></tr>
+<tr><td>7</td><td>contador e acumulador trocados</td><td>número plausível, mas errado</td></tr>
+<tr><td>8</td><td><code>e</code> no lugar de <code>ou</code></td><td>decisão errada, sem mensagem</td></tr>
+<tr><td>9</td><td>laço que não termina</td><td><code>o laço passou de 10.000.000 de voltas</code></td></tr>
+<tr><td>10</td><td>nome com maiúscula ou letra trocada</td><td><code>a variável "X" não existe</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Erro 1: o <code>=</code> no lugar do <code>==</code></h2>
+
+<p>Este é o campeão absoluto. Na matemática, um sinal de igual serve para as duas coisas: guardar e comparar. Na programação, não: <code>=</code> guarda, <code>==</code> compara. Quem escreve <code>se idade = 18 entao</code> está pedindo duas coisas incompatíveis ao mesmo tempo.</p>
+
+<div class="cenario">
+<strong>A mensagem que fala de outra coisa</strong>
+<p>O erro está no sinal de igual, mas a mensagem reclama do <code>entao</code>. Isso confunde muita gente.</p>
+<pre class="file" data-file="igual.alg">idade = 18
+se idade = 18 entao
+  escreval("maior de idade")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "= 18 entao" — falta "entao" no fim do "se"</pre>
+<p>O interpretador leu <code>se idade</code>, achou que a condição terminava ali, e tentou continuar. O que sobrou — <code>= 18 entao</code> — não fez sentido para ele. A dica da mensagem ("falta entao") está certa do ponto de vista dele: a condição, para ele, acabou antes do <code>entao</code>. O conserto é trocar por <code>==</code>.</p>
+</div>
+
+<p>O contrário também acontece: usar <code>==</code> onde se queria guardar. Aí a mensagem é mais direta.</p>
+
+<pre class="term">$ logica -e 'x == 5'
+Erro de sintaxe na linha 1: para comparar use "==", mas para guardar valor use "="</pre>
+
+<p>Repare que a mensagem repete o mesmo sinal nas duas frases e explica a diferença em português. É uma das mensagens mais didáticas do interpretador — e existe porque esse erro é comum o suficiente para merecer tratamento especial.</p>
+
+<dl class="anatomy">
+  <dt>se</dt><dd>a palavra que abre a decisão. Tudo o que vem depois, até o <code>entao</code>, é uma <strong>pergunta</strong> que só pode ter resposta sim ou não.</dd>
+  <dt>idade</dt><dd>o valor a ser testado. Aqui, sem aspas: é o conteúdo da variável, não a palavra "idade".</dd>
+  <dt>==</dt><dd>a <strong>comparação</strong>. Dois sinais, um significado: "é igual a?". Devolve <code>verdadeiro</code> ou <code>falso</code> — nada mais.</dd>
+  <dt>entao</dt><dd>a palavra que fecha a pergunta e abre o bloco que roda quando a resposta é <code>verdadeiro</code>.</dd>
+</dl>
+
+<div class="trylogica" data-goal="semerro out:pode entrar">
+<p class="try-task"><strong>Missão:</strong> o programa para com um erro de sintaxe por causa de um único sinal. Corrija a comparação para aparecer <code>pode entrar</code>.</p>
+<pre class="script" data-file="porta.alg">idade = 20
+se idade = 18 entao
+  escreval("pode entrar")
+senao
+  escreval("volte depois")
+fimse</pre>
+<pre class="solucao" data-file="porta.alg">idade = 20
+se idade &gt;= 18 entao
+  escreval("pode entrar")
+senao
+  escreval("volte depois")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>3. Erro 2: o índice que começa em 1</h2>
+
+<p>Aqui a armadilha é cultural, não técnica. Em português, contamos "primeiro, segundo, terceiro". Em quase toda linguagem de programação, o primeiro item de uma lista é o de <strong>índice 0</strong>. Quem escreve <code>para i de 1 ate tamanho(notas)</code> acha que está percorrendo a lista inteira; na verdade está pulando o primeiro item e pedindo um que não existe.</p>
+
+<div class="cenario">
+<strong>O quinto item de quatro</strong>
+<p>Com quatro notas, os índices válidos são 0, 1, 2 e 3. O laço abaixo vai de 1 até 4.</p>
+<pre class="file" data-file="um.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 1 ate tamanho(notas) faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+<pre class="out">Erro na linha 4: índice 4 fora da lista (tamanho 4)</pre>
+<p>Dois problemas no mesmo cabeçalho: começa em 1 (pula o 7) e termina em 4 (não existe). A mensagem mostra os dois números que você precisa: o índice pedido e o tamanho da lista. A regra para decorar: <strong>o último índice é sempre <code>tamanho(lista) - 1</code></strong>.</p>
+</div>
+
+<p>Vale entender por que o índice 0 não é capricho. O índice é um <strong>deslocamento</strong>: quantos itens pular desde o começo da lista. O primeiro item está a zero itens de distância. Essa é a explicação histórica, e ela ajuda a lembrar: 0 é "nenhum passo à frente".</p>
+
+<p>O conserto é sempre o mesmo par: <code>de 0</code> e <code>ate tamanho(lista) - 1</code>. Escreva os dois juntos, como uma frase única, e o erro desaparece.</p>
+
+<hr>
+
+<h2>4. Erro 3: parar o laço em <code>tamanho()</code></h2>
+
+<p>Este é irmão do anterior e merece seção própria porque acontece sozinho: você acerta o começo em 0 e esquece o <code>- 1</code> no fim.</p>
+
+<pre class="term">$ logica sem.alg
+Erro na linha 4: índice 4 fora da lista (tamanho 4)</pre>
+
+<p>A mensagem é idêntica à do erro 2, e é justamente isso que confunde: o sintoma é o mesmo, a causa é outra. A diferença está no cabeçalho. <code>de 1 ate tamanho(notas)</code> pula o primeiro e estoura no último; <code>de 0 ate tamanho(notas)</code> percorre todos e estoura depois do último. Nas duas, o número 4 na mensagem é a chave.</p>
+
+<p>Uma forma de nunca errar: pense no intervalo como "<strong>do primeiro índice até o último índice</strong>", e não como "do 0 até o tamanho". O tamanho é uma <em>quantidade</em>; o índice é uma <em>posição</em>. Quantidade 4 ocupa as posições 0 a 3. É a mesma confusão de quem diz "quatro páginas" e aponta para a página 4 achando que são quatro.</p>
+
+<div class="trylogica" data-goal="out:aprovados: 2">
+<p class="try-task"><strong>Missão:</strong> o laço percorre um item a mais e o programa para. Conserte o cabeçalho do <code>para</code> para contar os dois aprovados.</p>
+<pre class="script" data-file="conta.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 0 ate tamanho(notas) faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+<pre class="solucao" data-file="conta.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+</div>
+
+<hr>
+
+<h2>5. Erro 4: o acumulador que ninguém criou</h2>
+
+<p>Somar dentro de um laço exige uma variável que já exista antes dele. Quem escreve <code>soma = soma + notas[i]</code> sem criar <code>soma = 0</code> antes está pedindo para somar a algo que não existe.</p>
+
+<div class="cenario">
+<strong>A variável que o programa procura e não acha</strong>
+<p>O erro aparece na primeira volta do laço, na linha da soma — não na linha do <code>para</code>.</p>
+<pre class="file" data-file="acumula.alg">notas = [7, 4, 9]
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval(soma)</pre>
+<pre class="out">Erro na linha 3: a variável "soma" não existe</pre>
+<p>A mensagem dá o nome exato e a linha da primeira tentativa de uso. O conserto é uma linha antes do laço: <code>soma = 0</code>. E o zero não é enfeite: sem ele, o programa não tem de onde partir.</p>
+</div>
+
+<p>Existe o erro espelho, mais difícil de achar: criar o acumulador <strong>dentro</strong> do laço. O programa roda até o fim, não reclama, e mostra só o último valor — porque a cada volta o acumulador é zerado de novo.</p>
+
+<pre class="file" data-file="dentro.alg">notas = [7, 4, 9]
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  soma = soma + notas[i]
+fimpara
+escreval("soma: ", soma)</pre>
+
+<pre class="term">$ logica dentro.alg
+soma: 9</pre>
+
+<p>O total certo seria 20. O programa mostrou 9 porque a cada volta ele recomeçou do zero e somou uma nota só. Nenhuma mensagem, nenhum aviso: o defeito é de <strong>posição</strong>, e posição não é o que o interpretador confere. O teste de mesa pega esse em duas linhas — a coluna <code>soma</code> nunca cresce.</p>
+
+<hr>
+
+<h2>6. Erro 5: aspas onde não devia</h2>
+
+<p>Texto vai entre aspas, número não. Quando você põe aspas num número, ele deixa de ser número — e as contas mudam de sentido. O pior é que o programa costuma <em>não</em> reclamar.</p>
+
+<pre class="file" data-file="aspas.alg">preco = "10"
+quantidade = 2
+escreval(preco + quantidade)
+escreval(preco * quantidade)</pre>
+
+<pre class="term">$ logica aspas.alg
+102
+Erro na linha 4: não dá para multiplicar "10" com 2</pre>
+
+<p>Duas lições na mesma saída. A soma <code>"10" + 2</code> não deu erro: virou o texto <code>"102"</code>, porque <code>+</code> com texto <strong>junta</strong>. Já a multiplicação não tem versão "juntar", então o programa parou com uma mensagem que mostra o valor entre aspas — o sinal de que ele é texto.</p>
+
+<p>O conserto é tirar as aspas na criação. E a mensagem tem um detalhe que vale guardar: sempre que um valor aparece <strong>entre aspas</strong> numa mensagem de erro, ele é texto. É a pista mais rápida que existe.</p>
+
+<hr>
+
+<h2>7. Erro 6: divisão por zero</h2>
+
+<p>Dividir por zero é a única operação aritmética que o computador se recusa a fazer. Não é teimosia: não existe número que, multiplicado por zero, dê 40.</p>
+
+<pre class="term">$ logica -e 'x = 7 % 0'
+Erro na linha 1: divisão por zero</pre>
+
+<p>Repare que o resto (<code>%</code>) dá a mesma mensagem da divisão: os dois têm o mesmo problema. E o conserto quase nunca está na linha da conta. Ele está em entender <strong>por que o divisor virou zero</strong>. Os dois casos clássicos são a lista vazia (o tamanho é 0) e a variável que ninguém preencheu.</p>
+
+<pre class="file" data-file="media-vazia.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / tamanho(notas))</pre>
+
+<pre class="term">$ logica media-vazia.alg
+Erro na linha 6: divisão por zero</pre>
+
+<p>A linha 6 é a da divisão, mas o problema começou na linha 1: a lista está vazia, e a média de nada não existe. A solução é uma guarda — testar <code>tamanho(notas) == 0</code> antes de dividir. É o tipo de cuidado que separa um programa que funciona no exemplo do professor de um programa que funciona no dia em que a turma não tem notas.</p>
+
+<hr>
+
+<h2>8. Erro 7: contador e acumulador trocados</h2>
+
+<p>Este é o mais traiçoeiro da lista, porque <strong>não gera mensagem nenhuma</strong>. Você quer a soma das notas e escreve <code>total = total + 1</code>, somando um em vez do valor. O programa roda e mostra um número perfeitamente plausível.</p>
+
+<pre class="file" data-file="soma1.alg">notas = [7, 4, 9, 6]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + 1
+fimpara
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica soma1.alg
+total: 4</pre>
+
+<p>O total certo é 26. O programa mostrou 4 — que é exatamente o número de voltas. A linha <code>total = total + 1</code> é a definição de <strong>contador</strong>: ela responde "quantos itens há". A definição de <strong>acumulador</strong> é <code>total = total + notas[i]</code>: responde "quanto somam".</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Contador</th><th>Acumulador</th></tr>
+<tr><td>serve para</td><td>quantos</td><td>quanto</td></tr>
+<tr><td>a linha do laço</td><td><code>total = total + 1</code></td><td><code>total = total + notas[i]</code></td></tr>
+<tr><td>com as quatro notas</td><td>4</td><td>26</td></tr>
+<tr><td>se o programa erra</td><td>mostra 26 no lugar de 4</td><td>mostra 4 no lugar de 26</td></tr>
+<tr><td>a mensagem de erro</td><td colspan="2">nenhuma: só o valor esperado denuncia</td></tr>
+</table>
+</div>
+
+<p>Como os dois começam com <code>total = 0</code> e os dois usam <code>total = total + ...</code>, o olho escorrega. O que muda é o que vem depois do <code>+</code>. Ler essa parte em voz alta — "total mais um" contra "total mais a nota" — resolve.</p>
+
+<p>Depois do conserto, a média sai certa — e a diferença entre as duas versões é um pedaço de linha:</p>
+
+<pre class="file" data-file="media-certa.alg">notas = [7, 4, 9, 6]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("media: ", soma / tamanho(notas))</pre>
+
+<pre class="term">$ logica media-certa.alg
+media: 6.5</pre>
+
+<p>Comparar esse bloco com o da seção anterior é a melhor forma de aprender o erro 7: a única diferença está depois do <code>+</code>. Um mostra o número de itens (4); o outro, a soma deles (26), que dividida por 4 dá 6.5.</p>
+
+<hr>
+
+<h2>9. Erro 8: <code>e</code> e <code>ou</code> trocados</h2>
+
+<p>Uma condição composta com <code>e</code> exige que as duas partes sejam verdadeiras; com <code>ou</code>, basta uma. Trocar uma pela outra mantém o programa rodando e muda a decisão em silêncio.</p>
+
+<pre class="file" data-file="porta.alg">idade = 15
+autorizacao = verdadeiro
+se idade &gt;= 18 e autorizacao entao
+  escreval("pode entrar")
+senao
+  escreval("não pode entrar")
+fimse</pre>
+
+<p>Com <code>e</code>, a resposta é "não pode entrar": a idade não chega a 18. Se a regra da casa é "entra quem tem 18 <em>ou</em> quem tem autorização", o programa está errado — e o único jeito de descobrir é comparar com a regra escrita em português.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>a</code></th><th><code>b</code></th><th><code>a e b</code></th><th><code>a ou b</code></th></tr>
+<tr><td>verdadeiro</td><td>verdadeiro</td><td>verdadeiro</td><td>verdadeiro</td></tr>
+<tr><td>verdadeiro</td><td>falso</td><td>falso</td><td>verdadeiro</td></tr>
+<tr><td>falso</td><td>verdadeiro</td><td>falso</td><td>verdadeiro</td></tr>
+<tr><td>falso</td><td>falso</td><td>falso</td><td>falso</td></tr>
+</table>
+</div>
+
+<p>Uma técnica que resolve na hora: traduza a condição em voz alta. "<code>idade &gt;= 18 e autorizacao</code>" lê-se "tem dezoito anos <strong>e</strong> tem autorização" — as duas coisas. "<code>idade &gt;= 18 ou autorizacao</code>" lê-se "tem dezoito anos <strong>ou</strong> tem autorização" — qualquer uma. Se a frase em português não for a regra, a condição também não é.</p>
+
+<p>E tem a condição invertida, que é o mesmo defeito com outra roupa: escrever <code>se nota &lt; 7 entao</code> e dentro do bloco colocar o código do aprovado. O programa roda, decide ao contrário, e ninguém reclama.</p>
+
+<hr>
+
+<h2>10. Erro 9: o laço que não termina</h2>
+
+<p>Um <code>enquanto</code> que nunca fica falso roda para sempre. O interpretador do guia tem um limite para que a página não trave, e a mensagem é direta.</p>
+
+<div class="cenario">
+<strong>O contador que não conta</strong>
+<p>A variável do teste nunca muda de valor dentro do laço, então a condição continua verdadeira para sempre.</p>
+<pre class="file" data-file="giro.alg">i = 0
+enquanto i &lt; 3 faca
+  escreval("volta")
+fimenquanto
+escreval("saiu")</pre>
+<pre class="out">Erro na linha 3: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+<p>Aqui o limite que estourou primeiro foi o de saída, porque o laço escrevia. Sem o <code>escreval</code>, a mensagem seria <code>o laço passou de 10.000.000 de voltas (ele não está terminando)</code>. Nos dois casos, a linha apontada é a de dentro do laço — o lugar onde a variável devia mudar e não muda.</p>
+</div>
+
+<p>Todo <code>enquanto</code> precisa de três coisas: uma variável que comece com algum valor, uma condição que use essa variável e <strong>uma linha dentro do laço que a altere</strong>. Faltando a terceira, o laço não termina. É sempre isso.</p>
+
+<p>O <code>para</code> não tem esse problema, porque ele mesmo muda o contador. Em compensação, ele proíbe que você o altere por dentro: <code>i = i + 1</code> dentro de um <code>para</code> para o programa com <code>o contador do "para" não pode ser alterado</code>. Cada estrutura tem sua regra, e as duas existem para você não perder a conta das voltas.</p>
+
+<hr>
+
+<h2>11. Erro 10: o nome que não é o mesmo</h2>
+
+<p>O último da lista é o mais bobo e um dos mais frequentes: o nome na sua cabeça não é o nome no código. Uma maiúscula, uma letra a menos, um acento.</p>
+
+<pre class="file" data-file="nome.alg">nota1 = 7
+nota2 = 6
+media = (nota1 + nota2) / 2
+escreval("media: ", media)
+escreval("Media: ", Media)</pre>
+
+<pre class="term">$ logica nome.alg
+media: 6.5
+Erro na linha 5: a variável "Media" não existe</pre>
+
+<p>Para a linguagem, <code>media</code> e <code>Media</code> são duas caixas diferentes. A primeira aparece na tela; a segunda nunca foi criada. E o erro só aparece na linha 5, depois de a linha 4 ter funcionado — o que dá a falsa impressão de que o problema é a linha 5.</p>
+
+<p>A regra do guia existe para isso: <strong>nomes em minúsculas, com sublinhado quando precisar de duas palavras</strong> (<code>media_final</code>, <code>total_da_compra</code>). Se você nunca usar maiúscula em nome de variável, esse erro não acontece. E o acento também é proibido: <code>preço</code> é erro de sintaxe, com uma mensagem que sugere <code>preco</code>.</p>
+
+<div class="trylogica" data-goal="out:total: 10">
+<p class="try-task"><strong>Missão:</strong> o programa para porque a variável foi criada como <code>total</code> e usada como <code>Total</code>. Deixe as duas grafias iguais.</p>
+<pre class="script" data-file="caixa.alg">pao = 3.5
+cafe = 6.5
+total = pao + cafe
+escreval("total: ", Total)</pre>
+<pre class="solucao" data-file="caixa.alg">pao = 3.5
+cafe = 6.5
+total = pao + cafe
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>12. O catálogo em uma tabela</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você vê</th><th>Provavelmente é</th><th>Conserto</th></tr>
+<tr><td><code>não entendi "= 18 entao"</code></td><td><code>=</code> no lugar de <code>==</code></td><td>dois sinais para comparar, um para guardar</td></tr>
+<tr><td><code>índice 4 fora da lista (tamanho 4)</code></td><td>laço começando em 1 ou indo até <code>tamanho()</code></td><td><code>de 0 ate tamanho(lista) - 1</code></td></tr>
+<tr><td><code>a variável "soma" não existe</code></td><td>acumulador sem <code>soma = 0</code> antes do laço</td><td>criar antes de usar</td></tr>
+<tr><td>resultado <code>102</code> onde se esperava <code>12</code></td><td>número entre aspas</td><td>tirar as aspas</td></tr>
+<tr><td><code>não dá para multiplicar "10" com 2</code></td><td>texto numa conta de multiplicação</td><td>guardar como número</td></tr>
+<tr><td><code>divisão por zero</code></td><td>lista vazia ou divisor não preenchido</td><td>guarda: testar o divisor antes</td></tr>
+<tr><td>total igual ao número de itens</td><td>contador no lugar do acumulador</td><td><code>+ notas[i]</code> em vez de <code>+ 1</code></td></tr>
+<tr><td>decisão ao contrário</td><td><code>e</code>/<code>ou</code> trocados ou condição invertida</td><td>ler a condição em voz alta</td></tr>
+<tr><td><code>o laço passou de 10.000.000 de voltas</code></td><td><code>enquanto</code> sem linha que muda a variável</td><td>alterar a variável dentro do laço</td></tr>
+<tr><td><code>a variável "Media" não existe</code></td><td>maiúscula ou letra trocada</td><td>usar o mesmo nome, tudo minúsculo</td></tr>
+</table>
+</div>
+
+<h2>13. Checklist antes de rodar</h2>
+
+<p>Dez erros viram uma lista de conferência de sete linhas. Passar os olhos nela antes de rodar economiza execuções — e, mais importante, treina o olho para ver o defeito sozinho.</p>
+
+<ol class="passo">
+  <li>Todo <code>=</code> que está dentro de um <code>se</code> é <code>==</code>?</li>
+  <li>O laço começa em <strong>0</strong> e vai até <code>tamanho(lista) - 1</code>?</li>
+  <li>Todo acumulador e todo contador foram criados <strong>antes</strong> do laço, com zero?</li>
+  <li>Algum número ficou entre aspas sem querer?</li>
+  <li>Alguma divisão pode receber zero — lista vazia, variável não preenchida?</li>
+  <li>O <code>+ 1</code> do contador não devia ser <code>+ valor</code> do acumulador?</li>
+  <li>Todo nome de variável é igual ao que foi criado, em minúsculas e sem acento?</li>
+</ol>
+
+<p>Com o tempo, esse checklist deixa de ser uma lista e vira reflexo. Você escreve <code>tamanho(notas) - 1</code> sem pensar, do mesmo jeito que fecha a porta ao sair. Até lá, vale consultar — e vale principalmente quando o programa "roda mas está errado", que é o caso em que a mensagem não ajuda.</p>
+
+<hr>
+
+<h2>14. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal ou palavra</th><th>O que faz</th><th>Erro clássico</th></tr>
+<tr><td><code>=</code></td><td>guarda o valor da direita na variável da esquerda</td><td>usar dentro de <code>se</code></td></tr>
+<tr><td><code>==</code></td><td>compara e devolve verdadeiro ou falso</td><td>usar como comando solto</td></tr>
+<tr><td><code>+</code></td><td>soma números, junta textos</td><td>misturar os dois sem perceber</td></tr>
+<tr><td><code>/</code></td><td>divisão real: <code>7 / 2</code> dá <code>3.5</code></td><td>esperar <code>3</code></td></tr>
+<tr><td><code>%</code></td><td>resto da divisão</td><td>usar com divisor zero</td></tr>
+<tr><td><code>tamanho()</code></td><td>quantidade de itens</td><td>usar como último índice</td></tr>
+<tr><td><code>e</code> / <code>ou</code></td><td>as duas condições / pelo menos uma</td><td>trocar um pelo outro</td></tr>
+<tr><td><code>para</code></td><td>repete contando sozinho</td><td>alterar o contador por dentro</td></tr>
+<tr><td><code>enquanto</code></td><td>repete enquanto a condição for verdadeira</td><td>esquecer de mudar a variável</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. <code>se idade = 18 entao</code> produz um erro de sintaxe. Qual é o conserto?</p><label><input type="radio" name="q1"> trocar <code>entao</code> por <code>faca</code></label><label><input type="radio" name="q1"> usar <code>==</code> para comparar</label><label><input type="radio" name="q1"> pôr a idade entre aspas</label><label><input type="radio" name="q1"> apagar o <code>se</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Uma lista tem 4 notas. Qual cabeçalho percorre todos os itens sem estourar?</p><label><input type="radio" name="q2"> <code>para i de 1 ate 4</code></label><label><input type="radio" name="q2"> <code>para i de 0 ate 4</code></label><label><input type="radio" name="q2"> <code>para i de 0 ate tamanho(notas) - 1</code></label><label><input type="radio" name="q2"> <code>para i de 1 ate tamanho(notas)</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O programa mostra <code>total: 4</code> com quatro notas 7, 4, 9 e 6. O que aconteceu?</p><label><input type="radio" name="q3"> a linha do laço soma 1 em vez de somar a nota</label><label><input type="radio" name="q3"> o laço não rodou</label><label><input type="radio" name="q3"> as notas estão entre aspas</label><label><input type="radio" name="q3"> faltou o <code>- 1</code> no <code>para</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 0 ate tamanho(notas) <input data-answer="- 1|-1"> faca &nbsp;// percorre todos os índices</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Os erros de quem começa são <strong>poucos e repetidos</strong>: reconhecer o padrão vale mais que reler o programa.</li>
+  <li><code>=</code> guarda; <code>==</code> compara. O erro do <code>=</code> dentro do <code>se</code> aparece como <code>falta "entao"</code>.</li>
+  <li>O primeiro índice é <strong>0</strong> e o último é <code>tamanho(lista) - 1</code>.</li>
+  <li>Acumulador e contador nascem <strong>antes</strong> do laço, com zero; dentro do laço, nunca são zerados de novo.</li>
+  <li>Número entre aspas vira texto: <code>+</code> junta e a multiplicação para com erro.</li>
+  <li>Divisão por zero quase sempre vem de lista vazia ou de variável não preenchida.</li>
+  <li><code>total = total + 1</code> conta itens; <code>total = total + notas[i]</code> soma valores — e o erro não avisa.</li>
+  <li><code>e</code> exige as duas condições; <code>ou</code> aceita uma. Leia a condição em voz alta.</li>
+  <li>Todo <code>enquanto</code> precisa de uma linha que mude a variável; o limite do interpretador avisa quando ela falta.</li>
+  <li>Nome de variável é <strong>tudo minúsculo, sem acento</strong>: <code>media</code> e <code>Media</code> são caixas diferentes.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
