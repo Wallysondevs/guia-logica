@@ -238,13 +238,13 @@ escreval("Média da turma: ", arredonde(soma_medias / tamanho(nomes) * 10) / 10)
 escreval("Aprovados: ", aprovados, "  Recuperação: ", recuperacao, "  Reprovados: ", reprovados)
 escreval("Melhor média: ", melhor_nome, " com ", melhor_media)</pre>
 
-<dl class="anatomy">
-  <dt>aprovados = 0</dt><dd>o contador nasce <strong>antes</strong> do laço. Se você colocar essa linha dentro do laço, a contagem volta a zero a cada aluno e o resultado será sempre 1 ou 0. A posição da linha é o programa: um contador zerado no lugar errado dá um número plausível e falso.</dd>
-  <dt>media = arredonde(…)</dt><dd>uma variável criada dentro do laço e usada nas linhas seguintes. Ela é recalculada a cada volta, e o valor da volta anterior não é aproveitado para nada — o que está certo, porque cada aluno tem a sua média.</dd>
-  <dt>soma_medias = soma_medias + media</dt><dd>o acumulador da turma. No fim do laço, tem a soma das quatro médias; dividida pelo tamanho da lista, dá a média da turma. Repare que é a média <strong>das médias arredondadas</strong>, não a média de todas as notas. São números ligeiramente diferentes — mais um caso em que a ordem das contas é uma decisão, não um detalhe.</dd>
-  <dt>se media &gt; melhor_media entao</dt><dd>o campeão provisório. <code>melhor_media</code> começa em 0 e vai subindo toda vez que alguém tem média maior. Quem começa com 0 nunca é campeão se todas as médias forem negativas — detalhe que só importa em prova com nota negativa, mas que vale saber.</dd>
-  <dt>melhor_nome = nomes[i]</dt><dd>guarda o nome junto com a média. Guardar só a média não responde "quem"; guardar só o nome perde o valor. Duas variáveis mudam sempre juntas, na mesma linha do <code>se</code>.</dd>
-</dl>
+<ul>
+  <li><strong>aprovados = 0</strong> — o contador nasce <strong>antes</strong> do laço. Se você colocar essa linha dentro do laço, a contagem volta a zero a cada aluno e o resultado será sempre 1 ou 0. A posição da linha é o programa: um contador zerado no lugar errado dá um número plausível e falso.</li>
+  <li><strong>media = arredonde(…)</strong> — uma variável criada dentro do laço e usada nas linhas seguintes. Ela é recalculada a cada volta, e o valor da volta anterior não é aproveitado para nada — o que está certo, porque cada aluno tem a sua média.</li>
+  <li><strong>soma_medias = soma_medias + media</strong> — o acumulador da turma. No fim do laço, tem a soma das quatro médias; dividida pelo tamanho da lista, dá a média da turma. Repare que é a média <strong>das médias arredondadas</strong>, não a média de todas as notas. São números ligeiramente diferentes — mais um caso em que a ordem das contas é uma decisão, não um detalhe.</li>
+  <li><strong>se media &gt; melhor_media entao</strong> — o campeão provisório. <code>melhor_media</code> começa em 0 e vai subindo toda vez que alguém tem média maior. Quem começa com 0 nunca é campeão se todas as médias forem negativas — detalhe que só importa em prova com nota negativa, mas que vale saber.</li>
+  <li><strong>melhor_nome = nomes[i]</strong> — guarda o nome junto com a média. Guardar só a média não responde "quem"; guardar só o nome perde o valor. Duas variáveis mudam sempre juntas, na mesma linha do <code>se</code>.</li>
+</ul>
 
 <pre class="term">$ logica boletim.alg
 BOLETIM DA TURMA

@@ -109,13 +109,13 @@ escreval("Total de tarefas: ", tamanho(tarefas))
 escreval("Primeira da lista: ", tarefas[0])
 escreval("Última da lista: ", tarefas[tamanho(tarefas) - 1])</pre>
 
-<dl class="anatomy">
-  <dt>tarefas = ["comprar farinha", …]</dt><dd>a lista com os textos, na ordem em que a Ana escreveu. A ordem importa: é ela que dá a numeração da tela e a posição que o menu usa depois.</dd>
-  <dt>escreval(i + 1, ". ", tarefas[i])</dt><dd>o número mostrado é <code>i + 1</code>, porque a lista começa em 0 e as pessoas começam a contar em 1. O texto <code>". "</code> separa o número do nome da tarefa.</dd>
-  <dt>tamanho(tarefas)</dt><dd>quantas tarefas existem. É o número que aparece no total e o limite do laço (<code>tamanho - 1</code>). Nunca escreva 4 no código: no dia em que a lista crescer, o 4 fica errado.</dd>
-  <dt>tarefas[0]</dt><dd>a primeira da lista. A posição 0 é sempre a primeira — e é por isso que ela é um caso especial quando a lista pode estar vazia.</dd>
-  <dt>tarefas[tamanho(tarefas) - 1]</dt><dd>a última, sem precisar saber quantas são. Essa expressão é o jeito padrão de "último item" em qualquer linguagem.</dd>
-</dl>
+<ul>
+  <li><strong>tarefas = ["comprar farinha", …]</strong> — a lista com os textos, na ordem em que a Ana escreveu. A ordem importa: é ela que dá a numeração da tela e a posição que o menu usa depois.</li>
+  <li><strong>escreval(i + 1, ". ", tarefas[i])</strong> — o número mostrado é <code>i + 1</code>, porque a lista começa em 0 e as pessoas começam a contar em 1. O texto <code>". "</code> separa o número do nome da tarefa.</li>
+  <li><strong>tamanho(tarefas)</strong> — quantas tarefas existem. É o número que aparece no total e o limite do laço (<code>tamanho - 1</code>). Nunca escreva 4 no código: no dia em que a lista crescer, o 4 fica errado.</li>
+  <li><strong>tarefas[0]</strong> — a primeira da lista. A posição 0 é sempre a primeira — e é por isso que ela é um caso especial quando a lista pode estar vazia.</li>
+  <li><strong>tarefas[tamanho(tarefas) - 1]</strong> — a última, sem precisar saber quantas são. Essa expressão é o jeito padrão de "último item" em qualquer linguagem.</li>
+</ul>
 
 <pre class="term">$ logica tarefas.alg
 TAREFAS DE HOJE

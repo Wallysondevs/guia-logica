@@ -117,13 +117,13 @@ tab[0] = "O"
 escreval("")
 mostra(tab)</pre>
 
-<dl class="anatomy">
-  <dt>funcao mostra(t)</dt><dd>o desenho virou <strong>função com um parâmetro</strong>: o tabuleiro. Assim a mesma função desenha o tabuleiro vazio, o do meio do jogo e o final — sem copiar as linhas de desenho três vezes.</dd>
-  <dt>para l de 0 ate 2 faca</dt><dd>três voltas, uma por linha do tabuleiro. A variável <code>l</code> é a linha, não a casa. Dentro de cada volta, o programa desenha <strong>três casas</strong> — é um laço de fora e três acessos dentro.</dd>
-  <dt>t[l * 3]</dt><dd>a conversão de linha para índice. Para <code>l = 0</code>, casas 0, 1 e 2; para <code>l = 1</code>, casas 3, 4 e 5; para <code>l = 2</code>, 6, 7 e 8. O <code>* 3</code> é o número de colunas: mudar para <code>* 4</code> desenharia uma grade de quatro colunas.</dd>
-  <dt>se l &lt; 2 entao</dt><dd>a linha separadora só aparece <strong>entre</strong> as linhas. Sem esse teste, sairia um <code>---+---+---</code> sobrando embaixo do tabuleiro. É o mesmo cuidado que se tem com a última vírgula de uma lista.</dd>
-  <dt>tab[4] = "X"</dt><dd>marca a casa do meio. O 4 é o índice, não a posição que o jogador digita: a posição 5 do tabuleiro é o índice 4. Essa confusão de um é a origem de metade dos defeitos deste projeto.</dd>
-</dl>
+<ul>
+  <li><strong>funcao mostra(t)</strong> — o desenho virou <strong>função com um parâmetro</strong>: o tabuleiro. Assim a mesma função desenha o tabuleiro vazio, o do meio do jogo e o final — sem copiar as linhas de desenho três vezes.</li>
+  <li><strong>para l de 0 ate 2 faca</strong> — três voltas, uma por linha do tabuleiro. A variável <code>l</code> é a linha, não a casa. Dentro de cada volta, o programa desenha <strong>três casas</strong> — é um laço de fora e três acessos dentro.</li>
+  <li><strong>t[l * 3]</strong> — a conversão de linha para índice. Para <code>l = 0</code>, casas 0, 1 e 2; para <code>l = 1</code>, casas 3, 4 e 5; para <code>l = 2</code>, 6, 7 e 8. O <code>* 3</code> é o número de colunas: mudar para <code>* 4</code> desenharia uma grade de quatro colunas.</li>
+  <li><strong>se l &lt; 2 entao</strong> — a linha separadora só aparece <strong>entre</strong> as linhas. Sem esse teste, sairia um <code>---+---+---</code> sobrando embaixo do tabuleiro. É o mesmo cuidado que se tem com a última vírgula de uma lista.</li>
+  <li><strong>tab[4] = "X"</strong> — marca a casa do meio. O 4 é o índice, não a posição que o jogador digita: a posição 5 do tabuleiro é o índice 4. Essa confusão de um é a origem de metade dos defeitos deste projeto.</li>
+</ul>
 
 <pre class="term">$ logica velha.alg
 JOGO DA VELHA

@@ -106,13 +106,13 @@ escreval("Cotação do dólar: R$ ", cotacao)
 escreval("US$ ", dolares, " = R$ ", reais)
 escreval("R$ 100,00 = US$ ", arredonde(100 / cotacao * 100) / 100)</pre>
 
-<dl class="anatomy">
-  <dt>cotacao = 5.43</dt><dd>o preço de <strong>um</strong> dólar em reais. Guardar a cotação numa variável, e não escrever 5.43 em cada conta, é o que permite mudar o câmbio em uma linha quando ele mudar de verdade.</dd>
-  <dt>dolares * cotacao</dt><dd>a conversão <strong>para reais</strong>: cada dólar vale 5,43, então 100 dólares valem 100 vezes isso. Multiplicar sempre que a moeda estrangeira é o ponto de partida.</dd>
-  <dt>arredonde(dolares * cotacao * 100) / 100</dt><dd>o arredondamento para centavos, em duas etapas: multiplica por 100 (54300), arredonda o inteiro e divide por 100 de volta (543). Com um valor quebrado, é o que impede a tela de mostrar <code>16.89189189189189</code>.</dd>
-  <dt>100 / cotacao</dt><dd>a conversão <strong>para dólares</strong>: divide pela cotação. Note que aqui o 100 está escrito direto na conta; na v2 ele vem do teclado, e a conta fica igual.</dd>
-  <dt>US$ e R$ no texto</dt><dd>os símbolos são só texto, entre aspas. O programa não sabe o que é dólar: ele sabe multiplicar e dividir. Quem dá sentido ao número é o texto em volta — e é por isso que a etiqueta <code>US$</code> é tão importante quanto a conta.</dd>
-</dl>
+<ul>
+  <li><strong>cotacao = 5.43</strong> — o preço de <strong>um</strong> dólar em reais. Guardar a cotação numa variável, e não escrever 5.43 em cada conta, é o que permite mudar o câmbio em uma linha quando ele mudar de verdade.</li>
+  <li><strong>dolares * cotacao</strong> — a conversão <strong>para reais</strong>: cada dólar vale 5,43, então 100 dólares valem 100 vezes isso. Multiplicar sempre que a moeda estrangeira é o ponto de partida.</li>
+  <li><strong>arredonde(dolares * cotacao * 100) / 100</strong> — o arredondamento para centavos, em duas etapas: multiplica por 100 (54300), arredonda o inteiro e divide por 100 de volta (543). Com um valor quebrado, é o que impede a tela de mostrar <code>16.89189189189189</code>.</li>
+  <li><strong>100 / cotacao</strong> — a conversão <strong>para dólares</strong>: divide pela cotação. Note que aqui o 100 está escrito direto na conta; na v2 ele vem do teclado, e a conta fica igual.</li>
+  <li><strong>US$ e R$ no texto</strong> — os símbolos são só texto, entre aspas. O programa não sabe o que é dólar: ele sabe multiplicar e dividir. Quem dá sentido ao número é o texto em volta — e é por isso que a etiqueta <code>US$</code> é tão importante quanto a conta.</li>
+</ul>
 
 <pre class="term">$ logica conversor.alg
 CONVERSOR DE MOEDAS

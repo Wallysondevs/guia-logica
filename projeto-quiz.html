@@ -120,13 +120,13 @@ fimse
 escreval("")
 escreval("Pontos: ", pontos, " de 1")</pre>
 
-<dl class="anatomy">
-  <dt>escreva("   a) 10     b) 12     c) 15")</dt><dd>as alternativas são um <strong>texto só</strong>, com espaços para alinhar. O programa não sabe que existem três opções: para ele, é uma linha de texto como outra qualquer. Quem separa as letras é o cérebro do cliente.</dd>
-  <dt>leia(resposta)</dt><dd>lê a linha inteira, inclusive espaços. Se o cliente digitar <code>b</code>, a caixa guarda o texto <code>"b"</code>. Se digitar <code>12</code>, guarda o texto <code>"12"</code> — não o número, porque <code>resposta</code> nasceu como texto.</dd>
-  <dt>escreval(resposta)</dt><dd>o eco de conferência: mostra o que entrou, para o cliente ver que o programa entendeu. É o mesmo padrão do estoque e do boletim.</dd>
-  <dt>minusculo(resposta) == "b"</dt><dd>a comparação de texto. <code>minusculo()</code> devolve uma cópia em minúsculas; <code>==</code> pergunta se os dois textos são <strong>iguais letra por letra</strong>. Sem o <code>minusculo</code>, quem digita B maiúsculo erra a pergunta.</dd>
-  <dt>pontos = pontos + 1</dt><dd>o contador de acertos, dentro do caminho do "certo". Só soma quando a resposta bate — é o mesmo padrão do contador de aprovados no boletim.</dd>
-</dl>
+<ul>
+  <li><strong>escreva("   a) 10     b) 12     c) 15")</strong> — as alternativas são um <strong>texto só</strong>, com espaços para alinhar. O programa não sabe que existem três opções: para ele, é uma linha de texto como outra qualquer. Quem separa as letras é o cérebro do cliente.</li>
+  <li><strong>leia(resposta)</strong> — lê a linha inteira, inclusive espaços. Se o cliente digitar <code>b</code>, a caixa guarda o texto <code>"b"</code>. Se digitar <code>12</code>, guarda o texto <code>"12"</code> — não o número, porque <code>resposta</code> nasceu como texto.</li>
+  <li><strong>escreval(resposta)</strong> — o eco de conferência: mostra o que entrou, para o cliente ver que o programa entendeu. É o mesmo padrão do estoque e do boletim.</li>
+  <li><strong>minusculo(resposta) == "b"</strong> — a comparação de texto. <code>minusculo()</code> devolve uma cópia em minúsculas; <code>==</code> pergunta se os dois textos são <strong>iguais letra por letra</strong>. Sem o <code>minusculo</code>, quem digita B maiúsculo erra a pergunta.</li>
+  <li><strong>pontos = pontos + 1</strong> — o contador de acertos, dentro do caminho do "certo". Só soma quando a resposta bate — é o mesmo padrão do contador de aprovados no boletim.</li>
+</ul>
 
 <pre class="term">$ logica quiz.alg --digitar "B"
 QUIZ DA PADARIA
