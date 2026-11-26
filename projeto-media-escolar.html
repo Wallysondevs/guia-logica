@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Média Escolar — projeto com laço, lista e funções | Guia Lógica</title>
+<meta name="description" content="Projeto Média Escolar em pseudocódigo: quatro notas, arredondamento, aprovado ou reprovado, a lista com para e acrescente, e o boletim da turma com funções. Saída real.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Média Escolar</span></h1>
+
+<p class="intro">A <strong>Ana</strong> foi chamada para ajudar na secretaria da escola do bairro: no fim do bimestre, alguém precisa calcular a média de cada aluno e dizer, sem discutir caso a caso, quem passou, quem vai para a recuperação e quem reprovou. Na primeira versão o programa faz isso para <strong>um</strong> aluno com quatro notas. Na segunda, as notas passam a morar numa lista, e o programa não se importa mais se são quatro ou quarenta. Na terceira, a média e a situação viram funções e o boletim sai para a turma inteira.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Traduzir uma regra da escola — "média 7 passa" — em uma decisão que o computador entende.</li>
+  <li>Por que a <strong>ordem</strong> das comparações muda o resultado, mesmo quando todas estão certas.</li>
+  <li>Arredondar para uma casa decimal sem inventar número: <code>arredonde(x * 10) / 10</code>.</li>
+  <li>Repetir a mesma leitura com <code>para i de 1 ate 4 faca</code> em vez de copiar quatro vezes.</li>
+  <li>Guardar valores numa <strong>lista</strong> e crescer a lista com <code>acrescente()</code>.</li>
+  <li>Somar de forma acumulada: <code>soma = soma + nota</code>, a linha mais importante do projeto.</li>
+  <li>Descobrir a quantidade de itens com <code>tamanho()</code> e por que o último índice é <code>tamanho - 1</code>.</li>
+  <li>Transformar conta repetida em função com <code>retorne</code>: <code>media_de()</code>, <code>situacao_de()</code>.</li>
+  <li>Ler uma turma inteira até a entrada dizer "chega".</li>
+  <li>Reconhecer os erros reais: índice fora da lista, divisão por zero, texto comparado com número.</li>
+</ul>
+</div>
+
+<p>Como na página anterior, tudo aqui foi executado no <strong>interpretador do guia</strong> — o mesmo que roda as caixas "Experimente" na sua tela. O computador é o da Ana (<code>ana@notebook</code>), os programas têm extensão <code>.alg</code> e rodam com o comando <code>logica</code>. Nas sessões de terminal, o que a Ana digitou aparece depois dos dois-pontos; o resto é saída do programa, copiada da execução de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: uma regra, não uma opinião</h2>
+
+<p>Calcular média é fácil: soma tudo e divide pela quantidade. O problema de verdade não é a conta, é a <strong>regra</strong>. A escola onde a Ana ajuda tem três faixas: média 7 ou mais, aprovado; entre 5 e 7, recuperação; abaixo de 5, reprovado. Três faixas, duas fronteiras. Quem calcula de cabeça às vezes erra a fronteira — e aí um aluno de 6,9 vira aprovado numa planilha e reprovado no papel do professor.</p>
+
+<p>Um programa resolve isso de um jeito específico: a regra fica escrita <strong>uma vez</strong>, no mesmo lugar, e vale para todo aluno. Se a escola mudar a nota de corte para 6, a Ana muda um número no programa e todas as médias passam a ser julgadas pela regra nova. É essa separação entre <em>o dado</em> (as notas do aluno) e <em>a regra</em> (a fronteira de aprovação) que faz um programa valer mais do que uma calculadora.</p>
+
+<p>Antes de escrever, responda as três perguntas de sempre:</p>
+
+<ol class="passo">
+  <li><strong>O que entra?</strong> As notas — quatro na versão 1, quantas vierem na versão 2. Na versão 3, também o nome do aluno.</li>
+  <li><strong>O que sai?</strong> A média (com uma casa decimal, porque 7,4499 não ajuda ninguém) e a situação em uma palavra.</li>
+  <li><strong>O que pode dar errado?</strong> Nota digitada como texto; lista vazia na hora de dividir; índice além do fim da lista; aluno sem nota lançada.</li>
+</ol>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na secretaria da escola</th><th>No programa</th></tr>
+<tr><td>A ficha do aluno com as quatro notas</td><td>quatro variáveis, ou uma lista <code>notas</code></td></tr>
+<tr><td>Somar as notas na calculadora</td><td><code>soma = soma + nota</code> dentro de um laço</td></tr>
+<tr><td>Dividir pelo número de notas</td><td><code>soma / tamanho(notas)</code></td></tr>
+<tr><td>"Arredonda para uma casa, senão o boletim fica feio"</td><td><code>arredonde(media * 10) / 10</code></td></tr>
+<tr><td>"Média 7 ou mais passa"</td><td><code>se media &gt;= 7 entao</code></td></tr>
+<tr><td>"Entre 5 e 7 é recuperação"</td><td><code>senao se media &gt;= 5 entao</code></td></tr>
+<tr><td>"O resto reprovou"</td><td><code>senao</code></td></tr>
+<tr><td>O carimbo no fim do boletim</td><td><code>escreval("Situação: ", …)</code></td></tr>
+</table>
+</div>
+
+<p>Repare numa coisa na tabela: a segunda fronteira não precisa testar "e menor que 7". Quando o programa chega no <code>senao se media &gt;= 5</code>, ele já sabe que a média <em>não</em> é 7 ou mais — senão teria parado no primeiro <code>se</code>. Escrever <code>media &gt;= 5 e media &lt; 7</code> funciona, mas é redundante, e redundância é convite para inconsistência: no dia em que alguém mudar só um dos números, a condição comprida mente sem avisar.</p>
+
+<hr>
+
+<h2>2. O que muda quando a quantidade de notas muda</h2>
+
+<p>A versão 1 deste projeto tem quatro notas fixas porque é assim que a escola da Ana funciona hoje. Mas você já deve ter percebido o incômodo: para passar de quatro para cinco notas, é preciso acrescentar <strong>três linhas</strong> (a pergunta, a leitura e uma parcela na soma) e mudar o divisor. Para dez notas, trinta linhas. Para uma quantidade que só se sabe na hora de rodar, não dá — e é aí que entram o laço, a lista e o acumulador.</p>
+
+<p>Vale ver as peças separadas antes de montar o programa. Um laço <code>para</code> repete um bloco contando de um número até outro, <strong>incluindo os dois extremos</strong>:</p>
+
+<pre class="file" data-file="para.alg">para i de 1 ate 3 faca
+  escreval("volta ", i)
+fimpara</pre>
+
+<pre class="term">$ logica para.alg
+volta 1
+volta 2
+volta 3</pre>
+
+<p>Uma lista guarda vários valores numa variável só, e o índice começa em <strong>zero</strong>:</p>
+
+<pre class="file" data-file="lista.alg">notas = [7, 8]
+acrescente(notas, 9)
+escreval(notas)
+escreval(tamanho(notas))
+escreval(notas[0])</pre>
+
+<pre class="term">$ logica lista.alg
+[7, 8, 9]
+3
+7</pre>
+
+<p>E o acumulador é a ideia mais simples e mais poderosa do projeto: uma variável que começa em zero e <strong>recebe a si mesma mais um pedaço</strong> a cada volta. O nome técnico é "acumulador", mas o que importa é enxergar o valor crescendo:</p>
+
+<pre class="file" data-file="acumula.alg">soma = 0
+para i de 1 ate 4 faca
+  soma = soma + i
+  escreval("depois da volta ", i, ": ", soma)
+fimpara</pre>
+
+<pre class="term">$ logica acumula.alg
+depois da volta 1: 1
+depois da volta 2: 3
+depois da volta 3: 6
+depois da volta 4: 10</pre>
+
+<p>Se você trocar <code>soma = soma + i</code> por <code>soma = i</code>, o resultado passa a ser só o último valor — <code>4</code> em vez de <code>10</code>. Essa troca de uma linha é exatamente o defeito que a segunda caixa da página pede para consertar. Guarde a imagem: o acumulador precisa <strong>lembrar</strong> o que já somou; sem o <code>soma</code> dos dois lados do <code>=</code>, ele esquece.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Para que serve</th><th>Erro clássico</th></tr>
+<tr><td><code>para i de 1 ate 4 faca</code></td><td>repetir quando a quantidade é conhecida</td><td>esquecer o <code>fimpara</code></td></tr>
+<tr><td><code>notas = []</code></td><td>criar uma lista vazia</td><td>achar que ela já tem zero como primeiro item</td></tr>
+<tr><td><code>acrescente(notas, nota)</code></td><td>colocar um item no fim</td><td>chamar <code>acrescente(notas)</code> sem o valor</td></tr>
+<tr><td><code>tamanho(notas)</code></td><td>quantos itens existem</td><td>usar como último índice (o último é <code>tamanho - 1</code>)</td></tr>
+<tr><td><code>notas[i]</code></td><td>ler o item da posição <code>i</code></td><td>começar em 1 em vez de 0</td></tr>
+<tr><td><code>soma = soma + x</code></td><td>acumular</td><td>escrever <code>soma = x</code> e perder o que já tinha</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. Versão 1 — quatro leituras, uma conta, três respostas</h2>
+
+<p>A primeira versão não tem lista nem laço. Ela pergunta quatro vezes, soma as quatro conversões numa linha só, arredonda e decide. Simples de ler, fácil de conferir no papel — e ótima para mostrar por que a ordem das comparações importa.</p>
+
+<pre class="file" data-file="media.alg">escreval("=== Média de quatro notas ===")
+escreva("Nota 1: ")
+leia(n1)
+escreva("Nota 2: ")
+leia(n2)
+escreva("Nota 3: ")
+leia(n3)
+escreva("Nota 4: ")
+leia(n4)
+media = (numero(n1) + numero(n2) + numero(n3) + numero(n4)) / 4
+media = arredonde(media * 10) / 10
+escreval("Média: ", media)
+se media &gt;= 7 entao
+  escreval("Situação: aprovado")
+senao se media &gt;= 5 entao
+  escreval("Situação: recuperação")
+senao
+  escreval("Situação: reprovado")
+fimse</pre>
+
+<p>Quatro execuções, uma para cada faixa e uma para mostrar o arredondamento puxando para cima:</p>
+
+<pre class="term">$ logica media.alg
+=== Média de quatro notas ===
+Nota 1: 7
+Nota 2: 8
+Nota 3: 6
+Nota 4: 9
+Média: 7.5
+Situação: aprovado
+$ logica media.alg
+=== Média de quatro notas ===
+Nota 1: 5
+Nota 2: 4
+Nota 3: 6
+Nota 4: 5
+Média: 5
+Situação: recuperação
+$ logica media.alg
+=== Média de quatro notas ===
+Nota 1: 3
+Nota 2: 2
+Nota 3: 4
+Nota 4: 1
+Média: 2.5
+Situação: reprovado
+$ logica media.alg
+=== Média de quatro notas ===
+Nota 1: 10
+Nota 2: 9
+Nota 3: 8
+Nota 4: 10
+Média: 9.3
+Situação: aprovado</pre>
+
+<p>A última sessão é a que sempre surpreende: a soma dá 37, dividido por 4 dá 9,25, e a tela mostra <code>9.3</code>. O <code>arredonde</code> arredonda o <strong>meio para cima</strong> — <code>92.5</code> vira <code>93</code> — e a divisão por 10 devolve a casa decimal. Se a escola preferir "meio para baixo", o programa teria que fazer outra coisa; a escolha é da escola, não da linguagem, e é por isso que o arredondamento fica numa linha separada, fácil de trocar.</p>
+
+<dl class="anatomy">
+  <dt>media = (numero(n1) + … ) / 4</dt><dd>a <strong>conta inteira numa linha</strong>. Os parênteses não são decoração: sem eles, <code>/</code> dividiria só o último número, porque divisão e multiplicação vêm antes da soma na ordem das operações. O <code>numero()</code> aparece quatro vezes porque cada leitura trouxe texto.</dd>
+  <dt>media = arredonde(media * 10) / 10</dt><dd>reaproveita o nome <code>media</code>: calcula a direita (multiplica por 10, arredonda, divide por 10) e guarda na esquerda. O valor antigo é substituído — é a mesma variável, com conteúdo novo.</dd>
+  <dt>se media &gt;= 7 entao</dt><dd>a <strong>primeira fronteira</strong>. <code>&gt;=</code> significa "maior ou igual": 7 passa, 6.9 não. Trocar por <code>&gt;</code> reprova quem tirou exatamente 7 — e esse é o tipo de erro que só aparece no dia da matrícula.</dd>
+  <dt>senao se media &gt;= 5 entao</dt><dd>a <strong>segunda fronteira</strong>, testada só quando a primeira falhou. Chegar aqui já significa "media menor que 7", então não é preciso repetir isso na condição.</dd>
+  <dt>senao</dt><dd>tudo o que sobrou: médias abaixo de 5. Sem ele, um aluno de 2,5 sairia do programa <strong>sem situação nenhuma</strong> — a tela mostraria a média e mais nada, e alguém teria que decidir à mão.</dd>
+  <dt>fimse</dt><dd>fecha a escada inteira. Um <code>fimse</code> para o <code>se</code> e todos os <code>senao se</code> juntos, não um por ramo.</dd>
+</dl>
+
+<p>Os nomes <code>n1</code>, <code>n2</code>… são ruins, e vale dizer por quê: eles não dizem <em>o que</em> guardam. Numa versão maior, com nota de prova, trabalho e participação, <code>n1</code> vira adivinhação. Nomes melhores seriam <code>nota_prova</code>, <code>nota_trabalho</code>. Aqui os quatro nomes iguais são aceitáveis justamente porque a versão 2 vai eliminá-los — não vale a pena caprichar num código que vai ser substituído.</p>
+
+<div class="trylogica" data-goal="out:Situação: aprovado" data-entrada="8.5">
+<p class="try-task"><strong>Missão (versão 1):</strong> a Ana digita a média <code>8.5</code> e o programa responde <code>Situação: recuperação</code> — errado. As duas comparações estão certas, mas na ordem errada: quem testa <code>&gt;= 5</code> primeiro captura também o 8.5. Inverta a ordem para o aluno de 8.5 sair como aprovado.</p>
+<pre class="script" data-file="situacao.alg">escreva("Média do aluno: ")
+leia(leitura)
+media = numero(leitura)
+se media &gt;= 5 entao
+  escreval("Situação: recuperação")
+senao se media &gt;= 7 entao
+  escreval("Situação: aprovado")
+senao
+  escreval("Situação: reprovado")
+fimse</pre>
+<pre class="solucao" data-file="situacao.alg">escreva("Média do aluno: ")
+leia(leitura)
+media = numero(leitura)
+se media &gt;= 7 entao
+  escreval("Situação: aprovado")
+senao se media &gt;= 5 entao
+  escreval("Situação: recuperação")
+senao
+  escreval("Situação: reprovado")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>4. O que a versão 1 não resolve</h2>
+
+<p>Três limites, e o primeiro é o que dói mais no dia a dia da secretaria:</p>
+
+<ul>
+  <li><strong>Quatro notas, sempre.</strong> A escola tem turmas com três avaliações e turmas com cinco. A versão 1 não sabe se adaptar: o número 4 está escrito em dois lugares (a quantidade de leituras e o divisor), e mudar só um deles produz uma média errada em silêncio.</li>
+  <li><strong>Um aluno por execução.</strong> Trinta e dois alunos significam trinta e duas execuções. O programa não guarda nada entre uma e outra.</li>
+  <li><strong>Nenhuma nota é mostrada de volta.</strong> Se a Ana digitar <code>8</code> no lugar de <code>3</code>, a média sai errada e não há como perceber: as notas lidas nunca aparecem na tela. Um programa que não mostra o que recebeu não deixa ninguém conferir.</li>
+</ul>
+
+<p>Há também a repetição em si. Quatro blocos de duas linhas que só diferem no número parecem inofensivos, mas são quatro lugares para errar a digitação: trocar <code>leia(n2)</code> por <code>leia(n1)</code> faz a segunda nota sobrescrever a primeira, e a média sai plausível e errada. Copiar e colar é a origem de metade dos defeitos em programa de quem está começando — e o laço existe exatamente para isso.</p>
+
+<div class="warning">
+<strong>O perigo das médias plausíveis</strong>
+<p>Uma média errada raramente parece errada: 6,8 é uma nota perfeitamente normal. Por isso, ao testar, use números <em>distintos</em> (7, 8, 6, 9) em vez de 7, 7, 7, 7. Com todos iguais, qualquer defeito que troque a ordem ou repita uma nota continua dando 7 — e você jura que está tudo certo.</p>
+</div>
+
+<hr>
+
+<h2>5. Versão 2 — laço, lista e acumulador</h2>
+
+<p>A versão 2 faz a mesma coisa com uma diferença estrutural: as notas passam a existir numa <strong>lista</strong>, e a leitura acontece dentro de um <code>para</code>. O número 4 aparece uma vez só (no <code>ate 4</code>), e a soma acontece sozinha a cada volta.</p>
+
+<pre class="file" data-file="media.alg">escreval("=== Média da turma ===")
+notas = []
+soma = 0
+para i de 1 ate 4 faca
+  escreva("Nota ", i, ": ")
+  leia(leitura)
+  nota = numero(leitura)
+  acrescente(notas, nota)
+  soma = soma + nota
+fimpara
+escreval()
+escreva("Notas: ")
+para i de 0 ate tamanho(notas) - 1 faca
+  escreva(notas[i], " ")
+fimpara
+escreval()
+media = arredonde((soma / tamanho(notas)) * 10) / 10
+escreval("Soma: ", soma)
+escreval("Média: ", media)
+se media &gt;= 7 entao
+  escreval("Turma aprovada")
+senao se media &gt;= 5 entao
+  escreval("Turma em recuperação")
+senao
+  escreval("Turma reprovada")
+fimse</pre>
+
+<p>Rodando duas vezes, com turmas diferentes:</p>
+
+<pre class="term">$ logica media.alg
+=== Média da turma ===
+Nota 1: 7
+Nota 2: 8
+Nota 3: 6
+Nota 4: 9
+
+Notas: 7 8 6 9 
+Soma: 30
+Média: 7.5
+Turma aprovada
+$ logica media.alg
+=== Média da turma ===
+Nota 1: 10
+Nota 2: 9
+Nota 3: 8
+Nota 4: 10
+
+Notas: 10 9 8 10 
+Soma: 37
+Média: 9.3
+Turma aprovada</pre>
+
+<p>Os dois laços da versão 2 têm papéis diferentes, e vale não confundir. O primeiro é um laço de <strong>entrada</strong>: ele conta de 1 até 4 porque são quatro perguntas, e o número serve para escrever "Nota 1", "Nota 2" na tela. O segundo é um laço de <strong>percurso</strong>: ele conta de 0 até <code>tamanho(notas) - 1</code> porque os índices da lista começam em zero. Trocar os dois (usar 1..4 para percorrer a lista) produz o erro da caixa 3.</p>
+
+<p>O <code>escreval()</code> sem argumentos, depois do primeiro laço, só pula uma linha. É um detalhe de apresentação que muda tudo na leitura: sem ele, o "Notas:" sairia colado na última pergunta, e a saída pareceria um erro de digitação. Programa bom não é só o que calcula certo — é o que <em>se lê</em>.</p>
+
+<div class="trylogica" data-goal="out:Média: 7.5" data-entrada="7&#10;8&#10;6&#10;9">
+<p class="try-task"><strong>Missão (versão 2):</strong> com as notas 7, 8, 6 e 9, a média deveria ser 7.5, mas o programa mostra <code>2.25</code>: ele está guardando só a última nota em vez de somar todas. Conserte o acumulador.</p>
+<pre class="script" data-file="media.alg">notas = []
+soma = 0
+para i de 1 ate 4 faca
+  escreva("Nota ", i, ": ")
+  leia(leitura)
+  nota = numero(leitura)
+  acrescente(notas, nota)
+  soma = nota
+fimpara
+escreval("Soma: ", soma)
+escreval("Média: ", soma / 4)</pre>
+<pre class="solucao" data-file="media.alg">notas = []
+soma = 0
+para i de 1 ate 4 faca
+  escreva("Nota ", i, ": ")
+  leia(leitura)
+  nota = numero(leitura)
+  acrescente(notas, nota)
+  soma = soma + nota
+fimpara
+escreval("Soma: ", soma)
+escreval("Média: ", soma / 4)</pre>
+</div>
+
+<hr>
+
+<h2>6. O que a versão 2 ainda deixa passar</h2>
+
+<p>A versão 2 resolveu a repetição, mas criou dois problemas novos e herdou um antigo.</p>
+
+<p>O herdado: <strong>uma turma por execução</strong>. O novo, primeiro: a média e a situação são calculadas <em>no meio</em> do programa principal, junto com a leitura e a impressão. Se a secretaria quiser a média de outra lista — a média das notas de matemática, por exemplo —, não tem como reaproveitar: a conta está amarrada às variáveis <code>soma</code> e <code>notas</code> daquele momento. O novo, segundo: a lista vazia. Se ninguém digitar nada, <code>tamanho(notas)</code> é 0 e a divisão por zero derruba o programa — o mesmo erro que a versão 1 não tinha, porque lá o divisor era o número fixo 4.</p>
+
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+
+<p>Esse é um exemplo perfeito de troca: a versão 2 ganhou generalidade e perdeu uma garantia. A versão 1 nunca dividia por zero porque o divisor era uma constante; a versão 2 divide por um valor que depende do que o usuário fez. Toda vez que você troca um número fixo por uma variável, assume esse risco — e precisa tratar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que a versão 2 faz</th><th>Custo</th><th>Como a versão 3 paga</th></tr>
+<tr><td>lê as notas num laço</td><td>o índice do laço de leitura começa em 1 e o de percurso em 0 — dois padrões na mesma tela</td><td>um só laço de leitura e funções que percorrem a lista</td></tr>
+<tr><td>acumula a soma</td><td>precisa de uma variável a mais, que só existe para a conta</td><td><code>media_de(notas)</code> esconde a soma dentro da função</td></tr>
+<tr><td>divide por <code>tamanho(notas)</code></td><td>lista vazia → divisão por zero</td><td>a função testa <code>tamanho(lista) == 0</code> e devolve 0</td></tr>
+<tr><td>decide a situação no meio</td><td>a regra fica longe do dado</td><td><code>situacao_de(media)</code>, uma função só para a regra</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Versão 3 — funções e o boletim da turma</h2>
+
+<p>A versão 3 é o programa que a Ana usaria de verdade: ela digita nome e nota de cada aluno, aperta Enter no nome para terminar, e o boletim sai pronto no fim. Para isso, três funções fazem o trabalho pesado — e cada uma tem uma responsabilidade só.</p>
+
+<pre class="file" data-file="boletim.alg">funcao media_de(lista)
+  soma = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    soma = soma + lista[i]
+  fimpara
+  se tamanho(lista) == 0 entao
+    retorne 0
+  fimse
+  retorne soma / tamanho(lista)
+fimfuncao
+
+funcao situacao_de(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  fimse
+  se m &gt;= 5 entao
+    retorne "recuperação"
+  fimse
+  retorne "reprovado"
+fimfuncao
+
+funcao maior_de(lista)
+  campeao = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; campeao entao
+      campeao = lista[i]
+    fimse
+  fimpara
+  retorne campeao
+fimfuncao
+
+escreval("=== Boletim da turma ===")
+nomes = []
+notas = []
+escreva("Nome do aluno (vazio para terminar): ")
+leia(nome)
+enquanto nome != "" e nome != nulo faca
+  escreva("Nota de ", nome, ": ")
+  leia(leitura)
+  acrescente(nomes, nome)
+  acrescente(notas, numero(leitura))
+  escreva("Nome do aluno (vazio para terminar): ")
+  leia(nome)
+fimenquanto
+
+se tamanho(nomes) == 0 entao
+  escreval("Nenhum aluno anotado.")
+senao
+  aprovados = 0
+  escreval()
+  escreval("--- Boletim ---")
+  para i de 0 ate tamanho(nomes) - 1 faca
+    escreval(nomes[i], ": ", notas[i], " (", situacao_de(notas[i]), ")")
+    se notas[i] &gt;= 7 entao
+      aprovados = aprovados + 1
+    fimse
+  fimpara
+  escreval()
+  escreval("Média da turma: ", arredonde(media_de(notas) * 10) / 10)
+  escreval("Aprovados: ", aprovados, " de ", tamanho(nomes))
+  escreval("Maior nota: ", maior_de(notas))
+fimse</pre>
+
+<p>Rodando com três alunos e depois sem aluno nenhum:</p>
+
+<pre class="term">$ logica boletim.alg
+=== Boletim da turma ===
+Nome do aluno (vazio para terminar): Ana
+Nota de Ana: 8
+Nome do aluno (vazio para terminar): Bia
+Nota de Bia: 6.5
+Nome do aluno (vazio para terminar): Caio
+Nota de Caio: 4
+Nome do aluno (vazio para terminar): 
+
+--- Boletim ---
+Ana: 8 (aprovado)
+Bia: 6.5 (recuperação)
+Caio: 4 (reprovado)
+
+Média da turma: 6.2
+Aprovados: 1 de 3
+Maior nota: 8
+$ logica boletim.alg
+=== Boletim da turma ===
+Nome do aluno (vazio para terminar): Nenhum aluno anotado.</pre>
+
+<p>A segunda sessão é o caso que quebra a maioria dos programas de estudante: ninguém foi digitado. A lista <code>nomes</code> fica vazia, <code>tamanho(nomes) == 0</code> é verdadeiro, o programa diz "Nenhum aluno anotado." e termina <strong>sem erro</strong>. Sem esse teste, a linha <code>maior_de(notas)</code> tentaria ler <code>notas[0]</code> de uma lista vazia e o programa pararia com <code>índice 0 fora da lista (tamanho 0)</code>.</p>
+
+<dl class="anatomy">
+  <dt>funcao media_de(lista)</dt><dd>nome que descreve o que volta, e um parâmetro chamado <code>lista</code>. O nome do parâmetro é local: quem chama passa <code>notas</code>, e dentro da função ele se chama <code>lista</code>. Isso é de propósito — a função não precisa saber como a lista do outro se chama.</dd>
+  <dt>para i de 0 ate tamanho(lista) - 1 faca</dt><dd>o <strong>percurso completo</strong>: do primeiro índice (0) até o último (<code>tamanho - 1</code>). Se a lista tem 3 itens, os índices são 0, 1 e 2 — e <code>tamanho - 1</code> valem 2. Errar isso é o defeito mais comum com listas.</dd>
+  <dt>se tamanho(lista) == 0 entao / retorne 0</dt><dd>a <strong>guarda</strong> contra a lista vazia. Devolver 0 é uma escolha: poderia devolver <code>nulo</code> para dizer "não há média". Zero é mais simples para quem vai somar depois; nulo é mais honesto. Aqui, zero serve.</dd>
+  <dt>retorne soma / tamanho(lista)</dt><dd>a resposta da função. Linhas depois do <code>retorne</code> não rodam: ele encerra a função na hora. Uma função sem nenhum <code>retorne</code> devolve <code>nulo</code> — e aí a média aparece como <code>nulo</code> na tela.</dd>
+  <dt>funcao situacao_de(m)</dt><dd>a <strong>regra da escola isolada</strong>. Ela não sabe de listas, de nomes nem de boletim: recebe uma média e devolve uma palavra. No dia em que a nota de corte mudar, é o único lugar a mexer.</dd>
+  <dt>funcao maior_de(lista)</dt><dd>o padrão do "campeão": começa com o primeiro item e troca quando encontra alguém maior. Funciona porque <code>lista[0]</code> existe — e é por isso que o programa só a chama quando a lista não está vazia.</dd>
+  <dt>enquanto nome != "" e nome != nulo faca</dt><dd>a condição de parada da turma: continua enquanto o nome não for vazio <strong>e</strong> não for nulo. As duas comparações cobrem os dois jeitos de "acabou": a Ana apertando Enter e a entrada do arquivo terminando.</dd>
+</dl>
+
+<div class="trylogica" data-goal="semerro ;; out:Média: 7.5" data-entrada="7&#10;8&#10;6&#10;9">
+<p class="try-task"><strong>Missão (versão 3):</strong> o laço que soma vai de <code>0</code> até <code>tamanho(notas)</code>, um passo além do último índice, e o programa morre com <code>índice 4 fora da lista (tamanho 4)</code>. Acerte o limite para a média sair <code>7.5</code> sem erro.</p>
+<pre class="script" data-file="soma.alg">notas = []
+para i de 1 ate 4 faca
+  escreva("Nota ", i, ": ")
+  leia(leitura)
+  acrescente(notas, numero(leitura))
+fimpara
+soma = 0
+para i de 0 ate tamanho(notas) faca
+  soma = soma + notas[i]
+fimpara
+escreval("Média: ", soma / tamanho(notas))</pre>
+<pre class="solucao" data-file="soma.alg">notas = []
+para i de 1 ate 4 faca
+  escreva("Nota ", i, ": ")
+  leia(leitura)
+  acrescente(notas, numero(leitura))
+fimpara
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("Média: ", soma / tamanho(notas))</pre>
+</div>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Cinco mensagens reais, cada uma de uma família diferente de defeito. Todas saíram do interpretador, com o número da linha.</p>
+
+<div class="cenario">
+<strong>Erro 1 — índice fora da lista</strong>
+<p>O laço foi um passo além do fim. O motor diz exatamente qual índice pediram e quantos itens existem:</p>
+<pre class="out">Erro na linha 2: índice 4 fora da lista (tamanho 4)</pre>
+<p>Com quatro notas, os índices válidos são 0, 1, 2 e 3. Pedir o índice 4 é pedir o quinto item de uma lista de quatro — não existe, e o programa para em vez de devolver "nada". A correção é <code>tamanho(notas) - 1</code> no <code>ate</code>. O mesmo erro costuma aparecer com <code>notas[0]</code> numa lista vazia: <code>índice 0 fora da lista (tamanho 0)</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — divisão por zero na média</strong>
+<p>Acontece quando a lista de notas está vazia, e a média é calculada assim mesmo:</p>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>Matematicamente, a média de zero notas não existe. O programa precisa decidir o que mostrar nesse caso antes de dividir: uma mensagem, zero, nulo. O que não pode é dividir e esperar um milagre.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — nota digitada como palavra</strong>
+<p>A professora digitou <code>sete</code> em vez de <code>7</code>. Como a variável já era número (nasceu com <code>nota = 0</code>), o erro vem do <code>leia</code>, não do <code>numero</code>:</p>
+<pre class="out">Erro de entrada na linha 2: "sete" não é um número</pre>
+<p>Note a diferença de redação: <code>Erro de entrada</code>, não <code>Erro na linha</code>. É o motor avisando que o problema veio de fora — do teclado — e não do programa. A linha 2 é a do <code>leia(nota)</code>. Se em vez disso o programa lesse texto e chamasse <code>numero()</code>, a mensagem seria <code>Erro na linha N: "sete" não é um número</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — texto comparado com número</strong>
+<p>Este é sutil e vale decorar. A nota veio do teclado, ninguém converteu, e a comparação tenta decidir se <code>"8"</code> é maior que 7:</p>
+<pre class="out">Erro na linha 2: não dá para comparar "8" com 7 usando &gt;=</pre>
+<p>Repare nas aspas em volta do 8: a mensagem mostra o <strong>tipo</strong> do valor, não só o conteúdo. É a pista de que faltou <code>numero()</code>. Comparar texto com texto funciona (<code>"8" &gt; "7"</code> é verdadeiro, compara letra por letra); comparar texto com número, não.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 5 — mexer no contador do laço</strong>
+<p>Alguém tentou "pular" uma volta somando 1 ao contador do <code>para</code>:</p>
+<pre class="file" data-file="pulo.alg">para i de 1 ate 3 faca
+  escreval(i)
+  i = i + 1
+fimpara</pre>
+<pre class="out">1
+Erro na linha 3: o contador do "para" não pode ser alterado</pre>
+<p>A saída mostra <code>1</code> e depois o erro: a primeira volta rodou, a atribuição foi recusada e o programa parou. Essa regra existe para proteger você — um contador alterado por dentro transforma um laço previsível num laço que ninguém consegue seguir no papel. Se precisa pular voltas, use <code>enquanto</code> com uma variável sua.</p>
+</div>
+
+<hr>
+
+<h2>9. Teste de mesa: acompanhando a lista e a soma</h2>
+
+<p>Na versão 2 há duas variáveis que mudam a cada volta. O teste de mesa serve para ver as duas crescendo juntas — e para descobrir, no papel, se a sua expectativa bate com a do programa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>leitura</code></th><th><code>nota</code></th><th><code>notas</code></th><th><code>soma</code></th><th>O que aconteceu</th></tr>
+<tr><td>antes</td><td>—</td><td>—</td><td><code>[]</code></td><td>0</td><td>a lista nasceu vazia e a soma zerada</td></tr>
+<tr><td><code>i = 1</code></td><td>"7"</td><td>7</td><td><code>[7]</code></td><td>7</td><td>primeira nota somada</td></tr>
+<tr><td><code>i = 2</code></td><td>"8"</td><td>8</td><td><code>[7, 8]</code></td><td>15</td><td>7 + 8</td></tr>
+<tr><td><code>i = 3</code></td><td>"6"</td><td>6</td><td><code>[7, 8, 6]</code></td><td>21</td><td>15 + 6</td></tr>
+<tr><td><code>i = 4</code></td><td>"9"</td><td>9</td><td><code>[7, 8, 6, 9]</code></td><td>30</td><td>21 + 9, fim do laço</td></tr>
+<tr><td>depois</td><td>"9"</td><td>9</td><td><code>[7, 8, 6, 9]</code></td><td>30</td><td><code>30 / 4 = 7.5</code></td></tr>
+</table>
+</div>
+
+<p>Duas coisas que a tabela mostra e a tela não mostra. Primeira: <code>soma</code> e <code>notas</code> guardam a mesma informação em formatos diferentes — a lista permite imprimir as notas depois, a soma permite calcular sem percorrer de novo. Guardar as duas é barato aqui (quatro números) e é o que permite o programa mostrar as notas <em>e</em> a média. Segunda: <code>leitura</code> e <code>nota</code> convivem até o fim, uma como texto e a outra como número; a conversão criou uma variável nova em vez de mudar a antiga.</p>
+
+<p>Quando a média sai diferente do esperado, o teste de mesa diz onde procurar. Se <code>soma</code> já estiver errada na segunda volta, o defeito está no acumulador. Se <code>soma</code> estiver certa e a média errada, o defeito está no divisor. E se a lista tiver um item repetido, o problema está na leitura — três lugares diferentes, três conferências diferentes.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th><th>Onde aparece aqui</th></tr>
+<tr><td><code>notas = []</code></td><td>cria uma lista vazia</td><td>o começo da versão 2</td></tr>
+<tr><td><code>acrescente(notas, nota)</code></td><td>põe o valor no fim da lista</td><td>dentro do laço de leitura</td></tr>
+<tr><td><code>tamanho(notas)</code></td><td>quantos itens a lista tem</td><td>o divisor da média</td></tr>
+<tr><td><code>notas[0]</code></td><td>o primeiro item (índice começa em 0)</td><td><code>campeao = lista[0]</code></td></tr>
+<tr><td><code>para i de 1 ate 4 faca</code></td><td>repete 4 vezes, com <code>i</code> valendo 1 a 4</td><td>as quatro leituras</td></tr>
+<tr><td><code>para i de 0 ate tamanho(notas) - 1 faca</code></td><td>percorre a lista inteira</td><td>somar e imprimir</td></tr>
+<tr><td><code>soma = soma + nota</code></td><td>acumula</td><td>a linha mais importante</td></tr>
+<tr><td><code>arredonde(x * 10) / 10</code></td><td>uma casa decimal</td><td>a média na tela</td></tr>
+<tr><td><code>arredonde(x * 100) / 100</code></td><td>duas casas decimais</td><td>quando o valor é dinheiro</td></tr>
+<tr><td><code>funcao nome(p) … retorne … fimfuncao</code></td><td>uma receita com nome e resposta</td><td><code>media_de</code>, <code>situacao_de</code></td></tr>
+<tr><td><code>==</code></td><td>comparação (um <code>=</code> só guarda)</td><td><code>tamanho(lista) == 0</code></td></tr>
+<tr><td><code>!=</code></td><td>"diferente de"</td><td><code>nome != ""</code></td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Duas listas em paralelo</strong>
+<p>A versão 3 guarda <code>nomes</code> e <code>notas</code> em duas listas separadas, e a posição é o que as liga: <code>nomes[0]</code> é o aluno de <code>notas[0]</code>. Isso funciona e é fácil de ler, mas é frágil: se alguém acrescentar um nome sem acrescentar a nota, tudo depois desanda. A alternativa é uma lista de textos montados, como <code>"Ana;8"</code>, que a página da Agenda de Contatos usa. Cada escolha tem seu preço — guarde as duas na cabeça.</p>
+</div>
+
+<hr>
+
+<h2>11. Para ir além</h2>
+
+<p><strong>Média ponderada.</strong> Na escola de verdade, a prova vale 4 e o trabalho vale 2. A conta vira <code>(nota_prova * 4 + nota_trabalho * 2) / 6</code>. O cuidado é o divisor: ele passa a ser a <em>soma dos pesos</em>, não a quantidade de notas. Se você esquecer, a média sai menor do que deveria e ninguém percebe.</p>
+
+<p><strong>Notas com peso em lista.</strong> Dá para generalizar: uma lista <code>pesos</code> do mesmo tamanho de <code>notas</code>, e um laço que acumula <code>nota * peso</code> e, em outra variável, a soma dos pesos. O custo é mais um laço e a obrigação de manter as duas listas do mesmo tamanho — o que o programa não tem como garantir sozinho.</p>
+
+<p><strong>Aluno sem nota.</strong> A versão 3 aborta se a nota não for número: <code>numero("sete")</code> para o programa. Um jeito de contornar seria perguntar a nota e tratar uma palavra especial, como <code>"sem"</code>, antes de converter:</p>
+
+<pre class="file" data-file="sem-nota.alg">leia(leitura)
+se leitura == "sem" entao
+  escreval("Anotado sem nota.")
+senao
+  acrescente(notas, numero(leitura))
+fimse</pre>
+
+<p>Isso não valida número de verdade — <code>"sete"</code> ainda derruba o programa —, mas mostra a ideia: <strong>testar antes de converter</strong>. Validar número exigiria ferramentas que esta linguagem não tem no nível 1 (olhar caractere por caractere), e é por isso que a versão 3 prefere não prometer o que não cumpre.</p>
+
+<p><strong>Relatório em ordem.</strong> A lista de nomes sai na ordem em que foi digitada. Ordenar por nota exigiria a ordenação bolha — viável, mas é outro projeto. Antes de partir para isso, vale perguntar se a secretaria precisa mesmo da ordem ou se basta procurar o nome. Muitas vezes a resposta é "basta procurar", e aí uma busca linear resolve com dez linhas.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a segunda fronteira é só <code>senao se media &gt;= 5</code>, sem testar também "menor que 7"?</p>
+<label><input type="radio" name="media-q1"> porque o computador só aceita duas comparações por <code>se</code></label>
+<label><input type="radio" name="media-q1"> porque chegar nesse ramo já significa que a média não era 7 ou mais</label>
+<label><input type="radio" name="media-q1"> porque <code>&lt;</code> não existe nesta linguagem</label>
+<label><input type="radio" name="media-q1"> porque o <code>senao</code> já testa o "menor que 7" sozinho</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Numa lista com 4 notas, quais índices existem?</p>
+<label><input type="radio" name="media-q2"> 1, 2, 3 e 4</label>
+<label><input type="radio" name="media-q2"> 0, 1, 2, 3 e 4</label>
+<label><input type="radio" name="media-q2"> 0, 1, 2 e 3</label>
+<label><input type="radio" name="media-q2"> só o 0, porque a lista é única</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Se dentro do laço você escrever <code>soma = nota</code> em vez de <code>soma = soma + nota</code>, o que acontece?</p>
+<label><input type="radio" name="media-q3"> a soma guarda só a última nota e a média sai errada</label>
+<label><input type="radio" name="media-q3"> o programa para com erro de sintaxe</label>
+<label><input type="radio" name="media-q3"> a soma fica com todas as notas, uma atrás da outra</label>
+<label><input type="radio" name="media-q3"> nada muda, porque o laço soma sozinho</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 0 ate <input data-answer="tamanho(notas) - 1|tamanho(notas)-1"> faca &nbsp;soma = soma + notas[i] &nbsp;fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A regra da escola deve ficar escrita <strong>uma vez</strong> e longe do dado: a média de um lado, a decisão do outro.</li>
+  <li>A ordem das comparações é parte da regra: teste primeiro a faixa mais alta, senão ela é capturada pela mais baixa.</li>
+  <li><code>arredonde(x * 10) / 10</code> dá uma casa decimal; <code>* 100</code> dá duas. O arredondamento é do meio para cima.</li>
+  <li>Laço <code>para</code> inclui os dois extremos; para percorrer lista, vá de <code>0</code> até <code>tamanho(lista) - 1</code>.</li>
+  <li>Acumulador é <code>soma = soma + valor</code>: a variável precisa aparecer dos dois lados do <code>=</code>.</li>
+  <li>Lista vazia muda as regras do jogo: divisão por zero na média, índice 0 fora da lista no "campeão".</li>
+  <li>Função com nome bom isola uma responsabilidade: <code>media_de</code> soma e divide, <code>situacao_de</code> aplica a regra, <code>maior_de</code> acha o campeão.</li>
+  <li>Texto não se compara com número: <code>não dá para comparar "8" com 7 usando &gt;=</code> é falta de <code>numero()</code>.</li>
+  <li>Teste de mesa em duas colunas (lista e soma) mostra se o defeito está na leitura, no acúmulo ou no divisor.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

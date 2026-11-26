@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caixa Eletrônico — projeto com menu, validação e notas | Guia Lógica</title>
+<meta name="description" content="Projeto Caixa Eletrônico em pseudocódigo: menu com se e senao se, laço enquanto, recusa de saque sem saldo e contagem de notas com inteiro e %. Três versões com saída real.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Caixa Eletrônico</span></h1>
+
+<p class="intro">A <strong>Ana</strong> agora trabalha aos sábados no caixa eletrônico da cooperativa do bairro — não o de plástico, o de verdade: uma máquina que mostra um menu, espera a escolha, entrega notas e recusa o que não pode. Ela quer treinar no computador antes de encostar na máquina de dinheiro. Neste projeto você constrói esse treino em três versões: a primeira mostra um menu e faz <strong>uma</strong> operação; a segunda repete o menu até a pessoa sair e recusa saque sem saldo; a terceira conta as notas e não deixa o caixa prometer o que não tem.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Montar um <strong>menu</strong> em texto e escolher a ação com uma escada de <code>se</code> e <code>senao se</code>.</li>
+  <li>Manter um <strong>estado</strong> — o saldo — que muda a cada operação e continua valendo na volta seguinte.</li>
+  <li>Repetir o menu com <code>enquanto opcao != "4" faca</code> e sair sem <code>pare</code>.</li>
+  <li>Recusar valor zero, valor negativo e saque maior que o saldo — na ordem certa.</li>
+  <li>Usar <code>%</code> (resto) para descobrir o que sobra depois de tirar as notas grandes.</li>
+  <li>Usar <code>inteiro()</code> para contar quantas notas cabem num valor — e por que <code>arredonde()</code> estraga a conta.</li>
+  <li>Devolver um <strong>texto</strong> de uma função: <code>notas_de(valor)</code> → <code>"3x50 1x20 1x10 "</code>.</li>
+  <li>Perceber quando um laço vira infinito e o que o motor faz nesse caso.</li>
+  <li>Comparar texto com texto (<code>"1"</code>) e por que <code>"1" == 1</code> é falso.</li>
+  <li>Guardar dinheiro em centavos e mostrar em reais.</li>
+</ul>
+</div>
+
+<p>Os três programas desta página rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana (<code>ana@notebook</code>), os arquivos têm extensão <code>.alg</code> e o comando é <code>logica</code>. Nas sessões de terminal, o que a Ana digitou aparece depois dos dois-pontos — o menu, o saldo e as mensagens são saída do programa, copiada da execução de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: um caixa é um estado que muda</h2>
+
+<p>Um menu de caixa eletrônico parece simples e é cheio de decisões escondidas. Primeiro, ele <strong>lembra</strong> o saldo: se você sacou 50 e depois consulta o saldo, tem que aparecer 50 a menos. Segundo, ele <strong>recusa</strong>: valor zero, valor negativo, valor acima do saldo, valor que não dá para pagar com as notas que existem na gaveta. Terceiro, ele <strong>volta</strong>: depois de cada operação, o menu aparece de novo, até a pessoa escolher sair.</p>
+
+<p>Essas três coisas — lembrar, recusar, voltar — são o esqueleto de quase todo programa de verdade, e é por isso que este projeto é o mais "de sistema" dos seis. O problema não é a conta; é o <strong>estado</strong>. O saldo é uma variável que atravessa o programa inteiro: nasce com 150, muda no saque, muda no depósito e é consultada em qualquer momento. Se você recriar o saldo dentro do laço, ele volta para 150 a cada volta e a Ana saca dinheiro infinito — o defeito clássico de quem aprende laço.</p>
+
+<p>Antes de escrever, as três perguntas:</p>
+
+<ol class="passo">
+  <li><strong>O que entra?</strong> A opção do menu (um texto: "1", "2", "3", "4") e, quando for saque ou depósito, um valor em reais.</li>
+  <li><strong>O que sai?</strong> O saldo atual, a confirmação da operação com as notas que serão entregues, e o aviso quando a operação é recusada.</li>
+  <li><strong>O que pode dar errado?</strong> Valor em letras; saque maior que o saldo; valor que as notas não cobrem; opção que não existe; entrada que acaba no meio da sessão.</li>
+</ol>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caixa de verdade</th><th>No programa</th></tr>
+<tr><td>O visor mostra "Saldo: R$ 150"</td><td><code>escreval("Saldo: R$ ", saldo)</code></td></tr>
+<tr><td>Os botões do menu</td><td>uma escada de <code>se opcao == "1" … senao se opcao == "2" …</code></td></tr>
+<tr><td>A gaveta com notas de 50, 20, 10 e 5</td><td><code>inteiro()</code> e <code>%</code> contando as notas</td></tr>
+<tr><td>"Saldo insuficiente" na tela</td><td><code>se valor &gt; saldo entao</code></td></tr>
+<tr><td>"Digite um valor múltiplo de 5"</td><td><code>se valor % 5 != 0 entao</code></td></tr>
+<tr><td>Depois da operação, o menu volta</td><td><code>enquanto</code> em volta de tudo</td></tr>
+<tr><td>O botão de cancelar</td><td><code>opcao == "4"</code> encerra o laço</td></tr>
+<tr><td>A máquina que "trava" quando a rede cai</td><td>laço infinito quando a entrada acaba</td></tr>
+</table>
+</div>
+
+<p>O saldo inicial de 150 é uma escolha de projeto, não um dado real: um caixa de verdade guarda o saldo num lugar que sobrevive ao desligamento (a página do projeto Agenda discute isso). Aqui, o saldo nasce a cada execução. O custo é que a Ana não pode fechar o programa e continuar depois; o benefício é que o programa tem dez linhas a menos e cabe inteiro na cabeça.</p>
+
+<hr>
+
+<h2>2. As notas, o resto e a parte inteira</h2>
+
+<p>Antes do menu, vale entender a única conta que este projeto tem de verdade: <strong>quantas notas de cada valor cabem dentro de um saque</strong>. A ferramenta é o resto, <code>%</code>, que responde "o que sobra depois de tirar os grupos inteiros".</p>
+
+<p>Para pagar R$ 180 com notas de 50: cabem 3 notas (150 reais) e sobram 30. O <code>%</code> dá exatamente esse 30, e o <code>inteiro()</code> dá o 3:</p>
+
+<pre class="file" data-file="notas.alg">valor = 180
+n50 = inteiro(valor / 50)
+resto = valor % 50
+n20 = inteiro(resto / 20)
+resto = resto % 20
+n10 = inteiro(resto / 10)
+resto = resto % 10
+n5 = inteiro(resto / 5)
+escreval(n50, "x50 ", n20, "x20 ", n10, "x10 ", n5, "x5")
+escreval("total: ", n50 * 50 + n20 * 20 + n10 * 10 + n5 * 5)</pre>
+
+<pre class="term">$ logica notas.alg
+3x50 1x20 1x10 0x5
+total: 180</pre>
+
+<p>Repare que a variável <code>resto</code> é reutilizada: depois das notas de 50, ela guarda 30; depois das de 20, guarda 10; depois das de 10, guarda 0. Cada linha aperta o valor que sobra até não sobrar nada. A última conta — <code>n50 * 50 + n20 * 20 + n10 * 10 + n5 * 5</code> — existe só para conferir: se o total voltar ao valor original, a conta está certa. É a melhor forma de testar um algoritmo de dinheiro: <strong>somar de volta</strong>.</p>
+
+<p>Agora troque <code>inteiro</code> por <code>arredonde</code> e veja o estrago:</p>
+
+<pre class="file" data-file="errado.alg">valor = 180
+n50 = arredonde(valor / 50)
+resto = valor % 50
+n20 = arredonde(resto / 20)
+resto = resto % 20
+n10 = arredonde(resto / 10)
+n5 = arredonde(resto % 10 / 5)
+escreval(n50, "x50 ", n20, "x20 ", n10, "x10 ", n5, "x5")
+escreval("total: ", n50 * 50 + n20 * 20 + n10 * 10 + n5 * 5)</pre>
+
+<pre class="term">$ logica errado.alg
+4x50 2x20 1x10 0x5
+total: 250</pre>
+
+<p>O caixa entregaria <strong>250 reais</strong> para um saque de 180. Nenhuma mensagem de erro, nenhum aviso: só dinheiro a mais saindo da gaveta. A diferença está no que cada função faz com <code>3.6</code>: <code>inteiro(3.6)</code> é <code>3</code> (quantas notas <em>cabem</em>), <code>arredonde(3.6)</code> é <code>4</code> (quantas notas seriam necessárias se você pudesse cortar uma nota ao meio). Contar coisas sempre usa <code>inteiro</code>; arredondar é para mostrar valores.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Valor do saque</th><th><code>valor % 5</code></th><th>Dá para pagar?</th><th>Notas</th></tr>
+<tr><td>180</td><td>0</td><td>sim</td><td>3x50 + 1x20 + 1x10</td></tr>
+<tr><td>65</td><td>0</td><td>sim</td><td>1x50 + 1x10 + 1x5</td></tr>
+<tr><td>63</td><td>3</td><td>não</td><td>—</td></tr>
+<tr><td>5</td><td>0</td><td>sim</td><td>1x5</td></tr>
+<tr><td>10</td><td>0</td><td>sim</td><td>1x10</td></tr>
+<tr><td>3</td><td>3</td><td>não</td><td>—</td></tr>
+</table>
+</div>
+
+<div class="warning">
+<strong>Por que este caixa não tem notas de 2</strong>
+<p>Com notas de 50, 20, 10, 5 e 2, a conta "pega a maior que cabe" deixa de funcionar sempre: um saque de 6 pegaria uma nota de 5 e sobraria 1, que não existe em nota — mas 6 <em>daria</em> para pagar com três notas de 2. O algoritmo precisaria tentar combinações, e isso é outra aula. Tirar a nota de 2 do caixa é uma decisão de projeto: perde-se a possibilidade de sacar 2, 4, 6, 8…, ganha-se um programa de quinze linhas que nunca erra. Todo caixa eletrônico de verdade faz escolhas parecidas.</p>
+</div>
+
+<hr>
+
+<h2>3. Versão 1 — um menu, uma operação</h2>
+
+<p>A versão 1 mostra o menu, lê a opção e faz <strong>uma</strong> coisa. O saque é fixo (R$ 20) porque o objetivo aqui é só o mecanismo do menu: escolher entre caminhos.</p>
+
+<pre class="file" data-file="caixa.alg">saldo = 150
+escreval("=== Caixa Eletrônico ===")
+escreval("1 - ver saldo")
+escreval("2 - sacar 20")
+escreval("3 - sair")
+escreva("Opção: ")
+leia(opcao)
+se opcao == "1" entao
+  escreval("Saldo: R$ ", saldo)
+senao se opcao == "2" entao
+  saldo = saldo - 20
+  escreval("Saque de R$ 20. Novo saldo: R$ ", saldo)
+senao se opcao == "3" entao
+  escreval("Até logo!")
+senao
+  escreval("Opção inválida: ", opcao)
+fimse</pre>
+
+<p>Quatro execuções, uma por caminho — inclusive o caminho que ninguém previu:</p>
+
+<pre class="term">$ logica caixa.alg
+=== Caixa Eletrônico ===
+1 - ver saldo
+2 - sacar 20
+3 - sair
+Opção: 1
+Saldo: R$ 150
+$ logica caixa.alg
+=== Caixa Eletrônico ===
+1 - ver saldo
+2 - sacar 20
+3 - sair
+Opção: 2
+Saque de R$ 20. Novo saldo: R$ 130
+$ logica caixa.alg
+=== Caixa Eletrônico ===
+1 - ver saldo
+2 - sacar 20
+3 - sair
+Opção: 3
+Até logo!
+$ logica caixa.alg
+=== Caixa Eletrônico ===
+1 - ver saldo
+2 - sacar 20
+3 - sair
+Opção: 9
+Opção inválida: 9</pre>
+
+<p>Duas coisas para reparar. Primeira: o menu é só texto — três <code>escreval</code> seguidos. Não existe "menu" na linguagem; existe a combinação de escrever opções e comparar o que veio com cada uma. Segunda: a comparação é com <strong>texto</strong>, <code>"1"</code> entre aspas. O que o <code>leia</code> entrega é texto, então <code>opcao == "1"</code> compara texto com texto. Se você escrever <code>opcao == 1</code>, sem aspas, a comparação é entre texto e número e dá <strong>sempre falso</strong> — o programa responderia "Opção inválida: 1" para uma opção válida. Sem erro, sem aviso. Guardo esse defeito para a seção 8.</p>
+
+<dl class="anatomy">
+  <dt>saldo = 150</dt><dd>o <strong>estado inicial</strong>. Fica fora de qualquer <code>se</code> porque precisa existir para todas as opções. Se esta linha estivesse dentro do ramo do saque, a opção "ver saldo" pararia com <code>a variável "saldo" não existe</code>.</dd>
+  <dt>leia(opcao)</dt><dd>lê a escolha como <strong>texto</strong>. "1" é o caractere um, não o número 1. Isso é conveniente aqui: o menu compara rótulos, não quantidades.</dd>
+  <dt>se opcao == "1" entao</dt><dd>a <strong>primeira porta</strong> do menu. O <code>==</code> compara; um <code>=</code> só guardaria valor e a linha viraria uma atribuição sem sentido.</dd>
+  <dt>senao se opcao == "2" entao</dt><dd>a segunda porta, testada só se a primeira falhou. Cada porta tem seu próprio bloco, fechado no <code>fimse</code> comum.</dd>
+  <dt>saldo = saldo - 20</dt><dd>o estado <strong>muda</strong>. A partir daqui, qualquer leitura de <code>saldo</code> — inclusive numa volta futura do laço, na versão 2 — vê o valor novo.</dd>
+  <dt>senao</dt><dd>a rede de segurança: qualquer coisa que não seja 1, 2 ou 3 cai aqui, inclusive <code>nulo</code>, quando a entrada acaba.</dd>
+  <dt>fimse</dt><dd>fecha as três portas de uma vez. Um <code>fimse</code> para a escada inteira.</dd>
+</dl>
+
+<p>Vale notar o que a versão 1 faz quando a entrada acaba: mostra <code>Opção inválida: nulo</code>. Não é um erro — é a rede de segurança funcionando. Mas "Opção inválida: nulo" não é uma frase que a Ana gostaria de ler no caixa da cooperativa. A versão 3 vai tratar isso com uma comparação a mais.</p>
+
+<div class="trylogica" data-goal="out:Novo saldo: R$ 130" data-entrada="2">
+<p class="try-task"><strong>Missão (versão 1):</strong> a Ana escolhe <code>2</code> (sacar 20) e o programa responde <code>Opção inválida: 2</code>, porque a porta do saque não existe. Acrescente o ramo do saque — tirar 20 do saldo e mostrar o novo saldo — para a saída virar <code>Novo saldo: R$ 130</code>.</p>
+<pre class="script" data-file="caixa.alg">saldo = 150
+escreva("Opção (1 saldo, 2 sacar 20, 3 sair): ")
+leia(opcao)
+se opcao == "1" entao
+  escreval("Saldo: R$ ", saldo)
+senao se opcao == "3" entao
+  escreval("Até logo!")
+senao
+  escreval("Opção inválida: ", opcao)
+fimse</pre>
+<pre class="solucao" data-file="caixa.alg">saldo = 150
+escreva("Opção (1 saldo, 2 sacar 20, 3 sair): ")
+leia(opcao)
+se opcao == "1" entao
+  escreval("Saldo: R$ ", saldo)
+senao se opcao == "2" entao
+  saldo = saldo - 20
+  escreval("Saque de R$ 20. Novo saldo: R$ ", saldo)
+senao se opcao == "3" entao
+  escreval("Até logo!")
+senao
+  escreval("Opção inválida: ", opcao)
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>4. O que a versão 1 não resolve</h2>
+
+<p>A versão 1 tem quatro problemas, e os três primeiros são a mesma coisa vista de ângulos diferentes:</p>
+
+<ul>
+  <li><strong>Uma operação e o programa morre.</strong> A Ana consulta o saldo e o programa termina. Para sacar, precisa rodar de novo.</li>
+  <li><strong>O saque é fixo.</strong> Vinte reais não é um caixa eletrônico; é um botão.</li>
+  <li><strong>Nada é validado.</strong> Se o saldo fosse 10 e o saque 20, o saldo viraria −10. Um caixa que entrega dinheiro que não existe é pior do que um caixa que não funciona.</li>
+  <li><strong>A conta não confere com a gaveta.</strong> A versão 1 nem sabe que existem notas. Ela desconta um número; o caixa de verdade precisa saber <em>quais</em> notas vai entregar.</li>
+</ul>
+
+<p>O primeiro problema é o mais estrutural, e a solução é um laço em volta do menu. O detalhe é que o laço precisa de uma condição que dependa de algo que muda dentro dele — e é aí que a opção lida vira parte da condição: <code>enquanto opcao != "4" faca</code>. A condição é testada <strong>antes</strong> de cada volta, então a variável <code>opcao</code> precisa existir antes do laço, mesmo que com um valor provisório.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Problema</th><th>O que se vê</th><th>Quem resolve</th></tr>
+<tr><td>Uma operação só</td><td>o programa termina depois de mostrar o saldo</td><td>versão 2, com <code>enquanto</code></td></tr>
+<tr><td>Saque fixo</td><td>só existe "sacar 20"</td><td>versão 2, que pergunta o valor</td></tr>
+<tr><td>Saldo negativo</td><td><code>Novo saldo: R$ -50</code></td><td>versão 2, que compara com o saldo</td></tr>
+<tr><td>Notas</td><td>a saída não diz quais notas saem</td><td>versão 3, com <code>inteiro</code> e <code>%</code></td></tr>
+<tr><td>Valor quebrado</td><td>saque de 63 é aceito e pago errado</td><td>versão 3, que testa <code>valor % 5</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. Versão 2 — o laço do menu e as três recusas</h2>
+
+<p>Agora o menu volta e o valor é perguntado. Três recusas entram em cena, e a <strong>ordem</strong> delas é uma decisão: primeiro "maior que zero", depois "cabe no saldo", depois (na versão 3) "dá para pagar com as notas".</p>
+
+<pre class="file" data-file="caixa.alg">saldo = 150
+opcao = ""
+enquanto opcao != "4" faca
+  escreval()
+  escreval("=== Caixa Eletrônico ===")
+  escreval("1 - saldo   2 - saque   3 - depósito   4 - sair")
+  escreva("Opção: ")
+  leia(opcao)
+  se opcao == "1" entao
+    escreval("Saldo: R$ ", saldo)
+  senao se opcao == "2" entao
+    escreva("Valor do saque: ")
+    leia(leitura)
+    valor = numero(leitura)
+    se valor &lt;= 0 entao
+      escreval("O valor precisa ser maior que zero.")
+    senao se valor &gt; saldo entao
+      escreval("Saldo insuficiente. Você tem R$ ", saldo)
+    senao
+      saldo = saldo - valor
+      escreval("Saque de R$ ", valor, ". Novo saldo: R$ ", saldo)
+    fimse
+  senao se opcao == "3" entao
+    escreva("Valor do depósito: ")
+    leia(leitura)
+    valor = numero(leitura)
+    se valor &gt; 0 entao
+      saldo = saldo + valor
+      escreval("Depósito de R$ ", valor, ". Novo saldo: R$ ", saldo)
+    senao
+      escreval("O valor precisa ser maior que zero.")
+    fimse
+  senao se opcao == "4" entao
+    escreval("Até logo!")
+  senao
+    escreval("Opção inválida: ", opcao)
+  fimse
+fimenquanto
+escreval("Sessão encerrada.")</pre>
+
+<p>Uma sessão inteira, do saldo ao saque ao depósito e à saída:</p>
+
+<pre class="term">$ logica caixa.alg
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 1
+Saldo: R$ 150
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 2
+Valor do saque: 200
+Saldo insuficiente. Você tem R$ 150
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 2
+Valor do saque: 50
+Saque de R$ 50. Novo saldo: R$ 100
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 3
+Valor do depósito: 30
+Depósito de R$ 30. Novo saldo: R$ 130
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 1
+Saldo: R$ 130
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 4
+Até logo!
+Sessão encerrada.</pre>
+
+<p>A linha <code>escreval()</code> no começo de cada volta é só para separar visualmente as telas — ela imprime uma linha em branco. Sem ela, os menus ficariam colados e a sessão viraria um bloco ilegível. Isso parece cosmética e não é: quem testa precisa <em>ver</em> onde cada operação começa.</p>
+
+<p>Repare na escada de recusas do saque. Ela já está dentro do ramo da opção "2", e por isso tem um <code>fimse</code> próprio antes do <code>senao se opcao == "3"</code>. Programa de menu é programa com <code>se</code> dentro de <code>se</code> — e cada nível precisa do seu fecho. Se você esquecer um <code>fimse</code>, o erro de sintaxe aponta o <code>enquanto</code> ou o fim do arquivo, nunca o lugar exato; a dica é contar os <code>se</code> e os <code>fimse</code> com o dedo.</p>
+
+<div class="trylogica" data-goal="out:Saldo insuficiente" data-entrada="2&#10;200&#10;4">
+<p class="try-task"><strong>Missão (versão 2):</strong> a Ana tem R$ 150 e pede 200. O programa deixa o saldo em −50, porque ninguém comparou o valor com o saldo. Teste antes de descontar e mostre <code>Saldo insuficiente. Você tem R$ 150</code> em vez de descontar.</p>
+<pre class="script" data-file="caixa.alg">saldo = 150
+opcao = ""
+enquanto opcao != "4" faca
+  escreva("1 saldo, 2 saque, 4 sair — opção: ")
+  leia(opcao)
+  se opcao == "2" entao
+    escreva("Valor do saque: ")
+    leia(leitura)
+    valor = numero(leitura)
+    saldo = saldo - valor
+    escreval("Novo saldo: R$ ", saldo)
+  senao se opcao == "4" entao
+    escreval("Até logo!")
+  fimse
+fimenquanto</pre>
+<pre class="solucao" data-file="caixa.alg">saldo = 150
+opcao = ""
+enquanto opcao != "4" faca
+  escreva("1 saldo, 2 saque, 4 sair — opção: ")
+  leia(opcao)
+  se opcao == "2" entao
+    escreva("Valor do saque: ")
+    leia(leitura)
+    valor = numero(leitura)
+    se valor &gt; saldo entao
+      escreval("Saldo insuficiente. Você tem R$ ", saldo)
+    senao
+      saldo = saldo - valor
+      escreval("Novo saldo: R$ ", saldo)
+    fimse
+  senao se opcao == "4" entao
+    escreval("Até logo!")
+  fimse
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>6. O que a versão 2 ainda deixa passar</h2>
+
+<p>A versão 2 é um programa honesto e tem dois defeitos graves. O primeiro aparece quando a entrada acaba: <code>opcao</code> recebe <code>nulo</code>, e <code>nulo != "4"</code> é verdadeiro. O laço nunca termina, e o programa escreve menu e "Opção inválida: nulo" para sempre. O motor do guia tem um limite de saída e interrompe — mas o efeito no terminal é o que você vê:</p>
+
+<pre class="out">Erro na linha 36: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+
+<p>Essa é a versão realista do "loop infinito" no guia: em vez de congelar sem dizer nada, o motor conta os caracteres e para com uma mensagem que diz o que aconteceu. Em outras linguagens, o programa ficaria girando até você apertar <kbd>Ctrl</kbd>+<kbd>C</kbd>. A correção é uma comparação a mais na condição — a versão 3 faz <code>e opcao != nulo</code>.</p>
+
+<p>O segundo defeito é o dinheiro. A versão 2 desconta 63 de um saque de 63 e mostra "Novo saldo: R$ 87" com a maior tranquilidade. Na vida real, a máquina precisaria <strong>entregar</strong> 63 reais, e não existe nota de 3: a conta está certa e a operação é impossível. É o tipo de defeito que só aparece quando o programa encontra o mundo — e o mundo, aqui, é uma gaveta com quatro valores de nota.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Entrada que a versão 2 aceita</th><th>Resultado</th><th>O que deveria acontecer</th></tr>
+<tr><td><code>2</code> e depois <code>63</code></td><td>desconta 63 e segue</td><td>recusar: não há nota de 3</td></tr>
+<tr><td><code>2</code> e depois <code>0</code></td><td>saque de R$ 0</td><td>recusar: valor precisa ser maior que zero (a versão 3 recusa)</td></tr>
+<tr><td>nada (entrada vazia)</td><td>menu para sempre</td><td>encerrar com uma mensagem</td></tr>
+<tr><td><code>7</code></td><td>"Opção inválida: 7"</td><td>igual: já está certo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Versão 3 — contar notas e não prometer o que não tem</h2>
+
+<p>A versão final junta tudo: menu que repete, validações na ordem certa, contagem de notas numa função e o fim da entrada tratado. É o programa mais longo dos seis projetos até aqui — quarenta e duas linhas — e o primeiro que parece um sistema de verdade.</p>
+
+<pre class="file" data-file="caixa.alg">funcao notas_de(valor)
+  descricao = ""
+  n50 = inteiro(valor / 50)
+  resto = valor % 50
+  n20 = inteiro(resto / 20)
+  resto = resto % 20
+  n10 = inteiro(resto / 10)
+  resto = resto % 10
+  n5 = inteiro(resto / 5)
+  se n50 &gt; 0 entao
+    descricao = descricao + n50 + "x50 "
+  fimse
+  se n20 &gt; 0 entao
+    descricao = descricao + n20 + "x20 "
+  fimse
+  se n10 &gt; 0 entao
+    descricao = descricao + n10 + "x10 "
+  fimse
+  se n5 &gt; 0 entao
+    descricao = descricao + n5 + "x5 "
+  fimse
+  retorne descricao
+fimfuncao
+
+saldo = 150
+opcao = ""
+enquanto opcao != "4" e opcao != nulo faca
+  escreval()
+  escreval("=== Caixa Eletrônico ===")
+  escreval("1 - saldo   2 - saque   3 - depósito   4 - sair")
+  escreva("Opção: ")
+  leia(opcao)
+  se opcao == "1" entao
+    escreval("Saldo: R$ ", saldo)
+  senao se opcao == "2" entao
+    escreva("Valor do saque: ")
+    leia(leitura)
+    valor = numero(leitura)
+    se valor &lt;= 0 entao
+      escreval("O valor precisa ser maior que zero.")
+    senao se valor &gt; saldo entao
+      escreval("Saldo insuficiente. Você tem R$ ", saldo)
+    senao se valor % 5 != 0 entao
+      escreval("Só tenho notas de 5, 10, 20 e 50. Tente um valor múltiplo de 5.")
+    senao
+      saldo = saldo - valor
+      escreval("Saque de R$ ", valor, ": ", notas_de(valor))
+      escreval("Novo saldo: R$ ", saldo)
+    fimse
+  senao se opcao == "3" entao
+    escreva("Valor do depósito: ")
+    leia(leitura)
+    valor = numero(leitura)
+    se valor &gt; 0 entao
+      saldo = saldo + valor
+      escreval("Depósito de R$ ", valor, ". Novo saldo: R$ ", saldo)
+    senao
+      escreval("O valor precisa ser maior que zero.")
+    fimse
+  senao se opcao == "4" entao
+    escreval("Até logo!")
+  senao se opcao != nulo entao
+    escreval("Opção inválida: ", opcao)
+  fimse
+fimenquanto
+escreval("Sessão encerrada.")</pre>
+
+<p>Uma sessão completa, depósito e dois saques:</p>
+
+<pre class="term">$ logica caixa.alg
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 1
+Saldo: R$ 150
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 3
+Valor do depósito: 100
+Depósito de R$ 100. Novo saldo: R$ 250
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 2
+Valor do saque: 180
+Saque de R$ 180: 3x50 1x20 1x10 
+Novo saldo: R$ 70
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 2
+Valor do saque: 65
+Saque de R$ 65: 1x50 1x10 1x5 
+Novo saldo: R$ 5
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 4
+Até logo!
+Sessão encerrada.</pre>
+
+<p>Agora a mesma versão recebendo tudo o que é recusável, uma coisa por vez:</p>
+
+<pre class="term">$ logica caixa.alg
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 2
+Valor do saque: 63
+Só tenho notas de 5, 10, 20 e 50. Tente um valor múltiplo de 5.
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 2
+Valor do saque: 0
+O valor precisa ser maior que zero.
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 2
+Valor do saque: 1000
+Saldo insuficiente. Você tem R$ 150
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: 4
+Até logo!
+Sessão encerrada.</pre>
+
+<p>E, por fim, a sessão que a versão 2 transformava em laço infinito:</p>
+
+<pre class="term">$ logica caixa.alg
+
+=== Caixa Eletrônico ===
+1 - saldo   2 - saque   3 - depósito   4 - sair
+Opção: Sessão encerrada.</pre>
+
+<div class="note">
+<strong>Por que a condição do laço tem duas comparações</strong>
+<p><code>enquanto opcao != "4" e opcao != nulo faca</code> diz: continue enquanto não for a opção de sair <strong>e</strong> não for o fim da entrada. Sem a segunda, <code>nulo != "4"</code> seria verdadeiro para sempre. Com ela, o fim da entrada encerra a sessão com a mesma mensagem de despedida do "4" — só que sem o "Até logo!", porque o programa não entrou no ramo da opção 4.</p>
+</div>
+
+<dl class="anatomy">
+  <dt>funcao notas_de(valor)</dt><dd>uma função que <strong>devolve texto</strong>, não número. Ela monta a descrição das notas e entrega pronta para quem chamou. Poderia imprimir direto (<code>escreval</code> dentro da função), mas devolver texto deixa a decisão de onde imprimir para o programa principal.</dd>
+  <dt>descricao = ""</dt><dd>o <strong>acumulador de texto</strong>. Começa vazio e cresce: <code>"" + 3 + "x50 " </code> → <code>"3x50 "</code>. É o mesmo padrão do acumulador de números, com <code>+</code> juntando em vez de somar.</dd>
+  <dt>se n50 &gt; 0 entao</dt><dd>impede o "0x50" na saída. Sem esse teste em cada nota, a descrição sairia <code>3x50 1x20 1x10 0x5</code> — correta e feia. Quatro <code>se</code> pequenos custam quatro linhas e economizam ruído.</dd>
+  <dt>retorne descricao</dt><dd>entrega o texto. O <code>retorne</code> encerra a função: nada abaixo dele roda. Uma função sem <code>retorne</code> devolveria <code>nulo</code>, e a saída mostraria "Saque de R$ 180: nulo".</dd>
+  <dt>senao se valor % 5 != 0 entao</dt><dd>a <strong>recusa do impossível</strong>. <code>%</code> é o resto da divisão: se sobra alguma coisa ao dividir por 5, nenhuma combinação de notas de 5, 10, 20 e 50 fecha o valor. Esta linha é a diferença entre um programa que calcula e um caixa que funciona.</dd>
+  <dt>senao se opcao != nulo entao</dt><dd>o <strong>teste antes da mensagem</strong>: quando a opção é <code>nulo</code>, o programa não diz "Opção inválida: nulo"; ele simplesmente não diz nada, porque o laço vai terminar. Sem essa comparação, a última linha da sessão seria um "Opção inválida: nulo" feio.</dd>
+  <dt>fimenquanto</dt><dd>o fim da volta. O programa testa as duas condições de novo: se ainda não for "4" nem nulo, repete o menu inteiro.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:Total: R$ 180 ;; cmd:inteiro\(">
+<p class="try-task"><strong>Missão (versão 3):</strong> o caixa precisa pagar R$ 180 com notas de 50, 20, 10 e 5, mas está usando <code>arredonde</code> para contar: saem <code>4x50 2x20 1x10</code>, que somam R$ 250. Troque por <code>inteiro</code> para o total voltar a 180.</p>
+<pre class="script" data-file="contagem.alg">valor = 180
+n50 = arredonde(valor / 50)
+resto = valor % 50
+n20 = arredonde(resto / 20)
+resto = resto % 20
+n10 = arredonde(resto / 10)
+resto = resto % 10
+n5 = arredonde(resto / 5)
+escreval(n50, "x50 ", n20, "x20 ", n10, "x10 ", n5, "x5")
+escreval("Total: R$ ", n50 * 50 + n20 * 20 + n10 * 10 + n5 * 5)</pre>
+<pre class="solucao" data-file="contagem.alg">valor = 180
+n50 = inteiro(valor / 50)
+resto = valor % 50
+n20 = inteiro(resto / 20)
+resto = resto % 20
+n10 = inteiro(resto / 10)
+resto = resto % 10
+n5 = inteiro(resto / 5)
+escreval(n50, "x50 ", n20, "x20 ", n10, "x10 ", n5, "x5")
+escreval("Total: R$ ", n50 * 50 + n20 * 20 + n10 * 10 + n5 * 5)</pre>
+</div>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Quatro defeitos reais deste projeto. Os dois primeiros o motor acusa; os dois últimos, não — e é por isso que eles são mais perigosos.</p>
+
+<div class="cenario">
+<strong>Erro 1 — valor digitado com letra</strong>
+<p>A Ana digita <code>cem</code> no lugar de <code>100</code>. O <code>numero()</code> não converte e o programa para:</p>
+<pre class="out">Erro na linha 14: "cem" não é um número</pre>
+<p>A linha 14 é <code>valor = numero(leitura)</code> na versão 2. O programa <strong>parou no meio da sessão</strong>: o menu não volta, o saldo fica como estava e a Ana precisa começar de novo. Um caixa de verdade trataria isso pedindo de novo — mas validar número nesta linguagem exigiria recursos que ela não tem no nível 1. O combinado do guia é: mostre o erro, entenda a mensagem, e siga.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — laço infinito quando a entrada acaba</strong>
+<p>Sem a comparação com <code>nulo</code>, o laço da versão 2 roda para sempre. O motor conta os caracteres escritos e interrompe:</p>
+<pre class="out">Erro na linha 36: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+<p>A linha 36 é a do <code>fimenquanto</code> — o "lugar" onde o programa estava quando o limite estourou, não onde está o defeito. O defeito está na condição do <code>enquanto</code>, três linhas acima, que não prevê <code>nulo</code>. É o mesmo fenômeno do erro de divisão por zero: a mensagem aponta onde parou, você procura onde nasceu.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — arredondar em vez de truncar (o caixa paga a mais)</strong>
+<p>Não há mensagem de erro: o programa responde com confiança uma bobagem. Para um saque de 180 com <code>arredonde</code> no lugar de <code>inteiro</code>:</p>
+<pre class="out">4x50 2x20 1x10 0x5
+total: 250</pre>
+<p>São 70 reais a mais na mão do cliente e 70 a menos na gaveta, sem nenhum aviso. Este é o pior tipo de defeito: o que não quebra. A defesa é o hábito de <strong>somar de volta</strong> — se as notas não somam o valor pedido, a conta está errada, não importa o que o programa disse.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — comparar a opção com número</strong>
+<p>Falta as aspas em <code>"1"</code>. O <code>leia</code> entrega texto, então a comparação com o número 1 dá falso sempre:</p>
+<pre class="file" data-file="opcao.alg">saldo = 150
+escreva("Opção: ")
+leia(opcao)
+se opcao == 1 entao
+  escreval("Saldo: R$ ", saldo)
+senao
+  escreval("Opção inválida: ", opcao)
+fimse</pre>
+<pre class="out">Opção: Opção inválida: 1</pre>
+<p>A Ana digitou 1, o programa imprimiu 1 e disse que era inválido. Sem erro, sem aviso. <code>"1" == 1</code> dá <code>falso</code> porque texto e número são tipos diferentes — a mesma regra que faz <code>"5" + 3</code> dar <code>"53"</code>. Quando a mensagem mostrar o valor e você jurar que ele está certo, desconfie do <strong>tipo</strong> antes de desconfiar dos olhos.</p>
+</div>
+
+<hr>
+
+<h2>9. Teste de mesa: o saldo volta a volta</h2>
+
+<p>Num programa com laço e estado, o teste de mesa deixa de ser uma tabela de variáveis e vira uma <strong>linha do tempo</strong>. Acompanhe a sessão da versão 3 (saldo inicial 150, depósito de 100, saque de 180, saque de 65):</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>opcao</code></th><th><code>valor</code></th><th><code>saldo</code> no fim</th><th>O que a tela mostrou</th></tr>
+<tr><td>antes</td><td>—</td><td>—</td><td>150</td><td>nada: o laço ainda não começou</td></tr>
+<tr><td>1</td><td>"1"</td><td>—</td><td>150</td><td><code>Saldo: R$ 150</code></td></tr>
+<tr><td>2</td><td>"3"</td><td>100</td><td>250</td><td><code>Depósito de R$ 100…</code></td></tr>
+<tr><td>3</td><td>"2"</td><td>180</td><td>70</td><td><code>Saque de R$ 180: 3x50 1x20 1x10</code></td></tr>
+<tr><td>4</td><td>"2"</td><td>65</td><td>5</td><td><code>Saque de R$ 65: 1x50 1x10 1x5</code></td></tr>
+<tr><td>5</td><td>"4"</td><td>65</td><td>5</td><td><code>Até logo!</code> e o laço termina</td></tr>
+</table>
+</div>
+
+<p>Duas observações que a tabela deixa claras. Primeira: <code>valor</code> guarda o último valor digitado e continua existindo depois — nada apaga variável nesta linguagem. Segunda: <code>saldo</code> atravessa todas as voltas; é o único dado que sobrevive. Se o programa criasse <code>saldo = 150</code> dentro do laço, a coluna voltaria a 150 em cada volta e a Ana sacaria sem limite — o defeito mais comum deste projeto.</p>
+
+<p>Faça esse teste antes de rodar, com os valores que você escolher. Se o papel e a tela discordarem, a coluna onde discordaram diz onde está o defeito: na leitura, na validação ou na conta.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th><th>Onde aparece aqui</th></tr>
+<tr><td><code>inteiro(180 / 50)</code></td><td>corta as casas: 3</td><td>contar notas de 50</td></tr>
+<tr><td><code>180 % 50</code></td><td>o resto: 30</td><td>o que sobra para as notas menores</td></tr>
+<tr><td><code>arredonde(3.6)</code></td><td>4 (não serve para contar notas)</td><td>o defeito da seção 8</td></tr>
+<tr><td><code>valor % 5 != 0</code></td><td>sobrou algo ao dividir por 5</td><td>recusar saque impossível</td></tr>
+<tr><td><code>se valor &gt; saldo entao</code></td><td>comparação numérica</td><td>saldo insuficiente</td></tr>
+<tr><td><code>se opcao == "1" entao</code></td><td>comparação de texto com texto</td><td>as portas do menu</td></tr>
+<tr><td><code>enquanto opcao != "4" e opcao != nulo faca</code></td><td>repete até sair ou até acabar a entrada</td><td>o laço do menu</td></tr>
+<tr><td><code>descricao = descricao + n50 + "x50 "</code></td><td>acumula texto</td><td>a função <code>notas_de</code></td></tr>
+<tr><td><code>retorne descricao</code></td><td>devolve o texto pronto</td><td>fim de <code>notas_de</code></td></tr>
+<tr><td><code>escreval()</code></td><td>pula uma linha</td><td>separar as telas do menu</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Dinheiro em centavos</strong>
+<p>Saldo em reais com casas decimais funciona neste projeto porque todos os valores são inteiros. No dia em que aparecer um juros de 1,5%, aparecem também os problemas de arredondamento de binário. O padrão da indústria é guardar <strong>centavos</strong>: <code>saldo = 15000</code> em vez de <code>150</code>, dividindo por 100 só na hora de mostrar. A conta fica toda em inteiros e fecha no centavo.</p>
+</div>
+
+<hr>
+
+<h2>11. Para ir além</h2>
+
+<p><strong>1. Extrato em lista.</strong> Em vez de só mostrar o saldo, guardar cada operação numa lista de textos e imprimir tudo ao sair: <code>acrescente(extrato, "saque de " + texto(valor))</code>. O custo é memória e um laço a mais; o benefício é poder conferir a sessão inteira. É o mesmo padrão do Carrinho de Compras.</p>
+
+<p><strong>2. Senha antes do menu.</strong> Uma variável <code>senha = "1234"</code>, três tentativas num <code>para</code>, e o menu só começa depois do acerto. Cuidado: comparar senha com <code>==</code> é o mínimo; num sistema de verdade a senha nunca fica escrita no programa, e esse é um dos motivos de existir a aula de sistemas reais.</p>
+
+<p><strong>3. Limite de notas na gaveta.</strong> O caixa de verdade não tem notas infinitas: guardar <code>notas50 = 10</code>, <code>notas20 = 8</code> e recusar saques que precisariam de mais notas do que existem. Aqui a conta muda de "quantas cabem" para "quantas cabem <em>e</em> eu tenho" — e a ordem das notas passa a importar de verdade.</p>
+
+<p><strong>4. Valores em centavos.</strong> Trocar todos os valores por centavos e dividir por 100 na hora de mostrar. O custo é converter na leitura (<code>valor = numero(leitura) * 100</code>) e lembrar de dividir em toda saída; o benefício é que a conta nunca acumula centavo perdido.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Para saber quantas notas de 50 cabem em R$ 180, qual conta usar?</p>
+<label><input type="radio" name="caixa-q1"> <code>arredonde(180 / 50)</code>, que dá 4</label>
+<label><input type="radio" name="caixa-q1"> <code>180 % 50</code>, que dá 30</label>
+<label><input type="radio" name="caixa-q1"> <code>inteiro(180 / 50)</code>, que dá 3</label>
+<label><input type="radio" name="caixa-q1"> <code>180 - 50</code>, que dá 130</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que a condição do laço da versão 3 tem <code>e opcao != nulo</code>?</p>
+<label><input type="radio" name="caixa-q2"> para o menu aparecer uma vez a mais</label>
+<label><input type="radio" name="caixa-q2"> porque <code>nulo != "4"</code> é verdadeiro e o laço nunca terminaria no fim da entrada</label>
+<label><input type="radio" name="caixa-q2"> porque <code>nulo</code> é o mesmo que a opção 4</label>
+<label><input type="radio" name="caixa-q2"> para poder comparar números com texto</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que aparece se você escrever <code>se opcao == 1 entao</code> (sem aspas) e a pessoa digitar 1?</p>
+<label><input type="radio" name="caixa-q3"> o saldo, porque 1 é 1</label>
+<label><input type="radio" name="caixa-q3"> um erro de sintaxe na linha do <code>se</code></label>
+<label><input type="radio" name="caixa-q3"> um erro de comparação de tipos</label>
+<label><input type="radio" name="caixa-q3"> "Opção inválida: 1", porque texto nunca é igual a número</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">n50 = <input data-answer="inteiro(valor / 50)"> &nbsp;resto = valor % 50</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Um caixa eletrônico é um <strong>estado</strong> (o saldo) que muda a cada operação e precisa sobreviver às voltas do laço.</li>
+  <li>O menu é texto impresso com <code>escreval</code> e comparado com <code>==</code> — a opção lida é <strong>texto</strong>, então compare com <code>"1"</code>, nunca com <code>1</code>.</li>
+  <li><code>enquanto opcao != "4" e opcao != nulo faca</code> repete o menu e termina nos dois fins possíveis: a escolha de sair e o fim da entrada.</li>
+  <li>Validar tem ordem: valor maior que zero, valor que cabe no saldo, valor que as notas cobrem. A primeira que falha define a mensagem.</li>
+  <li><code>inteiro()</code> conta quantas notas cabem; <code>%</code> diz o que sobra; <code>arredonde()</code> não serve para contar.</li>
+  <li>Conferir dinheiro é <strong>somar de volta</strong>: notas × valor tem de dar o saque original.</li>
+  <li>Função pode devolver texto: <code>notas_de(valor)</code> monta <code>"3x50 1x20 1x10 "</code> e quem chama decide onde imprimir.</li>
+  <li>Laço infinito no guia termina com <code>a saída passou de 1.000.000 de caracteres</code> — a mensagem aponta onde parou, não onde nasceu o defeito.</li>
+  <li>Nunca compare dinheiro com <code>==</code> quando houver casas decimais; guarde centavos em inteiros.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

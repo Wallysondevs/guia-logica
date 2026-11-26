@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora — projeto completo em três versões | Guia Lógica</title>
+<meta name="description" content="Projeto Calculadora em pseudocódigo para quem nunca programou: leia() e numero(), a escada de se e senao se, a divisão por zero recusada e o laço enquanto, em três versões reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Calculadora</span></h1>
+
+<p class="intro">É sexta-feira, seis da tarde, e a <strong>Ana</strong> está sozinha no balcão da padaria. A calculadora da loja tem a tecla <code>7</code> grudada e metade do visor apagada, então ela faz a conta de cabeça e anota o resultado no verso da nota — e às vezes erra. O que ela quer é simples: um programa que pergunte os números, pergunte a operação, mostre o resultado e <strong>não quebre</strong> quando alguém digitar bobagem. Neste projeto você constrói exatamente isso, em três versões. A primeira faz a conta. A segunda recusa o que não pode ser feito. A terceira repete até a Ana cansar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A diferença entre <strong>um programa que sabe uma conta</strong> e <strong>um programa que faz contas</strong>.</li>
+  <li>Ler o que a pessoa digita com <code>leia()</code> e mostrar a pergunta com <code>escreva()</code>.</li>
+  <li>Por que o que vem do teclado chega como <strong>texto</strong> e como converter com <code>numero()</code>.</li>
+  <li>Escolher a conta com uma escada de <code>se</code> e <code>senao se</code>.</li>
+  <li>Aninhar uma decisão dentro de outra para tratar a <strong>divisão por zero</strong>.</li>
+  <li>Repetir o programa inteiro com <code>enquanto</code> e parar quando a resposta for <code>n</code>.</li>
+  <li>Guardar uma conta usada quatro vezes numa <a href="funcao.html">função</a> com <code>retorne</code>.</li>
+  <li>Arredondar o resultado com <code>arredonde()</code> — e por que dinheiro não pode sair com quinze casas.</li>
+  <li>Testar o programa com teste de mesa antes de rodar.</li>
+  <li>Ler a mensagem de erro do interpretador e saber onde está o defeito.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta página foram rodados no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code> e o comando <code>logica</code> para executar. Nas sessões de terminal, o que a Ana <strong>digitou</strong> aparece depois dos dois-pontos da pergunta; o resto foi o programa que escreveu. Nada aqui é exemplo inventado: cada linha de saída foi copiada da execução de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: uma calculadora é uma conversa</h2>
+
+<p>Quando você aperta <kbd>7</kbd> <kbd>+</kbd> <kbd>3</kbd> <kbd>=</kbd> numa calculadora de plástico, ela não "sabe somar" do jeito que você sabe. Ela segue um roteiro: <em>espero o primeiro número; espero a operação; espero o segundo número; agora mostro o resultado; e volto a esperar o primeiro número</em>. Esse roteiro é o programa. A conta em si — sete mais três — é a parte fácil, e o computador já sabe fazer.</p>
+
+<p>O que dá trabalho é o resto: o que fazer quando a pessoa aperta <kbd>=</kbd> antes de digitar o segundo número, ou quando pede para dividir por zero, ou quando digita uma letra. Uma calculadora de loja resolve isso apagando o visor e esperando de novo. Um programa em texto não pode apagar a tela: ele precisa <strong>decidir</strong> o que dizer. É por isso que este projeto tem três versões e não uma: cada versão acrescenta uma decisão que a anterior não tomava.</p>
+
+<p>Antes de escrever a primeira linha, responda três perguntas. Elas valem para qualquer projeto, não só para este:</p>
+
+<ol class="passo">
+  <li><strong>O que entra?</strong> Aqui: dois números e uma operação, um por linha, na ordem em que o programa pergunta.</li>
+  <li><strong>O que sai?</strong> Aqui: uma linha com a conta e o resultado — <code>10 + 5 = 15</code> — ou um aviso quando a conta não existe.</li>
+  <li><strong>O que pode dar errado?</strong> Texto no lugar de número; divisão por zero; operação desconhecida; a pessoa desistir no meio e a entrada acabar.</li>
+</ol>
+
+<p>Repare que a terceira pergunta é a mais longa. Isso não é acidente: em programa de verdade, o caminho feliz (tudo certo) ocupa poucas linhas e os caminhos infelizes ocupam a maior parte. Quem começa escreve só o caminho feliz; quem termina escreve os outros também.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na calculadora de plástico</th><th>No programa</th></tr>
+<tr><td>O visor mostra o que você digitou</td><td><code>escreva("Primeiro número: ")</code></td></tr>
+<tr><td>Você aperta as teclas dos números</td><td><code>leia(primeiro)</code></td></tr>
+<tr><td>Você aperta <kbd>+</kbd> ou <kbd>−</kbd></td><td><code>leia(op)</code> (a operação também é uma entrada)</td></tr>
+<tr><td>A tecla <kbd>=</kbd> manda calcular</td><td>a escada de <code>se</code> escolhe qual conta fazer</td></tr>
+<tr><td>O visor mostra o resultado</td><td><code>escreval(a, " + ", b, " = ", a + b)</code></td></tr>
+<tr><td>Tecla <kbd>C</kbd> limpa e começa outra conta</td><td>o laço <code>enquanto</code> volta ao começo</td></tr>
+<tr><td>A calculadora quebra com pilha fraca</td><td>o programa para com <code>Erro na linha N: …</code></td></tr>
+</table>
+</div>
+
+<p>Uma última comparação, e é a que decide o desenho do programa: a calculadora de plástico <em>não</em> guarda histórico; ela mostra o resultado e esquece. O nosso programa também não vai guardar — na versão 3, cada conta é esquecida quando a próxima começa. Guardar tudo numa lista é possível (a página do Carrinho de Compras faz isso), mas custa memória e código. Para o problema da Ana, esquecer é a escolha certa.</p>
+
+<hr>
+
+<h2>2. O que a calculadora precisa saber fazer</h2>
+
+<p>O motor da linguagem tem cinco operações aritméticas. Vale conhecer as cinco antes de escolher quatro, porque a quinta — o resto — é a que separa quem entende divisão de quem só decorou a tecla. Aqui estão elas, rodadas de verdade na máquina da Ana:</p>
+
+<pre class="term">$ logica -e 'escreval(7 + 2)'
+9
+$ logica -e 'escreval(7 - 2)'
+5
+$ logica -e 'escreval(7 * 2)'
+14
+$ logica -e 'escreval(7 / 2)'
+3.5
+$ logica -e 'escreval(7 % 2)'
+1</pre>
+
+<p>Três coisas para reparar. Primeiro: a multiplicação é <code>*</code> (asterisco), não <code>x</code> nem <code>×</code> — o teclado do computador não tem o sinal de vezes, e todo mundo resolveu isso com o asterisco há décadas. Segundo: <code>7 / 2</code> deu <code>3.5</code>, e não <code>3</code>. A barra no guia <strong>sempre</strong> dá o resultado real, com casas decimais; se você quer só a parte inteira, precisa pedir: <code>inteiro(7 / 2)</code> dá <code>3</code>. Terceiro: <code>%</code> não é porcentagem, é <strong>resto</strong>. <code>7 % 2</code> responde "quanto sobra se eu tirar todos os grupos de 2 de dentro do 7?" — sobra 1, porque 7 é ímpar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Escreve</th><th>Resultado</th><th>Cuidado</th></tr>
+<tr><td>Somar</td><td><code>a + b</code></td><td><code>7 + 2</code> → 9</td><td>se um dos lados for texto, junta em vez de somar</td></tr>
+<tr><td>Subtrair</td><td><code>a - b</code></td><td><code>7 - 2</code> → 5</td><td>a ordem importa: <code>2 - 7</code> dá −5</td></tr>
+<tr><td>Multiplicar</td><td><code>a * b</code></td><td><code>7 * 2</code> → 14</td><td>é asterisco, não <code>x</code></td></tr>
+<tr><td>Dividir</td><td><code>a / b</code></td><td><code>7 / 2</code> → 3.5</td><td>divisão por zero para o programa</td></tr>
+<tr><td>Parte inteira</td><td><code>inteiro(a / b)</code></td><td><code>inteiro(7 / 2)</code> → 3</td><td>corta as casas, não arredonda</td></tr>
+<tr><td>Resto</td><td><code>a % b</code></td><td><code>7 % 2</code> → 1</td><td>é o que sobra, não a porcentagem</td></tr>
+<tr><td>Arredondar</td><td><code>arredonde(x)</code></td><td><code>arredonde(2.5)</code> → 3</td><td>meio para cima: <code>2.5</code> vira 3</td></tr>
+</table>
+</div>
+
+<p>Sobre dinheiro, um aviso que vale para o resto da vida: o computador guarda números com casas decimais em binário, e alguns valores — <code>0.1</code>, por exemplo — não têm representação exata, igual a <code>1/3</code> não tem em decimal. O interpretador do guia <strong>esconde</strong> esse lixo ao mostrar, arredondando para quinze algarismos, e por isso você vê <code>0.3</code> onde a memória guarda <code>0.30000000000000004</code>. Só que esconder na hora de mostrar não muda o valor guardado — e a comparação usa o valor guardado:</p>
+
+<pre class="term">$ logica -e 'escreval(0.1 + 0.2)'
+0.3
+$ logica -e 'escreval((0.1 + 0.2) == 0.3)'
+falso
+$ logica -e 'escreval(0.3 == 0.3)'
+verdadeiro</pre>
+
+<p>Leia de novo: a soma aparece como <code>0.3</code>, mas <strong>não é igual</strong> a <code>0.3</code>. O visor mente de propósito (arredonda para ficar legível) e a comparação não mente (compara bit por bit). A consequência prática é uma regra: <strong>nunca compare dois números com casas decimais usando <code>==</code></strong>. Compare a diferença com uma tolerância, ou arredonde os dois lados antes. O jeito profissional de lidar com dinheiro é <strong>trabalhar em centavos</strong> (inteiros) e dividir só na hora de mostrar — a página do Caixa Eletrônico volta nisso.</p>
+
+<div class="tip">
+<strong>Por que quatro operações e não cinco?</strong>
+<p>A calculadora da Ana vai oferecer <code>+</code>, <code>-</code>, <code>*</code> e <code>/</code> porque são as quatro que aparecem no balcão. O <code>%</code> fica de fora da versão 1 de propósito: acrescentar uma quinta opção custa mais uma linha na escada de decisões e não resolve nenhum problema dela. Escolher o que <em>não</em> fazer é parte do projeto.</p>
+</div>
+
+<hr>
+
+<h2>3. A conversa com quem usa: <code>leia</code> e <code>escreva</code></h2>
+
+<p>Todo programa que conversa com alguém tem dois verbos: <strong>mostrar</strong> e <strong>ler</strong>. Mostrar já é conhecido — <code>escreva()</code> escreve sem pular linha, <code>escreval()</code> escreve e pula. Ler é o verbo novo: <code>leia(variavel)</code> espera a pessoa digitar uma linha, aperta o Enter por ela e guarda o que veio <strong>dentro da variável indicada</strong>.</p>
+
+<p>E aqui está a pegadinha que derruba quase todo mundo na primeira vez: o que a pessoa digita chega como <strong>texto</strong>, mesmo que sejam só algarismos. Para o programa, o <code>10</code> digitado é a mesma coisa que a palavra <code>Ana</code>: uma fileira de caracteres. A diferença entre número e texto não está no que foi digitado, está no <em>tipo</em> do valor — e o tipo é decidido pelo programa, não pelo teclado.</p>
+
+<pre class="file" data-file="entrada.alg">leia(nome)
+leia(idade)
+escreval(nome, " tem ", idade, " anos")
+escreval(idade + 1)
+escreval(numero(idade) + 1)</pre>
+
+<pre class="term">$ logica entrada.alg
+Ana
+28
+Ana tem 28 anos
+281
+29</pre>
+
+<p>Olhe a segunda linha de saída: <code>281</code>. A Ana digitou <code>28</code>, o programa tentou somar 1 e o resultado virou uma colagem de textos: <code>"28"</code> mais <code>1</code> dá <code>"281"</code>. Nenhum erro, nenhum aviso — e uma resposta sem sentido. É o defeito mais chato que existe, porque o programa <em>não quebra</em>: ele só responde errado. A terceira linha mostra a cura: <code>numero(idade)</code> transforma o texto em número de verdade, e aí <code>+</code> soma.</p>
+
+<dl class="anatomy">
+  <dt>leia(primeiro)</dt><dd>o comando de <strong>ler uma linha</strong>. O nome entre parênteses é a variável que vai receber o que foi digitado. Se a variável já existir e já guardar um número, o motor converte o texto em número sozinho; se não der para converter, o programa para com <code>Erro de entrada</code>.</dd>
+  <dt>escreva("Primeiro número: ")</dt><dd>mostra a <strong>pergunta</strong> sem pular linha. É isso que faz o número digitado aparecer logo depois dos dois-pontos, como numa conversa. Se você usar <code>escreval</code> aqui, o que a pessoa digitar aparece na linha de baixo e o diálogo fica estranho.</dd>
+  <dt>numero(primeiro)</dt><dd>converte <strong>texto em número</strong>. Devolve um número novo, sem mexer na variável original. Se o texto não for número — <code>"seis"</code>, <code>"2,5"</code> com vírgula, <code>""</code> vazio — o programa para com erro em vez de inventar um valor.</dd>
+  <dt>" + "</dt><dd>um texto de três caracteres: espaço, mais, espaço. Sem os espaços, a conta sairia grudada: <code>10+5=15</code>.</dd>
+  <dt>escreval(a, " + ", b, " = ", a + b)</dt><dd>mostra <strong>cinco pedaços</strong>, um atrás do outro, sem separador nenhum. O último pedaço é uma conta feita antes de mostrar. A vírgula separa os pedaços; o resultado aparece colado.</dd>
+</dl>
+
+<p>Há um detalhe do <code>leia</code> que parece detalhe e não é: <strong>quando a entrada acaba, <code>leia</code> devolve <code>nulo</code></strong>. Nulo é o valor "não tem nada aqui" — diferente de zero, diferente de texto vazio. O programa não para; ele recebe nulo e continua, e só vai reclamar quando alguém tentar fazer conta com ele. É por isso que a versão 3 vai testar <code>se primeiro == nulo entao</code> antes de converter.</p>
+
+<hr>
+
+<h2>4. Versão 1 — perguntar, converter, decidir</h2>
+
+<p>A primeira versão faz o essencial: três perguntas, três leituras, duas conversões e uma escada de decisões que escolhe a conta. Ela cabe em vinte e uma linhas e já resolve o problema da Ana para uma conta por vez.</p>
+
+<pre class="file" data-file="calculadora.alg">escreval("=== Calculadora da Ana ===")
+escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Operação (+ - * /): ")
+leia(op)
+escreva("Segundo número: ")
+leia(segundo)
+a = numero(primeiro)
+b = numero(segundo)
+se op == "+" entao
+  escreval(a + b)
+senao se op == "-" entao
+  escreval(a - b)
+senao se op == "*" entao
+  escreval(a * b)
+senao se op == "/" entao
+  escreval(a / b)
+senao
+  escreval("Operação desconhecida: ", op)
+fimse</pre>
+
+<p>Rodando de verdade, com três contas diferentes:</p>
+
+<pre class="term">$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 10
+Operação (+ - * /): +
+Segundo número: 5
+15
+$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 7
+Operação (+ - * /): /
+Segundo número: 2
+3.5
+$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 10
+Operação (+ - * /): -
+Segundo número: 4
+6</pre>
+
+<p>Funciona. Mas repare no que a saída <em>não</em> mostra: ela imprime só o número, sem dizer qual conta foi feita. Se a Ana rodar isso três vezes seguidas e olhar o papel depois, vai encontrar <code>15</code>, <code>3.5</code> e <code>6</code> sem saber de onde vieram. Isso é um problema de <strong>leitura da saída</strong>, e a versão 2 resolve.</p>
+
+<p>Antes disso, entenda por que a escada de decisões está nessa ordem. O motor testa de cima para baixo e executa <strong>só o primeiro</strong> <code>se</code> que der verdadeiro. Se você trocar a ordem, o resultado não muda — desde que as condições não se sobreponham. Aqui não se sobrepõem: <code>op</code> vale <code>"+"</code> ou <code>"-"</code>, nunca os dois. Mas quando as condições <em>podem</em> se sobrepor, a ordem é o programa inteiro: quem vem primeiro ganha. A página senao se mostra um caso em que a ordem errada reprova o aluno.</p>
+
+<p>O último <code>senao</code>, sozinho, pega tudo o que não combinou — inclusive coisas que você não previu, como <code>"X"</code> maiúsculo ou a palavra <code>"mais"</code>. Ele é a rede de segurança da escada. Tire o <code>senao</code> e o programa simplesmente não diz nada quando a operação é desconhecida: silêncio, nenhuma linha de saída, e a Ana achando que travou.</p>
+
+<div class="trylogica" data-goal="cmd:numero\( ;; out:Soma: 15" data-entrada="10&#10;5">
+<p class="try-task"><strong>Missão (versão 1):</strong> a Ana digita <code>10</code> e <code>5</code>, mas o programa escreve <code>Soma: 105</code>, porque o que o <code>leia</code> entrega é texto e <code>+</code> com texto <em>junta</em>. Converta as duas leituras com <code>numero()</code> para a saída virar <code>Soma: 15</code>.</p>
+<pre class="script" data-file="soma.alg">escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Segundo número: ")
+leia(segundo)
+a = primeiro
+b = segundo
+escreval("Soma: ", a + b)</pre>
+<pre class="solucao" data-file="soma.alg">escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Segundo número: ")
+leia(segundo)
+a = numero(primeiro)
+b = numero(segundo)
+escreval("Soma: ", a + b)</pre>
+</div>
+
+<div class="cenario">
+<strong>O que a versão 1 não faz: guardar a conta no papel</strong>
+<p>A Ana quer anotar as contas do dia e somar no fim. A versão 1 não tem onde guardar: cada execução nasce do zero, faz uma conta e morre. Para guardar, precisaria de uma <a href="lista.html">lista</a> e de um arquivo — assunto de outra página. O custo de não guardar é baixo aqui (são contas isoladas); o custo de guardar seria mais código, mais memória e mais lugares para dar errado.</p>
+</div>
+
+<hr>
+
+<h2>5. O que a versão 1 não resolve</h2>
+
+<p>Três problemas concretos, na ordem de gravidade:</p>
+
+<ul>
+  <li><strong>A saída não se explica.</strong> <code>15</code> sozinho não diz que a conta foi <code>10 + 5</code>. Numa lista de resultados no papel, isso é inútil.</li>
+  <li><strong>A divisão por zero derruba o programa.</strong> Basta digitar <code>0</code> no segundo número e escolher <code>/</code>. A mensagem que aparece é a da seção 9, e o programa termina ali, sem chance de tentar de novo.</li>
+  <li><strong>Uma conta por execução.</strong> Para a segunda conta, a Ana tem que rodar o programa outra vez. Uma calculadora que só faz uma conta não é uma calculadora — é uma tecla.</li>
+</ul>
+
+<p>Há ainda um incômodo menor: o resultado da divisão sai com todas as casas. <code>10 / 3</code> mostra <code>3.33333333333333</code>. Para uma conta de padaria, duas casas bastam; quinze casas só atrapalham a leitura. Isso fica para a versão 3, porque a solução envolve uma função e é melhor aprender uma coisa por vez.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Problema</th><th>Sintoma na tela</th><th>Quem resolve</th></tr>
+<tr><td>A saída não diz qual conta foi feita</td><td><code>15</code> e nada mais</td><td>versão 2, mostrando a expressão inteira</td></tr>
+<tr><td>Divisão por zero</td><td><code>Erro na linha N: divisão por zero</code></td><td>versão 2, com um <code>se</code> dentro do <code>se</code></td></tr>
+<tr><td>Operação desconhecida</td><td><code>Operação desconhecida: x</code></td><td>já está na versão 1 (o <code>senao</code> final)</td></tr>
+<tr><td>Uma conta por execução</td><td>o programa termina e volta para o terminal</td><td>versão 3, com <code>enquanto</code></td></tr>
+<tr><td>Resultado com quinze casas</td><td><code>3.33333333333333</code></td><td>versão 3, com <code>arredonde</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Versão 2 — mostrar a conta e recusar o impossível</h2>
+
+<p>A versão 2 muda duas coisas: cada <code>escreval</code> passa a mostrar a <strong>expressão completa</strong> antes do resultado, e o caso da divisão ganha um <code>se</code> por dentro para barrar o zero.</p>
+
+<pre class="file" data-file="calculadora.alg">escreval("=== Calculadora da Ana ===")
+escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Operação (+ - * /): ")
+leia(op)
+escreva("Segundo número: ")
+leia(segundo)
+a = numero(primeiro)
+b = numero(segundo)
+se op == "+" entao
+  escreval(a, " + ", b, " = ", a + b)
+senao se op == "-" entao
+  escreval(a, " - ", b, " = ", a - b)
+senao se op == "*" entao
+  escreval(a, " * ", b, " = ", a * b)
+senao se op == "/" entao
+  se b == 0 entao
+    escreval("Não dá para dividir por zero.")
+  senao
+    escreval(a, " / ", b, " = ", a / b)
+  fimse
+senao
+  escreval("Operação desconhecida: ", op)
+fimse</pre>
+
+<p>Agora quatro execuções, incluindo as duas que a versão 1 não sobrevivia:</p>
+
+<pre class="term">$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 10
+Operação (+ - * /): -
+Segundo número: 4
+10 - 4 = 6
+$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 10
+Operação (+ - * /): /
+Segundo número: 0
+Não dá para dividir por zero.
+$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 3
+Operação (+ - * /): x
+Segundo número: 4
+Operação desconhecida: x
+$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 10
+Operação (+ - * /): /
+Segundo número: 3
+10 / 3 = 3.33333333333333</pre>
+
+<p>A segunda sessão é a vitória da versão 2: em vez de morrer com uma mensagem em inglês de linguagem de máquina, o programa diz em português que aquela conta não existe. Repare também que ele <strong>leu o segundo número antes de reclamar</strong> — a decisão de recusar só acontece depois de ter os dois números na mão. A ordem das leituras é parte do desenho: não dá para saber se a divisão é por zero antes de perguntar o divisor.</p>
+
+<p>O <code>se</code> de dentro tem dois espaços a mais de recuo. Isso não é decoração: é o que mostra, para quem lê, que ele pertence ao caso da divisão. O interpretador ignora a indentação — ele sabe quem é filho de quem pelos <code>fimse</code> — mas o ser humano não. Programa aninhado sem recuo é programa que ninguém revisa.</p>
+
+<div class="cenario">
+<strong>Sem proteção, o programa para: <code>divisão por zero</code></strong>
+<p>Este é o programa mínimo que reproduz o defeito, e o que o motor responde. Copie você mesmo para ver que a mensagem é essa, letra por letra.</p>
+<pre class="file" data-file="zero.alg">a = 10
+b = 0
+escreval(a / b)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>A linha 3 é a do <code>escreval</code>, onde a conta acontece — não a linha 2, onde o zero entrou. A mensagem aponta para o lugar onde o programa <strong>parou</strong>, e nem sempre esse é o lugar onde o defeito <strong>nasceu</strong>. Essa diferença entre "onde quebrou" e "onde está o erro" é a lição mais importante de depuração desta página. O mesmo acontece com <code>%</code>: <code>10 % 0</code> também dá <code>divisão por zero</code>, porque o resto é calculado por uma divisão.</p>
+</div>
+
+<div class="trylogica" data-goal="out:10 - 4 = 6 ;; cmd:senao se" data-entrada="10&#10;-&#10;4">
+<p class="try-task"><strong>Missão (versão 2):</strong> a Ana digitou <code>10</code>, <code>-</code>, <code>4</code> e o programa respondeu <code>Operação desconhecida: -</code>, porque ele só conhece a soma. Acrescente o caso da subtração com <code>senao se</code> para a saída virar <code>10 - 4 = 6</code>.</p>
+<pre class="script" data-file="calculadora.alg">escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Operação (+ - * /): ")
+leia(op)
+escreva("Segundo número: ")
+leia(segundo)
+a = numero(primeiro)
+b = numero(segundo)
+se op == "+" entao
+  escreval(a, " + ", b, " = ", a + b)
+senao
+  escreval("Operação desconhecida: ", op)
+fimse</pre>
+<pre class="solucao" data-file="calculadora.alg">escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Operação (+ - * /): ")
+leia(op)
+escreva("Segundo número: ")
+leia(segundo)
+a = numero(primeiro)
+b = numero(segundo)
+se op == "+" entao
+  escreval(a, " + ", b, " = ", a + b)
+senao se op == "-" entao
+  escreval(a, " - ", b, " = ", a - b)
+senao
+  escreval("Operação desconhecida: ", op)
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. O que a versão 2 ainda deixa passar</h2>
+
+<p>A versão 2 já é um programa honesto: mostra o que fez e recusa o impossível. Faltam três coisas, e nenhuma delas é conta — todas são de <strong>fluxo</strong>, ou seja, de "para onde o programa vai depois".</p>
+
+<p>Primeira: ela faz uma conta e morre. Na padaria não existe um cliente por dia; a Ana vai usar isso quarenta vezes numa tarde. Segunda: o resultado da divisão sai com quinze casas, o que é feio no papel e inútil no caixa. Terceira: se a entrada acabar no meio — a Ana aperta <kbd>Ctrl</kbd>+<kbd>D</kbd>, ou o arquivo de respostas vem incompleto — o programa tenta converter <code>nulo</code> e para com uma mensagem que ninguém entende:</p>
+
+<pre class="out">Erro na linha 8: numero espera um texto, e recebeu nulo</pre>
+
+<p>"numero espera um texto, e recebeu nulo" é uma frase que só faz sentido para quem escreveu o interpretador. A Ana vai olhar isso e fechar o programa. A versão 3 testa a entrada <em>antes</em> de converter, e trata o fim da entrada como um pedido de despedida.</p>
+
+<div class="warning">
+<strong>Por que "acabou a entrada" não é o mesmo que "a pessoa digitou nada"</strong>
+<p>Quando o <code>leia</code> não tem mais linhas para ler, ele guarda <code>nulo</code>. Se a pessoa apertar Enter sem digitar nada, ele guarda um texto vazio, <code>""</code>. São coisas diferentes: <code>nulo == ""</code> dá <code>falso</code>. Testar <code>se primeiro == nulo</code> pega o primeiro caso; testar <code>se primeiro == ""</code> pega o segundo. Quem confunde os dois escreve um programa que trava de um jeito estranho quando o arquivo de entrada termina.</p>
+</div>
+
+<hr>
+
+<h2>8. Versão 3 — repetir, arredondar e terminar bem</h2>
+
+<p>Aqui o programa vira de verdade uma calculadora: ele pergunta, calcula, pergunta de novo e só para quando a Ana responde <code>n</code>. Para não repetir a fórmula de arredondamento em quatro lugares, ela vira uma função de duas linhas.</p>
+
+<pre class="file" data-file="calculadora.alg">funcao arredonda2(x)
+  retorne arredonde(x * 100) / 100
+fimfuncao
+
+escreval("=== Calculadora da Ana ===")
+resposta = "s"
+enquanto resposta == "s" ou resposta == "S" faca
+  escreva("Primeiro número: ")
+  leia(primeiro)
+  se primeiro == nulo entao
+    escreval()
+    escreval("Sem mais números. Até logo!")
+    resposta = "n"
+  senao
+    escreva("Operação (+ - * /): ")
+    leia(op)
+    escreva("Segundo número: ")
+    leia(segundo)
+    a = numero(primeiro)
+    b = numero(segundo)
+    se op == "+" entao
+      escreval(a, " + ", b, " = ", arredonda2(a + b))
+    senao se op == "-" entao
+      escreval(a, " - ", b, " = ", arredonda2(a - b))
+    senao se op == "*" entao
+      escreval(a, " * ", b, " = ", arredonda2(a * b))
+    senao se op == "/" entao
+      se b == 0 entao
+        escreval("Não dá para dividir por zero.")
+      senao
+        escreval(a, " / ", b, " = ", arredonda2(a / b))
+      fimse
+    senao
+      escreval("Operação desconhecida: ", op)
+    fimse
+    escreva("Outra conta? (s/n): ")
+    leia(resposta)
+  fimse
+fimenquanto</pre>
+
+<dl class="anatomy">
+  <dt>funcao arredonda2(x)</dt><dd>a <strong>receita</strong> com nome. O <code>x</code> é o ingrediente: um valor que só existe enquanto a função roda. O nome diz o que ela faz ("arredonda para 2 casas"), e não como — quem chama não precisa saber que há duas contas dentro.</dd>
+  <dt>retorne …</dt><dd>a <strong>resposta</strong> da função. O <code>retorne</code> encerra a função na hora e devolve o valor para quem chamou. Sem <code>retorne</code>, a função devolve <code>nulo</code> — e você vai ver <code>nulo</code> na saída sem entender por quê.</dd>
+  <dt>arredonde(x * 100) / 100</dt><dd>o truque do arredondamento com casas: multiplica por 100 para "empurrar" as duas casas para a parte inteira, arredonda ali e divide de volta. <code>3.3333…</code> vira <code>333.33…</code>, arredonda para <code>333</code>, divide para <code>3.33</code>.</dd>
+  <dt>fimfuncao</dt><dd>fecha a receita. Tudo entre <code>funcao</code> e <code>fimfuncao</code> só roda <strong>quando alguém chama</strong> pelo nome — defini-la não executa nada.</dd>
+  <dt>enquanto … faca</dt><dd>o <strong>laço</strong>: repete o bloco inteiro enquanto a condição for verdadeira. A condição é testada <em>antes</em> de cada volta, e é por isso que <code>resposta = "s"</code> antes do laço é obrigatório: sem isso, a primeira volta nem aconteceria.</dd>
+  <dt>resposta = "n"</dt><dd>a <strong>saída do laço pelo lado de dentro</strong>. Não existe <code>pare</code> nesta linguagem na primeira versão dela; quem manda o laço parar é a condição do topo, então mudar a variável que a condição olha é o jeito de sair. Note que o <code>escreval("Até logo!")</code> roda antes de o laço perceber.</dd>
+  <dt>fimenquanto</dt><dd>o fim do bloco repetido. Quando o programa chega aqui, ele volta para a linha do <code>enquanto</code> e testa a condição outra vez.</dd>
+</dl>
+
+<p>Rodando duas contas seguidas e depois simulando a entrada que acaba:</p>
+
+<pre class="term">$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 10
+Operação (+ - * /): /
+Segundo número: 3
+10 / 3 = 3.33
+Outra conta? (s/n): s
+Primeiro número: 6
+Operação (+ - * /): *
+Segundo número: 1.5
+6 * 1.5 = 9
+Outra conta? (s/n): n</pre>
+
+<pre class="term">$ logica calculadora.alg
+=== Calculadora da Ana ===
+Primeiro número: 
+Sem mais números. Até logo!</pre>
+
+<p>A segunda sessão tem só três linhas — a última pergunta, um espaço em branco onde o número deveria estar e a despedida. E é exatamente o comportamento correto: sem entrada, o primeiro <code>leia</code> recebe <code>nulo</code>, o <code>escreval()</code> vazio pula a linha para o texto não ficar colado na pergunta, o programa diz "Sem mais números. Até logo!" e sai do laço. Comparado com o <code>Erro na linha 8: numero espera um texto, e recebeu nulo</code> da versão 2, é a diferença entre um programa que trata o imprevisto e um que desaba.</p>
+
+<p>Repare também no teste da condição: <code>resposta == "s" ou resposta == "S"</code>. Ele aceita maiúscula e minúscula. Isso é uma decisão de projeto, não uma obrigação da linguagem — e a alternativa (aceitar só <code>"s"</code>) é mais curta e mais chata para quem usa. O custo é uma comparação a mais; o benefício é a Ana não precisar lembrar de qual tecla apertou.</p>
+
+<div class="trylogica" data-goal="out:2 / 3 = 0.67 ;; cmd:arredonde" data-entrada="2&#10;/&#10;3">
+<p class="try-task"><strong>Missão (versão 3):</strong> a divisão de 2 por 3 mostra <code>0.666666666666667</code>. Arredonde o resultado para duas casas com <code>arredonde</code> — multiplique por 100, arredonde e divida por 100 — para a saída virar <code>2 / 3 = 0.67</code>.</p>
+<pre class="script" data-file="conta.alg">escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Operação (+ - * /): ")
+leia(op)
+escreva("Segundo número: ")
+leia(segundo)
+a = numero(primeiro)
+b = numero(segundo)
+se op == "/" entao
+  escreval(a, " / ", b, " = ", a / b)
+fimse</pre>
+<pre class="solucao" data-file="conta.alg">escreva("Primeiro número: ")
+leia(primeiro)
+escreva("Operação (+ - * /): ")
+leia(op)
+escreva("Segundo número: ")
+leia(segundo)
+a = numero(primeiro)
+b = numero(segundo)
+se op == "/" entao
+  escreval(a, " / ", b, " = ", arredonde((a / b) * 100) / 100)
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>Quatro mensagens reais, cada uma de um jeito diferente de errar. Todas foram copiadas do interpretador.</p>
+
+<div class="cenario">
+<strong>Erro 1 — texto no lugar de número</strong>
+<p>A Ana digita <code>seis</code> onde o programa espera um número. A conversão com <code>numero()</code> não consegue e o programa para:</p>
+<pre class="out">Erro na linha 8: "seis" não é um número</pre>
+<p>A mensagem mostra o texto entre aspas (para você ver que era texto mesmo) e a linha 8, que no programa da versão 1 é <code>a = numero(primeiro)</code>. Note que o programa já tinha lido a operação e o segundo número antes de reclamar: ele só descobre o problema na hora de converter, não na hora de ler. Se a leitura fosse <code>a = 0</code> seguida de <code>leia(a)</code>, a mensagem seria outra: <code>Erro de entrada na linha 2: "seis" não é um número</code> — mesmo problema, aviso mais cedo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — divisão por zero sem proteção</strong>
+<p>É o erro que a versão 2 veio consertar. Sem o <code>se b == 0</code>, a conta acontece e o motor interrompe:</p>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>O programa <strong>não</strong> devolve <code>infinito</code> nem <code>0</code>: ele para. Isso é melhor do que parece, porque um resultado errado passaria despercebido; um erro com número de linha, não. A correção é sempre a mesma: testar o divisor antes de dividir. A mesma mensagem aparece se o divisor for o resultado de uma conta que deu zero — <code>a / (b - b)</code>, por exemplo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a entrada acabou no meio</strong>
+<p>O arquivo de respostas tinha só duas linhas, ou a Ana fechou a entrada. O <code>leia</code> devolveu <code>nulo</code>, e o <code>numero()</code> não aceita nulo:</p>
+<pre class="out">Erro na linha 8: numero espera um texto, e recebeu nulo</pre>
+<p>Este erro ensina uma coisa que vale para toda leitura: <strong>nunca converta sem perguntar antes se veio algo</strong>. A versão 3 faz <code>se primeiro == nulo entao</code> antes de qualquer conversão. E há um detalhe do motor que ajuda a entender: <code>leia</code> entrega <code>nulo</code> e segue em frente, sem parar o programa. Quem para é você, ao usar o valor.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a operação que ninguém previu</strong>
+<p>Este não é um erro do motor: é uma resposta do programa. Vale a pena ver a diferença.</p>
+<pre class="file" data-file="op.alg">op = "x"
+a = 10
+b = 5
+se op == "+" entao
+  escreval(a + b)
+senao
+  escreval("Operação desconhecida: ", op)
+fimse</pre>
+<pre class="out">Operação desconhecida: x</pre>
+<p>Nenhuma linha "Erro na linha", nenhum programa interrompido: o <code>senao</code> capturou o caso e o programa terminou com código de saída 0. Erro tratado não é erro escondido — é parte do projeto. O que seria esconder: apagar o <code>senao</code> e não dizer nada.</p>
+</div>
+
+<hr>
+
+<h2>10. Teste de mesa: a calculadora no papel</h2>
+
+<p>Antes de rodar, vale seguir o programa com o dedo. Escolha um caso — a Ana digitando <code>10</code>, <code>+</code>, <code>5</code> — e anote o conteúdo de cada variável a cada linha executada. Se o papel discordar da tela, o defeito está na linha onde os dois se separaram.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>primeiro</code></th><th><code>op</code></th><th><code>segundo</code></th><th><code>a</code></th><th><code>b</code></th><th>O que acontece</th></tr>
+<tr><td>3 <code>leia(primeiro)</code></td><td>"10"</td><td>—</td><td>—</td><td>—</td><td>—</td><td>texto! guarda os dois caracteres</td></tr>
+<tr><td>5 <code>leia(op)</code></td><td>"10"</td><td>"+"</td><td>—</td><td>—</td><td>—</td><td>a operação também é texto</td></tr>
+<tr><td>7 <code>leia(segundo)</code></td><td>"10"</td><td>"+"</td><td>"5"</td><td>—</td><td>—</td><td>aqui as três leituras terminaram</td></tr>
+<tr><td>8 <code>a = numero(primeiro)</code></td><td>"10"</td><td>"+"</td><td>"5"</td><td>10</td><td>—</td><td>agora é número, sem aspas</td></tr>
+<tr><td>9 <code>b = numero(segundo)</code></td><td>"10"</td><td>"+"</td><td>"5"</td><td>10</td><td>5</td><td>pronto para a conta</td></tr>
+<tr><td>10 <code>se op == "+"</code></td><td>"10"</td><td>"+"</td><td>"5"</td><td>10</td><td>5</td><td>verdadeiro: entra no primeiro ramo</td></tr>
+<tr><td>11 <code>escreval(…)</code></td><td>"10"</td><td>"+"</td><td>"5"</td><td>10</td><td>5</td><td>escreve <code>10 + 5 = 15</code></td></tr>
+</table>
+</div>
+
+<p>Três coisas aparecem nessa tabela e não aparecem na tela. A primeira: as variáveis <code>primeiro</code>, <code>op</code> e <code>segundo</code> continuam guardando <strong>texto</strong> até o fim do programa — as conversões criaram variáveis novas, <code>a</code> e <code>b</code>, e não mexeram nas antigas. A segunda: nada roda fora de ordem; o programa é uma fila, e cada linha espera a anterior. A terceira: o <code>se</code> da linha 10 é o único lugar em que o fluxo poderia ter ido para outro ramo — é ali que se decide se a conta é soma ou outra coisa.</p>
+
+<p>Faça o mesmo exercício com <code>10</code>, <code>-</code>, <code>4</code> e depois com <code>3</code>, <code>x</code>, <code>4</code>. No segundo caso, o teste de mesa mostra que o programa passa por quatro comparações falsas antes de cair no <code>senao</code> — e que nada foi calculado. Prever isso no papel é o que separa "meu programa está errado" de "meu programa está certo e eu não sabia".</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th><th>Onde aparece neste projeto</th></tr>
+<tr><td><code>escreva("…")</code></td><td>mostra sem pular linha: a resposta fica na mesma linha</td><td>as perguntas da calculadora</td></tr>
+<tr><td><code>escreval(…)</code></td><td>mostra e pula linha</td><td>o resultado de cada conta</td></tr>
+<tr><td><code>leia(x)</code></td><td>lê uma linha para <code>x</code>; texto, salvo se <code>x</code> já era número</td><td>os três <code>leia</code> da versão 1</td></tr>
+<tr><td><code>numero(x)</code></td><td>converte texto em número; erro se não for número</td><td><code>a = numero(primeiro)</code></td></tr>
+<tr><td><code>texto(x)</code></td><td>converte número em texto</td><td>quando você monta uma frase com <code>+</code></td></tr>
+<tr><td><code>se … entao … fimse</code></td><td>decide; o primeiro verdadeiro ganha</td><td>a escolha da operação</td></tr>
+<tr><td><code>senao se … entao</code></td><td>mais um teste, só se os de cima falharam</td><td>as quatro operações</td></tr>
+<tr><td><code>senao</code></td><td>pega todo o resto</td><td><code>Operação desconhecida</code></td></tr>
+<tr><td><code>enquanto … faca … fimenquanto</code></td><td>repete enquanto a condição for verdadeira</td><td>o "outra conta?"</td></tr>
+<tr><td><code>funcao nome(x) … retorne … fimfuncao</code></td><td>guarda uma receita com nome</td><td><code>arredonda2</code></td></tr>
+<tr><td><code>arredonde(x)</code></td><td>arredonda para o inteiro mais próximo</td><td>dentro de <code>arredonda2</code></td></tr>
+<tr><td><code>nulo</code></td><td>"não tem nada aqui" — o que o <code>leia</code> devolve no fim</td><td><code>se primeiro == nulo entao</code></td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>As três perguntas de qualquer programa que lê dados</strong>
+<p>Antes de rodar, responda: <em>e se vier texto?</em> <em>e se vier vazio?</em> <em>e se não vier nada?</em> A versão 3 responde as três. A versão 1 não responde nenhuma — e é por isso que ela existe: para você ver a diferença de comportamento na prática, não na explicação.</p>
+</div>
+
+<hr>
+
+<h2>12. Para ir além: as próximas melhorias</h2>
+
+<p>Se você quiser continuar sozinho, aqui estão quatro melhorias possíveis, em ordem de dificuldade. Cada uma tem um custo — e vale saber o custo antes de pagar.</p>
+
+<p><strong>1. Repetir a pergunta da operação até vir uma válida.</strong> Em vez de responder "operação desconhecida" e ir embora, o programa insiste. O truque é um laço que só termina quando a operação for uma das quatro — e que também termina se a entrada acabar, senão ele trava:</p>
+
+<pre class="file" data-file="operacao.alg">escreval("=== Calculadora da Ana ===")
+op = ""
+enquanto op != "+" e op != "-" e op != "*" e op != "/" e op != nulo faca
+  escreva("Operação (+ - * /): ")
+  leia(op)
+  se op != "+" e op != "-" e op != "*" e op != "/" entao
+    escreval("  não conheço essa operação, tente de novo")
+  fimse
+fimenquanto
+se op == nulo entao
+  escreval("Sem operação: encerrando.")
+senao
+  escreval("Escolhida: ", op)
+fimse</pre>
+
+<pre class="term">$ logica operacao.alg
+=== Calculadora da Ana ===
+Operação (+ - * /): x
+  não conheço essa operação, tente de novo
+Operação (+ - * /): menos
+  não conheço essa operação, tente de novo
+Operação (+ - * /): *
+Escolhida: *</pre>
+
+<p>Repare na condição comprida: cinco comparações unidas por <code>e</code>. Ela anda inteira a cada volta do laço. É o preço de insistir; o benefício é que a Ana pode errar a tecla quantas vezes quiser. Repare também em <code>op = ""</code> antes do laço: sem isso, a variável não existiria na primeira avaliação da condição, e o programa pararia com <code>a variável "op" não existe</code>.</p>
+
+<p><strong>2. Trocar as quatro contas por uma função.</strong> A escada de decisões da versão 3 tem quatro ramos que só diferem no operador. Uma função <code>calcula(a, op, b)</code> que devolve <code>nulo</code> quando não sabe a operação concentraria isso num lugar só. O custo: você perde a mensagem específica ("operação desconhecida: x" vira um <code>nulo</code> genérico) e precisa testar o retorno. A página <a href="funcao.html">Funções</a> mostra as duas formas lado a lado.</p>
+
+<p><strong>3. Guardar o histórico numa lista.</strong> Cada resultado entraria em <code>historico</code> com <code>acrescente(historico, resultado)</code>, e no fim o programa imprimiria tudo. O custo é memória e mais um laço para imprimir; o benefício é conferir o dia inteiro de contas. O padrão é o mesmo da página do Carrinho.</p>
+
+<p><strong>4. Trabalhar com centavos.</strong> Em vez de <code>49.90</code>, guardar <code>4990</code> e dividir por 100 só na hora de mostrar. Isso elimina o lixo dos números com casas decimais e é o que o comércio faz de verdade. O custo é converter na entrada e na saída; o benefício é uma conta que fecha no centavo.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. A Ana digita <code>10</code> e o programa guarda <code>primeiro = "10"</code>. O que <code>numero(primeiro)</code> faz?</p>
+<label><input type="radio" name="calc-q1"> troca a variável <code>primeiro</code> por um número</label>
+<label><input type="radio" name="calc-q1"> devolve o número 10, sem mexer em <code>primeiro</code></label>
+<label><input type="radio" name="calc-q1"> arredonda o texto para o inteiro mais próximo</label>
+<label><input type="radio" name="calc-q1"> dá erro, porque texto não pode virar número</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que a versão 2 precisa de um <code>se</code> dentro do caso da divisão?</p>
+<label><input type="radio" name="calc-q2"> porque a divisão é a última operação da escada</label>
+<label><input type="radio" name="calc-q2"> porque <code>/</code> sempre devolve número inteiro</label>
+<label><input type="radio" name="calc-q2"> porque dividir por zero interrompe o programa com erro</label>
+<label><input type="radio" name="calc-q2"> porque o operador <code>/</code> precisa de parênteses</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. No fim da versão 3, o que acontece quando a entrada acaba no meio de uma conta?</p>
+<label><input type="radio" name="calc-q3"> <code>leia</code> devolve <code>nulo</code> e o programa diz "Sem mais números. Até logo!"</label>
+<label><input type="radio" name="calc-q3"> o programa trava e nunca termina</label>
+<label><input type="radio" name="calc-q3"> <code>leia</code> devolve <code>0</code> e a conta sai zerada</label>
+<label><input type="radio" name="calc-q3"> o programa repete a última conta feita</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se op == "+" entao &nbsp;escreval(a + b) &nbsp;<input data-answer="senao se"> op == "-" entao &nbsp;escreval(a - b)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Uma calculadora é uma <strong>conversa em ordem</strong>: perguntar, ler, decidir, mostrar — e, na versão 3, repetir.</li>
+  <li><code>leia(x)</code> guarda <strong>texto</strong>; <code>numero(x)</code> é quem transforma em número. Sem a conversão, <code>+</code> junta em vez de somar e a resposta sai errada sem aviso.</li>
+  <li>A escada de <code>se</code> / <code>senao se</code> / <code>senao</code> executa <strong>só o primeiro</strong> caso verdadeiro, e o <code>senao</code> final é a rede que pega o imprevisto.</li>
+  <li>Dividir por zero <strong>para o programa</strong> com <code>Erro na linha N: divisão por zero</code>; o teste do divisor vem antes da conta, dentro do caso da divisão.</li>
+  <li>Quando a entrada acaba, <code>leia</code> devolve <code>nulo</code>; testar <code>== nulo</code> evita o erro de converter o nada.</li>
+  <li><code>enquanto</code> repete testando a condição <strong>antes</strong> de cada volta; sair por dentro é mudar a variável que a condição olha.</li>
+  <li>Função é receita com nome: <code>arredonda2(x)</code> esconde duas contas e evita repetir a fórmula em quatro lugares.</li>
+  <li>Para duas casas: <code>arredonde(x * 100) / 100</code>. Para dinheiro de verdade, trabalhe em centavos.</li>
+  <li>Teste de mesa no papel antes de rodar mostra <em>onde</em> o programa diverge do que você esperava — e a mensagem de erro mostra <em>onde</em> ele parou. Nem sempre é o mesmo lugar.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
