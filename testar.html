@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testando o Programa — prever, rodar e comparar | Guia Lógica</title>
+<meta name="description" content="Como testar um programa em pseudocódigo para quem nunca programou: prever a saída, escrever o valor esperado, comparar com o que veio e contar as falhas em uma bateria de casos.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Testando o Programa</span></h1>
+
+<p class="intro">A <strong>Ana</strong> terminou o programa da média da turma e rodou uma vez: apareceu <code>7.8</code>. Ela achou bonito e fechou o editor. Na semana seguinte, a diretora pediu a média de outra turma, ela trocou os números e o resultado saiu <code>15.3</code> — impossível, porque nota vai até 10. O programa não tinha mensagem de erro nenhuma; estava tudo "funcionando". O que faltava não era código: era um <strong>teste</strong>. Testar é escrever, antes de rodar, quanto o programa <em>deveria</em> dar — e comparar. Nesta aula você aprende a fazer isso de um jeito que dá para repetir: prever a saída, guardar o valor esperado, comparar com o que veio e contar quantos casos falharam. É o hábito que separa um programa que "parece certo" de um programa que você pode usar sem medo.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um teste: <strong>valor esperado</strong> contra <strong>valor obtido</strong>.</li>
+  <li>Por que prever a saída antes de rodar vale mais do que olhar a saída depois.</li>
+  <li>Por que separar a conta da conversa — a função que devolve valor é a parte testável.</li>
+  <li>Como escrever um teste que fala <code>ok</code> ou <code>FALHA</code>, com a diferença entre os dois.</li>
+  <li>Como testar vários casos de uma vez com uma lista de listas.</li>
+  <li>Como contar as falhas em vez de só mostrá-las.</li>
+  <li>A função <code>confere</code>: um teste só, reaproveitado em todos os casos.</li>
+  <li>Quais casos valem a pena testar e quais são perda de tempo.</li>
+  <li>Os três testes que mentem: o que sempre passa, o que copia a conta e o que compara número real com <code>==</code>.</li>
+  <li>Como testar de novo depois de cada mudança, para não quebrar o que já funcionava.</li>
+</ul>
+</div>
+
+<p>Como nas outras aulas, todos os programas foram executados no interpretador do guia. A máquina é a da Ana — <code>ana@notebook</code>, programas <code>.alg</code>, comando <code>logica</code> — e as saídas dos blocos de terminal são as saídas reais, copiadas da execução.</p>
+
+<hr>
+
+<h2>1. A ideia: prever, rodar, comparar</h2>
+
+<p>Quando a Ana faz um bolo, ela sabe antes de abrir o forno que a massa deve ter crescido até a borda da forma. Ela não abre o forno para "ver no que deu": ela abre para <strong>conferir</strong> uma expectativa. Se a massa subiu, tudo bem. Se não subiu, ela já sabe que alguma coisa no caminho saiu diferente — o fermento venceu, a temperatura estava baixa, o tempo foi curto.</p>
+
+<p>Um teste de programa é essa conferência, feita com números. Você diz: "com as notas 7 e 9, a média tem de ser 8". Roda. Se vier 8, passou. Se vier outra coisa, falhou — e a diferença entre o que veio e o que devia vir é a pista.</p>
+
+<p>Repare que a parte difícil não é rodar: é <strong>saber o que devia vir</strong>. Quem programa sem essa expectativa olha para a tela e pensa "faz sentido". E quase tudo faz sentido quando você não sabe a resposta: 15.3 parece um número, 10 parece um total, <code>nulo</code> parece… nem tanto, mas passa. O teste existe para transformar "faz sentido" em "bate ou não bate".</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No bolo</th><th>No programa</th></tr>
+<tr><td>A massa deve chegar à borda da forma</td><td>Com 7 e 9, a média deve ser 8</td></tr>
+<tr><td>Olhar pelo vidro do forno</td><td>Rodar o programa e ver a saída</td></tr>
+<tr><td>Comparar o que cresceu com o que devia crescer</td><td>Comparar o que veio com o esperado</td></tr>
+<tr><td>Se não cresceu, revisar fermento, tempo, temperatura</td><td>Se não bateu, revisar a fórmula, a leitura, o laço</td></tr>
+<tr><td>Anotar a receita que deu certo</td><td>Guardar o teste para rodar de novo amanhã</td></tr>
+</table>
+</div>
+
+<p>Tem um custo embutido nessa escolha, e vale dizer na cara: prever dá trabalho. Você precisa parar, fazer a conta de cabeça e escrever o número antes de rodar. O atalho é rodar primeiro e aceitar o resultado. O atalho funciona uma vez e falha para sempre, porque na segunda vez você não tem com o que comparar.</p>
+
+<hr>
+
+<h2>2. O teste mais simples do mundo</h2>
+
+<p>Comece com o programa da média, do jeito mais direto possível. Sem função, sem laço: dois números, uma conta, uma saída.</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+
+<pre class="term">$ logica media.alg
+Média: 8</pre>
+
+<p>Aqui o teste é mental e cabe numa linha: <code>(7 + 9) / 2 = 8</code>. Previ 8, veio 8, passou. Simples assim — e é assim que se começa. O problema aparece quando você quer testar <em>outro</em> par de notas: tem de abrir o arquivo, trocar o 7 e o 9, salvar, rodar, anotar. Três pares e você já se perdeu em qual resultado era de qual troca.</p>
+
+<p>Esse é o custo escondido do teste manual: ele não se acumula. Cada teste começa do zero, e o que você aprendeu no teste anterior não fica guardado em lugar nenhum. A solução é fazer o programa testar a si mesmo — e para isso ele precisa estar organizado de um jeito específico.</p>
+
+<hr>
+
+<h2>3. Por que separar a conta da conversa</h2>
+
+<p>Um programa tem duas coisas misturadas: a <strong>conta</strong> (somar, dividir, comparar) e a <strong>conversa</strong> (escrever na tela, pedir um número). Testar é muito mais fácil quando as duas estão separadas, porque a conta pode ser chamada quantas vezes você quiser, com valores que você escolhe — sem ninguém digitar nada.</p>
+
+<p>É para isso que servem as funções: você dá um nome a um pedaço de conta e ele passa a poder ser usado de fora, com parâmetros.</p>
+
+<pre class="file" data-file="media-funcao.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+escreval(media(7, 9))
+escreval(media(4, 6))
+escreval(media(10, 5))</pre>
+
+<pre class="term">$ logica media.alg
+8
+5
+7.5</pre>
+
+<dl class="anatomy">
+  <dt>funcao media(a, b)</dt><dd>dá o nome <code>media</code> a uma conta que recebe dois valores. Os nomes <code>a</code> e <code>b</code> são os <strong>parâmetros</strong>: buracos que serão preenchidos a cada chamada.</dd>
+  <dt>retorne</dt><dd>a palavra que devolve o resultado para quem chamou. Sem ela, a função não entrega nada — e não há o que comparar.</dd>
+  <dt>fimfuncao</dt><dd>fecha o bloco. Tudo entre a linha da <code>funcao</code> e esta faz parte da conta.</dd>
+  <dt>media(7, 9)</dt><dd>a <strong>chamada</strong>: aqui <code>a</code> vira 7 e <code>b</code> vira 9. O programa calcula e devolve 8, que é o que o <code>escreval</code> mostra.</dd>
+</dl>
+
+<p>Mudança pequena, ganho grande: agora a mesma conta serve para três casos, e nenhum deles depende de você editar o arquivo. Quer testar 0 e 0? É só escrever <code>media(0, 0)</code>. A conta é uma peça; a conversa com a tela é outra. Essa separação é o que torna o teste automático possível.</p>
+
+<p>E tem um segundo ganho, menos óbvio: quando a conta está numa função com nome, o teste fica legível. <code>media(7, 9)</code> diz o que está sendo testado. <code>(a + b) / 2</code> no meio de dez linhas não diz nada.</p>
+
+<hr>
+
+<h2>4. Um teste que fala: ok ou FALHA</h2>
+
+<p>Olhar a saída e comparar de cabeça funciona para um caso. Para muitos, você precisa que o programa faça a comparação e diga o veredito. Em pseudocódigo, o veredito é um <code>se</code>:</p>
+
+<pre class="file" data-file="teste.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+resultado = media(7, 9)
+esperado = 8
+se resultado == esperado entao
+  escreval("ok")
+senao
+  escreval("FALHOU: esperava ", esperado, " e veio ", resultado)
+fimse</pre>
+
+<pre class="term">$ logica teste.alg
+ok</pre>
+
+<p>Três linhas fazem o trabalho: guardar o resultado, guardar o esperado e comparar. A mensagem do <code>senao</code> é a parte mais importante do teste, porque é ela que você vai ler quando algo der errado — e ela precisa dizer <strong>os dois números</strong>. "FALHOU" sozinho não ajuda ninguém. "FALHOU: esperava 8 e veio 7.5" diz na hora o tamanho do problema.</p>
+
+<div class="trylogica" data-goal="outre:^ok">
+<p class="try-task"><strong>Missão:</strong> este teste está reprovando o próprio exemplo da aula, porque a variável <code>nota</code> guarda 7 e o esperado é 8. Troque o valor de <code>nota</code> para o teste passar e clique em Rodar.</p>
+<pre class="script" data-file="teste.alg">nota = 7
+esperado = 8
+se nota == esperado entao
+  escreval("ok")
+senao
+  escreval("FALHOU: esperava ", esperado, " e veio ", nota)
+fimse</pre>
+<pre class="solucao" data-file="teste.alg">nota = 8
+esperado = 8
+se nota == esperado entao
+  escreval("ok")
+senao
+  escreval("FALHOU: esperava ", esperado, " e veio ", nota)
+fimse</pre>
+</div>
+
+<p>Repare no que a caixa acima realmente ensina: o teste não "sabe" que 8 é a média certa de nada — ele só compara dois valores. Quem sabe é você. O teste é uma máquina de comparar; a inteligência continua sendo sua, na hora de escolher o esperado.</p>
+
+<hr>
+
+<h2>5. Muitos casos de uma vez</h2>
+
+<p>Com uma lista de listas, você testa vários casos com um laço só. Cada caso é uma linha: os dois valores de entrada e o resultado esperado.</p>
+
+<pre class="file" data-file="bateria.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+casos = [[7, 9, 8], [4, 6, 5], [10, 5, 7.5], [0, 0, 0]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  par = casos[i]
+  resultado = media(par[0], par[1])
+  esperado = par[2]
+  se resultado == esperado entao
+    escreval("ok    ", par[0], " e ", par[1], " -&gt; ", resultado)
+  senao
+    escreval("FALHA ", par[0], " e ", par[1], " -&gt; ", resultado, " (esperava ", esperado, ")")
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval(falhas, " falha(s)")</pre>
+
+<pre class="term">$ logica bateria.alg
+ok    7 e 9 -> 8
+ok    4 e 6 -> 5
+ok    10 e 5 -> 7.5
+ok    0 e 0 -> 0
+0 falha(s)</pre>
+
+<p>Quatro casos, um programa, uma execução. A lista <code>casos</code> é a <strong>tabela de testes</strong>: cada item tem os dados de entrada e o resultado que você previu. O laço percorre a tabela e repete a mesma conferência. Acrescentar um caso novo é acrescentar uma linha na lista — não é mexer na lógica do teste.</p>
+
+<p>O <code>par = casos[i]</code> merece atenção. <code>casos[i]</code> é uma lista de três números; a variável <code>par</code> guarda essa lista, e <code>par[0]</code>, <code>par[1]</code> e <code>par[2]</code> são os pedaços. Sem essa linha intermediária, você escreveria <code>casos[i][0]</code> em todo lugar: funciona, mas fica difícil de ler. Guardar num nome é metade da clareza.</p>
+
+<p>E o terceiro caso (<code>[10, 5, 7.5]</code>) é o mais importante dos quatro. Os outros três dão números redondos; esse dá meio ponto. Um teste que só usa números redondos não prova que a divisão funciona — pode ser que o programa esteja arredondando escondido e você nunca vai saber.</p>
+
+<hr>
+
+<h2>6. Contando as falhas</h2>
+
+<p>Mostrar <code>FALHA</code> na tela é útil; <strong>contar</strong> as falhas é melhor. Com um número no fim, você sabe se o programa está pronto sem reler a saída inteira. É a diferença entre procurar agulha no palheiro e perguntar quantas agulhas tem.</p>
+
+<pre class="file" data-file="falha.alg">funcao media(a, b)
+  retorne inteiro((a + b) / 2)
+fimfuncao
+
+casos = [[7, 9, 8], [4, 6, 5], [10, 5, 7.5]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  par = casos[i]
+  resultado = media(par[0], par[1])
+  esperado = par[2]
+  se resultado == esperado entao
+    escreval("ok    ", par[0], " e ", par[1], " -&gt; ", resultado)
+  senao
+    escreval("FALHA ", par[0], " e ", par[1], " -&gt; ", resultado, " (esperava ", esperado, ")")
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval(falhas, " falha(s)")</pre>
+
+<pre class="term">$ logica falha.alg
+ok    7 e 9 -> 8
+ok    4 e 6 -> 5
+FALHA 10 e 5 -> 7 (esperava 7.5)
+1 falha(s)</pre>
+
+<p>Este é o mesmo programa da seção anterior com uma mudança na função: <code>inteiro((a + b) / 2)</code> corta a parte decimal. Os dois primeiros casos continuam passando, porque 8 e 5 já eram inteiros. O terceiro denuncia o corte: 7.5 virou 7. E o contador no fim resume tudo em <code>1 falha(s)</code>.</p>
+
+<p>É exatamente por isso que se testa mais de um caso. Um caso só teria dado "ok" nas duas versões da função — a certa e a errada. A força do teste não está em cada caso isolado, está na <strong>variedade</strong> deles.</p>
+
+<div class="trylogica" data-goal="outre:1 falha\(s\)">
+<p class="try-task"><strong>Missão:</strong> o programa mostra uma linha <code>FALHA</code>, mas o resumo final diz <code>0 falha(s)</code> — porque ninguém incrementou o contador. Conserte o <code>senao</code> para o resumo contar a falha.</p>
+<pre class="script" data-file="bateria.alg">casos = [[7, 9, 8], [10, 5, 7.5]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  par = casos[i]
+  resultado = inteiro((par[0] + par[1]) / 2)
+  se resultado == par[2] entao
+    escreval("ok    ", resultado)
+  senao
+    escreval("FALHA ", resultado, " (esperava ", par[2], ")")
+  fimse
+fimpara
+escreval(falhas, " falha(s)")</pre>
+<pre class="solucao" data-file="bateria.alg">casos = [[7, 9, 8], [10, 5, 7.5]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  par = casos[i]
+  resultado = inteiro((par[0] + par[1]) / 2)
+  se resultado == par[2] entao
+    escreval("ok    ", resultado)
+  senao
+    escreval("FALHA ", resultado, " (esperava ", par[2], ")")
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval(falhas, " falha(s)")</pre>
+</div>
+
+<hr>
+
+<h2>7. Uma função só para conferir</h2>
+
+<p>Se você repetir o mesmo <code>se</code> em cada caso, o teste vira um programa maior que o programa testado. A saída é escrever a conferência uma vez, como função, e chamá-la em cada caso.</p>
+
+<pre class="file" data-file="confere.alg">funcao confere(nome, resultado, esperado)
+  se resultado == esperado entao
+    escreval("ok    ", nome)
+    retorne 0
+  senao
+    escreval("FALHA ", nome, ": esperava ", esperado, " e veio ", resultado)
+    retorne 1
+  fimse
+fimfuncao
+
+funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+falhas = 0
+falhas = falhas + confere("duas notas", media(7, 9), 8)
+falhas = falhas + confere("notas iguais", media(6, 6), 6)
+falhas = falhas + confere("meio ponto", media(10, 5), 7.5)
+escreval("---")
+escreval(falhas, " falha(s)")</pre>
+
+<pre class="term">$ logica confere.alg
+ok    duas notas
+ok    notas iguais
+ok    meio ponto
+---
+0 falha(s)</pre>
+
+<dl class="anatomy">
+  <dt>funcao confere(nome, resultado, esperado)</dt><dd>recebe três coisas: um <strong>nome</strong> para o caso (para você saber qual falhou), o valor que o programa produziu e o valor que você previu.</dd>
+  <dt>retorne 0 / retorne 1</dt><dd>a função devolve <strong>zero quando passa</strong> e <strong>um quando falha</strong>. Zero e um são os números do "deu certo / deu errado" — os mesmos do código de saída do terminal.</dd>
+  <dt>falhas = falhas + confere(...)</dt><dd>a chamada devolve um número, e a soma o acumula. No fim, o total é a resposta: zero significa que os três casos passaram.</dd>
+  <dt>escreval("---")</dt><dd>uma linha separadora, só para o olho. Não interfere no teste; serve para separar a lista de casos do resumo final.</dd>
+</dl>
+
+<p>O nome do caso não é enfeite. Quando a Ana voltar a esse teste em duas semanas, <code>ok meio ponto</code> diz mais do que <code>ok</code>: diz que aquele caso é o que verifica a parte decimal. Nomear os testes é a mesma economia de nomear variáveis, aplicada a outro lugar.</p>
+
+<p>E há um benefício escondido: com a conferência numa função, o teste passou a ter <strong>uma única regra</strong>. Se amanhã você quiser que a saída diga <code>PASSOU</code> em vez de <code>ok</code>, ou que o resumo liste só os casos que falharam, você muda um lugar só. Teste também é programa, e programa bom é programa com peças.</p>
+
+<hr>
+
+<h2>8. O que vale a pena testar</h2>
+
+<p>Testar tudo é impossível: um programa que soma dois números aceita infinitos pares. O que se faz é escolher casos que representem <em>grupos</em> de entradas. Para a média de duas notas, três grupos bastam:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Grupo</th><th>Caso</th><th>Por que ele importa</th></tr>
+<tr><td>caso comum</td><td><code>[7, 9, 8]</code></td><td>o dia a dia; se este falha, o programa não serve para nada</td></tr>
+<tr><td>caso de limite</td><td><code>[0, 0, 0]</code> e <code>[10, 10, 10]</code></td><td>as bordas da faixa; é onde os erros de "um a mais, um a menos" aparecem</td></tr>
+<tr><td>caso que quebra a conta</td><td><code>[10, 5, 7.5]</code></td><td>meio ponto; pega arredondamento e divisão inteira escondidos</td></tr>
+<tr><td>caso estranho</td><td>lista vazia, texto no lugar de número</td><td>o que o usuário faz de errado; é o que mais acontece na vida real</td></tr>
+</table>
+</div>
+
+<p>A regra prática: <strong>um caso comum, um caso de cada borda e um caso esquisito</strong>. Três ou quatro casos bem escolhidos pegam mais defeito do que trinta casos parecidos. Trinta médias de números entre 6 e 9, por exemplo, testam a mesma coisa trinta vezes e não dizem nada sobre o zero nem sobre o meio ponto.</p>
+
+<p>A próxima aula é só sobre isso — escolher casos que valem a pena. Por enquanto, guarde o critério: se dois casos exercitam exatamente o mesmo caminho do programa, um deles é enfeite.</p>
+
+<hr>
+
+<h2>9. Os testes que mentem</h2>
+
+<p>Existe teste pior do que nenhum teste: o teste que sempre passa. Ele dá uma sensação de segurança que não é real, e você deixa de olhar para o programa justamente onde devia olhar.</p>
+
+<div class="cenario">
+<strong>O teste que compara o valor com ele mesmo</strong>
+<p>Um erro de digitação clássico: usar <code>resultado</code> dos dois lados da comparação.</p>
+<pre class="file" data-file="mentira.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+resultado = media(7, 9)
+se resultado == resultado entao
+  escreval("ok")
+fimse</pre>
+<pre class="out">ok</pre>
+<p>Passa sempre, com qualquer função, inclusive com uma que devolva lixo. O teste não está comparando com uma expectativa: está comparando o valor com ele mesmo. A regra é: o lado direito da comparação tem de ser um <strong>número escrito à mão</strong> ou guardado numa variável que o programa testado nunca toca.</p>
+</div>
+
+<p>Há ainda dois jeitos mais sutis de mentir. O primeiro é <strong>copiar a conta</strong> no teste: se o esperado é calculado com a mesma fórmula do programa, os dois erram juntos e o teste passa. O segundo é o assunto da próxima caixa, e é o mais traiçoeiro dos três.</p>
+
+<div class="trylogica" data-goal="outre:^ok">
+<p class="try-task"><strong>Missão:</strong> este teste reprova um caso que está certo. <code>0.1 + 0.2</code> não dá exatamente <code>0.3</code> por dentro — dá <code>0.30000000000000004</code> —, então <code>==</code> responde <code>falso</code>. Troque a comparação por uma tolerância: <code>abs(resultado - esperado) &lt; 0.0001</code>.</p>
+<pre class="script" data-file="tolerancia.alg">resultado = 0.1 + 0.2
+esperado = 0.3
+se resultado == esperado entao
+  escreval("ok")
+senao
+  escreval("FALHOU: veio ", resultado)
+fimse</pre>
+<pre class="solucao" data-file="tolerancia.alg">resultado = 0.1 + 0.2
+esperado = 0.3
+se abs(resultado - esperado) &lt; 0.0001 entao
+  escreval("ok")
+senao
+  escreval("FALHOU: veio ", resultado)
+fimse</pre>
+</div>
+
+<p>Por que isso acontece? Porque número com casas decimais é guardado em binário, e algumas frações — 0,1 e 0,2 entre elas — não têm representação exata nesse formato. O programa mostra <code>0.3</code> porque arredonda na hora de imprimir, mas o valor guardado é um fio de cabelo maior. Comparar dois reais com <code>==</code> é apostar nesse fio de cabelo. Comparar com tolerância — <code>abs(a - b) &lt; 0.0001</code> — é a aposta segura, e é o que se faz em qualquer linguagem de programação.</p>
+
+<div class="cenario">
+<strong>O teste escrito antes da função existir</strong>
+<p>Parece bobeira, mas acontece toda hora: você escreve o teste no topo do arquivo e a função embaixo, "para ficar bonito".</p>
+<pre class="file" data-file="ordem.alg">escreval(confere("duas notas", media(7, 9), 8))
+
+funcao confere(nome, resultado, esperado)
+  retorne 0
+fimfuncao
+
+funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao</pre>
+<pre class="out">Erro na linha 1: a função "confere" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>O interpretador lê de cima para baixo e só conhece o que já passou. A mensagem diz exatamente isso, com o nome da função. O conserto é mover as duas funções para cima do teste — e a ordem passa a ser: peças primeiro, teste no fim.</p>
+</div>
+
+<p>Esse detalhe de ordem é uma regra da linguagem, não um capricho: a leitura é sequencial. Em muitas linguagens de verdade acontece o mesmo, e a mensagem de erro é parecida. Acostume-se a escrever as funções no topo e o teste embaixo.</p>
+
+<div class="cenario">
+<strong>O caso que ninguém pensou: lista vazia</strong>
+<p>A média de uma lista vazia não existe — e o programa faz a conta assim mesmo.</p>
+<pre class="file" data-file="vazia.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval(soma / tamanho(notas))</pre>
+<pre class="out">Erro na linha 6: divisão por zero</pre>
+<p>É um teste que "descobriu" o defeito sem nem precisar comparar: o programa parou. Sem esse caso, o programa passaria meses parecendo certo — até o dia em que a turma não tivesse nenhuma nota lançada. Testar as bordas é justamente testar os dias ruins.</p>
+</div>
+
+<hr>
+
+<h2>10. Testar de novo: a rede de segurança</h2>
+
+<p>Um teste serve uma vez; uma bateria de testes serve para sempre. Depois de cada mudança no programa, você roda a bateria. Se tudo continuar passando, a mudança não quebrou o que já funcionava. Os nomes técnicos disso são <em>teste de regressão</em> — "regressão" quer dizer voltar atrás, e é exatamente o que o teste impede.</p>
+
+<p>O custo de não fazer isso aparece devagar. A Ana corrigiu um problema na média, rodou uma vez, viu um número bonito e foi embora. Dois dias depois descobriu que o programa passou a arredondar para baixo: a correção tinha mexido justamente na conta. Com a bateria, o caso do meio ponto teria reclamado na hora, na mesma tela em que ela fez a mudança.</p>
+
+<pre class="term">$ logica confere.alg
+ok    duas notas
+ok    notas iguais
+ok    meio ponto
+---
+0 falha(s)</pre>
+
+<p>Esse bloco de terminal é o que você quer ver depois de qualquer mudança: nada de <code>FALHA</code> e <code>0 falha(s)</code>. E, quando aparecer <code>1 falha(s)</code>, o número não é o mais importante — o nome do caso que falhou é. Ele diz onde olhar.</p>
+
+<div class="tip">
+<strong>Três hábitos que valem mais do que qualquer ferramenta</strong>
+<ul>
+  <li>Preveja a saída <em>antes</em> de rodar. Rodar primeiro e confirmar depois é o jeito mais fácil de não aprender nada.</li>
+  <li>Guarde o teste no mesmo arquivo do programa, embaixo de tudo. Teste que fica na sua cabeça não existe.</li>
+  <li>Rode a bateria inteira depois de cada mudança, mesmo quando ela parece pequena — principalmente quando parece pequena.</li>
+</ul>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça do teste</th><th>Como se escreve</th><th>Para que serve</th></tr>
+<tr><td>o que devia vir</td><td><code>esperado = 8</code></td><td>a expectativa, escrita antes de rodar</td></tr>
+<tr><td>o que veio</td><td><code>resultado = media(7, 9)</code></td><td>a saída de verdade, guardada</td></tr>
+<tr><td>a comparação</td><td><code>se resultado == esperado entao</code></td><td>o veredito, caso a caso</td></tr>
+<tr><td>o relatório</td><td><code>escreval("FALHA ", nome, ": esperava ", esperado, " e veio ", resultado)</code></td><td>os dois números, para você ver a distância</td></tr>
+<tr><td>o contador</td><td><code>falhas = falhas + 1</code></td><td>um número só no fim, em vez de reler tudo</td></tr>
+<tr><td>a tabela de casos</td><td><code>casos = [[7, 9, 8], [10, 5, 7.5]]</code></td><td>vários testes, um laço</td></tr>
+<tr><td>a conferência reaproveitada</td><td><code>funcao confere(nome, resultado, esperado)</code></td><td>escrever a regra uma vez</td></tr>
+<tr><td>comparação de reais</td><td><code>abs(resultado - esperado) &lt; 0.0001</code></td><td>não cair na armadilha do <code>==</code> com decimais</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>O que provavelmente é</th></tr>
+<tr><td>o teste passa com qualquer programa</td><td>comparação do valor com ele mesmo, ou conta copiada</td></tr>
+<tr><td>o teste falha num caso que "está certo"</td><td>comparação de reais com <code>==</code></td></tr>
+<tr><td><code>a função "confere" não existe</code></td><td>função escrita depois da chamada</td></tr>
+<tr><td>o resumo diz 0 falhas e há <code>FALHA</code> na tela</td><td>faltou <code>falhas = falhas + 1</code></td></tr>
+<tr><td><code>divisão por zero</code> no teste da média</td><td>caso com lista vazia, sem tratamento</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é a ordem certa de um teste?</p><label><input type="radio" name="q1"> rodar, olhar a saída, decidir se está certo</label><label><input type="radio" name="q1"> escrever o teste, rodar o programa, apagar o teste</label><label><input type="radio" name="q1"> prever o resultado, rodar, comparar o que veio com o previsto</label><label><input type="radio" name="q1"> rodar duas vezes e comparar as duas saídas</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que <code>se resultado == resultado entao</code> é um teste inútil?</p><label><input type="radio" name="q2"> porque dá erro de sintaxe</label><label><input type="radio" name="q2"> porque compara o valor com ele mesmo e passa sempre</label><label><input type="radio" name="q2"> porque só funciona com números inteiros</label><label><input type="radio" name="q2"> porque o <code>==</code> não existe na linguagem</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que a função <code>confere</code> devolve quando o caso falha?</p><label><input type="radio" name="q3"> 1, para o acumulador de falhas somar</label><label><input type="radio" name="q3"> 0, porque zero é "sem erro"</label><label><input type="radio" name="q3"> o valor que veio</label><label><input type="radio" name="q3"> nada, porque ela só escreve na tela</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se abs(resultado - esperado) <input data-answer="&lt; 0.0001|&lt;0.0001"> entao &nbsp;// comparação segura de reais</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Testar é <strong>prever</strong> um resultado, rodar e <strong>comparar</strong> com o que veio.</li>
+  <li>Prever antes de rodar é o que transforma o teste em aprendizado; rodar primeiro só confirma o que apareceu.</li>
+  <li>Separe a <strong>conta</strong> (função com <code>retorne</code>) da <strong>conversa</strong> (<code>escreval</code>, <code>leia</code>): só a conta se testa com facilidade.</li>
+  <li>Um teste que fala tem três peças: <code>resultado</code>, <code>esperado</code> e um <code>se</code> que compara os dois.</li>
+  <li>A mensagem de falha precisa mostrar <strong>os dois números</strong> — "esperava 8 e veio 7.5".</li>
+  <li>Uma lista de listas guarda a tabela de casos; um laço roda todos.</li>
+  <li>Conte as falhas: <code>falhas = falhas + 1</code> dentro do <code>senao</code>; no fim, <code>0 falha(s)</code> é o sinal verde.</li>
+  <li>Testes bons variam: um caso comum, um de cada borda e um esquisito.</li>
+  <li>Desconfie do teste que sempre passa, do que copia a conta e do que compara reais com <code>==</code>.</li>
+  <li>Rode a bateria depois de cada mudança: é a rede que impede voltar atrás sem perceber.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

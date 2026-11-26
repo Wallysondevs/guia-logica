@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lendo a Mensagem de Erro — o bilhete que o programa deixa | Guia Lógica</title>
+<meta name="description" content="Aprenda a ler a mensagem de erro do interpretador: o número da linha, a diferença entre erro de sintaxe e erro de execução e o método de quatro passos para consertar.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Lendo a Mensagem de Erro</span></h1>
+
+<p class="intro">A <strong>Ana</strong> passou a tarde escrevendo o programa que calcula a média da turma. Ela clica em Rodar e aparece uma linha só: <code>Erro de sintaxe na linha 4: falta ")" no fim de "escreval"</code>. Ela lê, não entende nada, apaga o programa inteiro e começa de novo. Duas horas depois, o mesmo erro — porque ela nunca leu o bilhete até o fim. O problema da Ana não é programar: é que ninguém nunca lhe ensinou a <strong>ler a mensagem</strong>. Um erro não é um castigo, é um recado. Ele diz onde o programa parou e, quase sempre, o que estava faltando. Nesta aula você aprende a ler esse recado linha por linha, a separar os dois tipos de erro e a reaproveitar cada mensagem em vez de recomeçar do zero.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que a mensagem de erro é <strong>curta de propósito</strong> e como tirar informação dela mesmo assim.</li>
+  <li>A anatomia de uma mensagem: o tipo, o número da linha e o texto.</li>
+  <li>A diferença entre <strong>erro de sintaxe</strong> (o programa nem começa) e <strong>erro de execução</strong> (o programa começa e para no meio).</li>
+  <li>Onde a mensagem aparece: na saída normal, na saída de erro e no <strong>código de saída</strong>.</li>
+  <li>Como contar linhas do jeito que o computador conta — comentário e linha em branco entram na conta.</li>
+  <li>Os erros de sintaxe mais comuns: <code>falta "entao"</code>, <code>falta "fimse"</code>, aspas abertas e parêntese fechado.</li>
+  <li>Os erros de execução mais comuns: variável que não existe, divisão por zero, índice fora da lista.</li>
+  <li>Quando a mensagem aponta a linha errada — e o que fazer nesse caso.</li>
+  <li>O método de quatro passos que transforma uma mensagem em conserto.</li>
+  <li>O caso mais difícil: o programa roda, não reclama de nada e mostra o resultado errado.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no interpretador do guia — o mesmo que executa as caixas "Experimente" na sua tela e o mesmo que gerou cada linha de terminal que você vê aqui. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas com extensão <code>.alg</code> e o comando <code>logica</code> para executá-los.</p>
+
+<hr>
+
+<h2>1. A ideia: o erro é um bilhete escrito às pressas</h2>
+
+<p>Quando o fornecedor entrega farinha na padaria e falta um saco, ele não escreve uma carta. Ele rabisca num papel: "faltou 1 saco". Curto, direto, sem explicação — quem lê sabe do que se trata. A mensagem de erro é esse rabisco. Quem escreve é o interpretador, um programa que lê o seu programa e o executa; quando ele encontra algo que não consegue fazer, ele para e deixa um bilhete.</p>
+
+<p>O bilhete é curto por um motivo prático: ele precisa caber numa linha de terminal, no meio de qualquer outra saída, e precisa ser lido por quem está com pressa. Por isso ele não diz "olá, Ana, percebi que na linha 4 você abriu um parêntese e não fechou; isso costuma acontecer quando se escreve uma conta longa". Ele diz <code>falta ")" no fim de "escreval"</code>. A informação está toda lá — só está comprimida.</p>
+
+<p>Aprender a ler é descomprimir. E tem um detalhe que muda tudo: <strong>a mensagem é escrita para você, não sobre você</strong>. Ela não está dizendo que você é ruim de programação. Está dizendo, com o vocabulário que o interpretador tem, o que ele encontrou pela frente. Se você tratar cada mensagem como um recado técnico em vez de uma nota de reprovação, o trabalho fica mais rápido e bem menos irritante.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>O bilhete do fornecedor dizendo o que faltou</td><td>A mensagem de erro com o número da linha</td></tr>
+<tr><td>"Faltou 1 saco de farinha"</td><td><code>falta ")" no fim de "escreval"</code></td></tr>
+<tr><td>O bilhete não explica a receita inteira</td><td>A mensagem não explica a lógica do programa</td></tr>
+<tr><td>Quem lê o bilhete sabe onde procurar</td><td>Quem lê a mensagem sabe em que linha olhar</td></tr>
+<tr><td>Jogar o bilhete fora e refazer o pedido do zero</td><td>Apagar o programa e reescrever tudo (quase sempre pior)</td></tr>
+</table>
+</div>
+
+<p>O custo de ignorar o bilhete é alto e é silencioso: você perde o trabalho que já estava certo. O programa da Ana tinha dez linhas boas e uma com defeito. Apagar tudo por causa de uma linha é como jogar fora a fornada inteira porque um pão queimou.</p>
+
+<hr>
+
+<h2>2. A anatomia de uma mensagem</h2>
+
+<p>Toda mensagem do interpretador do guia tem a mesma forma. Aprenda a forma uma vez e você vai ler qualquer uma delas, mesmo as de assuntos que ainda não estudou.</p>
+
+<pre class="file" data-file="metade.alg">total = 40
+partes = 0
+escreval("calculando…")
+escreval(total / partes)</pre>
+
+<pre class="term">$ logica metade.alg
+calculando…
+Erro na linha 4: divisão por zero</pre>
+
+<dl class="anatomy">
+  <dt>Erro</dt><dd>o <strong>tipo</strong> do recado. <code>Erro</code> sozinho significa que o programa começou a rodar e parou no meio. Se aparecesse <code>Erro de sintaxe</code>, seria outra história: o programa nem teria começado.</dd>
+  <dt>na linha 4</dt><dd>o <strong>endereço</strong> do problema: a quarta linha do arquivo, contando a primeira como 1. Essa é a informação mais valiosa do bilhete — é por ela que você começa.</dd>
+  <dt>:</dt><dd>o sinal que separa o endereço do assunto. Tudo o que vem depois é o <strong>texto livre</strong>, escrito pelo interpretador para dizer o que ele encontrou.</dd>
+  <dt>divisão por zero</dt><dd>o <strong>problema</strong> em si. Aqui, uma conta impossível: dividir 40 por 0. O interpretador não tenta adivinhar um resultado; ele para.</dd>
+</dl>
+
+<p>Repare no que a mensagem <em>não</em> diz: ela não diz que o erro foi criar <code>partes = 0</code> na linha 2. A linha 2 está perfeitamente correta — é legal guardar zero numa variável. O problema só aparece quando alguém divide por esse zero, e isso acontece na linha 4. O interpretador aponta o <strong>lugar onde ele travou</strong>, não o lugar onde a sua intenção começou a dar errado. Essa diferença é a fonte de quase toda a confusão de quem está começando.</p>
+
+<p>E tem mais uma coisa importante na saída acima: a palavra <code>calculando…</code> apareceu <strong>antes</strong> do erro. Isso significa que o programa rodou de verdade até a linha 3. A mensagem não é um aviso prévio: é o registro de uma parada que já aconteceu.</p>
+
+<hr>
+
+<h2>3. Dois momentos: erro de sintaxe e erro de execução</h2>
+
+<p>Existem dois momentos em que um programa pode falhar, e eles são tão diferentes quanto errar a receita e errar o ponto do pão.</p>
+
+<p>O primeiro momento é a <strong>leitura</strong>. Antes de executar qualquer coisa, o interpretador lê o arquivo inteiro e monta a estrutura do programa: onde cada bloco começa, onde termina, quais parênteses abrem e fecham. Se nessa leitura ele encontra algo que não faz sentido na forma, ele para ali e não executa <em>nada</em>. É o <strong>erro de sintaxe</strong>. Sintaxe é a gramática da linguagem: a ordem das palavras e os sinais obrigatórios.</p>
+
+<p>O segundo momento é a <strong>execução</strong>. O programa já foi lido com sucesso e está rodando, linha por linha, quando encontra uma operação impossível: dividir por zero, acessar uma posição que não existe na lista, usar uma variável que ninguém criou. É o <strong>erro de execução</strong> — o guia também chama de "erro na linha", porque a mensagem não leva a palavra sintaxe.</p>
+
+<p>A diferença tem uma consequência prática enorme. No erro de sintaxe, nada aparece na tela: nem a primeira mensagem, nem o primeiro cálculo. No erro de execução, tudo o que veio antes apareceu. Veja os dois lado a lado, com programas quase iguais:</p>
+
+<pre class="file" data-file="sintaxe.alg">escreval("primeira linha")
+escreval("segunda linha")
+se 5 &gt; 3
+  escreval("cinco é maior")
+fimse</pre>
+
+<pre class="term">$ logica sintaxe.alg
+Erro de sintaxe na linha 3: falta "entao" no fim do "se"</pre>
+
+<p>Nenhuma das duas mensagens do começo apareceu. O programa não chegou a rodar: ele foi reprovado na leitura, na linha 3, porque o <code>se</code> precisa da palavra <code>entao</code> no fim da linha. Já no programa da seção anterior, a saída <code>calculando…</code> apareceu — prova de que tudo até ali rodou.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Erro de sintaxe</th><th>Erro na execução</th></tr>
+<tr><td>Quando acontece</td><td>na leitura, antes de rodar</td><td>durante a execução</td></tr>
+<tr><td>Como começa a mensagem</td><td><code>Erro de sintaxe na linha N:</code></td><td><code>Erro na linha N:</code></td></tr>
+<tr><td>O que já apareceu na tela</td><td>nada</td><td>tudo o que veio antes da linha N</td></tr>
+<tr><td>Causa típica</td><td>palavra que falta, aspas ou parêntese abertos</td><td>conta impossível, variável inexistente, índice fora</td></tr>
+<tr><td>Como consertar</td><td>completar a forma da linha</td><td>mudar o valor ou o caminho que leva até aquela linha</td></tr>
+</table>
+</div>
+
+<p>Guardar essa diferença economiza tempo. Se a tela ficou vazia, o problema é de forma e está na linha indicada. Se a tela tem saída pela metade, o problema é de valor — e o que apareceu até ali é uma pista de ouro, porque mostra o estado das variáveis pouco antes da queda.</p>
+
+<hr>
+
+<h2>4. Onde a mensagem aparece (e o código de saída)</h2>
+
+<p>Tem um detalhe de encanamento que explica muitos "não apareceu nada": o programa escreve em <strong>dois canais</strong> diferentes. A saída normal — o que os seus <code>escreval</code> produzem — vai para um canal chamado <em>saída padrão</em>. A mensagem de erro vai para outro, a <em>saída de erro</em>. No terminal, os dois caem na mesma tela e você vê tudo junto, na ordem em que aconteceu. Mas quando alguém guarda a saída num arquivo, só a saída normal é guardada: a mensagem de erro continua indo para a tela.</p>
+
+<p>É por isso que o guia mostra os programas rodando direto no terminal, sem redirecionar nada. É assim que você vê o que a Ana vê.</p>
+
+<p>Além dos dois canais, existe um terceiro sinal, invisível: o <strong>código de saída</strong>. Todo programa, ao terminar, entrega um número ao sistema. Zero significa "terminei bem". Qualquer outro valor significa "terminei mal". O interpretador do guia devolve <code>0</code> quando o programa roda até o fim e <code>1</code> quando para com erro. Você pode pedir esse número na tela com a opção <code>--testar</code>:</p>
+
+<pre class="term">$ logica --testar metade.alg
+calculando…
+Erro na linha 4: divisão por zero
+
+---
+código de saída: 1</pre>
+
+<dl class="anatomy">
+  <dt>logica</dt><dd>o comando que executa o programa. Ele lê o arquivo, confere a forma, executa linha por linha e mostra o que os <code>escreval</code> mandarem.</dd>
+  <dt>--testar</dt><dd>uma <strong>opção</strong>: não muda o programa, só pede um relatório extra no fim. Sem ela, o código de saída existe do mesmo jeito, mas fica escondido.</dd>
+  <dt>metade.alg</dt><dd>o <strong>arquivo</strong> do programa. A extensão <code>.alg</code> é a convenção do guia; o interpretador não exige, mas o site inteiro usa.</dd>
+  <dt>código de saída: 1</dt><dd>o veredito para quem chamou o programa — outro programa, um script de teste ou você mesma. <code>0</code> é sucesso; <code>1</code> é erro.</dd>
+</dl>
+
+<p>Por que isso importa numa aula sobre ler mensagens? Porque existem situações em que a mensagem some e o código de saída continua lá. Se você rodar um programa dentro de outro script e a tela não mostrar nada, o código de saída ainda diz se deu certo. É o mesmo princípio do bilhete do fornecedor: quando o papel se perde, o saco faltando na prateleira ainda conta a história.</p>
+
+<div class="tip">
+<strong>Duas opções que ajudam na hora do aperto</strong>
+<p><code>--testar</code> acrescenta o código de saída no fim. <code>--json</code> devolve tudo numa linha só — saída, mensagem e número da linha —, que é útil quando você quer comparar execuções. Nenhuma das duas conserta nada: elas só mostram melhor o que aconteceu.</p>
+</div>
+
+<hr>
+
+<h2>5. O número da linha: como o computador conta</h2>
+
+<p>A linha é o endereço do problema, então vale conferir se você e o interpretador estão contando do mesmo jeito. A regra é simples e não tem exceção: <strong>a primeira linha do arquivo é a linha 1</strong>, e <strong>toda</strong> linha conta — inclusive linha em branco e linha que só tem comentário.</p>
+
+<pre class="file" data-file="linha.alg">// média de duas notas
+nota1 = 7
+nota2 = 9
+escreval((nota1 + nota2) / 2)</pre>
+
+<p>Nesse arquivo, a linha 1 é o comentário, a linha 2 é <code>nota1 = 7</code> e a linha 4 é o <code>escreval</code>. Se você apagar o comentário e o erro passar a apontar a linha 3, não é mágica: o programa mudou de forma, e o endereço mudou junto. É por isso que editar o arquivo e comparar mensagens antigas engana. Sempre leia a mensagem <strong>da última execução</strong>.</p>
+
+<p>O editor do guia mostra os números à esquerda. Se o seu não mostra, conte à mão, começando em 1 na primeira linha visível — e não esqueça as linhas vazias, que muitas vezes estão lá só para separar blocos e passam despercebidas na contagem.</p>
+
+<div class="warning">
+<strong>Cuidado com a tentação de "contar só as linhas de código"</strong>
+<p>Quem conta só as linhas que têm comando erra por um, por dois, às vezes por cinco. O endereço da mensagem é do <em>arquivo</em>, não do seu resumo mental dele. Se o seu editor não numera, abra o programa no editor do guia: os números ficam na margem esquerda e não têm como errar.</p>
+</div>
+
+<hr>
+
+<h2>6. Erros de sintaxe: os quatro mais comuns</h2>
+
+<p>Quase todo erro de sintaxe de quem está começando cai em quatro gavetas. Reconhecer a gaveta é meio caminho do conserto.</p>
+
+<p><strong>Gaveta 1: falta uma palavra que fecha a linha.</strong> O <code>se</code> precisa de <code>entao</code>; o <code>para</code> precisa de <code>faca</code>; o <code>enquanto</code> também. A mensagem é explícita: <code>falta "entao" no fim do "se"</code>.</p>
+
+<p><strong>Gaveta 2: falta o fecho do bloco.</strong> Todo <code>se</code> termina em <code>fimse</code>, todo <code>para</code> em <code>fimpara</code>, todo <code>enquanto</code> em <code>fimenquanto</code>, toda <code>funcao</code> em <code>fimfuncao</code>. A mensagem é <code>falta "fimse" para fechar o "se"</code>.</p>
+
+<p><strong>Gaveta 3: aspas ou parêntese abertos.</strong> Um texto que começa com aspas e não termina deixa o interpretador sem saber onde o texto acaba: <code>faltou fechar as aspas</code>. Um parêntese aberto sem o par: <code>falta ")" no fim de "escreval"</code>.</p>
+
+<p><strong>Gaveta 4: palavra de outra língua.</strong> Quem viu um tutorial de Python escreve <code>print("oi")</code>. Aqui a palavra é <code>escreval</code>, e o interpretador é gentil: <code>não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</code>.</p>
+
+<div class="trylogica" data-goal="semerro out:cinco é maior">
+<p class="try-task"><strong>Missão:</strong> o programa abaixo para com <code>falta "entao"</code> e não mostra nada. Acrescente a palavra que falta na linha do <code>se</code> e clique em Rodar até aparecer <code>cinco é maior</code>.</p>
+<pre class="script" data-file="maior.alg">numero = 5
+se numero &gt; 3
+  escreval("cinco é maior")
+fimse</pre>
+<pre class="solucao" data-file="maior.alg">numero = 5
+se numero &gt; 3 entao
+  escreval("cinco é maior")
+fimse</pre>
+</div>
+
+<p>Agora que você viu a mensagem, repare no que ela fez: disse o tipo (<code>de sintaxe</code>), o endereço (<code>linha 2</code>) e a palavra que faltava (<code>entao</code>). Você não precisou entender o programa inteiro — precisou completar uma linha. É esse tipo de leitura que a aula toda treina.</p>
+
+<hr>
+
+<h2>7. Erros na execução: os quatro mais comuns</h2>
+
+<p>Aqui o programa já estava rodando. O interpretador travou em algo que não conseguiu fazer, e a mensagem diz o quê. Os quatro casos abaixo cobrem a maior parte do que você vai encontrar no nível 2.</p>
+
+<p><strong>Caso 1: a variável não existe.</strong> Quase sempre é um nome digitado diferente do que foi criado. A mensagem entrega o nome exato que o programa procurou, entre aspas — e é aí que você compara letra por letra.</p>
+
+<p><strong>Caso 2: divisão por zero.</strong> Não existe resposta para <code>40 / 0</code>, então o programa para. O conserto quase nunca é na linha da divisão: é entender por que o divisor virou zero. Em média de lista, isso acontece quando a lista está vazia e a conta é <code>soma / tamanho(lista)</code>.</p>
+
+<p><strong>Caso 3: índice fora da lista.</strong> A mensagem diz o índice pedido e o tamanho da lista: <code>índice 4 fora da lista (tamanho 4)</code>. Se o tamanho é 4, os índices válidos são 0, 1, 2 e 3. Pedir o 4 é pedir o quinto item de uma lista de quatro.</p>
+
+<p><strong>Caso 4: o contador do <code>para</code> foi alterado.</strong> É uma proteção didática do guia: dentro do laço, o contador não pode ser mudado. Se você escrever <code>i = i + 1</code> dentro do <code>para</code>, o programa para e diz que o contador não pode ser alterado.</p>
+
+<div class="cenario">
+<strong>O quinto item de uma lista de quatro</strong>
+<p>A lista de notas tem 4 itens, então os índices vão de 0 a 3. O laço começa em 1 e vai até <code>tamanho(notas)</code>, que vale 4.</p>
+<pre class="file" data-file="turma.alg">notas = [7, 9, 8, 10]
+soma = 0
+para i de 1 ate tamanho(notas) faca
+  soma = soma + notas[i]
+fimpara
+escreval("Média: ", soma / tamanho(notas))</pre>
+<pre class="out">Erro na linha 4: índice 4 fora da lista (tamanho 4)</pre>
+<p>A mensagem dá os dois números que importam: o índice pedido (4) e o tamanho da lista (4). Com eles você deduz que o último índice válido é 3. Note também que o erro aparece na linha 4, dentro do laço, e não na linha 2, onde a lista nasceu: a lista está certa, o acesso é que passou do fim.</p>
+</div>
+
+<p>Nem todo erro de conta tem mensagem. Veja o caso de um divisor fixo, escrito à mão, quando a turma tem três notas:</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7
+nota2 = 9
+nota3 = 8
+soma = nota1 + nota2 + nota3
+escreval("Média: ", soma / 2)</pre>
+
+<pre class="term">$ logica media.alg
+Média: 12</pre>
+
+<p>Nenhuma mensagem, porque nada aqui é impossível: dividir 24 por 2 é perfeitamente legal. O programa faz o que você mandou, não o que você queria. Guarde essa ideia, porque ela volta na seção 11 e é o assunto da próxima aula.</p>
+
+<hr>
+
+<h2>8. Quando a mensagem aponta para o lugar errado</h2>
+
+<p>Existe uma situação em que a linha da mensagem engana. Ela acontece quando o problema é de <strong>estrutura que falta</strong> — e o interpretador só descobre a falta quando chega ao fim do arquivo. Aí ele aponta o começo do bloco, porque é a única referência que tem.</p>
+
+<div class="cenario">
+<strong>A mensagem aponta o <code>se</code>, mas o problema está no fim</strong>
+<p>Esqueci o <code>fimse</code>. O interpretador leu o arquivo inteiro e, no fim, viu que um <code>se</code> começado na linha 3 continuava aberto.</p>
+<pre class="file" data-file="aberto.alg">x = 1
+
+se x &gt; 0 entao
+  escreval("positivo")
+
+escreval("fim")</pre>
+<pre class="out">Erro de sintaxe na linha 3: falta "fimse" para fechar o "se"</pre>
+<p>A linha 3 está certa: ela tem <code>se</code>, condição e <code>entao</code>. O que falta é uma linha no fim do bloco. Leia a mensagem como "o <code>se</code> que começou na linha 3 nunca foi fechado" — e procure o <code>fimse</code>, que não existe. É o único caso em que o endereço é um ponto de partida, não o lugar do conserto.</p>
+</div>
+
+<p>Fora esse caso, o endereço costuma ser confiável. Existe ainda um terceiro tipo de mensagem que parece erro de sintaxe mas não é: a de <strong>entrada</strong>. Ela aparece quando o <code>leia</code> recebe um texto que não dá para transformar no tipo da variável. Você vai ver na seção 10.</p>
+
+<hr>
+
+<h2>9. O método de quatro passos</h2>
+
+<p>Ler a mensagem é uma habilidade; consertar é um método. O método abaixo funciona para qualquer erro do guia, e o quarto passo é o que quase todo mundo esquece.</p>
+
+<ol class="passo">
+  <li><strong>Leia a mensagem inteira, até o fim.</strong> Não pare em "Erro". O texto depois dos dois-pontos é a parte útil, e muitas vezes ele já entrega o conserto — como em <code>não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</code>.</li>
+  <li><strong>Ache a linha e leia a linha inteira.</strong> Não leia só o pedaço que a mensagem citou. O erro pode estar no parêntese que abriu três palavras antes, ou no nome que deveria estar ali e não está.</li>
+  <li><strong>Classifique: forma ou valor?</strong> Se a tela ficou vazia e a mensagem diz <code>de sintaxe</code>, é forma: falta uma palavra, um fecho, uma aspa. Se apareceu saída pela metade, é valor: alguma coisa que devia ser diferente naquele momento.</li>
+  <li><strong>Mude uma coisa só e rode de novo.</strong> Duas mudanças ao mesmo tempo e você não sabe qual delas resolveu — nem qual delas criou o próximo erro. Uma por vez, sempre.</li>
+</ol>
+
+<p>O quarto passo tem um custo que vale explicar: cada execução leva um segundo, e mudar uma coisa por vez parece lento. Mas é o caminho mais rápido no total, porque cada execução vira uma pergunta com resposta clara. Mudar cinco coisas e ver o programa funcionar não ensina nada; mudar cinco coisas e ver o programa falhar de outro jeito deixa você sem saber de onde veio o novo problema.</p>
+
+<div class="trylogica" data-goal="semerro out:Média: 8.5">
+<p class="try-task"><strong>Missão:</strong> este é o erro de índice mais comum do nível 2. O laço começa em 1 e vai até <code>tamanho(notas)</code>, então pede <code>notas[4]</code> — que não existe numa lista de quatro itens. Conserte o laço para a média sair <code>8.5</code>.</p>
+<pre class="script" data-file="turma.alg">notas = [7, 9, 8, 10]
+soma = 0
+para i de 1 ate tamanho(notas) faca
+  soma = soma + notas[i]
+fimpara
+escreval("Média: ", soma / tamanho(notas))</pre>
+<pre class="solucao" data-file="turma.alg">notas = [7, 9, 8, 10]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("Média: ", soma / tamanho(notas))</pre>
+</div>
+
+<p>A mensagem que esse programa produz é <code>Erro na linha 4: índice 4 fora da lista (tamanho 4)</code>. Ela diz o índice pedido e o tamanho da lista — com esses dois números você descobre sozinha que o último índice válido é 3. O conserto pode ser começar em 0 ou terminar em <code>tamanho(notas) - 1</code>; as duas formas funcionam, e a aula de <a href="teste-de-mesa-2.html">Teste de Mesa na Prática</a> mostra como escolher com calma.</p>
+
+<hr>
+
+<h2>10. A mensagem de entrada: quando o texto não é número</h2>
+
+<p>Existe um terceiro tipo de mensagem, e ele confunde porque parece um erro de sintaxe sem ser. Ele começa com <code>Erro de entrada</code> e aparece quando o <code>leia</code> recebe um texto que não consegue virar o tipo da variável.</p>
+
+<pre class="file" data-file="idade.alg">idade = 0
+escreva("Digite a idade: ")
+leia(idade)
+escreval(idade)</pre>
+
+<pre class="term">$ logica idade.alg --digitar 28
+Digite a idade: 28</pre>
+
+<p>Aqui deu certo: o valor digitado foi <code>28</code>, a variável era numérica e o texto virou número. Repare que o programa mostra o valor lido logo depois — é assim que você confirma, na própria saída, o que o <code>leia</code> guardou. E repare também no <code>--digitar</code>: no terminal, as respostas do <code>leia</code> vêm por essa opção, uma por vez. Sem ela, quando a entrada acaba, o <code>leia</code> devolve <code>nulo</code> — e o programa continua, sem erro, com um valor que não serve.</p>
+
+<p>Agora o mesmo programa com uma resposta que não é número:</p>
+
+<div class="cenario">
+<strong>O <code>leia</code> recebeu letras</strong>
+<p>Quando você digita <code>abc</code> numa variável que já era número, o interpretador não inventa um número: ele para.</p>
+<pre class="file" data-file="idade.alg">idade = 0
+escreva("Digite a idade: ")
+leia(idade)
+escreval(idade)</pre>
+<pre class="out">Digite a idade: Erro de entrada na linha 3: "abc" não é um número</pre>
+<p>A linha 3 é o <code>leia</code>, e a mensagem mostra o texto exato que chegou. Note que o "Digite a idade: " apareceu colado na mensagem: o <code>escreva</code> não pula linha, então o erro saiu na mesma linha do pedido. É a assinatura desse tipo de erro. Para evitar, a aula de validação de entrada ensina a ler como texto e converter depois, testando antes.</p>
+</div>
+
+<p>Tem um detalhe de projeto aqui: o interpretador poderia simplesmente guardar <code>0</code> quando o texto não fosse número. Seria mais "gentil" e muito pior. Você digitaria "oitenta" e o programa calcularia com zero, em silêncio. Parar com uma mensagem clara é melhor do que continuar com um valor inventado — o mesmo raciocínio vale para toda a linguagem.</p>
+
+<hr>
+
+<h2>11. O caso mais difícil: nenhuma mensagem</h2>
+
+<p>Existe um tipo de problema que não gera mensagem nenhuma, e ele é o mais caro de todos. O programa roda até o fim, mostra um número, e o número está errado. Nada de vermelho, nada de linha, nada para ler.</p>
+
+<p>O exemplo clássico é o acumulador que esquece de acumular. Em vez de somar cada nota à soma, a linha <em>substitui</em> a soma pelo valor atual:</p>
+
+<pre class="file" data-file="total.alg">notas = [7, 9, 8, 10]
+soma = 0
+para i de 0 ate 3 faca
+  soma = notas[i]
+fimpara
+escreval("Total: ", soma)</pre>
+
+<pre class="term">$ logica total.alg
+Total: 10</pre>
+
+<p>O programa não reclamou porque não havia nada de impossível: atribuir um valor a uma variável é sempre válido. O erro é de <strong>intenção</strong>, e o computador não lê intenções. Ele faz o que está escrito. Quem descobre que 34 deveria ser a resposta é você — e só descobre se souber, de antemão, quanto o programa devia dar.</p>
+
+<p>É exatamente por isso que a próxima aula é sobre testar. Sem uma expectativa escrita antes de rodar, você olha para <code>Total: 10</code> e pensa "faz sentido, dez é uma das notas". Com a expectativa certa, você olha para o mesmo dez e vê um defeito.</p>
+
+<div class="trylogica" data-goal="out:Total: 34">
+<p class="try-task"><strong>Missão:</strong> o programa deveria somar as quatro notas (7 + 9 + 8 + 10 = 34), mas mostra só a última. Conserte a linha de dentro do laço para o total sair <code>34</code>.</p>
+<pre class="script" data-file="total.alg">notas = [7, 9, 8, 10]
+soma = 0
+para i de 0 ate 3 faca
+  soma = notas[i]
+fimpara
+escreval("Total: ", soma)</pre>
+<pre class="solucao" data-file="total.alg">notas = [7, 9, 8, 10]
+soma = 0
+para i de 0 ate 3 faca
+  soma = soma + notas[i]
+fimpara
+escreval("Total: ", soma)</pre>
+</div>
+
+<p>Aqui não há mensagem para ler. O que existe é uma expectativa — 34 — e uma comparação. Essa é a ponte para a aula seguinte: transformar "acho que está certo" em "sei que está certo, porque previ a saída e ela bateu".</p>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Tipo</th><th>O que procurar</th></tr>
+<tr><td><code>Erro de sintaxe na linha N: falta "entao" no fim do "se"</code></td><td>sintaxe</td><td>o fim da linha do <code>se</code></td></tr>
+<tr><td><code>Erro de sintaxe na linha N: falta "fimse" para fechar o "se"</code></td><td>sintaxe</td><td>o bloco aberto na linha N e não fechado</td></tr>
+<tr><td><code>Erro de sintaxe na linha N: faltou fechar as aspas</code></td><td>sintaxe</td><td>o texto que começou e não terminou</td></tr>
+<tr><td><code>Erro de sintaxe na linha N: falta ")" no fim de "escreval"</code></td><td>sintaxe</td><td>o parêntese aberto e não fechado</td></tr>
+<tr><td><code>Erro de sintaxe na linha N: não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</code></td><td>sintaxe</td><td>palavra de outra linguagem</td></tr>
+<tr><td><code>Erro na linha N: a variável "x" não existe</code></td><td>execução</td><td>nome criado antes, com a mesma grafia</td></tr>
+<tr><td><code>Erro na linha N: divisão por zero</code></td><td>execução</td><td>por que o divisor chegou a zero</td></tr>
+<tr><td><code>Erro na linha N: índice 4 fora da lista (tamanho 4)</code></td><td>execução</td><td>o último índice válido: tamanho − 1</td></tr>
+<tr><td><code>Erro de entrada na linha N: "abc" não é um número</code></td><td>entrada</td><td>o que foi digitado e o tipo da variável</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th style="width:38%">Você quer…</th><th>Use</th></tr>
+<tr><td>saber se o programa terminou bem</td><td><code>logica --testar programa.alg</code></td></tr>
+<tr><td>ver tudo numa linha só, para comparar</td><td><code>logica --json programa.alg</code></td></tr>
+<tr><td>responder ao <code>leia</code> pelo terminal</td><td><code>logica programa.alg --digitar 28</code></td></tr>
+<tr><td>rodar um trecho sem criar arquivo</td><td><code>logica -e 'escreval("oi")'</code></td></tr>
+<tr><td>desligar uma linha por um tempo</td><td>pôr <code>//</code> no começo dela</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O programa mostra <code>calculando…</code> e depois <code>Erro na linha 4: divisão por zero</code>. O que isso diz?</p><label><input type="radio" name="q1"> que o programa nem começou a rodar</label><label><input type="radio" name="q1"> que a linha 2 está errada</label><label><input type="radio" name="q1"> que o programa rodou até a linha 4 e parou ali</label><label><input type="radio" name="q1"> que o erro é de sintaxe</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual mensagem indica que o programa não executou <strong>nenhuma</strong> linha?</p><label><input type="radio" name="q2"> <code>Erro na linha 3: a variável "x" não existe</code></label><label><input type="radio" name="q2"> <code>Erro de entrada na linha 3: "abc" não é um número</code></label><label><input type="radio" name="q2"> <code>Erro de sintaxe na linha 3: falta "entao" no fim do "se"</code></label><label><input type="radio" name="q2"> <code>Erro na linha 3: divisão por zero</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O programa roda, não mostra erro nenhum e o total sai 10 em vez de 34. Qual é a melhor atitude?</p><label><input type="radio" name="q3"> comparar a saída com a que você previu, porque o defeito é de lógica e não avisa</label><label><input type="radio" name="q3"> procurar a linha do erro na mensagem</label><label><input type="radio" name="q3"> reescrever o programa inteiro do zero</label><label><input type="radio" name="q3"> acrescentar um <code>print</code> para ver o que acontece</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se nota &gt;= 7 <input data-answer="entao"> &nbsp;// fecha a linha do se</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A mensagem de erro é um <strong>bilhete curto</strong>: tipo, número da linha e o que o interpretador encontrou.</li>
+  <li><code>Erro de sintaxe na linha N</code> = o programa <strong>nem rodou</strong>; a tela fica vazia.</li>
+  <li><code>Erro na linha N</code> = o programa rodou até ali e <strong>parou</strong>; o que veio antes apareceu.</li>
+  <li><code>Erro de entrada na linha N</code> = o <code>leia</code> recebeu um texto que não serve para a variável.</li>
+  <li>A contagem de linhas começa em 1 e inclui <strong>linha em branco e comentário</strong>.</li>
+  <li>A linha apontada é o lugar onde o programa <strong>travou</strong>, não necessariamente onde o defeito nasceu.</li>
+  <li><code>falta "fimse"</code> aponta o começo do bloco: procure o fecho que não existe.</li>
+  <li>O código de saída é <code>0</code> quando termina bem e <code>1</code> quando para com erro; <code>--testar</code> mostra esse número.</li>
+  <li>O método é: ler a mensagem inteira, achar a linha, classificar forma ou valor, <strong>mudar uma coisa e rodar</strong>.</li>
+  <li>Sem mensagem nenhuma, só a comparação com a saída esperada encontra o defeito — e é o assunto da próxima aula.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

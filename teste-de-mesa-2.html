@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de Mesa na Prática — acompanhando o programa linha por linha | Guia Lógica</title>
+<meta name="description" content="Teste de mesa na prática: colunas para cada variável, uma linha por volta do laço, a tabela de um acumulador e de uma troca, e o rastro impresso para achar onde o valor desviou.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Teste de Mesa na Prática</span></h1>
+
+<p class="intro">A <strong>Ana</strong> escreveu um programa que conta quantos alunos da turma foram aprovados. Ela tem certeza de que são 2. O programa respondeu <code>2</code> — e ela ficou aliviada. Só que ele respondeu 2 por acidente: com a lista <code>[7, 4, 9, 6]</code>, o programa conta duas notas maiores ou iguais a 7, mas se a lista fosse <code>[9, 9, 9, 4]</code> ele diria 3, e a Ana não saberia se está certo. O que falta não é um teste: é um <strong>teste de mesa</strong> — acompanhar o programa linha por linha, com lápis e papel, e ver o valor de cada variável a cada passo. Nesta aula você faz isso com laço, com acumulador, com troca e com busca, e aprende o truque que substitui o papel quando o programa fica grande: fazer o próprio programa imprimir o rastro.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um teste de mesa e por que ele vale mais do que rodar e olhar.</li>
+  <li>Como montar as colunas: uma por variável, mais uma para a saída.</li>
+  <li>Por que o <strong>laço</strong> ganha uma linha por volta, e não uma linha por comando.</li>
+  <li>Como ler o cabeçalho do <code>para</code> para saber quantas voltas vão acontecer.</li>
+  <li>A tabela de um <strong>acumulador</strong> e a de um <strong>contador</strong> — parecidas, mas diferentes.</li>
+  <li>A tabela de uma <strong>troca</strong> de valores e por que ela precisa de uma terceira variável.</li>
+  <li>A tabela de uma <strong>busca</strong> que continua procurando depois de achar.</li>
+  <li>Como descobrir <em>onde</em> o valor desviou, comparando o papel com a execução.</li>
+  <li>O <strong>rastro impresso</strong>: fazer o programa mostrar as variáveis a cada volta.</li>
+  <li>O que fazer quando o programa tem variáveis demais para caber numa folha.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As tabelas de mesa foram preenchidas à mão a partir dessas execuções — e é exatamente isso que você vai fazer: papel primeiro, terminal depois.</p>
+
+<hr>
+
+<h2>1. A ideia: uma folha, uma coluna por variável</h2>
+
+<p>Teste de mesa é o nome que se dá a acompanhar a execução no papel. Você desenha uma coluna para cada variável do programa e vai anotando o conteúdo depois de cada linha executada. Quando chega ao fim, compara o que está na folha com o que o programa escreveu na tela. Se bater, você entendeu o programa. Se não bater, a divergência aponta a linha exata onde o seu entendimento — ou o programa — saiu do trilho.</p>
+
+<p>O nome vem de mesa mesmo: era o que se fazia numa mesa, com o código impresso ao lado. A ideia sobreviveu à impressora porque funciona. Um programa pequeno tem poucas variáveis, e poucas variáveis cabem numa folha.</p>
+
+<p>Por que não simplesmente rodar? Porque rodar mostra <strong>o resultado</strong>, e a mesa mostra <strong>o caminho</strong>. Se o resultado está errado, o caminho é a única coisa que pode dizer onde. E se o resultado está certo, a mesa é o que transforma "deu certo" em "eu sei por que deu certo" — a diferença entre acertar por sorte e acertar por entender.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na conferência do caixa</th><th>No teste de mesa</th></tr>
+<tr><td>Uma coluna para cada tipo de nota</td><td>Uma coluna para cada variável</td></tr>
+<tr><td>Somar linha por linha, sem pular</td><td>Acompanhar comando por comando, sem pular</td></tr>
+<tr><td>O total do fim tem de bater com o dinheiro</td><td>A última coluna tem de bater com a saída</td></tr>
+<tr><td>Se não bate, voltar até a linha do erro</td><td>Se não bate, voltar até a volta do laço onde desviou</td></tr>
+</table>
+</div>
+
+<p>O custo é tempo: um programa de trinta linhas com laço de dez voltas pede umas quarenta linhas de tabela. Parece muito, e é por isso que a mesa se usa em <em>trechos</em>. Você desenha a tabela da parte suspeita, não do programa inteiro. Nas seções seguintes você vai ver como escolher o trecho.</p>
+
+<hr>
+
+<h2>2. O programa de exemplo: contando aprovados</h2>
+
+<p>O programa da Ana é este. Ele percorre a lista de notas e conta quantas chegam a 7.</p>
+
+<pre class="file" data-file="aprovados.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+
+<pre class="term">$ logica aprovados.alg
+aprovados: 2</pre>
+
+<p>Antes de desenhar a tabela, vale ler o cabeçalho do <code>para</code> com atenção, porque é ele que decide quantas linhas a sua tabela vai ter.</p>
+
+<dl class="anatomy">
+  <dt>para i de 0</dt><dd>o contador começa em <strong>0</strong>, porque o primeiro índice de uma lista é 0. Começar em 1 é o erro mais comum do nível 2.</dd>
+  <dt>ate tamanho(notas) - 1</dt><dd>o último valor do contador. <code>tamanho(notas)</code> é 4, então o laço vai até <strong>3</strong>. Os quatro índices visitados são 0, 1, 2 e 3.</dd>
+  <dt>faca</dt><dd>a palavra que abre o bloco. Tudo até o <code>fimpara</code> é o corpo do laço — e é o corpo que se repete.</dd>
+  <dt>i</dt><dd>o contador. Ele muda sozinho a cada volta: 0, 1, 2, 3, e depois o laço termina. Você não precisa (nem pode) somar 1 nele à mão.</dd>
+</dl>
+
+<p>Com isso, você já sabe: a tabela tem <strong>quatro voltas</strong>. O número de linhas não é escolha sua — é consequência do cabeçalho. Quem erra a conta aqui erra a tabela inteira.</p>
+
+<hr>
+
+<h2>3. A tabela, linha por linha</h2>
+
+<p>Agora o papel. Uma coluna para cada variável (<code>i</code>, <code>notas[i]</code>, <code>aprovados</code>) e uma coluna para o que aconteceu. A primeira coluna é o número da linha executada, para você poder voltar ao código.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>linha</th><th><code>i</code></th><th><code>notas[i]</code></th><th><code>aprovados</code></th><th>o que aconteceu</th></tr>
+<tr><td>1</td><td>—</td><td>—</td><td>—</td><td><code>notas</code> recebeu a lista de quatro itens</td></tr>
+<tr><td>2</td><td>—</td><td>—</td><td>0</td><td>o contador de aprovados nasceu zerado</td></tr>
+<tr><td>3</td><td>0</td><td>—</td><td>0</td><td>primeira volta: <code>i</code> vale 0</td></tr>
+<tr><td>4</td><td>0</td><td>7</td><td>0</td><td><code>7 &gt;= 7</code> é verdadeiro</td></tr>
+<tr><td>5</td><td>0</td><td>7</td><td>1</td><td>somou 1 ao contador</td></tr>
+<tr><td>3</td><td>1</td><td>—</td><td>1</td><td>segunda volta</td></tr>
+<tr><td>4</td><td>1</td><td>4</td><td>1</td><td><code>4 &gt;= 7</code> é falso; o <code>se</code> não entra</td></tr>
+<tr><td>3</td><td>2</td><td>—</td><td>1</td><td>terceira volta</td></tr>
+<tr><td>4</td><td>2</td><td>9</td><td>1</td><td><code>9 &gt;= 7</code> é verdadeiro</td></tr>
+<tr><td>5</td><td>2</td><td>9</td><td>2</td><td>somou 1 de novo</td></tr>
+<tr><td>3</td><td>3</td><td>—</td><td>2</td><td>quarta volta</td></tr>
+<tr><td>4</td><td>3</td><td>6</td><td>2</td><td><code>6 &gt;= 7</code> é falso</td></tr>
+<tr><td>3</td><td>4</td><td>—</td><td>2</td><td>4 passou do fim (3): o laço termina</td></tr>
+<tr><td>8</td><td>—</td><td>—</td><td>2</td><td>escreveu <code>aprovados: 2</code></td></tr>
+</table>
+</div>
+
+<p>Compare a última linha da tabela com a saída do terminal: <code>2</code> e <code>2</code>. A mesa fechou. Isso quer dizer que você entendeu o programa — não que ele está certo para todos os casos. Um programa pode estar errado e a mesa fechar, porque a mesa mostra o que o programa faz, não o que ele devia fazer. O que decide isso é a sua expectativa, e ela vem do enunciado: "conte as notas maiores ou iguais a 7".</p>
+
+<p>Repare em três detalhes da tabela que costumam passar batido. Primeiro, a linha 3 aparece <strong>quatro vezes</strong> e a linha 4 também: são as voltas. Segundo, a linha 7 (<code>fimpara</code>) não tem linha própria na tabela — ela é o que devolve a execução para a linha 3. Terceiro, a linha 5 só aparece quando o <code>se</code> é verdadeiro: nas voltas com 4 e com 6, ela foi pulada. Uma tabela que mostra a linha 5 nas quatro voltas está errada, e esse erro é uma pista de que você não entendeu o <code>se</code>.</p>
+
+<hr>
+
+<h2>4. O laço ganha uma linha por volta</h2>
+
+<p>Essa é a regra que mais confunde. Um <code>para</code> de quatro voltas com três comandos dentro produz <strong>doze execuções</strong> — mas a sua tabela não tem doze linhas de código: tem doze <em>passos</em>, agrupados em quatro blocos.</p>
+
+<p>Na prática, você escreve uma linha por comando executado, na ordem em que ele executa. O que muda é que os comandos de dentro do laço voltam. É como uma agenda: a reunião das 9h tem quatro assuntos; você anota os quatro assuntos em ordem, uma vez cada, e não escreve "reunião" quatro vezes.</p>
+
+<p>E tem um caso que engana até quem já fez muita mesa: o laço que <strong>não roda nenhuma vez</strong>. Quando o valor inicial já passou do final, o corpo é pulado inteiro. O programa nem entra no bloco — e não há linha de dentro para anotar.</p>
+
+<pre class="file" data-file="voltas.alg">soma = 0
+para i de 1 ate 0 faca
+  soma = soma + 1
+fimpara
+escreval("voltas: ", soma)</pre>
+
+<pre class="term">$ logica voltas.alg
+voltas: 0</pre>
+
+<p>A tabela desse programa tem duas linhas: <code>soma = 0</code> e o <code>escreval</code>. O corpo não aparece, porque não foi executado. Se você desenhou quatro linhas de dentro do laço, a sua mesa está errada — e o terminal acabou de provar isso com o <code>0</code>.</p>
+
+<div class="trylogica" data-goal="out:soma: 6">
+<p class="try-task"><strong>Missão:</strong> o programa deveria somar 3 + 2 + 1 e mostrar <code>6</code>, mas mostra <code>0</code>: com o passo padrão, um <code>para</code> de 3 até 1 não roda nenhuma vez. Acrescente <code>passo -1</code> no cabeçalho do laço.</p>
+<pre class="script" data-file="regressiva.alg">soma = 0
+para i de 3 ate 1 faca
+  soma = soma + i
+fimpara
+escreval("soma: ", soma)</pre>
+<pre class="solucao" data-file="regressiva.alg">soma = 0
+para i de 3 ate 1 passo -1 faca
+  soma = soma + i
+fimpara
+escreval("soma: ", soma)</pre>
+</div>
+
+<p>Esse é o tipo de coisa que o teste de mesa pega em dez segundos e o teste automático leva meia hora para localizar: o programa roda, não reclama, e devolve zero. A mesa mostra na hora que o corpo nunca foi visitado.</p>
+
+<hr>
+
+<h2>5. A tabela de um acumulador</h2>
+
+<p>Acumulador e contador parecem a mesma coisa na tela e são diferentes no papel. O contador soma <strong>1</strong> a cada ocorrência; o acumulador soma <strong>o valor</strong>. A tabela deixa a diferença visível, porque a coluna do acumulador cresce em passos variáveis.</p>
+
+<pre class="file" data-file="soma.alg">notas = [7, 4, 9, 6]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("soma: ", soma)
+escreval("média: ", soma / tamanho(notas))</pre>
+
+<pre class="term">$ logica soma.alg
+soma: 26
+média: 6.5</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>linha</th><th><code>i</code></th><th><code>notas[i]</code></th><th><code>soma</code></th><th>conta da volta</th></tr>
+<tr><td>2</td><td>—</td><td>—</td><td>0</td><td>acumulador zerado</td></tr>
+<tr><td>4</td><td>0</td><td>7</td><td>7</td><td>0 + 7</td></tr>
+<tr><td>4</td><td>1</td><td>4</td><td>11</td><td>7 + 4</td></tr>
+<tr><td>4</td><td>2</td><td>9</td><td>20</td><td>11 + 9</td></tr>
+<tr><td>4</td><td>3</td><td>6</td><td>26</td><td>20 + 6</td></tr>
+<tr><td>6</td><td>—</td><td>—</td><td>26</td><td>escreveu <code>soma: 26</code></td></tr>
+<tr><td>7</td><td>—</td><td>—</td><td>26</td><td>26 / 4 = 6.5</td></tr>
+</table>
+</div>
+
+<p>A coluna <code>soma</code> guarda o valor <strong>depois</strong> da linha. Essa convenção — anotar o resultado, não o valor antigo — vale para toda a tabela e evita metade das confusões. Se você anotasse o valor antes, a última linha mostraria 20 em vez de 26.</p>
+
+<p>E repare na linha 7: a média usa <code>tamanho(notas)</code>, que é 4, e não o número de voltas que o laço deu (também 4, por coincidência). Se o programa tivesse um <code>se</code> dentro do laço pulando algumas notas, os dois números deixariam de coincidir — e a média sairia dividida pelo número errado. É o defeito clássico do nível 2, e a mesa o mostra antes de ele aparecer na tela.</p>
+
+<hr>
+
+<h2>6. A tabela de uma troca</h2>
+
+<p>Trocar dois valores parece trivial e é onde mais gente se atrapalha. A tabela abaixo mostra por quê: sem uma terceira variável, o primeiro valor é perdido no momento em que você escreve o segundo por cima dele.</p>
+
+<pre class="file" data-file="troca.alg">a = 3
+b = 8
+escreval("antes: a=", a, " b=", b)
+temp = a
+a = b
+b = temp
+escreval("depois: a=", a, " b=", b)</pre>
+
+<pre class="term">$ logica troca.alg
+antes: a=3 b=8
+depois: a=8 b=3</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>linha</th><th><code>a</code></th><th><code>b</code></th><th><code>temp</code></th><th>o que aconteceu</th></tr>
+<tr><td>1</td><td>3</td><td>—</td><td>—</td><td><code>a</code> nasceu com 3</td></tr>
+<tr><td>2</td><td>3</td><td>8</td><td>—</td><td><code>b</code> nasceu com 8</td></tr>
+<tr><td>4</td><td>3</td><td>8</td><td>3</td><td>uma cópia de <code>a</code> foi guardada</td></tr>
+<tr><td>5</td><td>8</td><td>8</td><td>3</td><td><code>a</code> recebeu <code>b</code>; os dois estão iguais por um instante</td></tr>
+<tr><td>6</td><td>8</td><td>3</td><td>3</td><td><code>b</code> recebeu a cópia: troca concluída</td></tr>
+</table>
+</div>
+
+<p>A linha 5 é o coração da aula. Naquele instante, <code>a</code> e <code>b</code> valem 8, e o 3 original só existe na variável <code>temp</code>. Se a linha 6 fosse <code>b = a</code>, os dois ficariam 8 e o 3 desapareceria para sempre. A mesa mostra o desaparecimento no papel, antes de ele virar um resultado errado no terminal.</p>
+
+<div class="trylogica" data-goal="out:a=8 b=3">
+<p class="try-task"><strong>Missão:</strong> a troca abaixo perdeu o 3: escreveu <code>a = b</code> e depois <code>b = a</code>, e as duas variáveis ficaram 8. Use a variável <code>temp</code> para guardar o valor de <code>a</code> antes de sobrescrevê-lo.</p>
+<pre class="script" data-file="troca.alg">a = 3
+b = 8
+a = b
+b = a
+escreval("a=", a, " b=", b)</pre>
+<pre class="solucao" data-file="troca.alg">a = 3
+b = 8
+temp = a
+a = b
+b = temp
+escreval("a=", a, " b=", b)</pre>
+</div>
+
+<p>O mesmo raciocínio vale para trocar dois itens de uma lista: <code>temp = lista[0]</code>, <code>lista[0] = lista[1]</code>, <code>lista[1] = temp</code>. A aula <a href="troca.html">Trocando Elementos</a> faz isso dentro de um laço, e a tabela continua sendo a mesma: uma coluna para a lista, uma para a variável temporária.</p>
+
+<hr>
+
+<h2>7. A tabela de uma busca</h2>
+
+<p>Busca tem uma particularidade: o programa pode continuar andando depois de achar. Isso não é erro — é uma decisão de projeto —, e a mesa mostra a consequência.</p>
+
+<pre class="file" data-file="busca.alg">notas = [4, 9, 2, 9]
+alvo = 9
+achou = falso
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] == alvo entao
+    escreval("achei na posição ", i)
+    achou = verdadeiro
+  fimse
+fimpara
+se achou == falso entao
+  escreval("não achei")
+fimse</pre>
+
+<pre class="term">$ logica busca.alg
+achei na posição 1
+achei na posição 3</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>i</code></th><th><code>notas[i]</code></th><th><code>achou</code></th><th>saída</th></tr>
+<tr><td>0</td><td>4</td><td>falso</td><td>—</td></tr>
+<tr><td>1</td><td>9</td><td>verdadeiro</td><td>achei na posição 1</td></tr>
+<tr><td>2</td><td>2</td><td>verdadeiro</td><td>—</td></tr>
+<tr><td>3</td><td>9</td><td>verdadeiro</td><td>achei na posição 3</td></tr>
+</table>
+</div>
+
+<p>Dois achados, duas linhas na saída. Se a intenção era achar <em>a primeira</em> posição, o programa está errado: depois de achar, ele devia parar. Existem duas correções possíveis, e a tabela ajuda a escolher. A primeira é um <code>se achou == falso entao</code> em volta da busca, que a partir da segunda volta não faz nada. A segunda é sair do laço com um <code>para</code> que termina antes — o guia usa <code>i = tamanho(notas)</code> antes do <code>fimpara</code>, o que força a saída... e é proibido, porque o contador do <code>para</code> não pode ser alterado.</p>
+
+<p>Sobra a primeira correção, e ela tem um custo: o laço continua dando voltas até o fim, mesmo depois de achar. Em uma lista de quatro, nada; em uma lista de quarenta mil, quarenta mil voltas para nada. A aula de <a href="busca-linear.html">Busca Linear</a> mostra como fazer isso com <code>enquanto</code>, que para de verdade. Por enquanto, fique com a lição da mesa: o programa fez exatamente o que estava escrito, e a tabela provou.</p>
+
+<hr>
+
+<h2>8. Onde a mesa encontra o defeito</h2>
+
+<p>A utilidade máxima da mesa é a comparação. Você preenche a tabela com a execução de verdade — rodando o programa e imprimindo o rastro, como na próxima seção — e compara com a tabela que você previu. A primeira linha em que os dois discordam é o defeito.</p>
+
+<p>Suponha que a Ana tivesse previsto <code>aprovados = 3</code> no fim. A tabela prevista diria, na volta com a nota 6: "6 não é maior ou igual a 7, o <code>se</code> não entra, <code>aprovados</code> continua 2". A tabela observada diria 3. A divergência aparece ali, na última volta — e a Ana descobriria que o problema é a comparação, não o laço, nem a lista, nem o contador.</p>
+
+<p>Sem a mesa, ela teria uma saída errada e nenhuma pista: trocaria a lista, trocaria o laço, trocaria o <code>fimpara</code> de lugar, e no fim talvez acertasse por acaso. Com a mesa, ela sabe onde olhar. Esse é o valor real: <strong>reduzir o espaço de busca</strong>.</p>
+
+<div class="tip">
+<strong>Duas colunas que economizam tempo</strong>
+<p>Se o programa tem uma variável só para guardar o resultado de uma conta (<code>media</code>, <code>total</code>), não precisa de coluna: anote o valor na coluna "o que aconteceu". Coluna é para o que muda de valor e volta a ser usado. E se um valor aparece em muitas voltas igual, tudo bem repetir — repetir no papel é mais seguro do que escrever "idem" e perder a conta.</p>
+</div>
+
+<hr>
+
+<h2>9. O rastro impresso: a mesa que o programa faz</h2>
+
+<p>Para programas grandes, o papel não dá conta. A saída é fazer o próprio programa imprimir o que a tabela teria anotado. Um <code>escreval</code> no começo do corpo do laço, mostrando as variáveis, substitui a coluna.</p>
+
+<pre class="file" data-file="rastro.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval("i=", i, " nota=", notas[i], " aprovados=", aprovados)
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+
+<pre class="term">$ logica rastro.alg
+i=0 nota=7 aprovados=0
+i=1 nota=4 aprovados=1
+i=2 nota=9 aprovados=1
+i=3 nota=6 aprovados=2
+aprovados: 2</pre>
+
+<p>Cada linha da saída é uma linha da sua tabela. Leia assim: na volta com <code>i=1</code>, a nota é 4 e o contador já estava em 1 — porque a volta anterior somou. A linha é escrita <strong>antes</strong> do <code>se</code>, e por isso mostra o valor no começo da volta, não no fim. Se você quiser o valor do fim, ponha o <code>escreval</code> depois do <code>fimse</code>. A posição do rastro é uma escolha, e ela decide qual momento você está fotografando.</p>
+
+<p>Três cuidados com rastro. Primeiro: ele é temporário. Depois de achar o defeito, apague as linhas de rastro — elas não fazem parte do programa e poluem a saída de quem for usar. Segundo: escreva rótulos (<code>i=</code>, <code>nota=</code>), senão você vê quatro números soltos e não sabe qual é qual. Terceiro: o rastro dentro de laço que roda mil vezes gera mil linhas; nesse caso, imprima só quando algo interessante acontecer, dentro de um <code>se</code>.</p>
+
+<div class="trylogica" data-goal="out:aprovados: 2">
+<p class="try-task"><strong>Missão:</strong> o programa conta 3 aprovados porque usa <code>&gt;= 6</code>. A regra da escola é 7. Corrija a comparação para sair <code>aprovados: 2</code>.</p>
+<pre class="script" data-file="aprovados.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 6 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+<pre class="solucao" data-file="aprovados.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+</div>
+
+<hr>
+
+<h2>10. Quando a mesa não serve</h2>
+
+<p>Existe um limite para o teste de mesa, e é honesto dizer qual é: ele não escala. Um programa com oito variáveis e um laço de cem voltas pede uma folha por volta. A mesa continua funcionando, mas o custo passa do ganho.</p>
+
+<p>Nessa hora, você troca a mesa por três coisas, em ordem de custo: o rastro impresso (que já é a mesa automática), a divisão do programa em funções menores (cada uma com três variáveis cabe numa folha) e a comparação com a saída esperada de um caso de teste. As três atacam o mesmo problema por ângulos diferentes.</p>
+
+<div class="cenario">
+<strong>A mesa mostra um valor que o programa não pode ter</strong>
+<p>Você desenhou a tabela, preencheu com o rastro e apareceu um valor impossível. Aqui a Ana viu <code>nota=4</code> numa posição em que a lista tinha 7 — e desconfiou do índice.</p>
+<pre class="file" data-file="contador.alg">notas = [7, 4, 9]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  i = i + 1
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara</pre>
+<pre class="out">Erro na linha 4: o contador do "para" não pode ser alterado</pre>
+<p>A tentativa de "avançar mais rápido" dentro do laço é barrada pelo interpretador, e a mensagem é literal: o contador não pode ser alterado. O motivo é didático: se o contador mudasse por dentro, a sua tabela deixaria de valer, porque você não saberia mais quantas voltas o laço dá. A correção é nunca tocar no contador — use outra variável quando precisar de um índice extra.</p>
+</div>
+
+<div class="cenario">
+<strong>A conta que mistura texto e número</strong>
+<p>Na mesa, a coluna da nota mostra <code>"8"</code>, com aspas. Isso quer dizer que o valor é texto — e texto com <code>+</code> não soma, <strong>junta</strong>. O programa não para: ele constrói um texto.</p>
+<pre class="file" data-file="soma-texto.alg">notas = ["7", "4", "9"]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("soma: ", soma)</pre>
+<pre class="out">soma: 0749</pre>
+<p>Nenhuma mensagem de erro — e é justamente por isso que esse caso é perigoso. A soma começou como número 0, encontrou o texto "7" e virou o texto "07"; depois "074"; depois "0749". Se a Ana tivesse desenhado a mesa, a primeira volta já mostraria <code>soma = "07"</code> com aspas, e o desvio apareceria antes de virar resultado. A causa está na linha 1, não na linha 4 — mais uma vez, a linha que o programa mostra não é a linha onde o defeito nasceu.</p>
+</div>
+
+<div class="cenario">
+<strong>A mesa tem uma coluna a mais que o programa não tem</strong>
+<p>Você anotou <code>total</code> na tabela, mas o programa usa <code>soma</code>. O interpretador reclama na hora.</p>
+<pre class="file" data-file="nome.alg">soma = 0
+para i de 1 ate 3 faca
+  soma = soma + i
+fimpara
+escreval("total: ", total)</pre>
+<pre class="out">Erro na linha 5: a variável "total" não existe</pre>
+<p>Parece bobo, e é o erro mais frequente de quem está começando: o nome na cabeça e o nome no código não são o mesmo. A mensagem entrega o nome exato que o programa procurou. Na mesa, o sintoma é uma coluna vazia onde você esperava número — sinal de que a variável nunca foi criada com aquele nome.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo da mesa</th><th>O que fazer</th></tr>
+<tr><td>1. escolha o trecho</td><td>o laço suspeito, não o programa inteiro</td></tr>
+<tr><td>2. conte as voltas</td><td>leia o cabeçalho do <code>para</code>: de X até Y, passo Z</td></tr>
+<tr><td>3. desenhe as colunas</td><td>uma por variável que muda e volta a ser usada</td></tr>
+<tr><td>4. anote o valor depois da linha</td><td>o resultado, não o valor antigo</td></tr>
+<tr><td>5. pule as linhas que o <code>se</code> não executa</td><td>se a condição é falsa, o bloco não entra</td></tr>
+<tr><td>6. compare com a saída</td><td>a última linha da tabela tem de bater com o terminal</td></tr>
+<tr><td>7. ache a primeira divergência</td><td>é ali que está o defeito — ou o seu engano</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que a mesa mostra</th></tr>
+<tr><td><code>para i de 1 ate 0</code></td><td>nenhuma volta: o corpo não executa</td></tr>
+<tr><td><code>para i de 3 ate 1</code> sem passo</td><td>nenhuma volta também — desça com <code>passo -1</code></td></tr>
+<tr><td><code>i = i + 1</code> dentro do laço</td><td>erro: o contador do <code>para</code> não pode ser alterado</td></tr>
+<tr><td>troca sem variável temporária</td><td>os dois valores ficam iguais</td></tr>
+<tr><td>busca que não para ao achar</td><td>uma linha de saída por achado</td></tr>
+<tr><td><code>soma = notas[i]</code> em vez de <code>soma + ...</code></td><td>a coluna nunca acumula: fica sempre o último valor</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. <code>para i de 0 ate tamanho(notas) - 1 faca</code> com quatro notas. Quantas voltas o corpo dá?</p><label><input type="radio" name="q1"> 3</label><label><input type="radio" name="q1"> 4</label><label><input type="radio" name="q1"> 5</label><label><input type="radio" name="q1"> depende das notas</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Na troca <code>temp = a</code>, <code>a = b</code>, <code>b = temp</code>, qual é o valor de <code>temp</code> no fim?</p><label><input type="radio" name="q2"> o valor antigo de <code>b</code></label><label><input type="radio" name="q2"> zero</label><label><input type="radio" name="q2"> o valor antigo de <code>a</code></label><label><input type="radio" name="q2"> o valor novo de <code>a</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O programa roda e mostra <code>voltas: 0</code> num laço <code>para i de 1 ate 0</code>. O que aconteceu?</p><label><input type="radio" name="q3"> o corpo do laço nunca foi executado, porque o início já passou do fim</label><label><input type="radio" name="q3"> o contador foi alterado por dentro</label><label><input type="radio" name="q3"> a variável <code>soma</code> não existe</label><label><input type="radio" name="q3"> houve divisão por zero</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 0 ate tamanho(notas) <input data-answer="- 1|-1"> faca &nbsp;// último índice válido</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Teste de mesa é acompanhar a execução <strong>no papel</strong>: uma coluna por variável e uma linha por comando executado.</li>
+  <li>O <strong>laço</strong> ganha uma linha por volta; se o início já passou do fim, o corpo não executa nenhuma vez.</li>
+  <li>Anote sempre o valor <strong>depois</strong> da linha, nunca o anterior.</li>
+  <li>Linhas dentro de um <code>se</code> falso não aparecem na tabela.</li>
+  <li>Contador soma 1; acumulador soma o valor — a tabela mostra a diferença no formato da coluna.</li>
+  <li>A troca precisa de uma terceira variável: no meio do caminho os dois valores ficam iguais.</li>
+  <li>A busca que não para ao achar produz uma linha de saída por achado.</li>
+  <li>A primeira linha em que a tabela prevista e a observada discordam é onde está o defeito.</li>
+  <li>Para programas grandes, faça o programa <strong>imprimir o rastro</strong> — e apague o rastro depois.</li>
+  <li>Nunca altere o contador do <code>para</code> por dentro: a tabela deixaria de valer e o interpretador barra.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

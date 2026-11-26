@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casos de Teste — escolhendo o que vale testar | Guia Lógica</title>
+<meta name="description" content="Casos de teste para quem nunca programou: caso comum, caso de borda, caso que quebra a conta e caso estranho, com a tabela de casos e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Casos de Teste</span></h1>
+
+<p class="intro">A <strong>Ana</strong> vende bolo por encomenda e fez um programa que decide se o cliente ganha desconto: acima de 50 reais, dez por cento; senão, nada. Ela testou com uma compra de 80 reais, viu <code>desconto: 8</code> e ficou satisfeita. No sábado, uma cliente comprou exatamente 50 reais e o programa cobrou o valor cheio — mas o combinado era que "a partir de 50" tinha desconto. O programa estava certo para o único caso que a Ana testou. Faltou escolher <em>outros</em> casos: o do número na risca, o do zero, o de um valor negativo. Nesta aula você aprende a escolher casos de teste com critério — quatro tipos que cobrem quase tudo, uma tabela para organizá-los e o motivo pelo qual trinta casos parecidos valem menos que cinco bem escolhidos.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>caso de teste</strong>: entrada, saída esperada e o motivo daquele caso existir.</li>
+  <li>O <strong>caso comum</strong>, que prova que o programa serve para o dia a dia.</li>
+  <li>O <strong>caso de borda</strong>, que fica exatamente no número onde a regra muda.</li>
+  <li>O <strong>caso que quebra a conta</strong>: meio ponto, zero, número negativo.</li>
+  <li>O <strong>caso estranho</strong>, que é o que o usuário faz de errado (e faz sempre).</li>
+  <li>Como montar a tabela de casos com nome, entrada, esperado e justificativa.</li>
+  <li>Como decidir quantos casos bastam — cobrindo caminhos, não enchendo a lista.</li>
+  <li>Por que casos repetidos dão uma falsa sensação de segurança.</li>
+  <li>O que acontece quando um caso derruba a bateria inteira e como evitar.</li>
+  <li>Como transformar a tabela num programa que roda sozinho, com nome em cada caso.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula rodaram no interpretador do guia, o mesmo das caixas "Experimente". A máquina é a da Ana (<code>ana@notebook</code>), e cada saída de terminal abaixo é a saída real da execução — inclusive as mensagens de erro.</p>
+
+<hr>
+
+<h2>1. A ideia: um caso é uma pergunta que você faz ao programa</h2>
+
+<p>Quando a Ana abre a padaria, ela não testa o forno "em geral". Ela faz perguntas concretas: "com a temperatura no mínimo, o pão assa em quanto tempo?", "e com a forma cheia?". Cada pergunta tem uma resposta esperada, e é a comparação entre o esperado e o observado que diz se o forno está bom.</p>
+
+<p>Um caso de teste é isso: uma pergunta com resposta prevista. Ele tem sempre três partes — a <strong>entrada</strong> (o que você entrega ao programa), a <strong>saída esperada</strong> (o que ele deve devolver) e o <strong>motivo</strong> (por que esse caso importa). Sem as três, você tem um número solto, não um teste.</p>
+
+<p>A terceira parte é a que quase todo mundo esquece, e é a mais valiosa. Quando o caso tem nome e motivo — "na risca: a nota 7 tem de ser aprovada porque a regra é <em>a partir de</em> 7" —, ele deixa de ser um teste e vira documentação da regra. Se a regra mudar, você sabe qual caso precisa mudar junto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>"Com o forno no mínimo, o pão leva 25 minutos"</td><td>entrada: temperatura mínima; esperado: 25 minutos</td></tr>
+<tr><td>Testar com a forma cheia e com a forma pela metade</td><td>testar com 10 notas e com 1 nota</td></tr>
+<tr><td>Testar com a receita do dia e com a de ontem</td><td>testar com valores comuns e com valores de borda</td></tr>
+<tr><td>Anotar no caderno o que deu certo</td><td>guardar os casos numa lista, dentro do programa</td></tr>
+</table>
+</div>
+
+<p>E o custo? Escolher caso dá mais trabalho do que rodar uma vez e olhar. A diferença é que rodar uma vez responde "funciona hoje". Escolher casos responde "funciona nos dias em que eu não estou olhando" — que é o único tipo de resposta que interessa.</p>
+
+<hr>
+
+<h2>2. O caso comum: o caminho que todo mundo faz</h2>
+
+<p>Comece pelo caso mais banal possível. É o que prova que o programa serve para o uso normal e o que dá a linha de base: se este falha, nem vale a pena olhar os outros.</p>
+
+<p>O programa da aula é uma função que recebe a média e devolve a situação do aluno. A regra da escola da Ana: média 7 ou mais, aprovado; de 5 a 6,9, recuperação; abaixo de 5, reprovado.</p>
+
+<pre class="file" data-file="situacao.alg">funcao situacao(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  senao se m &gt;= 5 entao
+    retorne "recuperação"
+  senao
+    retorne "reprovado"
+  fimse
+fimfuncao
+
+escreval(situacao(8))
+escreval(situacao(6))
+escreval(situacao(3))</pre>
+
+<pre class="term">$ logica situacao.alg
+aprovado
+recuperação
+reprovado</pre>
+
+<dl class="anatomy">
+  <dt>funcao situacao(m)</dt><dd>recebe <strong>uma</strong> média e devolve um texto. Uma entrada, uma saída: o formato mais fácil de testar que existe.</dd>
+  <dt>m &gt;= 7</dt><dd>a primeira regra. O sinal <code>&gt;=</code> significa "maior ou igual": 7 entra, 6.9 não. Esse "igual" é o que a borda vai testar.</dd>
+  <dt>senao se m &gt;= 5</dt><dd>a segunda regra só é avaliada quando a primeira falhou — ou seja, quando a média já é menor que 7. Aqui o <code>&gt;= 5</code> quer dizer "de 5 até 6,9".</dd>
+  <dt>retorne</dt><dd>encerra a função na hora. Repare que os três <code>retorne</code> estão em ramos diferentes: só um deles é executado.</dd>
+</dl>
+
+<p>Três casos comuns — 8, 6 e 3 — e os três caminhos do programa são percorridos pelo menos uma vez. Isso já é melhor do que a Ana fez: ela testou um caso e achou que tinha testado o programa.</p>
+
+<p>Mas o caso comum tem uma limitação séria: ele é fácil. Números redondos, longe dos limites, nunca encostam na parte delicada da regra. O defeito mora justamente onde a condição muda de ideia, e é lá que a próxima seção vai.</p>
+
+<hr>
+
+<h2>3. O caso de borda: o número que fica na risca</h2>
+
+<p>Borda é o valor exato onde a regra vira. Se "a partir de 7" aprova, então 7 e 6,99 são os dois números mais interessantes do programa inteiro. Um deles tem de ser aprovado; o outro, não. Testar 8 e 5 não prova nada sobre o lugar onde a decisão acontece.</p>
+
+<p>Aqui está a bateria com os dois lados de cada risca. Note que a tabela tem três colunas: o nome do caso, a entrada e o esperado.</p>
+
+<pre class="file" data-file="bateria.alg">funcao situacao(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  senao se m &gt;= 5 entao
+    retorne "recuperação"
+  senao
+    retorne "reprovado"
+  fimse
+fimfuncao
+
+casos = [["alta", 8, "aprovado"], ["na risca", 7, "aprovado"], ["quase", 6.9, "recuperação"], ["na risca 2", 5, "recuperação"], ["quase lá", 4.9, "reprovado"], ["zero", 0, "reprovado"]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  caso = casos[i]
+  veio = situacao(caso[1])
+  se veio == caso[2] entao
+    escreval("ok    ", caso[0], " (", caso[1], ")")
+  senao
+    escreval("FALHA ", caso[0], " (", caso[1], "): esperava ", caso[2], " e veio ", veio)
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval("---")
+escreval(falhas, " falha(s)")</pre>
+
+<pre class="term">$ logica bateria.alg
+ok    alta (8)
+ok    na risca (7)
+ok    quase (6.9)
+ok    na risca 2 (5)
+ok    quase lá (4.9)
+ok    zero (0)
+---
+0 falha(s)</pre>
+
+<p>Seis casos, e três deles existem só para vigiar uma risca: 7, 6.9 e 5. Não é exagero. É nesses três que o programa erra quando alguém troca <code>&gt;=</code> por <code>&gt;</code> sem pensar — e essa troca é o defeito mais comum de todos os tempos.</p>
+
+<p>Veja o mesmo programa com <code>&gt;</code> no lugar de <code>&gt;=</code> na primeira regra. Uma letra a menos:</p>
+
+<pre class="term">$ logica bateria.alg
+ok    alta (8)
+FALHA na risca (7): esperava aprovado e veio recuperação
+ok    quase (6.9)
+ok    na risca 2 (5)
+ok    quase lá (4.9)
+ok    zero (0)
+---
+1 falha(s)</pre>
+
+<p>Um único caso pegou o defeito, e ele tinha nome: "na risca". É por isso que vale dar nome aos casos. A mensagem <code>FALHA na risca (7)</code> conta a história inteira em quatro palavras, e a Ana sabe exatamente o que consertar sem abrir o código.</p>
+
+<div class="trylogica" data-goal="out:0 falha(s)">
+<p class="try-task"><strong>Missão:</strong> o programa reprova a nota 7 porque usa <code>&gt;</code> em vez de <code>&gt;=</code>. A regra é "a partir de 7". Conserte a condição para os três casos passarem.</p>
+<pre class="script" data-file="borda.alg">funcao situacao(m)
+  se m &gt; 7 entao
+    retorne "aprovado"
+  senao
+    retorne "recuperação"
+  fimse
+fimfuncao
+
+casos = [[8, "aprovado"], [7, "aprovado"], [6.9, "recuperação"]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  veio = situacao(casos[i][0])
+  se veio == casos[i][1] entao
+    escreval("ok    ", casos[i][0], " -&gt; ", veio)
+  senao
+    escreval("FALHA ", casos[i][0], " -&gt; ", veio, " (esperava ", casos[i][1], ")")
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval(falhas, " falha(s)")</pre>
+<pre class="solucao" data-file="borda.alg">funcao situacao(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  senao
+    retorne "recuperação"
+  fimse
+fimfuncao
+
+casos = [[8, "aprovado"], [7, "aprovado"], [6.9, "recuperação"]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  veio = situacao(casos[i][0])
+  se veio == casos[i][1] entao
+    escreval("ok    ", casos[i][0], " -&gt; ", veio)
+  senao
+    escreval("FALHA ", casos[i][0], " -&gt; ", veio, " (esperava ", casos[i][1], ")")
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval(falhas, " falha(s)")</pre>
+</div>
+
+<p>A lição que fica: para cada condição do programa, existem dois números que merecem um caso — o valor que ainda entra e o primeiro que já não entra. Se há três condições, são seis casos de borda. É pouco, e é onde o defeito mora.</p>
+
+<hr>
+
+<h2>4. O caso que quebra a conta: meio ponto, zero, negativo</h2>
+
+<p>O segundo grupo de casos difíceis é o das contas que não são redondas. Uma média de 7.5 tem parte decimal; um desconto de 10% sobre 33.90 tem centavos; uma divisão de 7 por 2 dá 3.5. Programas erram nesses pontos por dois motivos: porque alguém usou divisão inteira sem querer, ou porque alguém arredondou cedo demais.</p>
+
+<pre class="file" data-file="desconto.alg">funcao desconto(valor)
+  se valor &gt;= 50 entao
+    retorne valor * 0.10
+  senao
+    retorne 0
+  fimse
+fimfuncao
+
+escreval(desconto(80))
+escreval(desconto(50))
+escreval(desconto(33.9))</pre>
+
+<pre class="term">$ logica desconto.alg
+8
+5
+0</pre>
+
+<p>Repare no caso de 33.90: o desconto é zero, porque a compra não chegou a 50. Esse caso testa o caminho "sem desconto" com um número quebrado — e mostra que o programa não inventa centavos quando não deve nada. Se a regra fosse outra (desconto a partir de 30, digamos), 33.90 viraria o caso mais interessante da lista.</p>
+
+<p>Há ainda o caso do número que o programa não deveria receber: negativo. O que acontece se alguém chamar <code>desconto(-10)</code>? Pelo código, o <code>senão</code> pega e devolve 0. Está certo? Depende da regra do negócio: talvez um valor negativo devesse ser recusado, não tratado como "sem desconto". O teste não decide isso — ele obriga você a decidir.</p>
+
+<div class="trylogica" data-goal="out:0 falha(s)">
+<p class="try-task"><strong>Missão:</strong> o programa compara com <code>"Aprovado"</code> (maiúscula) e devolve <code>"aprovado"</code>. Texto é comparado letra por letra, então o caso falha. Deixe os dois lados com a mesma grafia.</p>
+<pre class="script" data-file="texto.alg">situacao = "aprovado"
+esperado = "Aprovado"
+se situacao == esperado entao
+  escreval("ok")
+  escreval("0 falha(s)")
+senao
+  escreval("FALHA: esperava ", esperado, " e veio ", situacao)
+  escreval("1 falha(s)")
+fimse</pre>
+<pre class="solucao" data-file="texto.alg">situacao = "aprovado"
+esperado = "aprovado"
+se situacao == esperado entao
+  escreval("ok")
+  escreval("0 falha(s)")
+senao
+  escreval("FALHA: esperava ", esperado, " e veio ", situacao)
+  escreval("1 falha(s)")
+fimse</pre>
+</div>
+
+<p>Essa diferença entre maiúscula e minúscula derruba muita gente. Para o computador, <code>"Aprovado"</code> e <code>"aprovado"</code> são dois textos diferentes, como duas etiquetas diferentes na prateleira. Nos testes, escolha uma grafia e use sempre. No programa, se a origem do texto é o usuário, vale converter para maiúsculas com <code>maiusculo()</code> antes de comparar — a aula de textos do nível 2 mostra como.</p>
+
+<hr>
+
+<h2>5. O caso estranho: o que o usuário faz de errado</h2>
+
+<p>Os três grupos anteriores testam o programa com dados que ele espera. Este testa com dados que ele <em>não</em> espera — e é o grupo que mais aparece na vida real. Lista vazia, item repetido, texto onde devia haver número, alvo que não existe.</p>
+
+<p>O exemplo clássico é a busca: procurar uma nota numa lista. Se o alvo está na lista, o programa devolve a posição; se não está, precisa devolver alguma coisa que signifique "não achei". O guia usa <code>-1</code>, porque as posições válidas começam em 0 e um número negativo nunca é posição.</p>
+
+<pre class="file" data-file="posicao.alg">funcao posicao(lista, alvo)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == alvo entao
+      retorne i
+    fimse
+  fimpara
+  retorne -1
+fimfuncao
+
+escreval(posicao([4, 9, 2], 4))
+escreval(posicao([4, 9, 2], 2))
+escreval(posicao([4, 9, 2], 7))
+escreval(posicao([], 7))
+escreval(posicao([3, 3], 3))</pre>
+
+<pre class="term">$ logica posicao.alg
+0
+2
+-1
+-1
+0</pre>
+
+<p>Cinco casos, e três deles são estranhos. O primeiro (procurar 4 na primeira posição) é o caso comum. O segundo (procurar o último item) é uma borda: se o laço terminasse uma repetição antes, esse caso falharia. O terceiro (procurar 7, que não existe) testa o caminho "não achei". O quarto (lista vazia) é o pior de todos: o programa não pode explodir só porque a lista está vazia. O quinto (dois itens iguais) testa qual posição volta quando há mais de uma resposta certa — e a resposta é a primeira, porque o laço para no primeiro achado.</p>
+
+<p>Nenhum desses casos aparece se você só testar "procuro o 9 numa lista de três". O programa passaria, e no primeiro dia de uso real, com uma lista vazia, ele quebraria.</p>
+
+<div class="cenario">
+<strong>O caso chegou do teclado como texto</strong>
+<p>A Ana quis testar a função <code>situacao</code> com uma nota digitada pelo usuário. O <code>leia</code> numa variável que nunca recebeu número guarda texto — e comparar texto com número não é permitido.</p>
+<pre class="file" data-file="digitado.alg">media = ""
+escreva("Média do aluno: ")
+leia(media)
+se media &gt;= 7 entao
+  escreval("aprovado")
+senao
+  escreval("recuperação ou reprovado")
+fimse</pre>
+<pre class="out">Média do aluno: Erro na linha 4: não dá para comparar "8" com 7 usando &gt;=</pre>
+<p>Repare que a mensagem mostra o valor <strong>com aspas</strong>: <code>"8"</code>. Aspas na mensagem querem dizer "isto é texto", mesmo que pareça um número. O conserto é guardar em variável numérica (<code>media = 0</code> antes do <code>leia</code>) ou converter com <code>numero()</code> depois de ler. É o caso estranho mais comum de todos: o dado vem do teclado e vem como texto.</p>
+</div>
+
+<hr>
+
+<h2>6. A tabela de casos</h2>
+
+<p>Com os quatro grupos na cabeça, a tabela de casos se escreve quase sozinha. Ela é a peça central desta aula: uma linha por caso, quatro colunas, e o programa de teste lê essa tabela direto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nome</th><th>Entrada</th><th>Esperado</th><th>Por que este caso existe</th></tr>
+<tr><td>nota alta</td><td>8</td><td>aprovado</td><td>caso comum: o uso do dia a dia</td></tr>
+<tr><td>na risca</td><td>7</td><td>aprovado</td><td>borda: o primeiro valor aprovado</td></tr>
+<tr><td>quase</td><td>6.9</td><td>recuperação</td><td>borda: o último valor não aprovado</td></tr>
+<tr><td>na risca 2</td><td>5</td><td>recuperação</td><td>borda: o primeiro valor em recuperação</td></tr>
+<tr><td>quase lá</td><td>4.9</td><td>reprovado</td><td>borda: o último valor reprovado</td></tr>
+<tr><td>zero</td><td>0</td><td>reprovado</td><td>limite de baixo: zero é média possível</td></tr>
+<tr><td>texto vazio</td><td>""</td><td>erro de entrada</td><td>estranho: o que o usuário faz quando não digita nada</td></tr>
+</table>
+</div>
+
+<p>A coluna "por que" não é enfeite: é o que impede a tabela de virar uma pilha de casos aleatórios. Se você não consegue escrever o motivo de um caso, provavelmente ele repete outro. E é essa coluna que você lê quando um caso falha e precisa decidir se o errado é o programa ou a expectativa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Grupo</th><th>Quantos casos</th><th>O que ele pega</th></tr>
+<tr><td>comum</td><td>1 por caminho</td><td>o programa não funciona de jeito nenhum</td></tr>
+<tr><td>borda</td><td>2 por condição (o que entra e o que não entra)</td><td><code>&gt;</code> trocado por <code>&gt;=</code>, laço com uma repetição a mais ou a menos</td></tr>
+<tr><td>conta quebrada</td><td>1 ou 2 (meio ponto, centavos)</td><td>divisão inteira escondida, arredondamento cedo demais</td></tr>
+<tr><td>estranho</td><td>1 ou 2 (vazio, repetido, inexistente)</td><td>programa que explode no primeiro dia de uso real</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Quantos casos bastam?</h2>
+
+<p>A pergunta certa não é "quantos casos", é "<strong>quantos caminhos</strong>". Um caminho é uma sequência de decisões que o programa pode tomar. A função <code>situacao</code> tem três caminhos, porque tem três <code>retorne</code> possíveis: um caso por caminho é o mínimo. A função <code>posicao</code> tem dois caminhos de saída (achou, não achou) mas várias maneiras de percorrer o laço — daí precisar de um caso com o alvo no começo, um no fim e um ausente.</p>
+
+<p>Na prática, para o que você está escrevendo neste nível, a regra de bolso funciona bem: <strong>um caso comum, dois por condição e dois estranhos</strong>. Dá entre cinco e oito casos para a maioria dos programas. Menos que isso é fé; muito mais que isso costuma ser repetição.</p>
+
+<p>E existe um limite prático que vale conhecer: testar <em>todos</em> os valores é impossível. Só a função <code>situacao</code>, que recebe um número real, aceitaria infinitos valores — 7.0001, 7.0002 e por aí. Você não testa o infinito; você testa as fronteiras e confia que o meio se comporta como as bordas. É uma aposta consciente, e é a mesma que todo programador do mundo faz.</p>
+
+<hr>
+
+<h2>8. Casos repetidos não somam</h2>
+
+<p>Existe uma armadilha de quantidade: a lista com trinta casos que parecem diversos e, no fundo, testam a mesma coisa. Trinta médias entre 7 e 10 exercitam apenas o primeiro caminho da função <code>situacao</code>. Qualquer defeito nos outros dois passa despercebido — e a lista grande dá uma sensação falsa de rigor.</p>
+
+<p>O teste de verdade é este: para cada caso novo, pergunte <strong>qual linha do programa ele faz rodar que os outros não faziam</strong>. Se a resposta for "nenhuma", o caso é decoração. Vale mais um caso estranho do que dez parecidos.</p>
+
+<p>Tem um efeito colateral bom em enxugar a lista: a bateria fica rápida e legível. Seis casos bem nomeados cabem na tela; trinta, não. E quando um deles falha, você lê a saída inteira em vez de rolar até o fim.</p>
+
+<hr>
+
+<h2>9. Quando um caso derruba a bateria</h2>
+
+<p>Um caso de teste é um programa dentro do seu programa, e ele também pode quebrar. Quando isso acontece, a bateria inteira para — e você perde os casos que ainda não rodaram. É o defeito mais chato de diagnosticar, porque a saída termina no meio e o resumo final nunca aparece.</p>
+
+<div class="cenario">
+<strong>O caso com divisor zero mata a bateria</strong>
+<p>Na tabela abaixo, o segundo caso tem 0 como terceiro número. O programa divide por ele na segunda volta do laço.</p>
+<pre class="file" data-file="morre.alg">casos = [[7, 9, 2], [10, 5, 0]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  caso = casos[i]
+  media = (caso[0] + caso[1]) / caso[2]
+  se media &gt; 0 entao
+    escreval("ok    ", media)
+  senao
+    escreval("FALHA ", media)
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval(falhas, " falha(s)")</pre>
+<pre class="out">ok    8
+Erro na linha 5: divisão por zero</pre>
+<p>O primeiro caso passou, o segundo derrubou tudo e o <code>falhas</code> nunca foi impresso. Note que a mensagem aponta a linha 5, a da divisão — e a causa está na tabela, no caso que pediu divisão por zero. A lição: <strong>valide a entrada antes de usá-la</strong>, ou teste cada caso num programa separado quando o caso pode ser fatal.</p>
+</div>
+
+<p>Há duas saídas para esse problema, e as duas custam alguma coisa. A primeira é testar antes de usar: um <code>se caso[2] == 0 entao</code> que registra o caso como inválido em vez de dividir. A segunda é rodar cada caso num programa separado, o que é seguro mas trabalhoso. Para o nível 2, a primeira é a melhor: o programa aprende a recusar o dado ruim, e isso é uma melhoria real, não só de teste.</p>
+
+<div class="cenario">
+<strong>A lista vazia que ninguém pensou em testar</strong>
+<p>Uma função que acha o maior item começa lendo o primeiro. Se a lista está vazia, não há primeiro.</p>
+<pre class="file" data-file="maior.alg">funcao maior(lista)
+  m = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; m entao
+      m = lista[i]
+    fimse
+  fimpara
+  retorne m
+fimfuncao
+
+escreval(maior([4, 9, 2]))
+escreval(maior([7]))
+escreval(maior([]))</pre>
+<pre class="out">9
+7
+Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>Os dois primeiros casos passaram — inclusive o de um item só, que é uma borda importante, porque o laço <code>de 1 ate 0</code> não roda nenhuma vez e o programa devolve o próprio primeiro item. O terceiro caso derrubou: <code>índice 0 fora da lista (tamanho 0)</code>. O conserto é uma guarda no começo da função.</p>
+</div>
+
+<div class="trylogica" data-goal="out:lista vazia: sem maior">
+<p class="try-task"><strong>Missão:</strong> a função <code>maior</code> quebra com lista vazia. Acrescente uma guarda no começo — se o tamanho for 0, devolva <code>nulo</code> — para o programa terminar sem erro e escrever <code>lista vazia: sem maior</code>.</p>
+<pre class="script" data-file="maior.alg">funcao maior(lista)
+  m = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; m entao
+      m = lista[i]
+    fimse
+  fimpara
+  retorne m
+fimfuncao
+
+escreval(maior([4, 9, 2]))
+se maior([]) == nulo entao
+  escreval("lista vazia: sem maior")
+fimse</pre>
+<pre class="solucao" data-file="maior.alg">funcao maior(lista)
+  se tamanho(lista) == 0 entao
+    retorne nulo
+  fimse
+  m = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; m entao
+      m = lista[i]
+    fimse
+  fimpara
+  retorne m
+fimfuncao
+
+escreval(maior([4, 9, 2]))
+se maior([]) == nulo entao
+  escreval("lista vazia: sem maior")
+fimse</pre>
+</div>
+
+<p>Guarda é o nome desse <code>se</code> que fica no topo e trata o caso ruim antes de começar o trabalho. Custa duas linhas e evita uma classe inteira de defeitos. É o tipo de código que só aparece quando você testa o caso estranho — mais um motivo para testá-lo.</p>
+
+<hr>
+
+<h2>10. Da tabela ao programa, com nome em cada caso</h2>
+
+<p>Juntando tudo: a tabela tem nome, entrada e esperado; o programa de teste lê a tabela e escreve o nome de cada caso. O resultado é um relatório que se lê em cinco segundos.</p>
+
+<pre class="file" data-file="relatorio.alg">funcao situacao(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  senao se m &gt;= 5 entao
+    retorne "recuperação"
+  senao
+    retorne "reprovado"
+  fimse
+fimfuncao
+
+casos = [["nota alta", 8, "aprovado"], ["na risca", 7, "aprovado"], ["quase", 6.9, "recuperação"], ["na risca 2", 5, "recuperação"], ["quase lá", 4.9, "reprovado"], ["zero", 0, "reprovado"]]
+falhas = 0
+para i de 0 ate tamanho(casos) - 1 faca
+  caso = casos[i]
+  veio = situacao(caso[1])
+  se veio == caso[2] entao
+    escreval("ok    ", caso[0])
+  senao
+    escreval("FALHA ", caso[0], ": esperava ", caso[2], " e veio ", veio)
+    falhas = falhas + 1
+  fimse
+fimpara
+escreval("---")
+escreval(falhas, " falha(s)")</pre>
+
+<pre class="term">$ logica relatorio.alg
+ok    nota alta
+ok    na risca
+ok    quase
+ok    na risca 2
+ok    quase lá
+ok    zero
+---
+0 falha(s)</pre>
+
+<p>Cada caso é uma lista de três posições: nome, entrada, esperado. O laço usa <code>caso[1]</code> como entrada e <code>caso[2]</code> como esperado. A posição 0 é só para o relatório — e é o que transforma a saída numa lista de nomes que você reconhece.</p>
+
+<p>Esse formato escala bem: dez casos, vinte casos, todos no mesmo laço. E escala no tempo também: daqui a três meses, quando alguém mudar a regra de aprovação, a Ana roda o mesmo arquivo e vê na hora quais casos deixaram de bater — inclusive os que ela nem lembrava que existiam.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tipo de caso</th><th>Como escolher</th><th>Exemplo com a média</th></tr>
+<tr><td>comum</td><td>um valor bem no meio da faixa</td><td>8</td></tr>
+<tr><td>borda de cima</td><td>o primeiro valor que entra e o último que não entra</td><td>7 e 6.9</td></tr>
+<tr><td>borda de baixo</td><td>o mesmo, na condição seguinte</td><td>5 e 4.9</td></tr>
+<tr><td>limite absoluto</td><td>o menor e o maior valor possíveis</td><td>0 e 10</td></tr>
+<tr><td>conta quebrada</td><td>valor com parte decimal</td><td>7.5, 33.90</td></tr>
+<tr><td>estranho</td><td>o que o usuário faz de errado</td><td>lista vazia, texto, alvo inexistente</td></tr>
+<tr><td>repetido</td><td>não escolha: exercita o mesmo caminho</td><td>8.1, 8.2, 8.3 — todos iguais para o teste</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Resposta curta</th></tr>
+<tr><td>quantos casos?</td><td>um por caminho, mais os dois lados de cada borda</td></tr>
+<tr><td>preciso testar todos os valores?</td><td>não dá: são infinitos; teste as fronteiras</td></tr>
+<tr><td>por que dar nome ao caso?</td><td>é o que você lê quando ele falha</td></tr>
+<tr><td>o que fazer quando o caso derruba a bateria?</td><td>tratar o dado ruim antes de usar (guarda)</td></tr>
+<tr><td>o caso pode estar errado em vez do programa?</td><td>pode — e a coluna "por que" é o que decide</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. A regra é "aprova a partir de 7". Quais são os dois casos de borda dessa condição?</p><label><input type="radio" name="q1"> 8 e 9</label><label><input type="radio" name="q1"> 7 e 6.9</label><label><input type="radio" name="q1"> 0 e 10</label><label><input type="radio" name="q1"> 7.5 e 8.5</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Você tem dez casos de teste com médias entre 7 e 10. O que essa bateria <strong>não</strong> verifica?</p><label><input type="radio" name="q2"> a média 8</label><label><input type="radio" name="q2"> a média 10</label><label><input type="radio" name="q2"> os caminhos de recuperação e reprovado</label><label><input type="radio" name="q2"> a média 7.5</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. <code>maior([])</code> para com <code>índice 0 fora da lista (tamanho 0)</code>. Qual é o conserto?</p><label><input type="radio" name="q3"> uma guarda no começo: se o tamanho for 0, devolver <code>nulo</code></label><label><input type="radio" name="q3"> começar o laço em 0 em vez de 1</label><label><input type="radio" name="q3"> trocar <code>&gt;</code> por <code>&gt;=</code></label><label><input type="radio" name="q3"> apagar o caso vazio da bateria</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">casos = [["na risca", 7, <input data-answer="&quot;aprovado&quot;">]] &nbsp;// nome, entrada, esperado</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Um caso de teste tem <strong>entrada</strong>, <strong>saída esperada</strong> e <strong>motivo</strong>; sem os três é só um número solto.</li>
+  <li>O <strong>caso comum</strong> prova que o programa serve para o dia a dia — e é o mais fácil de todos.</li>
+  <li>O <strong>caso de borda</strong> fica na risca da condição: para cada <code>&gt;=</code>, teste o valor que entra e o primeiro que não entra.</li>
+  <li>O <strong>caso que quebra a conta</strong> tem parte decimal, centavos ou zero — é onde a divisão inteira escondida aparece.</li>
+  <li>O <strong>caso estranho</strong> (vazio, repetido, inexistente, texto) é o que mais acontece na vida real.</li>
+  <li>Dê <strong>nome</strong> a cada caso: é o nome que você lê no relatório quando ele falha.</li>
+  <li>Comece pelo comum, some os dois lados de cada borda e termine nos estranhos: cinco a oito casos bastam.</li>
+  <li>Casos repetidos não somam segurança: pergunte qual linha do programa cada caso faz rodar.</li>
+  <li>Um caso que quebra derruba a bateria inteira: trate o dado ruim com uma <strong>guarda</strong> antes de usá-lo.</li>
+  <li>A tabela vira programa: lista de listas com nome, laço de conferência e um contador de falhas no fim.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
