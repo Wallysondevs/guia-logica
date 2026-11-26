@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparações — perguntas que respondem verdadeiro ou falso | Guia Lógica</title>
+<meta name="description" content="Comparações na lógica de programação para quem nunca programou: maior, menor, igual, diferente, comparar textos e os erros reais do interpretador com o sinal errado.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Comparações</span></h1>
+
+<p class="intro">A <strong>Ana</strong> atende na padaria e faz a mesma pergunta o dia inteiro, sem perceber: “esse cliente tem 18 anos ou mais?”, “esse troco dá para pagar?”, “o pão acabou?”. Cada uma dessas perguntas tem só duas respostas possíveis: sim ou não. Programas vivem disso. Nesta aula você aprende os seis sinais que fazem perguntas num programa, por que a resposta é sempre <code>verdadeiro</code> ou <code>falso</code> e por que comparar dois textos é diferente de comparar dois números.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>comparação</strong> e por que ela devolve um valor lógico.</li>
+  <li>Os sinais de maior (<code>&gt;</code>) e menor (<code>&lt;</code>).</li>
+  <li>Os sinais de maior ou igual (<code>&gt;=</code>) e menor ou igual (<code>&lt;=</code>), que incluem o “empate”.</li>
+  <li>A diferença entre <code>=</code> (guardar) e <code>==</code> (comparar).</li>
+  <li>O sinal de diferente (<code>!=</code>).</li>
+  <li>Como dois textos são comparados e por que maiúscula importa.</li>
+  <li>Por que texto e número não se comparam direito.</li>
+  <li>Como usar uma comparação dentro de um <code>se</code>.</li>
+  <li>Por que <code>3 &gt; 2 &gt; 1</code> não funciona como parece.</li>
+  <li>Os erros reais: o <code>=</code> no lugar do <code>==</code>, o <code>=&gt;</code> trocado e a comparação impossível.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram executados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica arquivo.alg</code>. As saídas e as mensagens de erro são cópias da execução de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia: uma pergunta de sim ou não</h2>
+
+<p>Comparar é fazer uma pergunta cuja resposta não é um número, nem um texto: é <strong>sim</strong> ou <strong>não</strong>. “Sete é maior que três?” Sim. “Três é maior que sete?” Não. Um programa escreve essa pergunta com sinais, e a resposta fica guardada como um valor de um tipo especial, o <strong>lógico</strong>, que só tem dois valores possíveis: <code>verdadeiro</code> e <code>falso</code>.</p>
+
+<p>Esse tipo existe porque é com ele que o programa decide o que fazer. “Se o cliente tem 18 anos ou mais, mostre o aviso de maioridade; senão, mostre outro.” A comparação produz o sim ou o não, e o <code>se</code> usa essa resposta para escolher o caminho. Sem comparação, um programa só sabe executar sempre as mesmas linhas, na mesma ordem — útil para uma calculadora, inútil para uma padaria.</p>
+
+<p>Um detalhe de vocabulário que ajuda a não se perder: o resultado de uma comparação é um <strong>valor</strong>, igual a um número ou a um texto. Ele pode ser guardado numa variável, mostrado na tela e usado como argumento de uma função. No programa, <code>7 &gt; 3</code> é uma expressão com o mesmo status de <code>2 + 3</code> — a diferença é que o resultado é lógico, não numérico.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na vida da Ana</th><th>No programa</th><th>Resposta</th></tr>
+<tr><td>“sete é maior que três?”</td><td><code>7 &gt; 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td>“a nota chegou a sete?”</td><td><code>nota &gt;= 7</code></td><td>depende do valor de <code>nota</code></td></tr>
+<tr><td>“os dois nomes são iguais?”</td><td><code>nome == "Ana"</code></td><td><code>verdadeiro</code> ou <code>falso</code></td></tr>
+<tr><td>“o troco é diferente de zero?”</td><td><code>troco != 0</code></td><td><code>verdadeiro</code> se sobrou troco</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Maior e menor: <code>&gt;</code> e <code>&lt;</code></h2>
+
+<p>Os dois primeiros sinais são os mesmos da matemática. O sinal “abre” para o lado do número maior, como uma boca que quer comer o maior: <code>7 &gt; 3</code> quer dizer “7 é maior que 3”.</p>
+
+<pre class="file" data-file="maior.alg">escreval(7 &gt; 3)
+escreval(3 &gt; 7)
+escreval(7 &lt; 3)</pre>
+
+<dl class="anatomy">
+  <dt>7</dt><dd>o valor da esquerda. Pode ser um número escrito no programa ou o conteúdo de uma variável, como <code>idade</code>.</dd>
+  <dt>&gt;</dt><dd>o sinal de <strong>maior que</strong>. Ele faz a pergunta e devolve um valor lógico. Na dúvida sobre a direção, lembre que a abertura fica do lado do maior.</dd>
+  <dt>3</dt><dd>o valor da direita. A comparação sempre olha da esquerda para a direita: “o da esquerda é maior que o da direita?”.</dd>
+  <dt>escreval(…)</dt><dd>mostra o resultado. Números aparecem como números; lógicos aparecem como <code>verdadeiro</code> ou <code>falso</code>.</dd>
+</dl>
+
+<pre class="term">$ logica maior.alg
+verdadeiro
+falso
+falso</pre>
+
+<p>A primeira linha confirma o que você já sabia. A segunda inverte a pergunta e dá <code>falso</code>. A terceira pergunta se 7 é menor que 3 — também <code>falso</code>. Repare que o programa escreve <code>verdadeiro</code> e <code>falso</code> em português, minúsculas, sem aspas: são valores da linguagem, não texto.</p>
+
+<hr>
+
+<h2>3. Maior ou igual, menor ou igual</h2>
+
+<p>Quase nunca a pergunta é só “maior”. Na prática, a Ana quer saber “dezoito ou mais”, porque quem tem exatamente 18 também é maior de idade. Para isso existem os sinais compostos: primeiro o sinal de maior (ou menor) e depois o de igual, sem espaço entre eles.</p>
+
+<pre class="file" data-file="ou-igual.alg">escreval(7 &gt;= 7)
+escreval(7 &gt; 7)
+escreval(2 &lt;= 2)
+escreval(5 &gt;= 8)</pre>
+
+<pre class="term">$ logica ou-igual.alg
+verdadeiro
+falso
+verdadeiro
+falso</pre>
+
+<p>As duas primeiras linhas são a prova de que o sinal faz diferença. <code>7 &gt;= 7</code> pergunta “sete é maior <em>ou igual</em> a sete?” e a resposta é <code>verdadeiro</code>, porque o empate conta. <code>7 &gt; 7</code> pergunta só “maior?”, e um número não é maior que ele mesmo: <code>falso</code>. A terceira linha mostra o mesmo raciocínio com <code>&lt;=</code>.</p>
+
+<p>A quarta linha dá <code>falso</code> porque 5 não é maior nem igual a 8. É o caso normal, e serve para você ver que o sinal não “arredonda” a resposta: ele só inclui o empate, nada além disso.</p>
+
+<div class="warning">
+<strong>O sinal vem sempre primeiro</strong>
+<p>Escreve-se <code>&gt;=</code> e <code>&lt;=</code>, nunca <code>=&gt;</code> nem <code>=&lt;</code>. A ordem é a mesma da leitura em voz alta: “maior ou igual” começa com “maior”. Quem digita ao contrário recebe um erro de sintaxe, e a mensagem fala de parêntese — o cenário 3 da seção 12 mostra a mensagem real.</p>
+</div>
+
+<hr>
+
+<h2>4. Igual é <code>==</code>, com dois sinais</h2>
+
+<p>Aqui está a confusão número um de quem começa, e ela tem um motivo histórico: em quase toda linguagem de programação, um sinal de igual sozinho já tem outro emprego. Ele <strong>guarda</strong> um valor numa variável. Para <strong>perguntar</strong> se dois valores são iguais, usam-se dois sinais.</p>
+
+<pre class="file" data-file="igual.alg">a = 5
+escreval(a == 5)
+escreval(a == 6)
+escreval(a != 6)
+escreval(a != 5)</pre>
+
+<pre class="term">$ logica igual.alg
+verdadeiro
+falso
+verdadeiro
+falso</pre>
+
+<p>A primeira linha é uma atribuição: “guarde 5 na caixa <code>a</code>”. As outras quatro são perguntas. <code>a == 5</code> pergunta se o conteúdo de <code>a</code> é igual a 5, e a resposta é <code>verdadeiro</code>. <code>a == 6</code> pergunta se é 6, e a resposta é <code>falso</code>.</p>
+
+<p>O <code>!=</code> é o “diferente de”. Ele responde o contrário do <code>==</code>: <code>a != 6</code> é <code>verdadeiro</code> justamente porque <code>a == 6</code> era falso. Ter os dois sinais parece redundante, mas não é: em muitas situações a pergunta natural é a negativa (“o troco é diferente de zero?”, “a senha é diferente da anterior?”), e escrever <code>!=</code> deixa a intenção clara sem precisar de um <code>nao</code> na frente.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal</th><th>Pergunta</th><th>Exemplo</th><th>Resposta</th></tr>
+<tr><td><code>==</code></td><td>é igual?</td><td><code>5 == 5</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>!=</code></td><td>é diferente?</td><td><code>5 != 5</code></td><td><code>falso</code></td></tr>
+<tr><td><code>&gt;</code></td><td>é maior?</td><td><code>5 &gt; 5</code></td><td><code>falso</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>é maior ou igual?</td><td><code>5 &gt;= 5</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;</code></td><td>é menor?</td><td><code>5 &lt; 6</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>é menor ou igual?</td><td><code>6 &lt;= 5</code></td><td><code>falso</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:verdadeiro">
+<p class="try-task"><strong>Missão:</strong> o programa deveria mostrar <code>verdadeiro</code>, mas está fazendo a pergunta errada para o número 7. Corrija a comparação.</p>
+<pre class="script" data-file="pergunta.alg">escreval(7 &lt; 3)</pre>
+<pre class="solucao" data-file="pergunta.alg">escreval(7 &gt; 3)</pre>
+</div>
+
+<hr>
+
+<h2>5. Comparando textos</h2>
+
+<p>Comparar textos é permitido, mas o resultado pode surpreender. Dois textos são iguais só quando têm exatamente os mesmos caracteres, na mesma ordem, com as mesmas maiúsculas e os mesmos acentos. E a comparação de “maior” e “menor” entre textos usa a ordem alfabética, não o tamanho.</p>
+
+<pre class="file" data-file="textos.alg">escreval("Ana" == "Ana")
+escreval("ana" == "Ana")
+escreval("Ana" &lt; "Bia")
+escreval("Bia" &lt; "Ana")
+escreval("10" &lt; "9")</pre>
+
+<pre class="term">$ logica textos.alg
+verdadeiro
+falso
+verdadeiro
+falso
+verdadeiro</pre>
+
+<p>A segunda linha é a que mais pega: <code>"ana"</code> e <code>"Ana"</code> são textos diferentes, porque a letra maiúscula é outro caractere. É a mesma regra que vale para nome de variável. Na prática, isso quer dizer que comparar o que o usuário digitou com uma palavra fixa exige cuidado: “Ana”, “ana” e “ANA” são três respostas distintas.</p>
+
+<p>A terceira e a quarta linhas mostram a ordem alfabética: “Ana” vem antes de “Bia”, então é menor. A quinta é a armadilha clássica: <code>"10" &lt; "9"</code> dá <code>verdadeiro</code>, porque a comparação olha o primeiro caractere — o “1” vem antes do “9” no alfabeto (e os dígitos são comparados como caracteres, um por um). Se fossem números, 10 seria maior que 9. Texto não é número, mesmo quando parece.</p>
+
+<div class="tip">
+<strong>Ordem de dicionário, não de lista telefônica</strong>
+<p>Textos são comparados caractere por caractere, como num dicionário. “Abacaxi” &lt; “Abelha” porque, na segunda letra, “b” vem antes de “e”. Isso é útil para ordenar nomes e inútil para comparar valores numéricos guardados como texto — e é exatamente aí que aparece o erro do próximo parágrafo.</p>
+</div>
+
+<hr>
+
+<h2>6. Texto e número não se misturam</h2>
+
+<p>Aqui o programa é honesto de um jeito que surpreende: ele não converte sozinho. Um número e um texto são valores de tipos diferentes, e comparar um com o outro quase nunca dá o que você espera.</p>
+
+<pre class="file" data-file="tipos.alg">escreval("10" == 10)
+escreval(5 == 5.0)
+escreval("5" != 5)</pre>
+
+<pre class="term">$ logica tipos.alg
+falso
+verdadeiro
+verdadeiro</pre>
+
+<p>A primeira linha compara o <strong>texto</strong> <code>"10"</code> com o <strong>número</strong> 10 e recebe <code>falso</code>. Não é um erro do programa: são valores de tipos diferentes, como comparar uma foto com uma música. A segunda linha compara dois números (um inteiro e um real) e dá <code>verdadeiro</code>, porque 5 e 5.0 são o mesmo valor numérico. A terceira confirma a primeira pelo avesso.</p>
+
+<p>Isso importa muito na prática, porque o <code>leia()</code> devolve texto quando a variável ainda não era numérica. Um programa que lê a idade numa variável de texto e depois pergunta <code>idade &gt;= 18</code> nem chega a rodar: para o interpretador, comparar texto com número usando <code>&gt;</code> é impossível, e ele avisa (o cenário 4 mostra a mensagem). A defesa é sempre a mesma: <strong>garanta que a variável é numérica antes de comparar como número</strong>, criando-a com <code>idade = 0</code> antes do <code>leia</code>.</p>
+
+<hr>
+
+<h2>7. Comparação dentro do <code>se</code></h2>
+
+<p>Sozinha, uma comparação só aparece na tela. O uso de verdade é dentro de uma decisão: o programa pergunta, recebe sim ou não e escolhe o que fazer.</p>
+
+<pre class="file" data-file="se.alg">idade = 18
+se idade &gt;= 18 entao
+  escreval("maior de idade")
+senao
+  escreval("menor de idade")
+fimse</pre>
+
+<pre class="term">$ logica se.alg
+maior de idade</pre>
+
+<p>A leitura é direta: “se a idade for maior ou igual a 18, então mostre ‘maior de idade’; senão, mostre ‘menor de idade’”. O <code>se</code> e o <code>senao</code> são assunto de outras aulas, mas repare no papel da comparação: ela é a <strong>condição</strong>, o teste que decide o caminho. Trocar <code>&gt;=</code> por <code>&gt;</code> aqui faria a Ana recusar quem tem exatamente 18 anos — um erro de uma pessoa, todo dia, no balcão.</p>
+
+<p>Guardar o resultado numa variável com nome também é possível, e às vezes deixa o programa mais legível:</p>
+
+<pre class="file" data-file="guardar.alg">nota = 6
+frequencia = 80
+aprovado = nota &gt;= 7
+escreval("Nota ok: ", aprovado)
+escreval("Frequencia ok: ", frequencia &gt;= 75)</pre>
+
+<pre class="term">$ logica guardar.alg
+Nota ok: falso
+Frequencia ok: verdadeiro</pre>
+
+<p>A variável <code>aprovado</code> guarda um valor lógico, e o <code>escreval</code> mostra <code>falso</code> ou <code>verdadeiro</code>. Esse hábito tem um custo (uma variável a mais para acompanhar) e um benefício grande: quando a regra de aprovação mudar, você muda uma linha e o resto do programa continua igual.</p>
+
+<div class="trylogica" data-goal="out:maior de idade">
+<p class="try-task"><strong>Missão:</strong> a Ana quer que quem tem exatamente 18 anos seja atendido como maior de idade. O programa usa <code>&gt;</code> e mostra “menor de idade”. Acerte a comparação.</p>
+<pre class="script" data-file="idade.alg">idade = 18
+se idade &gt; 18 entao
+  escreval("maior de idade")
+senao
+  escreval("menor de idade")
+fimse</pre>
+<pre class="solucao" data-file="idade.alg">idade = 18
+se idade &gt;= 18 entao
+  escreval("maior de idade")
+senao
+  escreval("menor de idade")
+fimse</pre>
+</div>
+
+
+<div class="trylogica" data-goal="out:Aprovado: verdadeiro">
+<p class="try-task"><strong>Missão:</strong> a nota da aluna é exatamente 7, e a escola aprova quem tem 7 ou mais. O programa mostra <code>Aprovado: falso</code>. Acerte a comparação.</p>
+<pre class="script" data-file="aprovado.alg">nota = 7
+escreval("Aprovado: ", nota &gt; 7)</pre>
+<pre class="solucao" data-file="aprovado.alg">nota = 7
+escreval("Aprovado: ", nota &gt;= 7)</pre>
+</div>
+
+<hr>
+
+<h2>8. Comparação não é conta: <code>3 &gt; 2 &gt; 1</code></h2>
+
+<p>Na matemática, escrever <code>3 &gt; 2 &gt; 1</code> é uma forma compacta de dizer “3 é maior que 2, e 2 é maior que 1”. No programa, não funciona assim: cada comparação devolve <code>verdadeiro</code> ou <code>falso</code>, e esse resultado vira o lado esquerdo da comparação seguinte.</p>
+
+<pre class="file" data-file="encadeada.alg">escreval(3 &gt; 2 &gt; 1)</pre>
+
+<pre class="term">$ logica encadeada.alg
+Erro na linha 1: não dá para comparar verdadeiro com 1 usando &gt;</pre>
+
+<p>O programa resolveu <code>3 &gt; 2</code> primeiro (deu <code>verdadeiro</code>) e depois tentou comparar <code>verdadeiro</code> com 1 — o que não existe. A mensagem mostra exatamente isso, e é uma das mais fáceis de entender quando você sabe o que procurar.</p>
+
+<p>A forma correta de dizer a mesma coisa usa o operador lógico <code>e</code>: <code>3 &gt; 2 e 2 &gt; 1</code>. A aula <a href="e-ou-nao.html">e, ou, nao</a> explica esse operador em detalhe. Guarde a regra: <strong>uma comparação de cada vez</strong>, unidas por <code>e</code> ou <code>ou</code> quando forem várias.</p>
+
+<hr>
+
+<h2>9. Teste de mesa com comparações</h2>
+
+<p>O teste de mesa funciona igual, com uma coluna a mais para o resultado da pergunta. O programa abaixo decide se a Ana pode vender fiado para um cliente.</p>
+
+<pre class="file" data-file="mesa.alg">divida = 40
+limite = 50
+pode = divida &lt; limite
+escreval("Pode fiado: ", pode)
+escreval("No limite: ", divida == limite)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>divida</code></th><th><code>limite</code></th><th><code>pode</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>divida = 40</code></td><td>40</td><td>—</td><td>—</td><td>a dívida nasceu com 40</td></tr>
+<tr><td><code>limite = 50</code></td><td>40</td><td>50</td><td>—</td><td>o limite nasceu com 50</td></tr>
+<tr><td><code>pode = divida &lt; limite</code></td><td>40</td><td>50</td><td>verdadeiro</td><td>40 &lt; 50 é verdadeiro</td></tr>
+<tr><td><code>escreval("Pode fiado: ", pode)</code></td><td>40</td><td>50</td><td>verdadeiro</td><td>mostra o valor lógico</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+Pode fiado: verdadeiro
+No limite: falso</pre>
+
+<p>Repare que <code>pode</code> guarda <code>verdadeiro</code>, e não 40 nem 50. O valor lógico é independente dos números que o produziram: se a dívida mudar para 60, <code>pode</code> passa a ser <code>falso</code>, mas continua sendo um valor lógico. Essa separação entre “os dados” e “a resposta da pergunta” é o que permite guardar decisões e usá-las depois.</p>
+
+<hr>
+
+<h2>10. Uma pergunta por vez, na ordem certa</h2>
+
+<p>Quando o programa encontra várias comparações na mesma expressão, ele resolve cada uma e depois aplica os operadores lógicos. A precedência completa você já viu na aula <a href="precedencia.html">Precedência</a>; aqui basta a parte que importa: contas primeiro, comparações depois, <code>nao</code>, <code>e</code> e <code>ou</code> por último.</p>
+
+<pre class="file" data-file="ordem.alg">a = 4
+b = 6
+escreval(a + b &gt; 9)
+escreval(a * 2 == b + 2)
+escreval(a &lt; b e b &lt; 10)</pre>
+
+<pre class="term">$ logica ordem.alg
+verdadeiro
+verdadeiro
+verdadeiro</pre>
+
+<p>A primeira linha soma antes de comparar: 4 + 6 = 10, e 10 &gt; 9 é <code>verdadeiro</code>. A segunda faz as duas contas (8 e 8) e compara: <code>verdadeiro</code>. A terceira compara duas vezes e junta com <code>e</code>: 4 &lt; 6 é verdadeiro e 6 &lt; 10 é verdadeiro, então o resultado é <code>verdadeiro</code>.</p>
+
+<p>Se você escrevesse <code>a + b &gt; 9 == verdadeiro</code>, estaria comparando um lógico com outro lógico — funciona, mas é ruído. Comparações já devolvem lógicos; não precisam ser comparadas com <code>verdadeiro</code> para “virar” lógicas. Escrever <code>se aprovado == verdadeiro</code> é o mesmo que <code>se aprovado</code>, com seis caracteres a mais.</p>
+
+<hr>
+
+<h2>11. Comparações com números decimais</h2>
+
+<p>Um aviso que vale para o resto do guia: comparar números com casas usando <code>==</code> é arriscado. Os valores são guardados por dentro de um jeito que nem sempre é exato, e duas contas que “deveriam” dar o mesmo número podem dar valores ligeiramente diferentes.</p>
+
+<pre class="file" data-file="decimais.alg">soma = 0.1 + 0.2
+escreval(soma)
+escreval(soma == 0.3)
+escreval(soma &gt; 0.3)</pre>
+
+<pre class="term">$ logica decimais.alg
+0.3
+falso
+verdadeiro</pre>
+
+<p>Este é um dos resultados mais estranhos do guia inteiro, e ele é real: o programa mostra <code>0.3</code> na primeira linha, diz que o valor <strong>não é igual</strong> a 0,3 na segunda e diz que é <strong>maior</strong> que 0,3 na terceira. Como?</p>
+
+<p>Porque a tela arredonda na hora de mostrar. O valor guardado é algo como 0,30000000000000004 — o suficiente para não ser exatamente igual a 0,3 e para ser maior. A lição prática é curta: para dinheiro, trabalhe com centavos inteiros (R$ 49,90 vira 4990) ou compare com uma margem de tolerância. A aula <a href="arredondamento.html">Arredondando</a> mostra como fazer as duas coisas.</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o <code>=</code> que não compara</strong>
+<p>Uma comparação sozinha na linha, com um sinal de igual só.</p>
+<pre class="file" data-file="um-igual.alg">a = 5
+a == 5
+escreval("fim")</pre>
+<pre class="out">Erro de sintaxe na linha 2: para comparar use "==", mas para guardar valor use "="</pre>
+<p>A mensagem é meio irônica — o programa reclama de quem já usou <code>==</code> — mas o que aconteceu é simples: uma comparação solta não é um comando. Ela produz um valor, e um valor sozinho na linha não faz nada. O programa precisa que esse valor seja usado: mostrado, guardado ou colocado dentro de um <code>se</code>. Aqui, o certo seria <code>escreval(a == 5)</code> ou <code>se a == 5 entao</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — <code>=&gt;</code> em vez de <code>&gt;=</code></strong>
+<p>Os dois caracteres na ordem errada.</p>
+<pre class="file" data-file="trocado.alg">escreval(5 =&gt; 3)</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+<p>A mensagem não fala do sinal, e isso confunde. O motivo: o <code>=</code> é de atribuição, então o programa acha que a linha estava guardando algo e que a expressão terminou ali; o que sobra depois é lixo, e o parêntese fica sem fechar. A correção é escrever <code>&gt;=</code>, com o sinal de maior primeiro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — comparar texto com número usando <code>&gt;</code></strong>
+<p>Não existe ordem entre “Ana” e 3: são tipos diferentes.</p>
+<pre class="file" data-file="impossivel.alg">escreval("Ana" &gt; 3)</pre>
+<pre class="out">Erro na linha 1: não dá para comparar "Ana" com 3 usando &gt;</pre>
+<p>Repare que o erro não é “de sintaxe”: a forma está certa, o que não existe é a <strong>operação</strong>. Você já viu que <code>==</code> entre texto e número não dá erro, dá <code>falso</code>. Com <code>&gt;</code> é diferente: o programa não tem como decidir quem é maior, então para. A correção depende da intenção — converter com <code>numero()</code> quando o texto deveria ser um número (aula <a href="conversao.html">Convertendo Tipos</a>) ou corrigir o valor.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — comparações encadeadas</strong>
+<p>A forma matemática que não existe na programação.</p>
+<pre class="file" data-file="cadeia.alg">escreval(3 &gt; 2 &gt; 1)</pre>
+<pre class="out">Erro na linha 1: não dá para comparar verdadeiro com 1 usando &gt;</pre>
+<p>O programa já tinha o resultado <code>verdadeiro</code> da primeira comparação e tentou usá-lo como se fosse um número. A correção é separar as perguntas com <code>e</code>: <code>3 &gt; 2 e 2 &gt; 1</code>, que dá <code>verdadeiro</code> sem erro. A mensagem ajuda porque mostra o valor <code>verdadeiro</code> no meio — sinal de que uma comparação já tinha sido resolvida antes.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Pergunta</th><th>Resultado</th><th>Cuidado</th></tr>
+<tr><td><code>7 &gt; 3</code></td><td>7 é maior que 3?</td><td><code>verdadeiro</code></td><td>a abertura fica do lado do maior</td></tr>
+<tr><td><code>7 &lt; 3</code></td><td>7 é menor que 3?</td><td><code>falso</code></td><td>—</td></tr>
+<tr><td><code>7 &gt;= 7</code></td><td>7 é maior ou igual a 7?</td><td><code>verdadeiro</code></td><td>inclui o empate</td></tr>
+<tr><td><code>7 &gt; 7</code></td><td>7 é maior que 7?</td><td><code>falso</code></td><td>não inclui o empate</td></tr>
+<tr><td><code>a == 5</code></td><td>o valor de a é 5?</td><td>depende de <code>a</code></td><td>dois sinais; um só guarda valor</td></tr>
+<tr><td><code>a != 5</code></td><td>o valor de a é diferente de 5?</td><td>o contrário de <code>==</code></td><td>o <code>!</code> vem primeiro</td></tr>
+<tr><td><code>"Ana" == "ana"</code></td><td>os textos são idênticos?</td><td><code>falso</code></td><td>maiúscula é outro caractere</td></tr>
+<tr><td><code>"10" &lt; "9"</code></td><td>os textos estão em ordem alfabética?</td><td><code>verdadeiro</code></td><td>texto não compara como número</td></tr>
+<tr><td><code>"10" == 10</code></td><td>texto é igual a número?</td><td><code>falso</code></td><td>tipos diferentes nunca são iguais</td></tr>
+<tr><td><code>3 &gt; 2 &gt; 1</code></td><td>—</td><td>erro</td><td>use <code>3 &gt; 2 e 2 &gt; 1</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que aparece com <code>escreval(7 &gt;= 7)</code>?</p><label><input type="radio" name="q1"> falso</label><label><input type="radio" name="q1"> verdadeiro</label><label><input type="radio" name="q1"> 7</label><label><input type="radio" name="q1"> dá erro</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é o sinal de “diferente de”?</p><label><input type="radio" name="q2"> <code>&lt;&gt;</code></label><label><input type="radio" name="q2"> <code>==</code></label><label><input type="radio" name="q2"> <code>!=</code></label><label><input type="radio" name="q2"> <code>nao=</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que acontece com <code>escreval("10" == 10)</code>?</p><label><input type="radio" name="q3"> mostra <code>falso</code>, porque um é texto e o outro é número</label><label><input type="radio" name="q3"> mostra <code>verdadeiro</code>, porque os dois valem dez</label><label><input type="radio" name="q3"> dá erro de sintaxe</label><label><input type="radio" name="q3"> mostra <code>10</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">idade = 18
+se idade <input data-answer="&gt;="> 18 entao &nbsp;// quem tem 18 também é maior de idade
+  escreval("maior de idade")
+fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Uma comparação faz uma pergunta e devolve um valor <strong>lógico</strong>: <code>verdadeiro</code> ou <code>falso</code>.</li>
+  <li>Os seis sinais são <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code> e <code>&lt;=</code>.</li>
+  <li>Um sinal de igual <strong>guarda</strong>; dois sinais <strong>comparam</strong>.</li>
+  <li><code>&gt;=</code> inclui o empate: quem tem exatamente 18 é maior de idade.</li>
+  <li>Textos são comparados caractere por caractere, e maiúscula importa: <code>"ana" != "Ana"</code>.</li>
+  <li>Texto e número são tipos diferentes: <code>"10" == 10</code> dá <code>falso</code>, e <code>"Ana" &gt; 3</code> dá erro.</li>
+  <li>Não existe comparação encadeada: <code>3 &gt; 2 &gt; 1</code> dá erro; o certo é <code>3 &gt; 2 e 2 &gt; 1</code>.</li>
+  <li>Evite <code>==</code> entre decimais calculados: <code>0.1 + 0.2</code> aparece como <code>0.3</code> mas não é igual a <code>0.3</code>.</li>
+  <li>O resultado de uma comparação pode ser guardado numa variável e usado dentro de um <code>se</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

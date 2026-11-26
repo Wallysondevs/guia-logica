@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Resto (%) — o que sobra de uma divisão | Guia Lógica</title>
+<meta name="description" content="O operador resto (%) na lógica de programação para quem nunca programou: o que sobra de uma divisão, par ou ímpar, caixas cheias, relógio e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">O Resto (%)</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem 23 pães e quatro caixas de papelão. Ela quer distribuir os pães igualmente. Dá 5 em cada caixa e sobram 3, que não cabem em lugar nenhum sem desmanchar o combinado. Essa sobra não é lixo: é informação. Saber quanto sobra resolve problemas que parecem de outro mundo — descobrir se um número é par, converter minutos em horas e minutos, decidir de quem é a vez na fila. Nesta aula você aprende o terceiro sinal de conta, o <code>%</code>, que devolve exatamente isso: o que sobra.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é o <strong>resto</strong> de uma divisão e por que ele é útil.</li>
+  <li>O que o sinal <code>%</code> faz — e o que ele <strong>não</strong> faz (não é porcentagem).</li>
+  <li>Como saber se um número é par ou ímpar com uma conta só.</li>
+  <li>Como descobrir quantas caixas cheias cabem e quantos itens sobram.</li>
+  <li>Como calcular o resto sem usar <code>%</code>, para entender a conta por dentro.</li>
+  <li>O que acontece quando o resto é calculado com números decimais.</li>
+  <li>Por que o resto de um número negativo pode sair negativo.</li>
+  <li>Como transformar 100 minutos em “1 hora e 40 minutos”.</li>
+  <li>Como ler os números do teclado antes de calcular o resto.</li>
+  <li>Os erros reais: resto por zero e resto de texto.</li>
+</ul>
+</div>
+
+<p>Como sempre, os programas foram executados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comandos <code>logica arquivo.alg</code>). Tudo o que aparece nas caixas de terminal é cópia da execução de verdade, e as mensagens de erro também.</p>
+
+<hr>
+
+<h2>1. A ideia: o que sobra depois de repartir</h2>
+
+<p>Dividir 23 por 4 dá 5,75. Mas a Ana não pode guardar três quartos de pão numa caixa: ou o pão está inteiro dentro da caixa, ou está fora. A pergunta dela não é “quanto vale cada parte”, é “quantos cabem inteiros e quanto sobra”. São duas perguntas diferentes, e a linguagem tem duas contas para elas.</p>
+
+<p>O resto é o pedaço que não completa uma unidade. Se você reparte 23 em grupos de 4, consegue 5 grupos completos (5 × 4 = 20) e sobram 3. Esse 3 é o <strong>resto</strong>. Repare que ele é sempre menor que o divisor: repartindo em grupos de 4, o resto possível é 0, 1, 2 ou 3 — nunca 4, porque 4 já daria mais um grupo.</p>
+
+<p>Parece pouco, mas o resto responde a um monte de perguntas do dia a dia: se um número é par (resto da divisão por 2 é zero), se um ano é bissexto, quantos minutos sobram depois de contar as horas cheias, de quem é a vez quando as pessoas se revezam, se uma conta fecha redonda. Programas usam isso o tempo todo — inclusive para pintar linhas de uma tabela com cores alternadas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>Pergunta</th><th>Conta</th></tr>
+<tr><td>23 pães em caixas de 4</td><td>quantas caixas cheias?</td><td><code>inteiro(23 / 4)</code> → 5</td></tr>
+<tr><td>23 pães em caixas de 4</td><td>quantos sobram?</td><td><code>23 % 4</code> → 3</td></tr>
+<tr><td>7 doces em saquinhos de 2</td><td>sobrou algum?</td><td><code>7 % 2</code> → 1 (sobrou, então é ímpar)</td></tr>
+<tr><td>100 minutos</td><td>quantos minutos depois da hora cheia?</td><td><code>100 % 60</code> → 40</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O sinal <code>%</code></h2>
+
+<p>O operador é o sinal de porcentagem, mas aqui ele tem outro emprego: <strong>devolve o resto da divisão inteira</strong>. No teclado, ele costuma ficar na tecla do 5, com <kbd>Shift</kbd>. O desenho é o mesmo de “por cento”, e é por isso que quase todo mundo se confunde na primeira semana.</p>
+
+<pre class="file" data-file="resto.alg">escreval(23 % 4)
+escreval(7 % 2)
+escreval(10 % 5)</pre>
+
+<dl class="anatomy">
+  <dt>23</dt><dd>o <strong>dividendo</strong>: o valor que está sendo repartido. É o mesmo 23 da conta de dividir.</dd>
+  <dt>%</dt><dd>o operador de <strong>resto</strong>. Ele faz a divisão inteira e devolve só o que sobra, jogando fora o quociente.</dd>
+  <dt>4</dt><dd>o <strong>divisor</strong>: o tamanho de cada grupo. Repartir em grupos de 4.</dd>
+  <dt>o resultado</dt><dd>um número entre 0 e o divisor − 1. Com divisor 4, o resultado só pode ser 0, 1, 2 ou 3.</dd>
+</dl>
+
+<pre class="term">$ logica resto.alg
+3
+1
+0</pre>
+
+<p>Confira com a conta de cabeça: 23 dividido por 4 dá 5 e sobram 3 (porque 5 × 4 = 20 e 23 − 20 = 3). 7 dividido por 2 dá 3 e sobra 1. 10 dividido por 5 dá 2 e não sobra nada — por isso o resultado é <code>0</code>, e não uma linha vazia. Zero é uma resposta: “a divisão foi exata”.</p>
+
+<div class="warning">
+<strong><code>%</code> aqui não é porcentagem</strong>
+<p>Se você quer 10% de 200, a conta é <code>200 * 0.1</code>, que dá 20. Escrever <code>200 % 10</code> devolve <code>0</code>, porque 200 dividido por 10 é exato e não sobra nada. São duas coisas diferentes com o mesmo desenho de símbolo — e o programa não avisa. Quando o resultado de um “cálculo de porcentagem” der um número pequeno demais, desconfie: provavelmente virou resto.</p>
+</div>
+
+<div class="trylogica" data-goal="out:Sobram: 3">
+<p class="try-task"><strong>Missão:</strong> a Ana tem 23 pães e caixas de 4. O programa mostra <code>Sobram: 5.75</code>, que é a divisão crua. Troque a conta para mostrar quantos pães <strong>sobram</strong>: <code>Sobram: 3</code>.</p>
+<pre class="script" data-file="sobra.alg">paes = 23
+caixas = 4
+escreval("Sobram: ", paes / caixas)</pre>
+<pre class="solucao" data-file="sobra.alg">paes = 23
+caixas = 4
+escreval("Sobram: ", paes % caixas)</pre>
+</div>
+
+<hr>
+
+<h2>3. Quantas caixas cheias e quantos sobram</h2>
+
+<p>Na prática, a Ana precisa das duas respostas juntas: quantas caixas ela consegue fechar e quantos pães ficam de fora. A divisão responde a primeira (com a ajuda de <code>inteiro()</code>) e o resto responde a segunda.</p>
+
+<pre class="file" data-file="caixas.alg">paes = 23
+caixas = 4
+escreval("Em cada caixa: ", inteiro(paes / caixas))
+escreval("Sobram: ", paes % caixas)</pre>
+
+<pre class="term">$ logica caixas.alg
+Em cada caixa: 5
+Sobram: 3</pre>
+
+<p>Repare que as duas contas usam os mesmos dois números e respondem coisas diferentes. <code>inteiro(23 / 4)</code> calcula 5,75 e joga fora o ,75 — devolve 5. <code>23 % 4</code> calcula a mesma divisão e devolve só a sobra: 3. Se você somar as duas respostas de volta (5 × 4 + 3), chega aos 23 originais. Essa é a melhor prova de que as duas contas estão certas.</p>
+
+<p>Existe uma armadilha aqui, e ela é comum: usar <code>inteiro()</code> esperando o resto. <code>inteiro(7 / 3)</code> dá 2, e não 1. Os dois números são parecidos por acaso, e é justamente esse acaso que engana. Quem quer o resto usa <code>%</code>; quem quer a quantidade de grupos usa <code>inteiro()</code>.</p>
+
+<pre class="file" data-file="armadilha.alg">escreval("Sobram: ", inteiro(7 / 3))
+escreval("Sobram: ", 7 % 3)</pre>
+
+<pre class="term">$ logica armadilha.alg
+Sobram: 2
+Sobram: 1</pre>
+
+<p>A resposta certa para “quantos sobram” é 1: 7 dividido por 3 dá 2 grupos de 3 (6) e sobra 1. A primeira linha mostrou 2 porque calculou <em>quantos grupos</em>, não <em>quanto sobra</em>. Duas perguntas, duas contas.</p>
+
+<hr>
+
+<h2>4. Quando o resto é zero</h2>
+
+<p>Resto zero quer dizer divisão exata: o valor foi repartido sem sobra nenhuma. Isso é a base de várias decisões em programas — e o programa trata o zero como um número comum, não como “nada”.</p>
+
+<pre class="file" data-file="exata.alg">escreval(10 % 5)
+escreval(12 % 4)
+escreval(9 % 3)
+escreval(10 % 3)</pre>
+
+<pre class="term">$ logica exata.alg
+0
+0
+0
+1</pre>
+
+<p>As três primeiras contas não sobram nada. A quarta sobra 1, porque 9 é o maior múltiplo de 3 abaixo de 10. Guarde essa ideia de <strong>múltiplo</strong>: dizer “10 é múltiplo de 5” é o mesmo que dizer “10 % 5 dá 0”. Programas usam essa equivalência o tempo todo para verificar se um valor “cabe” em outro.</p>
+
+<p>Um exemplo que aparece em qualquer sistema de verdade: um número é divisível por 4 quando <code>numero % 4 == 0</code>. É assim que se descobre, por exemplo, se o ano é bissexto (com mais uma ou duas condições que a aula de <a href="e-ou-nao.html">e, ou, nao</a> explica). Outro: alternar linhas de uma tabela entre duas cores é só testar <code>linha % 2</code> — zero pinta de uma cor, um pinta de outra.</p>
+
+<hr>
+
+<h2>5. Par ou ímpar: o uso mais famoso</h2>
+
+<p>Se um número dividido por 2 deixa resto 0, ele é par. Se deixa resto 1, é ímpar. Não existe outro resto possível quando o divisor é 2 — e essa é a razão de a conta funcionar sempre.</p>
+
+<pre class="file" data-file="par.alg">numero = 7
+escreval(numero % 2)
+se numero % 2 == 0 entao
+  escreval("par")
+senao
+  escreval("ímpar")
+fimse</pre>
+
+<pre class="term">$ logica par.alg
+1
+ímpar</pre>
+
+<p>A segunda linha mostra o resto cru: 1. A condição da terceira linha compara esse resto com zero e decide o que escrever. O <code>se</code> é assunto da aula de decisões, mas a leitura aqui é direta: “se o resto for zero, é par; senão, é ímpar”.</p>
+
+<p>Uma observação sobre estilo: o cálculo <code>numero % 2</code> aparece duas vezes, uma no <code>escreval</code> e outra no <code>se</code>. Funciona, mas é repetição. O jeito mais limpo é guardar o resto numa variável com nome — <code>resto = numero % 2</code> — e usar o nome nos dois lugares. Custa uma linha e evita que alguém mude uma das contas e esqueça a outra.</p>
+
+<div class="trylogica" data-goal="out:Sobram: 1">
+<p class="try-task"><strong>Missão:</strong> a Ana tem 7 doces e saquinhos de 3. O programa usou a conta de “quantos grupos” em vez de “quanto sobra” e mostrou <code>Sobram: 2</code>. Corrija para sair <code>Sobram: 1</code>.</p>
+<pre class="script" data-file="doces.alg">doces = 7
+por_saquinho = 3
+escreval("Sobram: ", inteiro(doces / por_saquinho))</pre>
+<pre class="solucao" data-file="doces.alg">doces = 7
+por_saquinho = 3
+escreval("Sobram: ", doces % por_saquinho)</pre>
+</div>
+
+<hr>
+
+<h2>6. Como o resto é calculado por dentro</h2>
+
+<p>O <code>%</code> não é mágica: ele faz a divisão, pega a parte inteira, multiplica de volta pelo divisor e vê o que falta para chegar ao valor original. Escrito em código, é isto:</p>
+
+<pre class="file" data-file="por-dentro.alg">a = 23
+b = 4
+escreval(a - inteiro(a / b) * b)
+escreval(a % b)</pre>
+
+<pre class="term">$ logica por-dentro.alg
+3
+3</pre>
+
+<p>A conta da terceira linha tem três passos: <code>a / b</code> vale 5,75; <code>inteiro(...)</code> vale 5; <code>5 * b</code> vale 20; e <code>a - 20</code> vale 3. É exatamente o raciocínio da Ana com o papel: cinco grupos de quatro, vinte pães acomodados, três sobrando. A quarta linha mostra que <code>%</code> chega ao mesmo lugar em um passo só.</p>
+
+<p>Por que aprender a forma longa, se a curta existe? Por dois motivos. Primeiro, porque entender a conta protege você de erros de expectativa: o resto nunca é o quociente. Segundo, porque algumas linguagens e planilhas não têm o operador <code>%</code>, e a fórmula longa é o plano B. Saber os dois é o que separa “decorei o símbolo” de “entendi a operação”.</p>
+
+<hr>
+
+<h2>7. Resto com números decimais</h2>
+
+<p>O <code>%</code> também aceita números com casas. O resultado é o que sobra depois de encaixar quantas vezes o divisor couber inteiro.</p>
+
+<pre class="file" data-file="decimais.alg">escreval(7.5 % 2)
+escreval(0.5 % 0.2)
+escreval(10.0 % 3)</pre>
+
+<pre class="term">$ logica decimais.alg
+1.5
+0.1
+1</pre>
+
+<p>Na primeira linha: em 7,5 cabem três grupos de 2 (6) e sobram 1,5. Na segunda: em 0,5 cabem dois grupos de 0,2 (0,4) e sobra 0,1. Na terceira: em 10 cabem três grupos de 3 (9) e sobra 1.</p>
+
+<p>O caso com decimais é onde aparecem as surpresas. Como o computador guarda os números por dentro, um resto que “deveria” ser 0,1 pode sair como 0,09999999999999998. Na tela do guia isso costuma aparecer arredondado, mas o valor guardado é o que conta nas comparações. A recomendação prática é simples: <strong>não use <code>%</code> para decidir igualdade entre decimais</strong>. Para dinheiro, trabalhe com centavos inteiros (R$ 49,90 vira 4990) e o problema desaparece.</p>
+
+<hr>
+
+<h2>8. Negativos: o sinal acompanha o dividendo</h2>
+
+<p>Quando o número da esquerda é negativo, o resto também é. O sinal vem do <strong>dividendo</strong>, não do divisor.</p>
+
+<pre class="file" data-file="negativos.alg">escreval(-7 % 3)
+escreval(7 % -3)
+escreval(-7 % -3)</pre>
+
+<pre class="term">$ logica negativos.alg
+-1
+1
+-1</pre>
+
+<p>Confira o primeiro caso: −7 dividido por 3 dá −3 (porque −3 × 3 = −9) e sobra −1 para chegar a −7. O segundo: 7 dividido por −3 dá −3 e sobra 1. O terceiro: −7 dividido por −3 dá 3 e sobra −1.</p>
+
+<p>Por que isso importa? Porque a pergunta “é par?” continua funcionando com negativos (−4 % 2 dá 0), mas a pergunta “é ímpar?” escrita como <code>numero % 2 == 1</code> falha para −7, que devolve −1. O teste seguro é comparar com zero: <code>numero % 2 == 0</code> para par e <code>numero % 2 != 0</code> para ímpar. Custa o mesmo e vale para qualquer sinal.</p>
+
+<div class="tip">
+<strong>Uma regra que evita metade dos problemas</strong>
+<p>Teste <code>== 0</code> quando quiser saber se divide certo, e <code>!= 0</code> quando quiser saber se sobra alguma coisa. Nunca compare o resto com um número específico diferente de zero — ele depende do divisor e do sinal.</p>
+</div>
+
+<hr>
+
+<h2>9. Relógio e calendário</h2>
+
+<p>Dois exemplos que mostram o resto resolvendo problemas de verdade. O primeiro: transformar 100 minutos em horas e minutos. A divisão dá as horas cheias; o resto dá os minutos que sobram.</p>
+
+<pre class="file" data-file="relogio.alg">minutos = 100
+escreval("Horas: ", inteiro(minutos / 60))
+escreval("Minutos: ", minutos % 60)</pre>
+
+<pre class="term">$ logica relogio.alg
+Horas: 1
+Minutos: 40</pre>
+
+<p>O segundo: saber em que dia da semana cai o 100º dia de uma obra, contando que o dia 1 é domingo. Cada semana tem 7 dias, então o resto da divisão por 7 diz quantos dias andar a partir do domingo.</p>
+
+<pre class="file" data-file="semana.alg">dia = 100
+escreval("Deslocamento: ", dia % 7)</pre>
+
+<pre class="term">$ logica semana.alg
+Deslocamento: 2</pre>
+
+<p>Deslocamento 2 a partir de domingo cai em terça-feira. Repare no detalhe: <code>100 % 7</code> dá 2, mas o “dia 100” não é o 100º dia <em>depois</em> do domingo — é o próprio. Esse tipo de ajuste de ±1 é a fonte clássica de erro em programas de calendário, e a solução é sempre a mesma: testar com um caso pequeno que você conhece (dia 1, dia 7, dia 8) antes de confiar na fórmula.</p>
+
+<hr>
+
+<h2>10. Lendo os números do teclado</h2>
+
+<p>Até aqui os valores estavam no programa. Na vida real, quem informa a quantidade de doces é quem está no balcão.</p>
+
+<pre class="file" data-file="doces.alg">doces = 0
+por_caixa = 0
+leia(doces)
+leia(por_caixa)
+escreval("Caixas cheias: ", inteiro(doces / por_caixa))
+escreval("Sobram: ", doces % por_caixa)</pre>
+
+<pre class="term">$ logica doces.alg --digitar "23" --digitar "4"
+Caixas cheias: 5
+Sobram: 3</pre>
+
+<p>As duas primeiras linhas existem por um motivo técnico: elas decidem que as variáveis são numéricas. Se você apagar <code>doces = 0</code>, o valor que vier do teclado será texto, e o <code>%</code> vai parar o programa com uma mensagem de erro (ela está na seção 12). Cada <code>--digitar</code> no comando corresponde a um <code>leia</code>, na ordem.</p>
+
+<p>E o perigo de sempre: se <code>por_caixa</code> chegar valendo zero, o programa para com “divisão por zero” na linha do <code>%</code>. Não é um caso raro — é o que acontece quando alguém aperta Enter sem digitar nada. Um programa de verdade testa antes: se a quantidade por caixa for zero, mostre “informe um valor maior que zero” em vez de dividir.</p>
+
+<div class="trylogica" data-goal="outre:Caixas cheias: 5\nSobram: 3" data-entrada="23&#10;4">
+<p class="try-task"><strong>Missão:</strong> o programa lê 23 doces e caixas de 4, mas mostra a divisão crua. Faça sair <code>Caixas cheias: 5</code> na primeira linha e <code>Sobram: 3</code> na segunda.</p>
+<pre class="script" data-file="doces.alg">doces = 0
+por_caixa = 0
+leia(doces)
+leia(por_caixa)
+escreval("Caixas cheias: ", doces / por_caixa)
+escreval("Sobram: ", doces % por_caixa)</pre>
+<pre class="solucao" data-file="doces.alg">doces = 0
+por_caixa = 0
+leia(doces)
+leia(por_caixa)
+escreval("Caixas cheias: ", inteiro(doces / por_caixa))
+escreval("Sobram: ", doces % por_caixa)</pre>
+</div>
+
+<hr>
+
+<h2>11. Teste de mesa</h2>
+
+<p>O resto é uma operação fácil de conferir no papel: você faz a divisão inteira de cabeça e vê quanto falta. O teste de mesa abaixo usa os dois lados da conta.</p>
+
+<pre class="file" data-file="mesa.alg">total = 50
+por_caixa = 6
+cheias = inteiro(total / por_caixa)
+sobra = total % por_caixa
+escreval("Caixas: ", cheias)
+escreval("Sobram: ", sobra)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>total</code></th><th><code>por_caixa</code></th><th><code>cheias</code></th><th><code>sobra</code></th></tr>
+<tr><td><code>total = 50</code></td><td>50</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>por_caixa = 6</code></td><td>50</td><td>6</td><td>—</td><td>—</td></tr>
+<tr><td><code>cheias = inteiro(total / por_caixa)</code></td><td>50</td><td>6</td><td>8</td><td>—</td></tr>
+<tr><td><code>sobra = total % por_caixa</code></td><td>50</td><td>6</td><td>8</td><td>2</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+Caixas: 8
+Sobram: 2</pre>
+
+<p>A prova final está na conta de volta: 8 × 6 + 2 = 50. Sempre que quiser conferir um resto, faça isso: multiplique a quantidade de grupos pelo divisor e some a sobra. Se não chegar ao valor original, alguma das duas contas está errada.</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — resto por zero</strong>
+<p>O divisor chegou valendo zero. O programa para, em vez de inventar uma resposta.</p>
+<pre class="file" data-file="zero.alg">total = 10
+grupos = 0
+escreval(total % grupos)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>A mensagem fala em “divisão por zero” mesmo sendo uma conta de resto, porque o resto é calculado a partir de uma divisão. A linha apontada é a da conta, e não a que guardou o zero. Testar o divisor antes de usar é a única defesa — e ela vem na aula de condições.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — resto de texto</strong>
+<p>O valor veio entre aspas, então é texto. O <code>%</code> não converte sozinho.</p>
+<pre class="file" data-file="texto.alg">codigo = "7"
+escreval(codigo % 2)</pre>
+<pre class="out">Erro na linha 2: não dá para calcular o resto de "7" com 2</pre>
+<p>Repare que a mensagem mostra o valor <em>com</em> as aspas — é assim que o interpretador avisa que o problema é o tipo, não o número. Se o valor vem do teclado e a variável não nasceu numérica, é exatamente isso que acontece. A correção é a conversão: <code>numero(codigo) % 2</code>, que tem aula própria em <a href="conversao.html">Convertendo Tipos</a>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o silêncio da porcentagem</strong>
+<p>Este não é um erro do programa: é a expectativa errada.</p>
+<pre class="file" data-file="data-por-cento.alg">escreval(10 % 100)
+escreval(50 % 100)</pre>
+<pre class="out">10
+50</pre>
+<p>Quem queria “10%” ficou com o número 10 na tela e pode até achar que acertou por coincidência. A conta de porcentagem é multiplicação: 10% de 100 é <code>100 * 0.1</code>, que dá 10 — o mesmo resultado, por um caminho completamente diferente. Com 50 a diferença aparece: <code>50 % 100</code> dá 50, enquanto 50% de 100 dá 50... e aí a confusão fica completa. Teste com valores diferentes de 100 sempre que estiver em dúvida.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>Leitura</th></tr>
+<tr><td><code>23 % 4</code></td><td><code>3</code></td><td>5 grupos de 4 e sobram 3</td></tr>
+<tr><td><code>10 % 5</code></td><td><code>0</code></td><td>divisão exata, não sobra nada</td></tr>
+<tr><td><code>7 % 2</code></td><td><code>1</code></td><td>ímpar</td></tr>
+<tr><td><code>8 % 2</code></td><td><code>0</code></td><td>par</td></tr>
+<tr><td><code>7.5 % 2</code></td><td><code>1.5</code></td><td>aceita casas decimais</td></tr>
+<tr><td><code>-7 % 3</code></td><td><code>-1</code></td><td>o sinal acompanha o dividendo</td></tr>
+<tr><td><code>100 % 60</code></td><td><code>40</code></td><td>1 hora e 40 minutos</td></tr>
+<tr><td><code>inteiro(23 / 4)</code></td><td><code>5</code></td><td>quantos grupos inteiros (não é o resto)</td></tr>
+<tr><td><code>a % b == 0</code></td><td><code>verdadeiro</code> ou <code>falso</code></td><td>“a é divisível por b?”</td></tr>
+<tr><td><code>x * 0.1</code></td><td>10% de x</td><td>porcentagem é multiplicação, não <code>%</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Quanto vale <code>escreval(17 % 5)</code>?</p><label><input type="radio" name="q1"> 3</label><label><input type="radio" name="q1"> 2</label><label><input type="radio" name="q1"> 3.4</label><label><input type="radio" name="q1"> 0</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. O que <code>numero % 2 == 0</code> quer dizer?</p><label><input type="radio" name="q2"> que o número é ímpar</label><label><input type="radio" name="q2"> que o número é maior que 2</label><label><input type="radio" name="q2"> que o número vale zero</label><label><input type="radio" name="q2"> que o número é par</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">3. A Ana tem 50 figurinhas e quer pacotes de 8. Quantas ficam de fora?</p><label><input type="radio" name="q3"> 0</label><label><input type="radio" name="q3"> 6</label><label><input type="radio" name="q3"> 2</label><label><input type="radio" name="q3"> 8</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">doces = 23
+caixas = 4
+sobra = doces <input data-answer="%"> caixas &nbsp;// sobra tem de valer 3</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O <strong>resto</strong> é o que sobra depois de encaixar o divisor a quantidade inteira de vezes.</li>
+  <li><code>a % b</code> devolve esse resto; o resultado é sempre menor que <code>b</code> (quando <code>a</code> é positivo).</li>
+  <li><code>%</code> <strong>não é porcentagem</strong>: 10% de 200 é <code>200 * 0.1</code>.</li>
+  <li>Resto <code>0</code> quer dizer divisão exata; é assim que se testa “é par?” ou “é múltiplo?”.</li>
+  <li><code>inteiro(a / b)</code> dá quantos grupos; <code>a % b</code> dá quanto sobra. Não troque um pelo outro.</li>
+  <li>O resto também se calcula sem <code>%</code>: <code>a - inteiro(a / b) * b</code>.</li>
+  <li>Com números negativos o sinal do resto acompanha o dividendo — teste com <code>== 0</code> e <code>!= 0</code>.</li>
+  <li>Resto por zero para o programa com <code>divisão por zero</code>, e texto no <code>%</code> precisa ser convertido antes.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

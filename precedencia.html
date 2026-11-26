@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedência — a ordem em que as contas acontecem | Guia Lógica</title>
+<meta name="description" content="Precedência de operadores para quem nunca programou: por que 2 + 3 * 4 dá 14, para que servem os parênteses e como o erro clássico da média aparece na prática.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Precedência</span></h1>
+
+<p class="intro">A <strong>Ana</strong> anotou a conta de um cliente num papel: pão a 4,50, três unidades, menos 2 reais de desconto. Ela sabe que primeiro se multiplica e depois se subtrai — aprendeu isso na escola, sem ninguém explicar por quê. O computador segue a mesma ordem, mas com uma diferença importante: ele <strong>nunca</strong> adivinha o que você quis dizer. Se a ordem que você escreveu não for a ordem que você pensou, a conta sai errada e o programa não avisa. Esta aula é sobre essa ordem, chamada de precedência, e sobre o parêntese, que é o único jeito de mudá-la.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é <strong>precedência</strong> e por que ela existe.</li>
+  <li>Por que <code>2 + 3 * 4</code> dá 14 e não 20.</li>
+  <li>Como os parênteses mudam a ordem de uma conta.</li>
+  <li>O que acontece quando dois operadores têm a mesma prioridade (esquerda para a direita).</li>
+  <li>A tabela completa de prioridades da linguagem, do mais forte ao mais fraco.</li>
+  <li>Por que a chamada de função acontece antes das contas.</li>
+  <li>O erro clássico da média escolar e como ele passa sem aviso.</li>
+  <li>O que muda quando há texto no meio da expressão.</li>
+  <li>Como comparações e operadores lógicos entram na fila.</li>
+  <li>Como ler as mensagens de erro de parêntese faltando ou sobrando.</li>
+</ul>
+</div>
+
+<p>Todos os exemplos foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica arquivo.alg</code>. As saídas e as mensagens são cópias da execução real.</p>
+
+<hr>
+
+<h2>1. A ideia: uma fila de contas</h2>
+
+<p>Quando você vê <code>2 + 3 * 4</code>, seu cérebro faz duas coisas sem avisar: reconhece que a multiplicação “vale mais” e calcula 3 × 4 antes. O resultado é 14. Se as duas contas valessem o mesmo, da esquerda para a direita, daria (2 + 3) × 4 = 20. A regra que decide quem vai primeiro chama-se <strong>precedência</strong>, e ela não é invenção de programador: é a mesma convenção da matemática escolar, adotada para que a mesma expressão dê o mesmo resultado para todo mundo.</p>
+
+<p>Por que não simplesmente ler tudo da esquerda para a direita? Porque a matemática ficaria cheia de parênteses. <code>2x + 3</code>, na escola, é “duas vezes x, mais três” — e escrever <code>(2 * x) + 3</code> toda vez seria cansativo. A convenção resolve isso: multiplicação e divisão primeiro, soma e subtração depois. O computador obedece à mesma convenção, sem reclamar.</p>
+
+<p>A diferença é que o computador não tem “bom senso”. A Ana, olhando <code>7 + 9 / 2</code> num papel, desconfia: “isso aqui não é uma média”. O programa calcula sem pestanejar e devolve 11,5. Ele está certo pela regra e errado pela intenção — e é justamente por isso que você precisa conhecer a regra antes de confiar na conta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você pensa</th><th>O programa lê</th></tr>
+<tr><td>“pão vezes três, menos o desconto”</td><td><code>preco * 3 - desconto</code></td></tr>
+<tr><td>“some as duas notas e divida por dois”</td><td><code>(nota1 + nota2) / 2</code></td></tr>
+<tr><td>“metade do valor, mais o frete”</td><td><code>valor / 2 + frete</code></td></tr>
+<tr><td>“duas vezes a soma de a com b”</td><td><code>2 * (a + b)</code></td></tr>
+</table>
+</div>
+
+<p>Repare na terceira linha: ali não precisa de parêntese, porque a divisão já acontece antes da soma. Na segunda, precisa, porque a soma vem primeiro na intenção e depois na regra. Perceber essa diferença é a habilidade que esta aula desenvolve.</p>
+
+<hr>
+
+<h2>2. Multiplicação antes da soma</h2>
+
+<p>O caso mais comum, e o que aparece em toda prova de escola:</p>
+
+<pre class="file" data-file="ordem.alg">escreval(2 + 3 * 4)
+escreval((2 + 3) * 4)</pre>
+
+<dl class="anatomy">
+  <dt>2 + 3 * 4</dt><dd>a expressão como você a escreveria no papel. O programa encontra o <code>*</code>, calcula 12, e só depois soma o 2: <code>14</code>.</dd>
+  <dt>(2 + 3) * 4</dt><dd>os parênteses são um <strong>pedido de prioridade</strong>: “faça isto antes de tudo o que está fora”. A soma dá 5, e 5 × 4 dá <code>20</code>.</dd>
+  <dt>escreval(…)</dt><dd>o comando que mostra o resultado. A vírgula não aparece aqui porque só há um argumento: a conta inteira.</dd>
+</dl>
+
+<pre class="term">$ logica ordem.alg
+14
+20</pre>
+
+<p>As duas linhas têm os mesmos números e os mesmos sinais. A única diferença são dois parênteses, e o resultado muda de 14 para 20. Guarde essa imagem: <strong>parênteses são a alavanca de prioridade</strong> da linguagem. Onde você quiser que uma conta aconteça antes, ponha parênteses; onde a regra já faz o que você quer, eles são opcionais.</p>
+
+<div class="trylogica" data-goal="out:Resultado: 14">
+<p class="try-task"><strong>Missão:</strong> a Ana quer que o programa mostre <code>Resultado: 14</code> — a conta feita na ordem em que a multiplicação vem primeiro. Do jeito que está, os parênteses forçam a soma antes e sai 20. Corrija.</p>
+<pre class="script" data-file="conta.alg">escreval("Resultado: ", (2 + 3) * 4)</pre>
+<pre class="solucao" data-file="conta.alg">escreval("Resultado: ", 2 + 3 * 4)</pre>
+</div>
+
+<hr>
+
+<h2>3. Parênteses mudam tudo</h2>
+
+<p>Parênteses funcionam como uma conta separada, feita primeiro. Podem ser aninhados — parênteses dentro de parênteses — e o mais interno é resolvido antes.</p>
+
+<pre class="file" data-file="parenteses.alg">escreval(2 * (3 + 4) - 5)
+escreval((2 * 3) + (4 - 5))
+escreval(2 * 3 + 4 - 5)</pre>
+
+<pre class="term">$ logica parenteses.alg
+9
+5
+5</pre>
+
+<p>Na primeira linha: o parêntese resolve 3 + 4 = 7; depois 2 × 7 = 14; depois 14 − 5 = 9. Na segunda: duas contas entre parênteses (6 e −1) e a soma das duas dá 5. Na terceira, sem parênteses: 2 × 3 = 6, mais 4 = 10, menos 5 = 5. As duas últimas chegaram ao mesmo número por caminhos diferentes — coincidência dos números escolhidos, não regra.</p>
+
+<p>Um conselho que vale para o resto da sua vida de programador: <strong>quando em dúvida, ponha parênteses</strong>. Eles nunca mudam o resultado de uma conta que já estava certa, e deixam a intenção visível. O custo é digitar dois caracteres; o benefício é que quem lê (inclusive você, daqui a um mês) não precisa refazer a conta de cabeça para entender o que a linha queria fazer.</p>
+
+<div class="tip">
+<strong>Dois parênteses, nenhuma dúvida</strong>
+<p><code>preco * quantidade - desconto</code> está correto sem parênteses, mas <code>(preco * quantidade) - desconto</code> mostra de imediato qual conta vem primeiro. Em expressões com três ou mais operadores, o parêntese explícito costuma valer o espaço.</p>
+</div>
+
+<hr>
+
+<h2>4. Mesma prioridade: da esquerda para a direita</h2>
+
+<p>Quando dois operadores têm a <strong>mesma</strong> força, o programa resolve na ordem em que aparecem. Isso importa muito na subtração e na divisão, que não são “trocáveis”.</p>
+
+<pre class="file" data-file="esquerda.alg">escreval(10 - 2 - 3)
+escreval(10 - (2 - 3))
+escreval(10 / 4 * 2)
+escreval(2 * 7 % 4)
+escreval(2 + 3 % 4)</pre>
+
+<pre class="term">$ logica esquerda.alg
+5
+11
+5
+2
+5</pre>
+
+<p>A primeira linha é (10 − 2) − 3 = 5, seguindo a esquerda. A segunda, com parênteses, é 10 − (−1) = 11 — resultado completamente diferente, e um bom exemplo de como a ordem muda tudo. A terceira: <code>10 / 4</code> dá 2,5 e 2,5 × 2 dá 5, porque divisão e multiplicação têm a mesma força e são resolvidas na ordem em que aparecem.</p>
+
+<p>A quarta linha mistura <code>*</code> e <code>%</code>, que também têm a mesma prioridade: 2 × 7 = 14, e 14 % 4 = 2. A quinta mostra que o <code>%</code> vem antes do <code>+</code>: 3 % 4 = 3 e 2 + 3 = 5. Se você esperava outro resultado em qualquer uma dessas linhas, o teste de mesa da seção 10 vai ajudar a acompanhar passo a passo.</p>
+
+<hr>
+
+<h2>5. A tabela completa de prioridades</h2>
+
+<p>Esta é a fila inteira, do que acontece <strong>primeiro</strong> para o que acontece por último. Você não precisa decorar: precisa saber que ela existe e consultá-la quando a conta envolver mais de dois sinais.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ordem</th><th>O que é</th><th>Exemplos</th><th>Evidência</th></tr>
+<tr><td>1º</td><td>parênteses</td><td><code>( )</code></td><td><code>(2 + 3) * 4</code> → 20</td></tr>
+<tr><td>2º</td><td>funções chamadas</td><td><code>arredonde(x)</code>, <code>inteiro(x)</code></td><td><code>arredonde(2.5) + 0.4</code> → 3.4</td></tr>
+<tr><td>3º</td><td>multiplicação, divisão, resto</td><td><code>*</code> <code>/</code> <code>%</code></td><td><code>2 + 3 * 4</code> → 14</td></tr>
+<tr><td>4º</td><td>soma e subtração</td><td><code>+</code> <code>-</code></td><td><code>10 - 2 - 3</code> → 5</td></tr>
+<tr><td>5º</td><td>comparações</td><td><code>==</code> <code>!=</code> <code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td><td><code>1 + 2 &gt; 2</code> → verdadeiro</td></tr>
+<tr><td>6º</td><td>negação</td><td><code>nao</code></td><td><code>nao 2 &gt; 3</code> → verdadeiro</td></tr>
+<tr><td>7º</td><td>“e” lógico</td><td><code>e</code></td><td><code>verdadeiro ou falso e falso</code> → verdadeiro</td></tr>
+<tr><td>8º</td><td>“ou” lógico</td><td><code>ou</code></td><td>o mesmo exemplo: o <code>e</code> foi resolvido antes</td></tr>
+</table>
+</div>
+
+<p>Leia a tabela de cima para baixo como “quem manda mais”. O parêntese manda em tudo; o <code>ou</code> é o mais fraco e espera todo mundo. A coluna da evidência mostra a prova de cada nível, colhida do interpretador — não é uma lista copiada de um livro.</p>
+
+<hr>
+
+<h2>6. Funções antes das contas</h2>
+
+<p>Uma chamada de função é resolvida antes das operações ao redor: primeiro o programa calcula o que está dentro dos parênteses da função, aplica a função, e só então usa o resultado na conta maior.</p>
+
+<pre class="file" data-file="funcoes.alg">escreval(arredonde(2.5 + 0.4))
+escreval(arredonde(2.5) + 0.4)</pre>
+
+<pre class="term">$ logica funcoes.alg
+3
+3.4</pre>
+
+<p>A primeira linha arredonda a soma inteira: 2,5 + 0,4 = 2,9, e <code>arredonde(2.9)</code> dá 3. A segunda arredonda só o 2,5 (que dá 3) e depois soma 0,4, chegando a 3,4. Mesmos números, posições diferentes dos parênteses, resultados diferentes.</p>
+
+<p>Isso significa que os parênteses de uma função têm <strong>dois papéis</strong> ao mesmo tempo: eles chamam a função e delimitam o que ela recebe. Quando você escreve <code>arredonde(2.5) + 0.4</code>, o parêntese fecha a função antes do <code>+</code>. Quando escreve <code>arredonde(2.5 + 0.4)</code>, o <code>+</code> está dentro e é resolvido antes do arredondamento. É um detalhe pequeno com efeito grande — e uma das razões de o guia preferir parênteses explícitos em contas longas.</p>
+
+<hr>
+
+<h2>7. O erro clássico da média</h2>
+
+<p>Este é o defeito mais comum de quem está começando, e ele não gera mensagem de erro nenhuma. A média de duas notas é a soma dividida por dois:</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7
+nota2 = 9
+escreval("Certa: ", (nota1 + nota2) / 2)
+escreval("Errada: ", nota1 + nota2 / 2)</pre>
+
+<pre class="term">$ logica media.alg
+Certa: 8
+Errada: 11.5</pre>
+
+<p>A linha “Errada” parece razoável: soma as notas e divide por 2. Mas, pela precedência, o programa dividiu <strong>só a segunda nota</strong> por 2: 9 / 2 = 4,5, e depois somou 7, dando 11,5. O resultado é maior que a maior nota da turma — uma pista forte de que algo está errado, mas só se alguém olhar com atenção.</p>
+
+<p>O custo desse erro é alto justamente porque ele é silencioso. Um aluno com notas 7 e 9 seria aprovado com média 11,5 e ninguém desconfiaria até o fim do bimestre. A defesa é sempre a mesma: <strong>teste com números que você sabe o resultado</strong>. Se a média de 7 e 9 tem de ser 8, e o programa mostra outra coisa, o problema está na conta — não nos dados.</p>
+
+<div class="trylogica" data-goal="out:Média: 8">
+<p class="try-task"><strong>Missão:</strong> a média de 7 e 9 é 8, mas o programa mostra <code>Média: 11.5</code>. Conserte a conta para sair <code>Média: 8</code>.</p>
+<pre class="script" data-file="media.alg">nota1 = 7
+nota2 = 9
+escreval("Média: ", nota1 + nota2 / 2)</pre>
+<pre class="solucao" data-file="media.alg">nota1 = 7
+nota2 = 9
+escreval("Média: ", (nota1 + nota2) / 2)</pre>
+</div>
+
+<hr>
+
+<h2>8. Texto e conta na mesma expressão</h2>
+
+<p>Quando há texto na expressão, a coisa fica mais interessante, porque o <code>+</code> deixa de somar e passa a juntar. E a junção acontece com a mesma prioridade da soma: da esquerda para a direita.</p>
+
+<pre class="file" data-file="texto.alg">escreval("Total: " + 2 + 3)
+escreval("Total: " + (2 + 3))</pre>
+
+<pre class="term">$ logica texto.alg
+Total: 23
+Total: 5</pre>
+
+<p>A primeira linha começa com texto, então todo o resto vira texto: o 2 é colado, o 3 é colado, e o resultado é <code>Total: 23</code>. A segunda resolve primeiro o parêntese (2 + 3 = 5) e só depois cola o resultado ao texto, dando <code>Total: 5</code>.</p>
+
+<p>Essa é uma das armadilhas mais traiçoeiras da linguagem, porque não há erro: o programa faz exatamente o que a regra manda. O jeito mais seguro de montar uma frase com conta é separar os pedaços com vírgula, como o guia faz no resto das aulas: <code>escreval("Total: ", 2 + 3)</code>. A vírgula não é um operador — ela só separa argumentos — e por isso a conta é calculada antes de virar texto.</p>
+
+<div class="warning">
+<strong>Texto gruda, número soma</strong>
+<p>Se a expressão começa com texto, o <code>+</code> vira cola e todos os números viram pedaços de texto. Se começa com número, o <code>+</code> soma até encontrar um texto — e a partir dali cola. Essa mudança de comportamento no meio da linha é a razão de o guia preferir a vírgula para montar saídas.</p>
+</div>
+
+<div class="trylogica" data-goal="out:Total: 5">
+<p class="try-task"><strong>Missão:</strong> a Ana quer que a saída seja <code>Total: 5</code> — o texto colado ao resultado da soma 2 + 3. Do jeito que está, sai <code>Total: 23</code>. Corrija com parênteses.</p>
+<pre class="script" data-file="total.alg">escreval("Total: " + 2 + 3)</pre>
+<pre class="solucao" data-file="total.alg">escreval("Total: " + (2 + 3))</pre>
+</div>
+
+<hr>
+
+<h2>9. Comparações e lógica entram depois</h2>
+
+<p>A conta sempre acontece antes da comparação. É por isso que <code>1 + 2 &gt; 2</code> compara 3 com 2, e não 1 com 2:</p>
+
+<pre class="file" data-file="comparacao.alg">escreval(1 + 2 &gt; 2)
+escreval(2 * 3 == 6)
+escreval(nao 2 &gt; 3)
+idade = 20
+escreval(idade &gt;= 18 e idade &lt; 60)</pre>
+
+<pre class="term">$ logica comparacao.alg
+verdadeiro
+verdadeiro
+verdadeiro
+verdadeiro</pre>
+
+<p>A quarta linha supõe que <code>idade</code> valha 20 — o programa da aula de <a href="e-ou-nao.html">e, ou, nao</a> mostra esse caso completo. O que importa aqui é a ordem: as duas comparações são resolvidas antes do <code>e</code>, e o <code>e</code> recebe dois valores lógicos prontos.</p>
+
+<p>O <code>nao</code> da terceira linha é um caso especial: ele se aplica ao resultado da comparação, não ao número. <code>nao 2 &gt; 3</code> quer dizer “não é verdade que 2 é maior que 3”, e o resultado é <code>verdadeiro</code>. Se você quisesse negar só o 2, teria de escrever <code>(nao 2) &gt; 3</code> — mas isso nem faz sentido, porque <code>nao</code> espera um valor lógico, não um número.</p>
+
+<p>A ordem entre <code>e</code> e <code>ou</code> também está na tabela: o <code>e</code> vem antes. Por isso <code>verdadeiro ou falso e falso</code> vale <code>verdadeiro</code> — o programa resolve primeiro <code>falso e falso</code> (que dá falso) e depois o <code>ou</code>. Com parênteses, <code>(verdadeiro ou falso) e falso</code> dá <code>falso</code>. As duas formas aparecem no interpretador com resultados diferentes, como você pode conferir na aula de <a href="e-ou-nao.html">e, ou, nao</a>.</p>
+
+<hr>
+
+<h2>10. Teste de mesa com precedência</h2>
+
+<p>A melhor forma de não errar é desmontar a expressão em passos, como o programa faz. Este é o programa da compra da Ana:</p>
+
+<pre class="file" data-file="mesa.alg">preco = 4.5
+quantidade = 3
+desconto = 2
+total = preco * quantidade - desconto
+escreval("Total: ", total)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>O que o programa faz</th><th>Valor</th></tr>
+<tr><td>1</td><td>lê <code>preco</code> e <code>quantidade</code></td><td>4.5 e 3</td></tr>
+<tr><td>2</td><td><code>preco * quantidade</code> (multiplicação vem antes)</td><td>13.5</td></tr>
+<tr><td>3</td><td><code>13.5 - desconto</code></td><td>11.5</td></tr>
+<tr><td>4</td><td>guarda em <code>total</code> e mostra</td><td>11.5</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+Total: 11.5</pre>
+
+<p>Se a Ana quisesse o desconto aplicado ao preço unitário antes de multiplicar, a expressão seria outra: <code>(preco - desconto) * quantidade</code>, que dá 7,5. As duas contas são legítimas; o que não pode acontecer é escrever uma e esperar a outra. Esse é o resumo prático da aula: <strong>a expressão certa é a que representa a sua frase</strong>, e o parêntese é a ferramenta para ajustá-la.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a média que passa sem aviso</strong>
+<p>O caso mais comum desta aula não gera mensagem nenhuma: gera um número errado com cara de certo.</p>
+<pre class="file" data-file="media-errada.alg">nota1 = 7
+nota2 = 9
+escreval("Média: ", nota1 + nota2 / 2)</pre>
+<pre class="out">Média: 11.5</pre>
+<p>A divisão aconteceu só no 9. A correção é o parêntese: <code>(nota1 + nota2) / 2</code>, que mostra <code>Média: 8</code>. Nenhum aviso do programa — a única pista é o resultado impossível: uma média maior que a maior nota.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o parêntese que não fecha</strong>
+<p>Uma conta dentro de outra, e o parêntese de fora ficou aberto até o fim da linha.</p>
+<pre class="file" data-file="aberto.alg">escreval(2 + (3 * 4)</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+<p>A mensagem fala do <code>escreval</code> porque é o parêntese mais externo que ficou sem par. Para achar, conte os parênteses da linha: cada <code>(</code> precisa de um <code>)</code> depois. A correção é acrescentar o que falta: <code>escreval(2 + (3 * 4))</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o parêntese que sobra</strong>
+<p>O contrário do anterior: fechou um parêntese a mais.</p>
+<pre class="file" data-file="sobrando.alg">escreval(2 + 3))</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi ")" no fim da linha</pre>
+<p>“Não entendi <code>)</code>” quer dizer: apareceu um fechamento sem abertura correspondente. Repare que o programa aponta o caractere exato — é uma das mensagens mais fáceis de resolver, basta apagar o parêntese extra.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o <code>=</code> no lugar do <code>==</code></strong>
+<p>Confundir atribuição com comparação é comum, e o resultado é um erro de sintaxe que confunde ainda mais, porque a mensagem fala de <code>entao</code>.</p>
+<pre class="file" data-file="igual.alg">a = 5
+b = 5
+se a = b entao
+  escreval("iguais")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 3: não entendi "= b entao" — falta "entao" no fim do "se"</pre>
+<p>O programa leu <code>se a</code>, encontrou o <code>=</code> (que é de atribuição, não de comparação) e não soube continuar. A mensagem sugere que falta o <code>entao</code>, mas o problema real é o sinal duplicado: comparar é <code>==</code>. A correção é <code>se a == b entao</code>, e a aula <a href="comparacao.html">Comparações</a> explica a diferença com calma.</p>
+</div>
+
+<hr>
+
+<h2>12. Formas diferentes: parêntese explícito ou regra</h2>
+
+<pre class="file" data-file="formas.alg">a = 2
+b = 3
+c = 4
+escreval(a + b * c)
+escreval(a + (b * c))
+escreval((a + b) * c)</pre>
+
+<pre class="term">$ logica formas.alg
+14
+14
+20</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Resultado</th><th>Quando usar</th></tr>
+<tr><td><code>a + b * c</code></td><td>14</td><td>quando a regra já faz o que você quer e a expressão é curta</td></tr>
+<tr><td><code>a + (b * c)</code></td><td>14</td><td>quando você quer deixar claro que a multiplicação vem primeiro</td></tr>
+<tr><td><code>(a + b) * c</code></td><td>20</td><td>quando a soma precisa acontecer antes — aqui o parêntese é obrigatório</td></tr>
+<tr><td><code>a + b + c</code></td><td>9</td><td>somas em sequência: tanto faz a ordem</td></tr>
+<tr><td><code>a - b - c</code></td><td>-5</td><td>subtrações: a ordem importa, e o parêntese pode inverter tudo</td></tr>
+</table>
+</div>
+
+<p>As duas primeiras linhas dão o mesmo resultado, e as duas são corretas. A diferença é de leitura: a segunda gasta dois caracteres para mostrar a quem lê que a multiplicação foi pensada. Em expressões com três ou mais operadores, esse pequeno investimento costuma valer a pena — principalmente quando a conta envolve dinheiro ou notas, onde um erro silencioso custa caro.</p>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Expressão</th><th>Como o programa resolve</th><th>Resultado</th></tr>
+<tr><td><code>2 + 3 * 4</code></td><td>3 × 4 primeiro, depois + 2</td><td><code>14</code></td></tr>
+<tr><td><code>(2 + 3) * 4</code></td><td>soma primeiro, depois × 4</td><td><code>20</code></td></tr>
+<tr><td><code>10 - 2 - 3</code></td><td>da esquerda para a direita</td><td><code>5</code></td></tr>
+<tr><td><code>10 - (2 - 3)</code></td><td>parêntese primeiro</td><td><code>11</code></td></tr>
+<tr><td><code>2 * 7 % 4</code></td><td>mesma prioridade, esquerda primeiro</td><td><code>2</code></td></tr>
+<tr><td><code>arredonde(2.5) + 0.4</code></td><td>função primeiro</td><td><code>3.4</code></td></tr>
+<tr><td><code>"Total: " + 2 + 3</code></td><td>texto cola tudo</td><td><code>Total: 23</code></td></tr>
+<tr><td><code>1 + 2 &gt; 2</code></td><td>soma antes da comparação</td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>verdadeiro ou falso e falso</code></td><td><code>e</code> antes de <code>ou</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>nao 2 &gt; 3</code></td><td>comparação antes do <code>nao</code></td><td><code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Quanto vale <code>2 + 3 * 4</code>?</p><label><input type="radio" name="q1"> 20</label><label><input type="radio" name="q1"> 24</label><label><input type="radio" name="q1"> 14</label><label><input type="radio" name="q1"> 9</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Qual expressão calcula a média das notas 7 e 9?</p><label><input type="radio" name="q2"> <code>7 + 9 / 2</code></label><label><input type="radio" name="q2"> <code>(7 + 9) / 2</code></label><label><input type="radio" name="q2"> <code>7 + (9 / 2)</code></label><label><input type="radio" name="q2"> <code>7 * 9 / 2</code></label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que aparece com <code>escreval("Total: " + 2 + 3)</code>?</p><label><input type="radio" name="q3"> <code>Total: 5</code></label><label><input type="radio" name="q3"> <code>5</code></label><label><input type="radio" name="q3"> dá erro</label><label><input type="radio" name="q3"> <code>Total: 23</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nota1 = 7
+nota2 = 9
+media = <input data-answer="(">nota1 + nota2) / 2 &nbsp;// a média tem de ser 8</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Precedência</strong> é a ordem em que as contas acontecem quando há mais de um sinal na mesma expressão.</li>
+  <li>A fila é: parênteses, funções, <code>*</code> <code>/</code> <code>%</code>, <code>+</code> <code>-</code>, comparações, <code>nao</code>, <code>e</code>, <code>ou</code>.</li>
+  <li>Operadores de mesma força são resolvidos da esquerda para a direita.</li>
+  <li>Parênteses são a alavanca de prioridade: <code>(2 + 3) * 4</code> dá 20; sem eles, 14.</li>
+  <li>A média precisa de parêntese: <code>(nota1 + nota2) / 2</code>, nunca <code>nota1 + nota2 / 2</code>.</li>
+  <li>Se a expressão começa com texto, o <code>+</code> cola em vez de somar — prefira a vírgula para montar saídas.</li>
+  <li>Contas acontecem antes das comparações, e comparações antes do <code>nao</code> e do <code>e</code>.</li>
+  <li>Na dúvida, ponha parênteses: custa dois caracteres e evita um erro silencioso.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
