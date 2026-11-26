@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Operadores — as contas, as comparações e a lógica | Guia Lógica</title>
-<meta name="description" content="Todos os operadores do pseudocódigo do guia: + - * / %, comparações, e ou nao, precedência, curto-circuito e os erros reais que cada um produz.">
+<meta name="description" content="Todos os operadores do pseudocódigo do guia: as contas (+ - * / %), as comparações, a lógica (e, ou, nao), a precedência e os erros reais de cada um.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -416,7 +416,7 @@ escreval(notas)</pre>
 <p>Três itens, índices 0, 1 e 2 — e o índice 3 não existe. O interpretador é rigoroso nisso e diz exatamente o que aconteceu:</p>
 
 <div class="cenario">
-<strong>Erro 1 — índice além do fim</strong>
+<strong>Cenário 1 — índice além do fim</strong>
 <p>A lista tem três itens (índices 0, 1, 2) e o programa pede o quarto.</p>
 <pre class="file" data-file="fora.alg">notas = [7, 9, 10]
 escreval(notas[3])</pre>
@@ -425,7 +425,7 @@ escreval(notas[3])</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 2 — índice negativo</strong>
+<strong>Cenário 2 — índice negativo</strong>
 <p>Em algumas linguagens, <code>-1</code> pega o último item. Aqui não: índice negativo é erro.</p>
 <pre class="file" data-file="negativo.alg">notas = [7, 9]
 escreval(notas[-1])</pre>
@@ -472,10 +472,10 @@ o texto 0 é verdadeiro</pre>
 
 <h2>13. Quando dá errado: três erros de operador</h2>
 
-<p>Os três cenários abaixo já apareceram em partes na página; aqui eles estão inteiros, com a mensagem exata. Todos param o programa com código de saída 1.</p>
+<p>Os três cenários abaixo dão sequência à numeração da página: já apareceram em partes antes, e aqui estão inteiros, com a mensagem exata. Todos param o programa com código de saída 1.</p>
 
 <div class="cenario">
-<strong>Erro 3 — divisão por zero</strong>
+<strong>Cenário 3 — divisão por zero</strong>
 <p>Dividir por zero não é infinito, não é zero: é uma pergunta sem resposta. O interpretador para, e o mesmo vale para o resto.</p>
 <pre class="file" data-file="divzero.alg">escreval(10 / 0)</pre>
 <pre class="out">Erro na linha 1: divisão por zero</pre>
@@ -483,7 +483,7 @@ o texto 0 é verdadeiro</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 4 — comparar texto com número</strong>
+<strong>Cenário 4 — comparar texto com número</strong>
 <p>O <code>&gt;</code> funciona entre dois números ou entre dois textos, mas não entre um de cada. Não há conversão automática.</p>
 <pre class="file" data-file="mistura.alg">se "Ana" &gt; 1 entao
   escreval("sim")
@@ -493,7 +493,7 @@ fimse</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 5 — multiplicar texto</strong>
+<strong>Cenário 5 — multiplicar texto</strong>
 <p>O <code>+</code> aceita texto e junta; os outros operadores não aceitam texto de jeito nenhum.</p>
 <pre class="file" data-file="textovezes.alg">escreval("Ana" * 2)</pre>
 <pre class="out">Erro na linha 1: não dá para multiplicar "Ana" com 2</pre>

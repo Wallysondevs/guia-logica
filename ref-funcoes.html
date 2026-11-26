@@ -149,13 +149,13 @@ escreval(sorteie(1, 6))
 escreval(sorteie(1, 6))
 escreval("cara ou coroa: ", sorteie(0, 1))</pre>
 
-<pre class="term">$ logica sorteio.alg
+<pre class="term">$ logica sorteio.alg   « os números mudam a cada execução
 3
 6
 1
 cara ou coroa: 1</pre>
 
-<p>Na sua máquina os três primeiros números vão ser outros — e é justamente esse o ponto. Por isso, um programa que usa <code>sorteie</code> não serve para provar que a conta está certa: a saída muda. Quando precisar de um resultado repetível, escreva o valor à mão e deixe o sorteio para o programa de verdade.</p>
+<p>A sessão acima é de uma execução real; os números que saíram são aqueles, e os da sua próxima rodada vão ser outros — é justamente esse o ponto. Por isso, um programa que usa <code>sorteie</code> não serve para provar que a conta está certa: a saída muda. Quando precisar de um resultado repetível, escreva o valor à mão e deixe o sorteio para o programa de verdade.</p>
 
 <p>Dois detalhes do contrato. Primeiro: o mínimo tem de ser menor ou igual ao máximo; ao contrário, é erro. Segundo: os extremos entram. <code>sorteie(1, 6)</code> pode dar 1 e pode dar 6, como um dado de verdade — diferente de <code>sorteie(0, 5)</code> mais um, que dá o mesmo resultado com mais conta.</p>
 
@@ -191,7 +191,7 @@ verdadeiro
 <p>O que <code>numero()</code> <strong>não</strong> faz é adivinhar. Texto que não é número para o programa, e para tudo:</p>
 
 <div class="cenario">
-<strong>Erro 1 — texto que não é número</strong>
+<strong>Cenário 1 — texto que não é número</strong>
 <p>A conversão só aceita dígitos, sinal e ponto decimal. Vírgula, letra e símbolo de moeda derrubam o programa.</p>
 <pre class="file" data-file="abc.alg">escreval(numero("abc"))</pre>
 <pre class="out">Erro na linha 1: "abc" não é um número</pre>
@@ -353,7 +353,7 @@ escreval(escondida)</pre>
 <pre class="term">$ logica escopo.alg
 110
 5
-Erro na linha 12: a variável "escondida" não existe</pre>
+Erro na linha 13: a variável "escondida" não existe</pre>
 
 <p>Duas coisas ao mesmo tempo. A função <code>soma_dez</code> <strong>alterou</strong> a variável global <code>total</code>, porque o nome já existia fora e a atribuição foi feita nele. Já <code>escondida</code> nasceu dentro da função e não existiu lá fora: a linha 12 parou o programa. O que está dentro fica dentro, a não ser que você devolva com <code>retorne</code>.</p>
 
@@ -363,16 +363,18 @@ Erro na linha 12: a variável "escondida" não existe</pre>
 
 <h2>10. Quando dá errado: três erros de chamada</h2>
 
+<p>O primeiro cenário desta página (texto que não é número) já apareceu na seção 5. Os três abaixo são erros de <strong>chamada</strong>: a função existe, mas o pedido não fecha.</p>
+
 <div class="cenario">
-<strong>Erro 2 — número de argumentos errado</strong>
-<p>Cada função pronta tem uma quantidade fixa de argumentos. Passar menos (ou mais) para o programa na hora da chamada.</p>
+<strong>Cenário 2 — número de argumentos errado</strong>
+<p>Cada função pronta tem uma quantidade fixa de argumentos. Passar menos (ou mais) faz o programa parar na hora da chamada.</p>
 <pre class="file" data-file="faltou.alg">escreval(max(1))</pre>
 <pre class="out">Erro na linha 1: a função max espera 2 valores, mas recebeu 1</pre>
 <p>A mensagem diz quantos eram esperados e quantos chegaram — o suficiente para contar as vírgulas. O mesmo vale para <code>tamanho()</code>, que responde <code>a função tamanho espera 1 valor, mas recebeu 0</code>.</p>
 </div>
 
 <div class="cenario">
-<strong>Erro 3 — tipo errado de argumento</strong>
+<strong>Cenário 3 — tipo errado de argumento</strong>
 <p>A função existe, a quantidade está certa, mas o valor não serve. Cada uma tem a sua mensagem.</p>
 <pre class="file" data-file="tipo.alg">escreval(tamanho(42))
 escreval(inteiro("x"))</pre>
@@ -381,7 +383,7 @@ escreval(inteiro("x"))</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 4 — a função ainda não existe</strong>
+<strong>Cenário 4 — a função ainda não existe</strong>
 <p>Aqui está a regra que mais surpreende: a função precisa ser <strong>escrita antes</strong> de ser usada no arquivo. O interpretador registra cada <code>funcao</code> quando passa por ela, de cima para baixo.</p>
 <pre class="file" data-file="depois.alg">escreval(dobro(4))
 

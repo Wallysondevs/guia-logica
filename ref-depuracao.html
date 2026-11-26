@@ -85,7 +85,7 @@
 
 <h2>3. Ler a mensagem procurando a causa</h2>
 
-<p>Quando existe mensagem de erro, ela já fez o passo 3 por você. O trabalho é traduzir a linha em causa. A mensagem aponta onde o programa <strong>parou</strong>, que nem sempre é onde o defeito <strong>está</strong>.</p>
+<p>Quando existe mensagem de erro, ela já fez o passo 3 por você. O catálogo completo das mensagens do motor está em <a href="ref-erros.html">Erros Comuns</a>. O trabalho é traduzir a linha em causa. A mensagem aponta onde o programa <strong>parou</strong>, que nem sempre é onde o defeito <strong>está</strong>.</p>
 
 <div class="cenario">
 <strong>O sintoma longe da causa</strong>
@@ -320,9 +320,9 @@ enquanto i &lt; 5 faca
   escreval("volta ", i)
 fimenquanto</pre>
 
-<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<pre class="out">Erro na linha 3: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
 
-<p>O programa acima imprime 10 milhões de linhas antes de parar — e a mensagem chega em menos de um segundo. Falta a linha <code>i = i + 1</code> dentro do laço. Quando a saída for enorme, feche o terminal ou recarregue a página: a mensagem final já foi gravada, mas ninguém precisa ler dez milhões de linhas para chegar nela.</p>
+<p>Repare no detalhe: a mensagem fala da <strong>saída</strong>, não do laço. O motor desiste quando o texto escrito passa de um milhão de caracteres, e isso acontece antes de o contador de voltas chegar ao limite — porque escrever é rápido. A causa continua sendo a mesma: falta a linha <code>i = i + 1</code> dentro do laço. Quando a saída for enorme, feche o terminal ou recarregue a página: a mensagem já foi gravada, e ninguém precisa rolar um milhão de caracteres para chegar nela.</p>
 
 <hr>
 

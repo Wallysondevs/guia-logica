@@ -532,14 +532,17 @@ print(int(-7 / 2))</pre>
 <pre class="out">File "recuo.py", line 2
     y = 2
 IndentationError: unexpected indent</pre>
-<p>O Python mostra a linha e aponta o recuo com um circunflexo na linha seguinte. Aqui o mesmo arquivo rodaria sem reclamar — o recuo é livre. Se você traduzir um programa daqui para Python, o recuo é a primeira coisa a conferir: quatro espaços por nível, sempre.</p>
+<p>O Python mostra a linha e o trecho problemático. (A sessão está encurtada: na tela aparece o caminho completo do arquivo.) Aqui o mesmo arquivo rodaria sem reclamar — o recuo é livre. Se você traduzir um programa daqui para Python, o recuo é a primeira coisa a conferir: quatro espaços por nível, sempre.</p>
 </div>
 
 <div class="cenario">
 <strong>Cenário 2 — variável que não existe</strong>
 <p>O mesmo defeito, dois nomes: <code>NameError</code> lá, "a variável não existe" aqui.</p>
 <pre class="file" data-file="nome.py">print(total)</pre>
-<pre class="out">NameError: name 'total' is not defined</pre>
+<pre class="out">Traceback (most recent call last):
+  File "nome.py", line 1, in &lt;module&gt;
+    print(total)
+NameError: name 'total' is not defined</pre>
 <p>Aqui a mensagem é <code>Erro na linha 1: a variável "total" não existe</code>. As duas dizem a mesma coisa; a diferença é que a nossa dá o número da linha logo no começo e a do Python põe a linha na primeira parte do rastro, com o nome do arquivo.</p>
 </div>
 
@@ -548,7 +551,11 @@ IndentationError: unexpected indent</pre>
 <p>Aqui o erro é de <strong>entrada</strong>, e o programa para no <code>leia</code>. Em Python, o <code>int()</code> levanta <code>ValueError</code> no ponto da conversão.</p>
 <pre class="file" data-file="conversao.py">idade = int(input())
 print(idade * 2)</pre>
-<pre class="out">ValueError: invalid literal for int() with base 10: 'abc'</pre>
+<pre class="term">$ printf 'abc\n' | python3 conversao.py
+Traceback (most recent call last):
+  File "conversao.py", line 1, in &lt;module&gt;
+    idade = int(input())
+ValueError: invalid literal for int() with base 10: 'abc'</pre>
 <p>Aqui: <code>Erro de entrada na linha 1: "abc" não é um número</code>. Repare que a mensagem do Python diz "base 10", que é jargão para "estou lendo em decimal". A nossa diz o texto que chegou e o que se esperava. Nas duas, o conserto é o mesmo: validar antes de converter, ou tratar o caso de erro.</p>
 </div>
 

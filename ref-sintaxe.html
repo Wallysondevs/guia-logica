@@ -347,7 +347,7 @@ escreval(preço)</pre>
 </table>
 </div>
 
-<p>Sobre o último item: <code>soma</code> é um nome livre (e o guia usa como exemplo de função), mas <code>se</code> já é a palavra da decisão. Se você escrever <code>se = 3</code>, o interpretador começa a ler um <code>se</code> e espera uma condição e um <code>entao</code>; o erro que vem depois é confuso justamente porque a linha não era uma atribuição. Nome de variável nunca deve parecer comando.</p>
+<p>Sobre o último item: <code>soma</code> é um nome livre (e o guia usa como exemplo de função), mas <code>se</code> já é a palavra da decisão. Se você escrever <code>se = 3</code>, o interpretador começa a ler um <code>se</code> e espera uma condição e um <code>entao</code>; o erro que aparece é <code>não entendi "=" aqui</code> — confuso justamente porque a linha não era uma atribuição. Nome de variável nunca deve parecer comando.</p>
 
 <hr>
 
@@ -356,7 +356,7 @@ escreval(preço)</pre>
 <p>Os quatro cenários abaixo são os erros de sintaxe que mais aparecem no começo. Todos foram copiados do interpretador, com o número da linha. Antes de cada um, uma frase que resume a causa.</p>
 
 <div class="cenario">
-<strong>Erro 1 — o ponto e vírgula que veio de outra linguagem</strong>
+<strong>Cenário 1 — o ponto e vírgula que veio de outra linguagem</strong>
 <p>Quem já viu C, Java ou JavaScript coloca <code>;</code> no fim de cada linha por reflexo. Aqui a linha já termina sozinha.</p>
 <pre class="file" data-file="ponto-virgula.alg">x = 1;
 escreval(x)</pre>
@@ -365,7 +365,7 @@ escreval(x)</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 2 — falta o <code>entao</code></strong>
+<strong>Cenário 2 — falta o <code>entao</code></strong>
 <p>A linha do <code>se</code> tem três partes: a palavra <code>se</code>, a condição e a palavra <code>entao</code>. Esquecer a terceira é o tropeço mais comum de todos.</p>
 <pre class="file" data-file="falta-entao.alg">se 1 &gt; 0
 escreval("sim")
@@ -375,7 +375,7 @@ fimse</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 3 — aspas que não fecham</strong>
+<strong>Cenário 3 — aspas que não fecham</strong>
 <p>O texto começa com aspas e termina sem elas. O programa não tem como saber onde o texto acaba — e o que vem depois na linha vira parte do texto.</p>
 <pre class="file" data-file="aspas.alg">nome = "Ana
 escreval(nome)</pre>
@@ -384,7 +384,7 @@ escreval(nome)</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 4 — chaves de outra linguagem</strong>
+<strong>Cenário 4 — chaves de outra linguagem</strong>
 <p>Quem vem de C ou JavaScript escreve o bloco entre <code>{ }</code>. Aqui o bloco termina com uma palavra de fecho, e a chave é recusada na hora da leitura.</p>
 <pre class="file" data-file="chaves.alg">se verdadeiro entao {
   escreval("oi")

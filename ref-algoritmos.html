@@ -45,7 +45,7 @@
 
 <h2>1. O que faz um algoritmo ser clássico</h2>
 
-<p>Um algoritmo é clássico quando resolve um problema que aparece em toda parte e quando a solução já foi testada tantas vezes que ninguém precisa reinventar. Somar uma lista é o exemplo mais bobo e mais usado: aparece no caixa, no boletim, no estoque, no relatório de vendas. A forma de fazer é sempre a mesma — uma variável que começa em zero e vai recebendo cada item.</p>
+<p>Antes de seguir: os programas desta página são curtos, mas quando um deles sair errado o método para achar o defeito está em <a href="ref-depuracao.html">Depuração</a>. Um algoritmo é clássico quando resolve um problema que aparece em toda parte e quando a solução já foi testada tantas vezes que ninguém precisa reinventar. Somar uma lista é o exemplo mais bobo e mais usado: aparece no caixa, no boletim, no estoque, no relatório de vendas. A forma de fazer é sempre a mesma — uma variável que começa em zero e vai recebendo cada item.</p>
 
 <p>Conhecer esses padrões muda o jeito de resolver problema. Em vez de encarar cada tarefa como nova, você pergunta: "isso é uma soma? uma contagem? uma busca? uma ordenação?". Se for, já existe receita. Programadores experientes fazem isso o tempo todo, e não é preguiça: é reuso de raciocínio testado.</p>
 
@@ -494,8 +494,9 @@ fimpara</pre>
   retorne n * fatorial(n - 1)
 fimfuncao
 escreval(fatorial(5))</pre>
-<pre class="out">Erro na linha 2: chamadas demais (mais de 1.000)</pre>
-<p>O caso base é a parte do algoritmo que devolve sem chamar de novo — aqui, <code>se n &lt;= 1 entao retorne 1</code>. Sem ele, não existe resposta possível: o problema é lógico, não de memória. Quando a mensagem falar de chamadas demais, procure primeiro qual <code>se</code> deveria interromper a descida.</p>
+<pre class="out">Erro na linha 4: o programa ficou fundo demais (contas ou chamadas em excesso)</pre>
+<p>Essa é a mensagem que este programa produz. Existe uma irmã dela, <code>chamadas demais (mais de 1.000)</code>, que aparece quando cada chamada faz menos trabalho antes de chamar a próxima. As duas querem dizer a mesma coisa: a descida não tem fim.</p>
+<p>O caso base é a parte do algoritmo que devolve sem chamar de novo — aqui, <code>se n &lt;= 1 entao</code> … <code>retorne 1</code>. Sem ele, não existe resposta possível: o problema é lógico, não de memória. Quando a mensagem falar de chamadas em excesso, procure primeiro qual <code>se</code> deveria interromper a descida.</p>
 </div>
 
 <hr>

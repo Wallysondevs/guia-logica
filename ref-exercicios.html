@@ -484,14 +484,15 @@ invertido: 4321</pre>
 <p>Estes três não são erros da linguagem: são erros de quem está resolvendo o exercício. Todos rodam sem reclamar, e todos fazem o exercício ser reprovado.</p>
 
 <div class="cenario">
-<strong>Erro 1 — mostrar dentro do laço</strong>
+<strong>Cenário 1 — mostrar dentro do laço</strong>
 <p>O <code>escreval</code> foi para dentro do <code>para</code>, e o programa mostra todos os valores parciais em vez do resultado final.</p>
 <pre class="file" data-file="parcial.alg">soma = 0
 para i de 1 ate 4 faca
   soma = soma + i
   escreval("parcial: ", soma)
 fimpara</pre>
-<pre class="out">parcial: 1
+<pre class="term">$ logica parcial.alg
+parcial: 1
 parcial: 3
 parcial: 6
 parcial: 10</pre>
@@ -499,7 +500,7 @@ parcial: 10</pre>
 </div>
 
 <div class="cenario">
-<strong>Erro 2 — dois <code>se</code> em vez de <code>senao se</code></strong>
+<strong>Cenário 2 — dois <code>se</code> em vez de <code>senao se</code></strong>
 <p>Na classificação, dois <code>se</code> independentes não se excluem: quem tira 9 é aprovado no primeiro e também entra em recuperação no segundo.</p>
 <pre class="file" data-file="dois-se.alg">nota = 9
 se nota &gt;= 7 entao
@@ -508,13 +509,14 @@ fimse
 se nota &gt;= 5 entao
   escreval("recuperação")
 fimse</pre>
-<pre class="out">aprovado
+<pre class="term">$ logica dois-se.alg
+aprovado
 recuperação</pre>
 <p>As duas mensagens apareceram, e o programa não viu nada de errado. Quando os casos são mutuamente exclusivos — só pode ser um —, use <code>senao</code> ou <code>senao se</code>, que garantem um caminho só.</p>
 </div>
 
 <div class="cenario">
-<strong>Erro 3 — <code>=</code> no lugar de <code>==</code></strong>
+<strong>Cenário 3 — <code>=</code> no lugar de <code>==</code></strong>
 <p>Na condição, o sinal de guardar não serve: o programa precisa de uma pergunta.</p>
 <pre class="file" data-file="diferença.alg">n = 7
 se n % 2 = 0 entao
