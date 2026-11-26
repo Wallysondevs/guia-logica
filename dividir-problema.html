@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dividir para Resolver — do todo para as partes | Guia Lógica</title>
+<meta name="description" content="Dividir para resolver na lógica: como quebrar um problema grande em partes, montar o esqueleto com stubs, definir o contrato de cada função e os erros reais dessa montagem.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Dividir para Resolver</span></h1>
+
+<p class="intro">No último dia do mês, a <strong>Ana</strong> precisa fechar o caixa da padaria. Ela olha a tarefa inteira — somar as vendas, descontar as taxas, comparar com os gastos, escrever o resumo — e trava. Não porque seja difícil, mas porque é grande demais para caber na cabeça de uma vez. A saída é a mesma que ela usa na cozinha: separar em etapas e fazer uma de cada vez. Nesta aula você aprende a <strong>dividir o problema antes de escrever o código</strong>, montar o esqueleto do programa e preencher uma parte por vez — com cada parte podendo ser testada sozinha.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que um problema grande assusta e como cortá-lo em problemas pequenos.</li>
+  <li>A escrever o <strong>esqueleto</strong> do programa antes do corpo de cada função.</li>
+  <li>O que é um "stub": a função que ainda não faz nada e devolve um valor provisório.</li>
+  <li>Como somar uma lista de vendas dentro de uma função.</li>
+  <li>Como encaixar as partes na ordem certa, uma chamando a outra.</li>
+  <li>Os quatro critérios para saber se um corte ficou bom.</li>
+  <li>O que fazer quando uma parte ainda é grande demais.</li>
+  <li>O contrato entre as partes: o que cada função promete receber e devolver.</li>
+  <li>O custo de dividir demais — e quando parar.</li>
+  <li>Os erros reais de stub esquecido, parte vazia, argumento fora de ordem e número virando texto.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong> — o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: fechar o mês não é uma tarefa, são doze</h2>
+
+<p>Quando alguém diz "preciso fechar o caixa do mês", está resumindo um conjunto de tarefas: reunir as vendas de cada dia, somar, calcular as taxas, comparar com os gastos, ver se sobrou, escrever o resumo. Nenhuma delas é difícil. O que é difícil é <strong>tudo junto</strong>.</p>
+
+<p>Dividir um problema é escrever essa lista de tarefas e resolver uma por vez. Em programação isso tem nome — decomposição — e o efeito prático é imediato: cada tarefa vira uma função, cada função pode ser testada sozinha, e o programa final é a colagem das partes na ordem certa. Você deixa de pensar em "fechar o caixa" e passa a pensar em "somar uma lista de números", que é uma coisa que você já sabe fazer.</p>
+
+<p>Existe um jeito errado de dividir: começar pelas linhas de código e ir cortando quando o arquivo fica grande. O jeito certo é o contrário — começar pelo <strong>desenho</strong> das partes, ainda sem código, e só depois escrever cada uma. É a diferença entre desenhar a planta da casa e sair levantando parede.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Fechar o mês na padaria</th><th>No programa</th></tr>
+<tr><td>Uma tarefa enorme: "fechar o caixa"</td><td>um programa gigante de 80 linhas</td></tr>
+<tr><td>A lista de etapas no caderno</td><td>o esqueleto: funções com nome, ainda vazias</td></tr>
+<tr><td>Fazer uma etapa por vez</td><td>preencher uma função por vez</td></tr>
+<tr><td>Conferir cada etapa antes de seguir</td><td>testar cada função isolada</td></tr>
+<tr><td>Juntar tudo no fim do dia</td><td>a função principal chamando as outras</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O esqueleto antes do corpo</h2>
+
+<p>Antes de escrever qualquer conta, escreva o programa com as funções <strong>vazias</strong> — cada uma só com o nome, os parâmetros e um valor provisório no <code>retorne</code>. Esse valor provisório se chama <em>stub</em> (do inglês, "toco"): ele existe só para o programa poder rodar de ponta a ponta, mesmo sem fazer nada de útil.</p>
+
+<pre class="file" data-file="esqueleto.alg">funcao ler_vendas()
+  // a fazer: perguntar as vendas do dia
+  retorne []
+fimfuncao
+
+funcao somar(vendas)
+  // a fazer: somar os valores da lista
+  retorne 0
+fimfuncao
+
+funcao mostrar(total)
+  escreval("Total: ", total)
+fimfuncao
+
+mostrar(somar(ler_vendas()))</pre>
+
+<pre class="term">$ logica esqueleto.alg
+Total: 0</pre>
+
+<p>Repare no que já está pronto: o programa <strong>roda</strong>, a ordem das chamadas está certa, e a saída aparece no formato final. Falta só o conteúdo. Isso é enorme, porque os problemas de estrutura (quem chama quem, em que ordem, com quais dados) costumam ser os mais chatos — e você acabou de resolvê-los com zero contas.</p>
+
+<dl class="anatomy">
+  <dt>funcao ler_vendas()</dt><dd>a primeira parte do plano. Ainda não pergunta nada: só devolve uma lista vazia, para o programa seguir.</dd>
+  <dt>retorne []</dt><dd>o stub: uma lista vazia, do <strong>tipo</strong> certo. Devolver o tipo certo é o que permite testar a montagem antes de ter os dados.</dd>
+  <dt>funcao somar(vendas)</dt><dd>a segunda parte: recebe uma lista e devolve um número. O stub devolve <code>0</code>, que é o "zero" do tipo número.</dd>
+  <dt>funcao mostrar(total)</dt><dd>a terceira parte: já está pronta, porque mostrar é fácil. Deixar o fácil pronto cedo dá vontade de continuar.</dd>
+  <dt>mostrar(somar(ler_vendas()))</dt><dd>a linha principal: lê, soma, mostra. Lê como uma frase — e é a espinha do programa inteiro.</dd>
+</dl>
+
+<div class="tip">
+<strong>Por que o stub devolve o tipo certo</strong>
+<p>Se <code>somar</code> devolvesse <code>nulo</code> em vez de <code>0</code>, a demonstração quebraria na hora, com "não dá para somar nulo". Devolver o valor "vazio" do tipo (<code>0</code>, <code>""</code>, <code>[]</code>, <code>falso</code>) permite rodar o esqueleto e conferir a montagem. O stub é uma promessa cumprida de mentirinha — mas cumprida.</p>
+</div>
+
+<hr>
+
+<h2>3. Passo 1: somar a lista de vendas</h2>
+
+<p>Com o esqueleto de pé, escolha a parte mais concreta. Aqui é a soma: recebe uma lista de números e devolve o total. Uma função, uma laço, uma variável acumuladora.</p>
+
+<pre class="file" data-file="somar.alg">funcao somar_vendas(vendas)
+  total = 0
+  para i de 0 ate tamanho(vendas) - 1 faca
+    total = total + vendas[i]
+  fimpara
+  retorne total
+fimfuncao
+
+escreval(somar_vendas([120, 80, 45.5]))
+escreval(somar_vendas([10]))
+escreval(somar_vendas([]))</pre>
+
+<pre class="term">$ logica somar.alg
+245.5
+10
+0</pre>
+
+<p>Três testes, três respostas certas — inclusive a lista vazia, que devolve 0 em vez de quebrar. Esse é o presente de ter dividido: a função <strong>pode ser testada sozinha</strong>, sem o resto do programa, com os casos que você escolher. Se ela estivesse no meio de um programa de 80 linhas, testar a lista vazia exigiria preparar o programa todo.</p>
+
+<p>Repare também no <code>tamanho(vendas) - 1</code>: o último índice de uma lista de três itens é 2, não 3. Errar esse "-1" é o defeito mais comum de quem começa — e o interpretador avisa, como a seção 11 mostra.</p>
+
+<hr>
+
+<h2>4. Passo 2: calcular o desconto</h2>
+
+<p>A segunda parte recebe o total e o percentual, e devolve quanto sai. Duas linhas, um motivo para mudar (a regra do desconto), testável sozinha.</p>
+
+<pre class="file" data-file="desconto.alg">funcao calcular_desconto(total, percentual)
+  retorne total * percentual / 100
+fimfuncao
+
+escreval("5% de 245.5: ", calcular_desconto(245.5, 5))
+escreval("0% de 245.5: ", calcular_desconto(245.5, 0))
+escreval("100% de 245.5: ", calcular_desconto(245.5, 5))</pre>
+
+<pre class="term">$ logica desconto.alg
+5% de 245.5: 12.275
+0% de 245.5: 0
+100% de 245.5: 12.275</pre>
+
+<p>Olhe a terceira linha: 100% de 245,5 deveria ser 245,5, e o programa mostrou 12,275 — o mesmo valor de 5%. Não é a função que está errada, é a <strong>chamada</strong>: na última linha, alguém digitou <code>5</code> onde queria <code>100</code>. Erro de propósito, para você ver como a divisão em partes torna o defeito localizável: três chamadas, uma olhada, e o culpado aparece. Num programa de 80 linhas, o mesmo deslize apareceria como "o fechamento do mês está estranho" e você investigaria a fórmula, os dados, o imposto — tudo menos a chamada.</p>
+
+<pre class="file" data-file="desconto2.alg">funcao calcular_desconto(total, percentual)
+  retorne total * percentual / 100
+fimfuncao
+
+escreval("5% de 245.5: ", calcular_desconto(245.5, 5))
+escreval("0% de 245.5: ", calcular_desconto(245.5, 0))
+escreval("100% de 245.5: ", calcular_desconto(245.5, 100))</pre>
+
+<pre class="term">$ logica desconto2.alg
+5% de 245.5: 12.275
+0% de 245.5: 0
+100% de 245.5: 245.5</pre>
+
+<p>Agora sim. Três testes, três valores diferentes — 5, 0 e 100 — e a função responde certo nos três. Testar com valores bem distintos é o que revela erro de ordem de argumento e erro de chamada, como a seção 9 mostra.</p>
+
+<hr>
+
+<h2>5. Passo 3: mostrar o resumo</h2>
+
+<p>A última parte não calcula nada: só apresenta. Separar "mostrar" de "calcular" é o que permite testar as contas sem encher a tela de texto.</p>
+
+<pre class="file" data-file="mostrar.alg">funcao mostrar_resumo(total, desconto)
+  escreval("Vendas: ", total)
+  escreval("Desconto: ", desconto)
+  escreval("Líquido: ", total - desconto)
+fimfuncao
+
+mostrar_resumo(245.5, 12.275)</pre>
+
+<pre class="term">$ logica mostrar.alg
+Vendas: 245.5
+Desconto: 12.275
+Líquido: 233.225</pre>
+
+<p>Simples, e com uma responsabilidade clara: se amanhã o resumo precisar de duas casas decimais, a mudança mora nesta função e em nenhuma outra. Nenhuma conta corre risco.</p>
+
+<hr>
+
+<h2>6. O programa inteiro, montado</h2>
+
+<p>Agora junte as três partes na função principal. Repare que a linha final do programa é a mesma do esqueleto — <code>mostrar(somar(ler_vendas()))</code> — só que agora com as peças de verdade.</p>
+
+<pre class="file" data-file="fechamento.alg">funcao somar_vendas(vendas)
+  total = 0
+  para i de 0 ate tamanho(vendas) - 1 faca
+    total = total + vendas[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao calcular_desconto(total, percentual)
+  retorne total * percentual / 100
+fimfuncao
+
+funcao mostrar_resumo(total, desconto)
+  escreval("Vendas: ", total)
+  escreval("Desconto: ", desconto)
+  escreval("Líquido: ", total - desconto)
+fimfuncao
+
+vendas = [120, 80, 45.5]
+total = somar_vendas(vendas)
+desconto = calcular_desconto(total, 5)
+mostrar_resumo(total, desconto)</pre>
+
+<pre class="term">$ logica fechamento.alg
+Vendas: 245.5
+Desconto: 12.275
+Líquido: 233.225</pre>
+
+<p>O programa tem 20 linhas e três assuntos. Nenhuma função passa de cinco linhas. A leitura do fim — que é onde o programa realmente acontece — cabe em quatro linhas e se explica sem comentário. Se amanhã a Ana quiser descontar também a taxa do cartão, entra uma quarta função e uma linha a mais no fim; nada do que já existe é tocado.</p>
+
+<div class="trylogica" data-goal="out:Total: 245.5 cmd:retorne">
+<p class="try-task"><strong>Missão:</strong> a função <code>somar</code> ficou no stub e devolve 0 sempre, então a saída é <code>Total: 0</code>. Complete a soma da lista para sair <code>Total: 245.5</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao somar(vendas)
+  retorne 0
+fimfuncao
+
+vendas = [120, 80, 45.5]
+escreval("Total: ", somar(vendas))</pre>
+<pre class="solucao" data-file="programa.alg">funcao somar(vendas)
+  total = 0
+  para i de 0 ate tamanho(vendas) - 1 faca
+    total = total + vendas[i]
+  fimpara
+  retorne total
+fimfuncao
+
+vendas = [120, 80, 45.5]
+escreval("Total: ", somar(vendas))</pre>
+</div>
+
+<hr>
+
+<h2>7. Como saber se o corte ficou bom</h2>
+
+<p>Dividir errado é pior que não dividir: você ganha funções que se atropelam. Quatro critérios resolvem a dúvida na maioria dos casos.</p>
+
+<p><strong>1. Dá para explicar em uma frase.</strong> "Recebe uma lista de vendas e devolve o total." Se a frase precisa de "e também", são duas funções.</p>
+
+<p><strong>2. Tem entrada e saída claras.</strong> Quais dados entram, o que sai. A função que não tem saída nenhuma é uma <em>ação</em> (mostrar, salvar), e tudo bem — mas ela não deve devolver um valor que ninguém usa.</p>
+
+<p><strong>3. Pode ser testada sozinha.</strong> Se testar exige montar o programa inteiro, o corte está errado: a parte depende demais das outras.</p>
+
+<p><strong>4. O nome é curto e específico.</strong> <code>somar_vendas</code> diz tudo. <code>processar</code> não diz nada, e costuma ser o nome de uma função que faz cinco coisas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Critério</th><th>Corte bom</th><th>Corte ruim</th></tr>
+<tr><td>explicação</td><td>uma frase, sem "e também"</td><td>"faz o fechamento todo"</td></tr>
+<tr><td>entrada e saída</td><td>recebe lista, devolve número</td><td>lê, calcula e imprime ao mesmo tempo</td></tr>
+<tr><td>teste isolado</td><td>chama com três valores e confere</td><td>só testa junto com o programa inteiro</td></tr>
+<tr><td>nome</td><td><code>calcular_desconto</code></td><td><code>fazer_tudo</code>, <code>processar</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Quando a parte ainda é grande</h2>
+
+<p>Dividir não é um passo único: é repetido até as partes ficarem do tamanho de uma tarefa. Se a função <code>fechar_o_mes</code> ainda tem 30 linhas, desça um nível: quais são as etapas dentro dela? Cada etapa vira função.</p>
+
+<pre class="file" data-file="niveis.alg">funcao calcular_total(vendas, percentual)
+  bruto = 0
+  para i de 0 ate tamanho(vendas) - 1 faca
+    bruto = bruto + vendas[i]
+  fimpara
+  desconto = bruto * percentual / 100
+  retorne bruto - desconto
+fimfuncao
+
+funcao fechar_o_mes(vendas, percentual)
+  liquido = calcular_total(vendas, percentual)
+  escreval("Líquido do mês: ", liquido)
+fimfuncao
+
+fechar_o_mes([120, 80, 45.5], 5)</pre>
+
+<pre class="term">$ logica niveis.alg
+Líquido do mês: 233.225</pre>
+
+<p>Aqui há dois níveis: <code>fechar_o_mes</code> cuida da apresentação; <code>calcular_total</code> cuida da conta, que por dentro soma a lista e aplica o desconto. Se a conta crescer (imposto, taxa do cartão), ela própria pede mais um nível — e aí nascem <code>somar_vendas</code> e <code>calcular_desconto</code>, como na seção 6.</p>
+
+<p>A regra de parada é simples: <strong>pare quando cada função tiver um assunto e couber na tela</strong>. Não pare antes (senão a função fica grande e opaca) e não continue depois (senão você cria funções de uma linha que só atravessam dados de um lado para o outro).</p>
+
+<div class="tip">
+<strong>O sinal de que passou do ponto</strong>
+<p>Função que só repassa: <code>funcao pegar_total(t) retorne t fimfuncao</code>. Ela não faz nada que o leitor não possa fazer sozinho, e ainda obriga a pular para outro lugar do arquivo. Dividir é para esconder complexidade, não para carimbar cada linha com um nome.</p>
+</div>
+
+<hr>
+
+<h2>9. O contrato entre as partes</h2>
+
+<p>Cada função é uma promessa: "me dá estes dados, nesta ordem, e eu devolvo isto". Quando você monta o programa com partes, a maior fonte de defeito é a promessa quebrada — alguém chama com os dados trocados, ou recebe um texto onde esperava número.</p>
+
+<p>Duas defesas baratas. A primeira: <strong>nomeie os parâmetros com a mesma clareza da chamada</strong>. <code>mostrar_resumo(total, desconto)</code> é uma promessa legível; <code>mostrar_resumo(a, b)</code> não é. A segunda: <strong>teste a função com valores bem diferentes</strong> antes de encaixar — 245,5 e 0, por exemplo. Se a ordem dos argumentos importa, valores parecidos escondem o erro; valores bem distintos revelam.</p>
+
+<pre class="file" data-file="contrato.alg">funcao mostrar_resumo(total, desconto)
+  escreval("Vendas: ", total)
+  escreval("Desconto: ", desconto)
+  escreval("Líquido: ", total - desconto)
+fimfuncao
+
+total = 245.5
+desconto = 12.275
+
+mostrar_resumo(total, desconto)   // ordem certa
+mostrar_resumo(desconto, total)   // ordem trocada: veja o absurdo</pre>
+
+<pre class="term">$ logica contrato.alg
+Vendas: 245.5
+Desconto: 12.275
+Líquido: 233.225
+Vendas: 12.275
+Desconto: 245.5
+Líquido: -233.225</pre>
+
+<p>O programa não reclama: os dois são números, e números trocados continuam sendo números. Só quem conhece a regra percebe que "vendas de 12,27" e "desconto de 245,50" estão invertidos. É por isso que a ordem é parte do contrato — e por isso o teste com valores distintos vale mais que o teste com valores parecidos.</p>
+
+<div class="trylogica" data-goal="out:Líquido: 233.225">
+<p class="try-task"><strong>Missão:</strong> as duas chamadas do programa trocaram a ordem dos argumentos: a segunda mostra <code>Líquido: -233.225</code>, um lucro negativo impossível. Conserte a chamada para sair <code>Líquido: 233.225</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao mostrar_resumo(total, desconto)
+  escreval("Vendas: ", total)
+  escreval("Desconto: ", desconto)
+  escreval("Líquido: ", total - desconto)
+fimfuncao
+
+total = 245.5
+desconto = 12.275
+mostrar_resumo(desconto, total)</pre>
+<pre class="solucao" data-file="programa.alg">funcao mostrar_resumo(total, desconto)
+  escreval("Vendas: ", total)
+  escreval("Desconto: ", desconto)
+  escreval("Líquido: ", total - desconto)
+fimfuncao
+
+total = 245.5
+desconto = 12.275
+mostrar_resumo(total, desconto)</pre>
+</div>
+
+<hr>
+
+<h2>10. O custo de dividir</h2>
+
+<p>Dividir tem preço: mais nomes, mais saltos de leitura, mais lugares para procurar quando algo dá errado. Em troca, cada parte fica simples e testável. O ponto de equilíbrio depende do tamanho do problema e da chance de ele mudar.</p>
+
+<p>Para um programa de 10 linhas que roda uma vez e nunca mais, dividir em cinco funções é perda de tempo. Para um programa que vai crescer, é o que evita o caos. O critério não é o número de linhas de hoje, e sim a pergunta: <strong>essa parte vai mudar sozinha algum dia?</strong> Se sim, separe. Se não, deixe junto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Dividir?</th><th>Por quê</th></tr>
+<tr><td>conta repetida em três lugares</td><td>sim</td><td>uma mudança, um lugar</td></tr>
+<tr><td>função com 40 linhas</td><td>sim</td><td>não cabe na tela nem na cabeça</td></tr>
+<tr><td>regra de negócio que muda todo mês</td><td>sim</td><td>isola o que muda do que não muda</td></tr>
+<tr><td>programa de 10 linhas, uma vez só</td><td>não</td><td>o custo da divisão é maior que o ganho</td></tr>
+<tr><td>função que só repassa o valor</td><td>não</td><td>não esconde complexidade nenhuma</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — stub esquecido no meio do caminho</strong>
+<p>A função ficou sem corpo, sem <code>retorne</code>, e devolve <code>nulo</code>. O erro aparece longe, na conta que usa o resultado.</p>
+<pre class="file" data-file="stub.alg">funcao calcular_desconto(total)
+  // a fazer
+fimfuncao
+
+total = 245.5
+desconto = calcular_desconto(total)
+escreval(total - desconto)</pre>
+<pre class="out">Erro na linha 7: não dá para subtrair 245.5 com nulo</pre>
+<p>A linha apontada é a da conta, não a da função. Quando a mensagem falar de <code>nulo</code>, procure a função que deveria ter devolvido algo e não devolveu — o stub esquecido é o suspeito número um.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — parte que recebe uma lista vazia</strong>
+<p>A função espera pelo menos um item e acessa o índice 0 direto. Com a lista vazia, o programa para.</p>
+<pre class="file" data-file="vazia.alg">vendas = []
+primeira = vendas[0]
+escreval("primeira venda: ", primeira)</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>O teste com a lista vazia é obrigatório em qualquer função que percorre dados. Se o programa pode receber um dia sem vendas, ele precisa tratar isso — e o lugar de tratar é dentro da parte que lê, não no meio da conta.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — argumento fora de ordem</strong>
+<p>Aqui não há mensagem de erro, e é o pior caso. Os dois valores são números, então tudo roda, e a saída fica absurda.</p>
+<pre class="file" data-file="trocado.alg">funcao mostrar_resumo(total, desconto)
+  escreval("Vendas: ", total)
+  escreval("Desconto: ", desconto)
+  escreval("Líquido: ", total - desconto)
+fimfuncao
+
+total = 245.5
+desconto = 12.275
+mostrar_resumo(desconto, total)</pre>
+<pre class="out">Vendas: 12.275
+Desconto: 245.5
+Líquido: -233.225</pre>
+<p>Um lucro negativo numa padaria que vendeu 245 reais é o tipo de resultado que grita "contrato quebrado". A conferência é simples: os nomes dos parâmetros dizem qual valor vem primeiro; a chamada tem de respeitar isso.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a parte devolve texto no lugar de número</strong>
+<p>Alguém usou <code>texto()</code> no retorno "para formatar", e o número virou texto. A soma seguinte concatena em silêncio.</p>
+<pre class="file" data-file="texto.alg">funcao total_com_texto(valor)
+  retorne texto(valor)
+fimfuncao
+
+subtotal = total_com_texto(245.5)
+escreval("Total: ", subtotal + 1)</pre>
+<pre class="out">Total: 245.51</pre>
+<p>O programa rodou e o resultado é 245,51 em vez de 246,5. Nenhum aviso. Quando o valor passa de uma parte para outra, o tipo é parte do contrato: número sai número, texto sai texto. Formatar é trabalho da parte que mostra, nunca da que calcula.</p>
+
+<div class="trylogica" data-goal="out:Total: 246.5">
+<p class="try-task"><strong>Missão:</strong> a função devolve texto "para formatar", e a soma virou colagem: saiu <code>245.51</code> em vez de <code>246.5</code>. Faça a função devolver número e a saída ficar <code>Total: 246.5</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao total_com_texto(valor)
+  retorne texto(valor)
+fimfuncao
+
+subtotal = total_com_texto(245.5)
+escreval("Total: ", subtotal + 1)</pre>
+<pre class="solucao" data-file="programa.alg">funcao total_com_texto(valor)
+  retorne valor
+fimfuncao
+
+subtotal = total_com_texto(245.5)
+escreval("Total: ", subtotal + 1)</pre>
+</div>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Etapa</th><th>O que você escreve</th><th>O que confere</th></tr>
+<tr><td>1. listar as tarefas</td><td>uma frase por tarefa, em português</td><td>cada frase tem verbo e objeto?</td></tr>
+<tr><td>2. escrever o esqueleto</td><td>funções com nome e stub no <code>retorne</code></td><td>o programa roda de ponta a ponta?</td></tr>
+<tr><td>3. preencher uma parte</td><td>o corpo de uma função por vez</td><td>a saída mudou só onde devia?</td></tr>
+<tr><td>4. testar a parte</td><td>três chamadas com valores diferentes</td><td>inclui o caso zero e o caso vazio?</td></tr>
+<tr><td>5. montar</td><td>a função principal chamando as outras</td><td>a ordem dos argumentos está certa?</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Suspeita</th><th>Onde olhar</th></tr>
+<tr><td>mensagem com <code>nulo</code></td><td>stub ou função sem <code>retorne</code></td><td>a parte que devia calcular</td></tr>
+<tr><td><code>índice fora da lista</code></td><td>lista vazia ou laço com um a mais</td><td>o <code>tamanho(...) - 1</code></td></tr>
+<tr><td>resultado absurdo sem erro</td><td>argumentos trocados</td><td>a ordem na chamada</td></tr>
+<tr><td>número colado em texto</td><td>retorno virou texto</td><td><code>texto()</code> no retorno</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Para que serve o stub (o valor provisório no <code>retorne</code>)?</p><label><input type="radio" name="q1"> para o programa rodar mais rápido</label><label><input type="radio" name="q1"> para o programa rodar de ponta a ponta antes de as contas existirem</label><label><input type="radio" name="q1"> para enganar o interpretador</label><label><input type="radio" name="q1"> porque a linguagem exige <code>retorne</code> em toda função</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é o melhor primeiro passo diante de um problema grande?</p><label><input type="radio" name="q2"> escrever a conta mais difícil primeiro</label><label><input type="radio" name="q2"> procurar um programa pronto e copiar</label><label><input type="radio" name="q2"> listar as tarefas em português e transformar cada uma numa função</label><label><input type="radio" name="q2"> escrever tudo numa função só e dividir depois</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que acontece quando os argumentos são passados fora de ordem?</p><label><input type="radio" name="q3"> o programa avisa na hora</label><label><input type="radio" name="q3"> a função devolve <code>nulo</code></label><label><input type="radio" name="q3"> o interpretador troca os valores sozinho</label><label><input type="radio" name="q3"> nada: o programa roda e a saída fica errada</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao somar(vendas)<br>&nbsp;&nbsp;total = 0<br>&nbsp;&nbsp;para i de 0 ate tamanho(vendas) <input data-answer="-"> 1 faca<br>&nbsp;&nbsp;&nbsp;&nbsp;total = total + vendas[i]<br>&nbsp;&nbsp;fimpara<br>&nbsp;&nbsp;retorne total<br>fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Problema grande se resolve dividindo: uma tarefa por função, uma por vez.</li>
+  <li>O <strong>esqueleto</strong> vem antes do corpo: funções com nome e stub, programa rodando de ponta a ponta.</li>
+  <li>Stub devolve o valor vazio do tipo certo: <code>0</code>, <code>""</code>, <code>[]</code>, <code>falso</code>.</li>
+  <li>Cada parte deve poder ser testada sozinha — inclusive com lista vazia.</li>
+  <li>Bom corte: uma frase para explicar, entrada e saída claras, nome curto e específico.</li>
+  <li>Se a parte ainda é grande, desça mais um nível; pare quando cada função tiver um assunto.</li>
+  <li>Não crie função que só repassa valor: o salto de leitura custa mais que o ganho.</li>
+  <li>O contrato inclui a ordem dos argumentos e o tipo do retorno.</li>
+  <li>Argumento trocado não dá erro: dá resultado absurdo — teste com valores bem diferentes.</li>
+  <li>Mensagem com <code>nulo</code> quase sempre aponta para um stub esquecido ou uma função sem <code>retorne</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

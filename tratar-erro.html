@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tratando Erro — prever antes de o programa parar | Guia Lógica</title>
+<meta name="description" content="Tratando erro na lógica: por que aqui o programa para em vez de continuar, como validar dados na entrada, proteger divisões e listas e os erros reais de entrada e índice.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Tratando Erro</span></h1>
+
+<p class="intro">A <strong>Ana</strong> pergunta ao cliente quantos pães ele quer. O cliente responde "dez" — por extenso. O programa tenta multiplicar "dez" por 0,50 e para na hora: a venda inteira se perde, o cliente espera e ela precisa começar de novo. Erro não é falta de atenção: é parte do mundo real. Cliente digita o que quer, lista chega vazia, divisor vale zero, alguém aperta Enter sem digitar nada. Nesta aula você aprende a <strong>prever</strong> esses casos antes que o programa pare, a validar o dado onde ele entra e a dar uma resposta útil em vez de uma tela travada.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que acontece de verdade quando o programa encontra um erro: ele para na hora.</li>
+  <li>Por que aqui não existe "tentar de novo" automático — e o que isso muda na sua forma de programar.</li>
+  <li>O que é validar na fronteira: conferir o dado onde ele entra.</li>
+  <li>Como ler número com <code>leia()</code> sem quebrar quando a resposta não é número.</li>
+  <li>Como proteger uma divisão antes de o divisor valer zero.</li>
+  <li>Como conferir o tamanho da lista antes de acessar um índice.</li>
+  <li>O que é <code>nulo</code> e como testar por ele.</li>
+  <li>Como escrever uma mensagem de erro que o cliente entende e o programador agradece.</li>
+  <li>Quais casos ruins testar em todo programa: zero, vazio, negativo, texto.</li>
+  <li>Os erros reais do interpretador: entrada que não é número, divisão por zero, índice fora da lista.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>. Quando o programa pergunta algo, a resposta foi entregue pelo <code>--digitar</code>; a página explica o efeito disso na primeira sessão de terminal.</p>
+
+<hr>
+
+<h2>1. A ideia: o erro que chega antes do programa</h2>
+
+<p>Toda padaria tem um cliente que pede "meio quilo de pão" quando o pão é vendido por unidade. O pedido está no formato errado, e a atendente experiente não trava: ela pergunta de novo, ou converte. O programa, sem instrução, não faz nem uma coisa nem outra — ele tenta executar e para.</p>
+
+<p>Tratar erro é decidir, <strong>antes</strong> de rodar, o que fazer com os casos que fogem da regra. Não é adivinhar todos: é identificar os pontos onde o dado entra no programa (<code>leia</code>, parâmetros, listas) e os pontos onde uma conta pode explodir (divisão, índice). Nesses pontos, você escreve uma pergunta de sim ou não que impede o desastre.</p>
+
+<p>Isso tem nome: programação defensiva. A ideia é simples e um pouco paranoica de propósito — "o que pode vir errado aqui, e como eu descubro isso antes de fazer a conta?". Você não faz isso por gosto; faz porque o custo de deixar quebrar é alto: a venda perdida, o relatório pela metade, o cliente sem resposta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>Cliente diz "dez" em vez de 10</td><td><code>leia()</code> em variável numérica</td></tr>
+<tr><td>Dividir a conta entre zero clientes</td><td>divisão por zero</td></tr>
+<tr><td>Procurar o primeiro item de uma cesta vazia</td><td><code>lista[0]</code> com lista vazia</td></tr>
+<tr><td>Perguntar de novo quando o pedido não faz sentido</td><td>validar e mostrar mensagem</td></tr>
+<tr><td>Chamar a gerente quando o problema é grande</td><td>avisar e parar de forma controlada</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O que acontece de verdade quando dá erro</h2>
+
+<p>Vale ver com os próprios olhos, porque o comportamento muda tudo o que vem depois. O programa abaixo escreve uma linha, tenta dividir por zero e escreve outra.</p>
+
+<pre class="file" data-file="para-no-meio.alg">escreval("primeira venda")
+escreval(10 / 0)
+escreval("segunda venda")</pre>
+
+<pre class="term">$ logica para-no-meio.alg
+primeira venda
+Erro na linha 2: divisão por zero</pre>
+
+<p>Três fatos importantes, todos visíveis na sessão. Primeiro: o que já tinha sido escrito <strong>ficou</strong> na tela — o programa não "desfaz" o que fez. Segundo: a linha seguinte nunca executou ("segunda venda" não aparece). Terceiro: a mensagem diz a linha exata e o motivo. E o comando termina com código de saída diferente de zero, o que avisa quem chamou o programa de que algo deu errado.</p>
+
+<p>Nesta linguagem não existe o bloco de "tentar e capturar" que outras linguagens têm. Não há como dizer "tente isto e, se falhar, faça aquilo". Isso parece uma limitação e, para quem está aprendendo, é uma vantagem: <strong>a única defesa é prever</strong>. Você não pode deixar quebrar e consertar depois; você precisa perguntar antes. É a diferença entre dirigir com freio e dirigir com para-choque.</p>
+
+<pre class="term">$ logica para-no-meio.alg
+primeira venda
+Erro na linha 2: divisão por zero
+$ echo $?
+1</pre>
+
+<p>A última linha mostra o código de saída: 1 quer dizer "terminou mal". Programas que rodam em sequência (um script que fecha o caixa de dez lojas, por exemplo) usam esse número para saber se devem continuar. Quando o programa é bem-feito, ele evita o erro; quando o erro é inevitável, ele pelo menos termina com a mensagem certa.</p>
+
+<hr>
+
+<h2>3. Validar na fronteira: onde o dado entra</h2>
+
+<p>Existe um princípio que resolve metade dos problemas: <strong>valide na fronteira</strong>. A fronteira é o lugar onde o dado entra no programa — o <code>leia</code>, os parâmetros de uma função, o arquivo que veio de fora. Depois de validado, o dado é confiável e o resto do programa não precisa se preocupar.</p>
+
+<p>O contrário é validar em todo lugar, ou não validar em lugar nenhum. Validar em todo lugar enche o programa de perguntas repetidas; não validar deixa o defeito aparecer no meio da conta, longe da causa.</p>
+
+<pre class="file" data-file="fronteira.alg">quantidade = 0
+escreval("Quantos pães?")
+leia(quantidade)
+
+se quantidade &lt; 0 entao
+  escreval("quantidade inválida: ", quantidade)
+senao
+  escreval("total: ", quantidade * 0.5)
+fimse</pre>
+
+<pre class="term">$ logica fronteira.alg --digitar -3
+Quantos pães?
+quantidade inválida: -3</pre>
+
+<pre class="term">$ logica fronteira.alg --digitar 10
+Quantos pães?
+total: 5</pre>
+
+<p>Duas sessões, dois caminhos. Repare que o programa perguntou <strong>uma vez</strong> e trabalhou com o dado validado; o resto do cálculo não tem nenhuma verificação. Isso é o que se quer: uma porteira na entrada, e a casa tranquila por dentro.</p>
+
+<p>Sobre o formato da sessão: a resposta que a Ana digitaria não aparece ecoada aqui porque ela foi entregue pelo <code>--digitar</code>, e não pelo teclado. Num terminal interativo de verdade, o número apareceria colado no fim da pergunta. É por isso que o programa usa <code>escreval</code> (que pula a linha) em vez de <code>escreva</code>: assim a saída fica legível nos dois casos. Se você preferir a pergunta na mesma linha da resposta, use <code>escreva</code> — mas saiba que, sem eco, o valor vai aparecer grudado no texto.</p>
+
+<dl class="anatomy">
+  <dt>quantidade = 0</dt><dd>a variável nasce como <strong>número</strong>. Sem isso, o <code>leia</code> guardaria o texto digitado e a conta viraria colagem ("dez" não multiplica).</dd>
+  <dt>escreval("Quantos pães?")</dt><dd>a pergunta, com quebra de linha no fim. Comunica o que o programa espera.</dd>
+  <dt>leia(quantidade)</dt><dd>lê uma linha e converte para número. Se a linha não for número, o programa para com erro de entrada — a seção 10 mostra a mensagem.</dd>
+  <dt>se quantidade &lt; 0 entao</dt><dd>a validação: o dado pode estar no formato certo e ainda assim não fazer sentido. Quantidade negativa é o caso clássico.</dd>
+  <dt>senao</dt><dd>o caminho feliz. É aqui que a conta acontece, com o dado já conferido.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:idade fora da faixa: 150" data-entrada="150">
+<p class="try-task"><strong>Missão:</strong> o programa aceita qualquer idade e mostra "Você tem 150 anos". Trate a faixa válida (de 0 a 120) para a saída ser <code>idade fora da faixa: 150</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 0
+escreval("Digite a idade:")
+leia(idade)
+escreval("Você tem ", idade, " anos")</pre>
+<pre class="solucao" data-file="programa.alg">idade = 0
+escreval("Digite a idade:")
+leia(idade)
+se idade &lt; 0 ou idade &gt; 120 entao
+  escreval("idade fora da faixa: ", idade)
+senao
+  escreval("Você tem ", idade, " anos")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>4. Proteger a divisão</h2>
+
+<p>Toda divisão tem um divisor, e o divisor pode ser zero. O programa não "quase" divide: ele para. E o pior é que esse zero costuma vir de uma contagem — quantas notas a turma tem, quantos dias o mês teve, quantas vendas foram registradas. Contagens chegam a zero com facilidade.</p>
+
+<pre class="file" data-file="dividir.alg">funcao dividir(a, b)
+  se b == 0 entao
+    escreval("divisão por zero: não dá")
+    retorne nulo
+  fimse
+  retorne a / b
+fimfuncao
+
+resultado = dividir(10, 0)
+
+se resultado == nulo entao
+  escreval("a conta não foi feita")
+senao
+  escreval("resultado: ", resultado)
+fimse</pre>
+
+<pre class="term">$ logica dividir.alg
+divisão por zero: não dá
+a conta não foi feita</pre>
+
+<p>A função toma duas decisões. Primeira: confere o divisor <strong>antes</strong> de dividir. Segunda: quando não dá, devolve <code>nulo</code> — o valor que significa "não tem valor" — em vez de inventar um número. Quem chama testa por <code>nulo</code> e decide o que fazer: avisar, pular, pedir de novo.</p>
+
+<p>Por que não devolver <code>0</code>? Porque 0 é um resultado possível e legítimo (10 dividido por 5 é 2; 0 dividido por 5 é 0). Devolver 0 no caso de erro faz o número falso se misturar com os verdadeiros, e ninguém descobre nunca. O <code>nulo</code> é inconfundível: se aparecer no meio de uma conta, o programa reclama na hora.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Devolver 0</th><th>Devolver <code>nulo</code></th></tr>
+<tr><td>divisor zero</td><td>o erro vira número e se espalha</td><td>quem chama é obrigado a decidir</td></tr>
+<tr><td>lista vazia</td><td>média 0 engana (turma sem nota não tem média 0)</td><td>fica claro que não há resultado</td></tr>
+<tr><td>busca sem resultado</td><td>0 pode ser um índice válido</td><td>nenhum valor se confunde com "não achei"</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:sem notas">
+<p class="try-task"><strong>Missão:</strong> a turma não tem notas e o programa esconde o problema: troca a quantidade por 1 e mostra <code>média: 0</code>. Trate o caso vazio de verdade, mostrando <code>sem notas</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+quantidade = tamanho(notas)
+se quantidade == 0 entao
+  quantidade = 1
+fimse
+escreval("média: ", soma / quantidade)</pre>
+<pre class="solucao" data-file="programa.alg">notas = []
+se tamanho(notas) == 0 entao
+  escreval("sem notas")
+senao
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[i]
+  fimpara
+  escreval("média: ", soma / tamanho(notas))
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>5. Conferir a lista antes do índice</h2>
+
+<p>Acesso a lista é o segundo lugar onde programas caem. O índice válido vai de 0 até <code>tamanho(lista) - 1</code>. Fora disso, o programa para. E a lista vazia é o caso traiçoeiro, porque o índice 0 parece inofensivo.</p>
+
+<pre class="file" data-file="primeira-nota.alg">notas = [7, 9]
+
+se tamanho(notas) &gt; 0 entao
+  escreval("primeira: ", notas[0])
+senao
+  escreval("turma sem notas")
+fimse</pre>
+
+<pre class="term">$ logica primeira-nota.alg
+primeira: 7</pre>
+
+<p>O teste com a lista cheia mostra o caminho normal. O importante, porém, é o teste com a lista vazia — e é aí que a validação faz diferença:</p>
+
+<pre class="file" data-file="sem-notas.alg">notas = []
+
+se tamanho(notas) &gt; 0 entao
+  escreval("primeira: ", notas[0])
+senao
+  escreval("turma sem notas")
+fimse</pre>
+
+<pre class="term">$ logica sem-notas.alg
+turma sem notas</pre>
+
+<p>Sem a conferência, a mesma lista vazia derrubaria o programa com "índice 0 fora da lista (tamanho 0)". A regra é curta e vale sempre: <strong>antes de acessar um índice, pergunte se ele existe</strong>. Em laço, isso já está embutido no <code>para i de 0 ate tamanho(lista) - 1</code>; fora do laço, é você quem confere.</p>
+
+<hr>
+
+<h2>6. O nulo: o valor que diz "não tem"</h2>
+
+<p><code>nulo</code> é o valor que representa ausência. Ele aparece em três situações: quando a entrada acaba antes de o <code>leia</code> ler (o programa pediu uma linha e não veio nada), quando uma função termina sem <code>retorne</code>, e quando você mesmo decide devolver <code>nulo</code> para dizer "não achei".</p>
+
+<pre class="file" data-file="nulo.alg">nome = ""
+leia(nome)
+
+se nome == nulo entao
+  escreval("nenhum nome foi digitado")
+senao
+  escreval("Olá, ", nome)
+fimse</pre>
+
+<pre class="term">$ logica nulo.alg
+nenhum nome foi digitado</pre>
+
+<p>A sessão acima rodou sem <code>--digitar</code>: a entrada acabou antes do <code>leia</code>, e o valor lido foi <code>nulo</code>. O programa tratou o caso em vez de mostrar "Olá, nulo". Comparar com <code>nulo</code> é a única forma de descobrir se um <code>leia</code> recebeu algo.</p>
+
+<p>O cuidado principal com <code>nulo</code> é não deixá-lo viajar. Se um valor pode ser nulo, teste <strong>perto de onde ele nasce</strong>, não vinte linhas depois. E lembre: <code>nulo</code> não é zero, não é texto vazio e não é <code>falso</code> — é a ausência de valor. Por isso qualquer conta com ele para o programa com uma mensagem do tipo "não dá para somar nulo com 1".</p>
+
+<div class="trylogica" data-goal="out:o item não está na lista">
+<p class="try-task"><strong>Missão:</strong> a busca devolve <code>nulo</code> quando não acha, e o programa imprime <code>achei: nulo</code>. Trate o caso para sair <code>o item não está na lista</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao procurar(lista, valor)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == valor entao
+      retorne lista[i]
+    fimse
+  fimpara
+  retorne nulo
+fimfuncao
+
+achado = procurar(["pão", "café"], "leite")
+escreval("achei: ", achado)</pre>
+<pre class="solucao" data-file="programa.alg">funcao procurar(lista, valor)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == valor entao
+      retorne lista[i]
+    fimse
+  fimpara
+  retorne nulo
+fimfuncao
+
+achado = procurar(["pão", "café"], "leite")
+se achado == nulo entao
+  escreval("o item não está na lista")
+senao
+  escreval("achei: ", achado)
+fimse</pre>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Valor</th><th>Significa</th><th>Teste</th></tr>
+<tr><td><code>0</code></td><td>zero, contagem que deu nada</td><td><code>x == 0</code></td></tr>
+<tr><td><code>""</code></td><td>texto vazio, digitado sem nada</td><td><code>tamanho(x) == 0</code></td></tr>
+<tr><td><code>falso</code></td><td>resposta negativa a uma pergunta</td><td><code>nao x</code></td></tr>
+<tr><td><code>nulo</code></td><td>não existe valor</td><td><code>x == nulo</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. A mensagem que ajuda</h2>
+
+<p>Quando o programa recusa um dado, a mensagem é o único contato com quem está do outro lado. Uma mensagem boa diz três coisas: o que estava errado, qual era o valor e o que fazer. Uma mensagem ruim diz "erro".</p>
+
+<pre class="file" data-file="mensagem.alg">idade = 0
+escreval("Digite a idade:")
+leia(idade)
+
+se idade &lt; 0 ou idade &gt; 120 entao
+  escreval("idade inválida: ", idade, " — digite um número entre 0 e 120")
+senao
+  escreval("idade registrada: ", idade)
+fimse</pre>
+
+<pre class="term">$ logica mensagem.alg --digitar 150
+Digite a idade:
+idade inválida: 150 — digite um número entre 0 e 120</pre>
+
+<p>Compare com a versão econômica: <code>escreval("erro")</code>. Quem lê não sabe se errou o campo, se o programa quebrou ou se o sistema caiu. A diferença de esforço entre as duas mensagens é uma linha; a diferença de utilidade é enorme.</p>
+
+<p>Existe também a mensagem para o programador, que é a do interpretador. Ela é técnica de propósito: linha, motivo, nome da variável. Nunca mostre essa mensagem crua para o cliente — ele não sabe o que é "índice fora da lista". Mostre a sua, em português, e guarde a técnica para o seu registro.</p>
+
+<div class="tip">
+<strong>Duas perguntas antes de cada mensagem</strong>
+<p>"Quem vai ler isso?" e "o que essa pessoa faz depois?". Se a resposta for "o cliente" e "tentar de novo", a mensagem precisa dizer o que digitar. Se a resposta for "eu mesma, amanhã", a mensagem precisa dizer o valor recebido e o valor esperado.</p>
+</div>
+
+<hr>
+
+<h2>8. Os quatro casos que todo programa deve testar</h2>
+
+<p>Antes de dizer que um programa está pronto, teste quatro casos ruins. Eles cobrem a maior parte dos defeitos de entrada e de conta, e todos são fáceis de montar.</p>
+
+<p><strong>Zero.</strong> Quantidade zero, divisor zero, lista com zero itens. Zero é o valor que mais quebra programas, porque passa pelos testes feitos "com dados de verdade".</p>
+
+<p><strong>Vazio.</strong> Lista sem itens, texto sem caracteres, nenhum resultado de busca. O vazio não é o mesmo que zero: uma turma sem notas não tem média 0, tem média nenhuma.</p>
+
+<p><strong>Negativo.</strong> Quantidade -3, saldo -100, idade -1. Muitas contas funcionam com negativo e produzem resultados absurdos que ninguém confere.</p>
+
+<p><strong>Texto onde se espera número.</strong> "dez", "10,50", "R$ 10". O programa precisa recusar com uma mensagem, não tentar adivinhar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso</th><th>Exemplo de teste</th><th>O que costuma acontecer sem validação</th></tr>
+<tr><td>zero</td><td><code>dividir(10, 0)</code></td><td>divisão por zero, programa para</td></tr>
+<tr><td>vazio</td><td><code>notas = []</code></td><td>índice fora da lista</td></tr>
+<tr><td>negativo</td><td><code>quantidade = -3</code></td><td>total negativo, sem aviso</td></tr>
+<tr><td>texto</td><td><code>--digitar dez</code></td><td>erro de entrada, programa para</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. Quando o erro é inevitável</h2>
+
+<p>Existe uma categoria de problema que nenhuma validação resolve: o dado que <em>parece</em> certo e está errado. A quantidade é 3, mas o cliente queria 30. O preço é 10, mas a etiqueta era do outro produto. Nesses casos, o programa não pode adivinhar — ele pode apenas mostrar o que entendeu e pedir confirmação.</p>
+
+<pre class="file" data-file="confirmar.alg">quantidade = 0
+escreval("Quantos pães?")
+leia(quantidade)
+
+total = quantidade * 0.5
+escreval("Você pediu ", quantidade, " pães — total ", total)
+escreval("Confirma? (1 sim, 0 não)")
+resposta = 0
+leia(resposta)
+
+se resposta == 1 entao
+  escreval("venda registrada")
+senao
+  escreval("venda cancelada")
+fimse</pre>
+
+<pre class="term">$ logica confirmar.alg --digitar 3 --digitar 0
+Quantos pães?
+Você pediu 3 pães — total 1.5
+Confirma? (1 sim, 0 não)
+venda cancelada</pre>
+
+<p>Esse padrão — mostrar o que entendeu, pedir confirmação — é a defesa mais forte contra o erro silencioso. Ele não impede o dado errado de entrar; impede que o dado errado <strong>saia</strong> sem ninguém ver. Em programa de dinheiro, essa é a diferença entre um prejuízo de 15 reais e um de 150.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — entrada que não é número</strong>
+<p>O cliente digita "dez" e a variável era numérica. O <code>leia</code> tenta converter e não consegue: o programa para com erro de <strong>entrada</strong>, não de sintaxe.</p>
+<pre class="file" data-file="entrada.alg">idade = 0
+escreval("Digite a idade:")
+leia(idade)
+escreval("Você tem ", idade, " anos")</pre>
+<pre class="out">Erro de entrada na linha 3: "dez" não é um número</pre>
+<p>A linha 3 é o <code>leia</code>. Repare na família da mensagem: "Erro de <strong>entrada</strong>" é diferente de "Erro de <strong>sintaxe</strong>". O programa estava bem escrito; o dado é que veio no formato errado. Como não há como "tentar de novo" na mesma execução, a defesa é ler como texto e converter com cuidado — ou explicar no enunciado o formato esperado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — divisão por zero</strong>
+<p>A contagem de notas deu zero e o programa dividiu a soma por ela.</p>
+<pre class="file" data-file="media.alg">notas = []
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+escreval("média: ", soma / tamanho(notas))</pre>
+<pre class="out">Erro na linha 6: divisão por zero</pre>
+<p>Note que o laço não rodou nenhuma vez (a lista estava vazia), então o erro é o primeiro problema real. A correção é a da seção 4: conferir <code>tamanho(notas) == 0</code> e tratar o caso antes de dividir.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — índice fora da lista</strong>
+<p>A lista está vazia e o programa pede o primeiro item. O índice válido vai de 0 a tamanho − 1, e aqui não existe nem o 0.</p>
+<pre class="file" data-file="indice.alg">vendas = []
+primeira = vendas[0]
+escreval("primeira venda: ", primeira)</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>A mensagem dá o índice pedido e o tamanho da lista: dois números que juntos dizem tudo. Se o índice for igual ao tamanho, você esqueceu o "-1" no laço. Se o tamanho for 0, falta o teste de lista vazia.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — conversão de texto que não é número</strong>
+<p>Aqui não é o <code>leia</code>, é o <code>numero()</code> usado direto no texto. Mesma família de mensagem.</p>
+<pre class="file" data-file="converter.alg">x = numero("abc")
+escreval(x)</pre>
+<pre class="out">Erro na linha 1: "abc" não é um número</pre>
+<p>Sirva de aviso: conversão de texto para número <strong>só</strong> funciona quando o texto é um número. Se o dado vem do mundo (cliente, planilha, arquivo), não dá para confiar que ele está no formato certo. Confira a forma antes de converter, ou trate o programa para mostrar uma mensagem em vez de parar.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Onde o erro nasce</th><th>Pergunta antes</th><th>O que fazer</th></tr>
+<tr><td>divisão <code>a / b</code></td><td><code>b == 0</code>?</td><td>avisar e devolver <code>nulo</code></td></tr>
+<tr><td>índice <code>lista[i]</code></td><td><code>i &lt; tamanho(lista)</code>?</td><td>tratar a lista vazia</td></tr>
+<tr><td><code>leia</code> em número</td><td>o texto é número?</td><td>validar antes de converter</td></tr>
+<tr><td>valor <code>nulo</code></td><td><code>x == nulo</code>?</td><td>decidir: avisar, pular ou pedir de novo</td></tr>
+<tr><td>quantidade</td><td><code>x &lt; 0</code>?</td><td>recusar com mensagem</td></tr>
+<tr><td>idade, faixa</td><td>fora do intervalo?</td><td>dizer o intervalo permitido</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem do interpretador</th><th>Quem falhou</th><th>Correção</th></tr>
+<tr><td><code>Erro de entrada na linha N: "dez" não é um número</code></td><td>o dado do usuário</td><td>validar a entrada e explicar o formato</td></tr>
+<tr><td><code>Erro na linha N: divisão por zero</code></td><td>a conta</td><td>conferir o divisor antes</td></tr>
+<tr><td><code>Erro na linha N: índice 3 fora da lista (tamanho 3)</code></td><td>o acesso</td><td>conferir o tamanho; cuidado com o "-1"</td></tr>
+<tr><td><code>Erro na linha N: "abc" não é um número</code></td><td>a conversão</td><td>converter só o que é número</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que acontece com o programa quando ocorre um erro em tempo de execução?</p><label><input type="radio" name="q1"> ele tenta de novo automaticamente</label><label><input type="radio" name="q1"> ele continua e ignora a linha</label><label><input type="radio" name="q1"> ele para naquela linha, mantém o que já escreveu e mostra a linha e o motivo</label><label><input type="radio" name="q1"> ele apaga a saída anterior</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Antes de dividir <code>soma / quantidade</code>, o que conferir?</p><label><input type="radio" name="q2"> se a soma é maior que 100</label><label><input type="radio" name="q2"> se a quantidade é diferente de zero</label><label><input type="radio" name="q2"> se existe a variável <code>media</code></label><label><input type="radio" name="q2"> nada, a linguagem trata sozinha</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Por que devolver <code>nulo</code> em vez de <code>0</code> quando não há resultado?</p><label><input type="radio" name="q3"> porque <code>nulo</code> ocupa menos memória</label><label><input type="radio" name="q3"> porque 0 dá erro de sintaxe</label><label><input type="radio" name="q3"> porque <code>nulo</code> é mais rápido de calcular</label><label><input type="radio" name="q3"> porque 0 é um resultado possível e se confundiria com "não deu"</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se tamanho(lista) <input data-answer="=="> 0 entao<br>&nbsp;&nbsp;escreval("lista vazia")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Erro em tempo de execução para o programa naquela linha; o que já saiu fica na tela.</li>
+  <li>Aqui não existe "tentar e capturar": a defesa é <strong>prever</strong> e conferir antes.</li>
+  <li>Valide na fronteira — onde o dado entra — e confie nele depois.</li>
+  <li><code>leia</code> em variável numérica converte o texto; se não for número, o programa para com erro de entrada.</li>
+  <li>Confira o divisor antes de dividir: <code>se b == 0 entao</code>.</li>
+  <li>Confira o tamanho antes do índice; o último índice válido é <code>tamanho - 1</code>.</li>
+  <li><code>nulo</code> é ausência de valor: teste <code>x == nulo</code> e decida o que fazer.</li>
+  <li>Devolver <code>nulo</code> é melhor que devolver 0 quando o resultado não existe.</li>
+  <li>Mensagem boa diz o que estava errado, qual era o valor e o que digitar.</li>
+  <li>Teste sempre quatro casos: zero, vazio, negativo e texto onde se espera número.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
