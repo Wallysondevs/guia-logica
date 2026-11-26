@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listas de Texto — juntar, separar, cortar e procurar | Guia Lógica</title>
+<meta name="description" content="Listas de texto em lógica de programação: juntar com junta(), separar com separa(), maiúsculas, pedaços com pedaco(), procurar com contem() e ordenar nomes.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Listas de Texto</span></h1>
+
+<p class="intro">A <strong>Ana</strong> anota os pedidos num papel e, no fim do dia, precisa mandar a lista por mensagem para a sócia: nada de colchetes, nada de aspas — uma linha de texto, com vírgulas. No dia seguinte, a sócia responde com outra linha, e a Ana precisa transformar aquilo de volta em lista para contar e somar. Entre uma coisa e outra está o assunto desta aula: uma lista de textos se <strong>junta</strong> numa frase, uma frase se <strong>separa</strong> em lista, e cada palavra pode ser cortada, comparada, convertida em maiúscula e procurada por dentro. São seis funções, e elas resolvem quase todo problema com nomes, produtos e endereços.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Que uma lista de textos é uma lista igual às outras, só com outro tipo dentro.</li>
+  <li>Como transformar a lista numa frase com <code>junta(lista, separador)</code>.</li>
+  <li>Como transformar a frase de volta em lista com <code>separa(texto, separador)</code>.</li>
+  <li>Como ler uma lista digitada pelo usuário e o que fazer com os espaços.</li>
+  <li>Como trocar maiúsculas e minúsculas com <code>maiusculo()</code> e <code>minusculo()</code>.</li>
+  <li>Como cortar pedaços com <code>pedaco(texto, inicio, fim)</code> e contar letras.</li>
+  <li>Como procurar um trecho dentro do texto com <code>contem()</code>.</li>
+  <li>Como percorrer uma lista de nomes e montar iniciais, filtros e relatórios.</li>
+  <li>Por que ordenar nomes com maiúsculas embaralhadas dá errado — e como consertar.</li>
+  <li>Os erros reais: função de texto recebendo número, <code>pedaco</code> fora do tamanho e <code>contem</code> com lista.</li>
+</ul>
+</div>
+
+<p>Programas executados no <strong>interpretador do guia</strong>. Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: palavras também são itens</h2>
+
+<p>Uma lista de textos é uma lista comum: colchetes, vírgulas, índice começando em 0, <code>tamanho()</code>, laço de visita. Nada muda. O que muda é o que você pode fazer com cada item: comparar letra por letra, cortar um pedaço, mudar a caixa, procurar um trecho dentro dele.</p>
+
+<p>Esse é o tipo de lista mais comum na vida real: nomes de clientes, produtos, cidades, tags, palavras de uma frase. E o problema típico não é guardar — é <strong>converter</strong>. O dado chega como um texto comprido ("pão, leite, café") e o programa precisa dele como lista; ou está em lista e precisa sair como uma linha só, para caber num arquivo, numa mensagem, num relatório.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No dia a dia</th><th>No programa</th></tr>
+<tr><td>A lista escrita em linhas, no papel</td><td><code>["pão", "leite", "café"]</code></td></tr>
+<tr><td>A mesma lista numa linha só, separada por vírgula</td><td><code>"pão, leite, café"</code></td></tr>
+<tr><td>Passar a lista para a linha</td><td><code>junta(compras, ", ")</code></td></tr>
+<tr><td>Passar a linha para a lista</td><td><code>separa(linha, ", ")</code></td></tr>
+<tr><td>Gritar o nome do cliente</td><td><code>maiusculo(nome)</code></td></tr>
+<tr><td>Procurar "Paula" no nome completo</td><td><code>contem(nome, "Paula")</code></td></tr>
+</table>
+</div>
+
+<p>Guarde a diferença entre <strong>lista</strong> e <strong>texto</strong>, porque ela é a origem de quase todos os erros desta aula. <code>["pão"]</code> é uma lista de um item: aceita índice, <code>tamanho</code>, <code>acrescente</code>. <code>"pão"</code> é um texto: aceita <code>tamanho</code> (conta letras), <code>pedaco</code>, <code>contem</code>, <code>maiusculo</code>. Trocar um pelo outro dá mensagem de erro — e a mensagem diz qual dos dois a função esperava.</p>
+
+<hr>
+
+<h2>2. <code>junta()</code>: a lista vira uma frase</h2>
+
+<pre class="file" data-file="junta.alg">compras = ["pão", "leite", "café"]
+linha = junta(compras, ", ")
+escreval(linha)
+escreval(junta(compras, " e "))</pre>
+
+<dl class="anatomy">
+  <dt>junta</dt><dd>a função que <strong>cola</strong> os itens num texto só. Ela não altera a lista: devolve um texto novo.</dd>
+  <dt>compras</dt><dd>a <strong>lista</strong> de onde vêm os itens. Precisa ser lista; um texto solto dá erro.</dd>
+  <dt>", "</dt><dd>o <strong>separador</strong>, um texto que entra entre um item e o seguinte. Vírgula e espaço é o mais comum; pode ser <code>" e "</code>, <code>" | "</code> ou até <code>""</code> (nada entre os itens).</dd>
+  <dt>linha</dt><dd>o resultado, um <strong>texto</strong>. Repare que ele não tem colchetes nem aspas quando é mostrado: é uma frase.</dd>
+</dl>
+
+<pre class="term">$ logica junta.alg
+pão, leite, café
+pão e leite e café</pre>
+
+<p>O separador é a única decisão. Com <code>", "</code> sai uma lista legível; com <code>" e "</code> sai uma frase; com <code>"\n"</code> cada item fica numa linha — útil para gerar um arquivo. E <code>junta()</code> também aceita números na lista: eles viram texto automaticamente, então <code>junta([1, 2, 3], "-")</code> devolve <code>"1-2-3"</code>.</p>
+
+<p>Uma lista vazia vira um texto vazio: <code>junta([], ", ")</code> devolve <code>""</code>, de tamanho 0. Não é erro, e é bom saber: se a saída do programa for uma linha em branco, pode ser uma lista vazia sendo juntada.</p>
+
+<hr>
+
+<h2>3. <code>separa()</code>: a frase vira lista</h2>
+
+<p>O caminho de volta. <code>separa(texto, separador)</code> corta o texto em cada ocorrência do separador e devolve a lista dos pedaços:</p>
+
+<pre class="file" data-file="separa.alg">linha = "pão;leite;café"
+itens = separa(linha, ";")
+escreval(itens)
+escreval(tamanho(itens))
+escreval(itens[1])
+escreval(tamanho(itens[1]))</pre>
+
+<dl class="anatomy">
+  <dt>linha</dt><dd>o <strong>texto</strong> de entrada. Note que ele está entre aspas e não tem colchetes: é uma frase, não uma lista.</dd>
+  <dt>";"</dt><dd>o <strong>separador</strong>. É procurado no texto inteiro, e cada ocorrência marca um corte.</dd>
+  <dt>itens</dt><dd>o resultado: uma <strong>lista</strong> de textos. Pode ser percorrida, contada, indexada.</dd>
+  <dt>tamanho(itens)</dt><dd>quantos pedaços foram encontrados — 3, porque há dois separadores.</dd>
+  <dt>tamanho(itens[1])</dt><dd>aqui <code>tamanho</code> recebe um <strong>texto</strong> e conta <strong>letras</strong>: "leite" tem 5.</dd>
+</dl>
+
+<pre class="term">$ logica separa.alg
+["pão", "leite", "café"]
+3
+leite
+5</pre>
+
+<p>Duas regras que evitam surpresa. Primeira: <strong>o separador é exato</strong>. Se o texto usa <code>", "</code> (vírgula e espaço) e você separa por <code>","</code>, cada item fica com um espaço na frente — <code>[" leite"]</code>, e comparar isso com <code>"leite"</code> falha. Segunda: o separador <strong>não pode ser vazio</strong> para separar palavras; com <code>""</code>, a função devolve uma letra por item, o que é útil para analisar letras e inútil para palavras.</p>
+
+<p>E o caso extremo: <code>separa("", ",")</code> devolve uma lista com <strong>um</strong> item vazio, não uma lista vazia. O motivo é que o texto vazio não tem nenhum separador, então é "um pedaço só, vazio". Quando você separa o que o usuário digitou, vale testar <code>se tamanho(linha) == 0 entao</code> antes.</p>
+
+<hr>
+
+<h2>4. Ler a lista que o usuário digitou</h2>
+
+<p>A dupla <code>leia()</code> + <code>separa()</code> é a forma mais simples de receber vários itens de uma vez. O programa pede uma linha, corta nas vírgulas e passa a ter uma lista de verdade:</p>
+
+<pre class="file" data-file="pedido.alg">escreval("Digite as compras separadas por vírgula:")
+linha = ""
+leia(linha)
+itens = separa(linha, ",")
+escreval("Você listou ", tamanho(itens), " itens:")
+para i de 0 ate tamanho(itens) - 1 faca
+  escreval("- ", itens[i])
+fimpara</pre>
+
+<p>Com a entrada <code>pão,leite,café</code>, a saída do programa é:</p>
+
+<pre class="term">$ logica pedido.alg --digitar "pão,leite,café"
+Digite as compras separadas por vírgula:
+Você listou 3 itens:
+- pão
+- leite
+- café</pre>
+
+<p>Duas linhas para ler e uma para converter. A linha <code>linha = ""</code> não é obrigatória: se a variável ainda não existisse, o <code>leia</code> a criaria como texto. Ela está ali para deixar o tipo explícito — e o tipo importa muito. Quando a variável já é <strong>número</strong>, o <code>leia</code> converte o que você digitar:</p>
+
+<pre class="file" data-file="tipo.alg">idade = 0
+leia(idade)
+escreval(idade + 1)</pre>
+
+<pre class="term">$ logica tipo.alg --digitar "28"
+29</pre>
+
+<p>Com 28, a saída é 29: o valor entrou como número e a conta funcionou. Se você digitar uma palavra, o programa para com uma mensagem de entrada — e isso é bom, porque uma conta com texto daria resultado sem sentido:</p>
+
+<pre class="term">$ logica tipo.alg --digitar "pão"
+Erro de entrada na linha 2: "pão" não é um número</pre>
+
+<p>É por isso que o guia escreve <code>linha = ""</code> antes de ler texto: a linha é uma anotação de intenção. Quem lê o programa sabe, de cara, que aquela variável é texto e que o <code>separa</code> logo abaixo vai receber texto.</p>
+
+<p>Se o usuário digitar com espaço depois da vírgula (<code>pão, leite</code>), os itens virão com espaço na frente. Duas saídas: pedir sem espaço na mensagem, ou separar por <code>", "</code> quando você sabe que o espaço está lá. Não existe "separar por vírgula e ignorar espaços" pronto — essa é a diferença entre uma função simples e uma biblioteca de verdade.</p>
+
+<div class="trylogica" data-goal="out:3 itens" data-entrada="pão,leite,café">
+<p class="try-task"><strong>Missão:</strong> o programa separa por ponto e vírgula, mas a entrada usa vírgulas — então tudo vira um item só. Use o separador certo para obter <code>3 itens</code>.</p>
+<pre class="script" data-file="programa.alg">linha = ""
+leia(linha)
+itens = separa(linha, ";")
+escreval(tamanho(itens), " itens")</pre>
+<pre class="solucao" data-file="programa.alg">linha = ""
+leia(linha)
+itens = separa(linha, ",")
+escreval(tamanho(itens), " itens")</pre>
+</div>
+
+<hr>
+
+<h2>5. Maiúsculas e minúsculas</h2>
+
+<p><code>maiusculo(texto)</code> devolve o texto em caixa alta; <code>minusculo(texto)</code>, em caixa baixa. As duas entendem acentos: "ação" vira "AÇÃO", e não "AçAO".</p>
+
+<pre class="file" data-file="caixa.alg">nomes = ["ana", "Bia", "caio"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(maiusculo(nomes[i]))
+fimpara
+escreval(minusculo("SÃO PAULO"))
+escreval(maiusculo("ação"))</pre>
+
+<pre class="term">$ logica caixa.alg
+ANA
+BIA
+CAIO
+são paulo
+AÇÃO</pre>
+
+<p>Para que serve? Para <strong>comparar sem ligar para a caixa</strong> e para <strong>formatar a saída</strong>. Comparar é o uso mais importante: o usuário digita "ana", a lista tem "Ana", e a comparação direta falha. Comparando as duas versões em maiúscula, funciona:</p>
+
+<pre class="file" data-file="comparar.alg">nomes = ["Ana", "Bia"]
+procurado = "ana"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se maiusculo(nomes[i]) == maiusculo(procurado) entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval("achou na casa ", posicao)
+senao
+  escreval("não achou")
+fimse</pre>
+
+<pre class="term">$ logica comparar.alg
+achou na casa 0</pre>
+
+<p>O custo é criar duas versões do texto a cada comparação. Numa lista de mil nomes, são duas mil conversões — barato, mas não de graça. Se você compara muitas vezes, vale converter a lista inteira uma vez e guardar as versões em maiúscula ao lado (outra lista paralela). O ganho aparece quando a lista é grande e as buscas são muitas.</p>
+
+<hr>
+
+<h2>6. <code>pedaco()</code>: letras e pedaços</h2>
+
+<p>Texto não tem índice nesta linguagem — <code>"Ana"[0]</code> dá erro, como você viu na aula <a href="indices.html">Índices</a>. O jeito de pegar letras é <code>pedaco(texto, inicio, fim)</code>, que devolve do caractere <code>inicio</code> até o <code>fim - 1</code>. É a mesma convenção das listas: começa em 0 e o fim fica de fora.</p>
+
+<pre class="file" data-file="pedacos.alg">nome = "Ana Paula"
+escreval(tamanho(nome))
+escreval(pedaco(nome, 0, 3))
+escreval(pedaco(nome, 4, 9))
+escreval(pedaco(nome, 0, 1))
+escreval(pedaco(nome, 0, 0))</pre>
+
+<pre class="term">$ logica pedacos.alg
+9
+Ana
+Paula
+A
+
+</pre>
+
+<p>Nove caracteres, contando o espaço. <code>pedaco(nome, 0, 3)</code> pega as posições 0, 1 e 2 — "Ana". <code>pedaco(nome, 4, 9)</code> pega de 4 até 8 — "Paula". <code>pedaco(nome, 0, 1)</code> pega só a inicial. E <code>pedaco(nome, 0, 0)</code> devolve um texto vazio, que é mostrado como uma linha em branco.</p>
+
+<p>Isso resolve três tarefas comuns. <strong>Iniciais</strong>: pegue <code>pedaco(nome, 0, 1)</code> de cada nome e junte. <strong>Prefixo</strong>: pegue os primeiros caracteres para comparar ("os nomes que começam com A"). <strong>Pedacinhos de código</strong>: um CPF, uma placa, uma data — cada parte em uma posição fixa do texto.</p>
+
+<p>A função <strong>avisa em vez de cortar calado</strong>. Se o fim passar do tamanho, se o início for negativo ou se o início vier depois do fim, o programa para com uma mensagem clara. É melhor do que devolver um pedaço torto sem avisar: você descobre o erro na hora.</p>
+
+<hr>
+
+<h2>7. <code>contem()</code>: procurar dentro do texto</h2>
+
+<p><code>contem(texto, pedaco)</code> responde <code>verdadeiro</code> ou <code>falso</code>: o pedaço aparece no texto? É a busca dentro de uma palavra ou frase, e não precisa saber onde está.</p>
+
+<pre class="file" data-file="contem.alg">nomes = ["Ana Paula", "Bia", "Caio"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  se contem(nomes[i], "Paula") entao
+    escreval("achei: ", nomes[i])
+  fimse
+fimpara
+escreval(contem("São Paulo", "são"))
+escreval(contem("São Paulo", "São"))</pre>
+
+<pre class="term">$ logica contem.alg
+achei: Ana Paula
+falso
+verdadeiro</pre>
+
+<p>Repare nas duas últimas linhas: <code>contem</code> diferencia maiúscula de minúscula. "são" não está em "São Paulo" (com S maiúsculo); "São" está. Para uma busca que não ligue para a caixa, combine com <code>minusculo()</code>: <code>contem(minusculo(nome), "paula")</code>.</p>
+
+<p>Também é exata em acentos: "São" e "Sao" são textos diferentes. Se o seu programa recebe dados digitados por pessoas, prepare-se para as três variações — caixa, acento e espaço — e trate cada uma.</p>
+
+<div class="trylogica" data-goal="out:Ana Paula;;out:Mariana">
+<p class="try-task"><strong>Missão:</strong> a busca procura "ana" nas três primeiras letras e não acha nada, porque a caixa é diferente. Use <code>contem</code> com <code>minusculo</code> para mostrar <strong>Ana Paula</strong> e <strong>Mariana</strong>.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Ana Paula", "Bia", "Mariana"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  se pedaco(nomes[i], 0, 3) == "ana" entao
+    escreval(nomes[i])
+  fimse
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Ana Paula", "Bia", "Mariana"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  se contem(minusculo(nomes[i]), "ana") entao
+    escreval(nomes[i])
+  fimse
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>8. Percorrer textos: iniciais e contagens</h2>
+
+<p>Com <code>pedaco</code> e <code>contem</code>, o laço de percorrer vira uma ferramenta de relatório. O exemplo abaixo monta as iniciais e conta as letras de cada nome:</p>
+
+<pre class="file" data-file="iniciais.alg">nomes = ["Ana Paula", "Bia", "Caio Silva"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(pedaco(nomes[i], 0, 1), " — ", tamanho(nomes[i]), " letras")
+fimpara</pre>
+
+<pre class="term">$ logica iniciais.alg
+A — 9 letras
+B — 3 letras
+C — 10 letras</pre>
+
+<p>Repare que <code>tamanho</code> conta <strong>caracteres</strong>, inclusive o espaço: "Ana Paula" tem 9, não 8. Se você quer contar só as letras, precisa descontar os espaços — o que é um laço com <code>se pedaco(nome, i, i + 1) != " " entao</code>. É o tipo de detalhe que separa "quase certo" de "certo".</p>
+
+<p>Para as iniciais de um nome completo (nome e sobrenome), a receita é procurar o espaço e cortar dos dois lados — e o espaço pode não existir. Programas de verdade fazem isso com cuidado; aqui, o importante é saber que <code>pedaco</code> é a ferramenta e que os casos extremos existem.</p>
+
+<p>Outro relatório comum: contar quantos nomes passam num teste. É o acumulador da aula <a href="somar-lista.html">Somando uma Lista</a> com <code>contem</code> dentro:</p>
+
+<pre class="file" data-file="contar-nomes.alg">nomes = ["Ana Paula", "Bia", "Mariana", "Caio"]
+quantos = 0
+para i de 0 ate tamanho(nomes) - 1 faca
+  se contem(minusculo(nomes[i]), "ana") entao
+    quantos = quantos + 1
+  fimse
+fimpara
+escreval("nomes com ana: ", quantos)</pre>
+
+<pre class="term">$ logica contar-nomes.alg
+nomes com ana: 2</pre>
+
+<p>Dois: "Ana Paula" e "Mariana". Repare no que a busca por pedaço faz de diferente da busca por igualdade: <code>contem</code> acha "ana" <strong>no começo</strong> de um nome e <strong>no fim</strong> do outro. Uma busca com <code>==</code> não acharia nenhum dos dois, porque nenhum é exatamente "ana". Escolher entre <code>==</code> e <code>contem</code> é escolher a pergunta: "o nome é ana?" ou "o nome tem ana?".</p>
+
+<hr>
+
+<h2>9. Ordenar nomes: a caixa atrapalha</h2>
+
+<p>A bolha da aula <a href="ordenar.html">Ordenando</a> funciona com textos: a comparação <code>&gt;</code> em texto é feita caractere por caractere, na ordem do código. O problema é que maiúsculas vêm antes de minúsculas, então "Caio" fica antes de "ana" — e a lista parece desordenada para quem lê.</p>
+
+<pre class="file" data-file="ordem.alg">nomes = ["Caio", "ana", "Bia"]
+para i de 0 ate tamanho(nomes) - 2 faca
+  para j de 0 ate tamanho(nomes) - 2 - i faca
+    se nomes[j] &gt; nomes[j + 1] entao
+      aux = nomes[j]
+      nomes[j] = nomes[j + 1]
+      nomes[j + 1] = aux
+    fimse
+  fimpara
+fimpara
+escreval(nomes)</pre>
+
+<pre class="term">$ logica ordem.alg
+["Bia", "Caio", "ana"]</pre>
+
+<p>Compare com a versão que compara as duas versões em maiúscula:</p>
+
+<pre class="file" data-file="ordem-justa.alg">nomes = ["Caio", "ana", "Bia"]
+para i de 0 ate tamanho(nomes) - 2 faca
+  para j de 0 ate tamanho(nomes) - 2 - i faca
+    se maiusculo(nomes[j]) &gt; maiusculo(nomes[j + 1]) entao
+      aux = nomes[j]
+      nomes[j] = nomes[j + 1]
+      nomes[j + 1] = aux
+    fimse
+  fimpara
+fimpara
+escreval(nomes)</pre>
+
+<pre class="term">$ logica ordem-justa.alg
+["ana", "Bia", "Caio"]</pre>
+
+<p>Agora sim: ordem alfabética que uma pessoa reconhece. O custo é converter os dois lados a cada comparação — com a bolha, isso é <code>n × (n - 1) / 2</code> vezes, duas conversões cada. Para listas grandes, converta antes numa lista paralela. E lembre que acentos ainda contam: "Ávila" não fica onde uma pessoa esperaria, porque a comparação é por código de caractere, não pelo dicionário.</p>
+
+<hr>
+
+<h2>10. Montar um recibo com textos e números</h2>
+
+<p>Aqui as duas listas paralelas e o <code>junta</code> se encontram. O recibo alinha nome e preço, e fecha com o total:</p>
+
+<pre class="file" data-file="recibo.alg">itens = ["pão", "leite", "café"]
+precos = [0.5, 4.2, 18.9]
+total = 0
+para i de 0 ate tamanho(itens) - 1 faca
+  total = total + precos[i]
+  escreval(itens[i], " .... R$ ", precos[i])
+fimpara
+escreval("total .. R$ ", total)</pre>
+
+<pre class="term">$ logica recibo.alg
+pão .... R$ 0.5
+leite .... R$ 4.2
+café .... R$ 18.9
+total .. R$ 23.6</pre>
+
+<p>O alinhamento é feito com pontos fixos — funciona porque todos os nomes desta lista têm até cinco letras. Com nomes de tamanhos diferentes, os pontos desalinham, e a solução de verdade é calcular quantos pontos faltam com <code>tamanho()</code> e repetir com um laço. Nesta altura você já tem as peças: <code>tamanho</code>, laço e <code>junta</code>.</p>
+
+<p>Para mandar o recibo numa linha só (uma mensagem, um arquivo), troque os <code>escreval</code> de dentro do laço por acúmulo numa lista e um <code>junta</code> no fim. É a combinação que aparece em todo programa que gera texto a partir de dados.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — função de texto recebendo número</strong>
+<p>As funções desta aula esperam texto. Um número na entrada para o programa com uma mensagem que diz o tipo recebido.</p>
+<pre class="file" data-file="numero.alg">escreval(maiusculo(42))</pre>
+<pre class="out">Erro na linha 1: maiusculo espera um texto, e recebeu 42</pre>
+<p>Se o valor veio de uma conta ou de uma leitura numérica, converta com <code>texto(42)</code> antes. A mensagem mostra o valor recebido, o que ajuda a descobrir de onde ele veio.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — pedaço além do fim do texto</strong>
+<p><code>pedaco</code> não corta calado: se o fim passar do tamanho, o programa para.</p>
+<pre class="file" data-file="pedaco-errado.alg">escreval(pedaco("abc", 0, 9))</pre>
+<pre class="out">Erro na linha 1: pedaco: o fim (9) passou do tamanho do texto (3)</pre>
+<p>A mensagem dá os dois números. Para pegar até o fim sem saber o tamanho, use <code>pedaco(t, 0, tamanho(t))</code>. E note que <code>pedaco("abc", 2, 1)</code> também para: <code>o início (2) veio depois do fim (1)</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — <code>contem</code> com lista</strong>
+<p><code>contem</code> procura dentro de <strong>um texto</strong>. Passar uma lista dá erro, e a mensagem mostra a lista inteira.</p>
+<pre class="file" data-file="lista.alg">escreval(contem(["a"], "a"))</pre>
+<pre class="out">Erro na linha 1: contem espera um texto, e recebeu ["a"]</pre>
+<p>Para saber se um item está numa lista, o caminho é a busca linear da aula <a href="procurar.html">Procurando um Item</a>. <code>contem</code> é para procurar um pedaço <em>dentro</em> de uma palavra ou frase — outra pergunta.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Devolve</th><th>Tipo</th></tr>
+<tr><td><code>junta(["a", "b"], "-")</code></td><td><code>"a-b"</code></td><td>texto</td></tr>
+<tr><td><code>separa("a,b", ",")</code></td><td><code>["a", "b"]</code></td><td>lista</td></tr>
+<tr><td><code>maiusculo("ação")</code></td><td><code>"AÇÃO"</code></td><td>texto</td></tr>
+<tr><td><code>minusculo("SÃO")</code></td><td><code>"são"</code></td><td>texto</td></tr>
+<tr><td><code>pedaco("Ana Paula", 0, 3)</code></td><td><code>"Ana"</code></td><td>texto</td></tr>
+<tr><td><code>pedaco(t, 0, tamanho(t))</code></td><td>o texto inteiro</td><td>texto</td></tr>
+<tr><td><code>contem("Ana Paula", "Paula")</code></td><td><code>verdadeiro</code></td><td>lógico</td></tr>
+<tr><td><code>tamanho("Ana Paula")</code></td><td><code>9</code></td><td>número</td></tr>
+<tr><td><code>junta([1, 2], "-")</code></td><td><code>"1-2"</code></td><td>texto</td></tr>
+<tr><td><code>separa("abc", "")</code></td><td><code>["a", "b", "c"]</code></td><td>lista</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Quero…</th><th>Use</th><th>Cuidado</th></tr>
+<tr><td>transformar lista em linha</td><td><code>junta(lista, ", ")</code></td><td>o separador é exato</td></tr>
+<tr><td>transformar linha em lista</td><td><code>separa(linha, ",")</code></td><td>espaços ficam nos itens</td></tr>
+<tr><td>comparar sem caixa</td><td><code>maiusculo(a) == maiusculo(b)</code></td><td>acertos continuam contando</td></tr>
+<tr><td>pegar as iniciais</td><td><code>pedaco(nome, 0, 1)</code></td><td>nome vazio devolve vazio</td></tr>
+<tr><td>procurar um trecho</td><td><code>contem(texto, trecho)</code></td><td>diferencia maiúscula</td></tr>
+<tr><td>ordenar nomes</td><td>bolha com <code>maiusculo()</code></td><td>acentos fora do dicionário</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:ANA, BIA">
+<p class="try-task"><strong>Missão final:</strong> a segunda inicial ficou em minúscula. Deixe as duas em caixa alta, na saída <code>ANA, BIA</code>.</p>
+<pre class="script" data-file="programa.alg">nomes = ["ana", "bia"]
+escreval(maiusculo(nomes[0]), ", ", nomes[1])</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["ana", "bia"]
+escreval(maiusculo(nomes[0]), ", ", maiusculo(nomes[1]))</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que <code>junta(["pão", "leite"], " e ")</code> devolve?</p><label><input type="radio" name="q1"> uma lista com três itens</label><label><input type="radio" name="q1"> o texto <code>pão e leite</code></label><label><input type="radio" name="q1"> o texto <code>["pão", "leite"]</code></label><label><input type="radio" name="q1"> um erro, porque a lista tem dois itens</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que <code>separa("a,b,c", ",")</code> devolve?</p><label><input type="radio" name="q2"> o texto <code>abc</code></label><label><input type="radio" name="q2"> três textos separados, não uma lista</label><label><input type="radio" name="q2"> a lista <code>["a", "b", "c"]</code></label><label><input type="radio" name="q2"> a lista <code>["a,b,c"]</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. <code>contem("São Paulo", "são")</code> devolve o quê?</p><label><input type="radio" name="q3"> <code>falso</code>, porque a comparação diferencia maiúscula de minúscula</label><label><input type="radio" name="q3"> <code>verdadeiro</code>, porque a função ignora a caixa</label><label><input type="radio" name="q3"> um erro, porque o texto tem acento</label><label><input type="radio" name="q3"> a posição onde encontrou</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">linha = <input data-answer="junta(compras, &quot;, &quot;)|junta(compras,&quot;, &quot;)|junta(compras, &quot;,&quot;)"> &nbsp;// a lista vira um texto<br>itens = <input data-answer="separa(linha, &quot;,&quot;)"> &nbsp;// e volta a ser lista</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Lista de textos é uma lista comum; o que muda são as funções que aceitam cada item.</li>
+  <li><code>junta(lista, separador)</code> transforma lista em <strong>texto</strong>; o separador é exato.</li>
+  <li><code>separa(texto, separador)</code> transforma texto em <strong>lista</strong>; espaços em volta dos itens permanecem.</li>
+  <li><code>leia()</code> + <code>separa()</code> é o jeito de receber vários itens numa linha só.</li>
+  <li><code>maiusculo()</code> e <code>minusculo()</code> respeitam acentos e servem para comparar sem caixa.</li>
+  <li><code>pedaco(t, inicio, fim)</code> pega do início até <code>fim - 1</code>; texto não tem índice.</li>
+  <li><code>tamanho(texto)</code> conta caracteres, incluindo espaços.</li>
+  <li><code>contem(texto, trecho)</code> devolve lógico e diferencia maiúscula de minúscula.</li>
+  <li>Ordenar nomes pede <code>maiusculo()</code> na comparação; acentos continuam fora da ordem do dicionário.</li>
+  <li>Função de texto com número, <code>pedaco</code> fora do tamanho e <code>contem</code> com lista param o programa com mensagem clara.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
