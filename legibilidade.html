@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legibilidade — escrever para o próximo leitor | Guia Lógica</title>
+<meta name="description" content="Legibilidade na lógica: por que o computador ignora a indentação e o humano não, como arejar o código, achatar aninhamentos e dar nome aos números soltos, com erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Legibilidade</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem duas receitas do mesmo pão: uma num guardanapo, com tudo escrito em cima de tudo; outra no caderno, um passo por linha, com espaço entre os grupos. As duas assam o mesmo pão. Mas quando a ajudante nova precisa seguir a receita sozinha, só a do caderno funciona — no guardanapo ela perde a linha e pula uma etapa. Programa é igual: o computador lê qualquer bagunça, e a pessoa não. Nesta aula você aprende a arrumar o código para o olho humano: indentação, espaço, uma instrução por linha e pouco aninhamento.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é legibilidade e por que ela não muda o resultado do programa.</li>
+  <li>Que a indentação é livre aqui — e exatamente por isso pode enganar.</li>
+  <li>Como alinhar blocos para o olho entender a estrutura de uma vez.</li>
+  <li>Por que uma instrução por linha evita confusão (e os erros de quem tenta duas).</li>
+  <li>O uso das linhas em branco: entrada, cálculo e saída em blocos visíveis.</li>
+  <li>Como achatar aninhamentos combinando condições com <code>e</code> e <code>ou</code>.</li>
+  <li>Por que números soltos no código são um convite ao erro.</li>
+  <li>A ordem de leitura de cima para baixo, sem pulos e sem surpresas.</li>
+  <li>Os erros reais de vírgula que falta, bloco que não fecha e condição incompleta.</li>
+  <li>Um antes e depois completo, com a mesma saída provando que nada mudou.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: a receita que a ajudante consegue seguir</h2>
+
+<p>Legibilidade é a facilidade com que alguém entende um texto. Numa receita, ela vem do espaçamento, da ordem e de uma etapa por linha. Num programa, vem das mesmas coisas — mais os nomes, que já têm aula própria neste guia (<a href="nomes.html">Nomes Claros</a>).</p>
+
+<p>A diferença fundamental entre receita e programa é quem lê. A receita é lida por gente; o programa é lido por máquina <strong>e</strong> por gente. A máquina não precisa de espaço, de linha em branco, nem de alinhamento: ela segue a estrutura que está escrita. Você pode escrever tudo grudado e ela obedece. Por isso a legibilidade é uma escolha <strong>só para o humano</strong> — e é justamente a que mais se esquece.</p>
+
+<p>O custo da ilegibilidade é lento e composto. Um programa apertado não quebra hoje; ele cobra em cada leitura. Cada vez que alguém abre o arquivo, gasta mais tempo, erra mais e desiste antes. A conta chega meses depois, quando o defeito precisa ser encontrado com pressa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na receita</th><th>No programa</th></tr>
+<tr><td>Um passo por linha</td><td>uma instrução por linha</td></tr>
+<tr><td>Espaço entre os grupos de passos</td><td>linha em branco separando os blocos</td></tr>
+<tr><td>Ingredientes listados no começo</td><td>variáveis criadas antes de usar</td></tr>
+<tr><td>Etapas aninhadas alinhadas à direita</td><td>blocos dentro de <code>se</code> e <code>enquanto</code> indentados</td></tr>
+<tr><td>Anotação "2 xícaras" em vez de "2"</td><td><code>percentual_de_desconto</code> em vez de <code>0.1</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O mesmo programa em dois formatos</h2>
+
+<p>Comece com a prova de que legibilidade não muda o resultado. Este programa calcula o total de duas compras e imprime 34:</p>
+
+<pre class="file" data-file="apertado.alg">total=(3.5*4)+(2*10)
+escreval(total)</pre>
+
+<pre class="term">$ logica apertado.alg
+34</pre>
+
+<p>Agora o mesmo cálculo, com nomes e espaço:</p>
+
+<pre class="file" data-file="arejado.alg">preco_do_pao = 3.5
+quantidade_de_paes = 4
+subtotal_de_paes = preco_do_pao * quantidade_de_paes
+
+preco_do_cafe = 2
+quantidade_de_cafes = 10
+subtotal_de_cafes = preco_do_cafe * quantidade_de_cafes
+
+total = subtotal_de_paes + subtotal_de_cafes
+escreval(total)</pre>
+
+<pre class="term">$ logica arejado.alg
+34</pre>
+
+<p>Mesma saída, mesmo resultado, mesma máquina. A segunda versão ocupa oito linhas a mais e não é "mais rápida" — é mais <strong>lenta de escrever e muito mais rápida de ler</strong>. Esse é o troco: você paga alguns segundos agora para não pagar minutos depois.</p>
+
+<p>E existe um limite. Se o programa tem três linhas e faz uma conta só, encher de nomes e comentários também atrapalha: o leitor procura o cálculo e encontra cerimônia. Legibilidade é proporção. Programa pequeno pede enxuto; programa que vai crescer pede arejado.</p>
+
+<dl class="anatomy">
+  <dt>preco_do_pao = 3.5</dt><dd>um dado por linha, no topo. Quem lê sabe onde estão as entradas do cálculo.</dd>
+  <dt>subtotal_de_paes = ...</dt><dd>o resultado intermediário ganha nome. Sem isso, a conta final viraria uma linha comprida e ilegível.</dd>
+  <dt>(linha em branco)</dt><dd>separa o bloco dos pães do bloco dos cafés. O olho descansa e entende que são duas compras independentes.</dd>
+  <dt>total = subtotal_de_paes + ...</dt><dd>a linha que junta tudo, sozinha no seu bloco. É a conclusão do raciocínio.</dd>
+  <dt>escreval(total)</dt><dd>a saída no fim, depois de tudo pronto — a ordem em que o raciocínio acontece.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:Total: 34 cmd:subtotal">
+<p class="try-task"><strong>Missão:</strong> esta conta está toda numa linha só e ninguém entende de onde vem o 34. Separe em variáveis com nome (use pelo menos uma chamada <code>subtotal...</code>) e imprima <code>Total: 34</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = (3.5 * 4) + (2 * 10)
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">preco_do_pao = 3.5
+quantidade_de_paes = 4
+preco_do_cafe = 2
+quantidade_de_cafes = 10
+
+subtotal_de_paes = preco_do_pao * quantidade_de_paes
+subtotal_de_cafes = preco_do_cafe * quantidade_de_cafes
+
+total = subtotal_de_paes + subtotal_de_cafes
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>3. A indentação é livre — e é por isso que engana</h2>
+
+<p>Nesta linguagem, a indentação (o espaço à esquerda) é <strong>livre</strong>: o programa não olha para ela. A estrutura vem das palavras <code>se</code>, <code>entao</code>, <code>senao</code> e <code>fimse</code> — não do alinhamento. Isso é diferente de Python, onde o espaço faz parte da regra (a aula <em>Do Pseudocódigo para Python</em>, mais adiante neste nível, mostra isso em detalhe).</p>
+
+<p>Livre para a máquina, obrigatória para o leitor. Veja o programa abaixo. Ele roda e imprime duas linhas:</p>
+
+<pre class="file" data-file="mentirosa.alg">nota = 7
+se nota &gt;= 6 entao
+  escreval("aprovado")
+  se nota &gt;= 9 entao
+    escreval("com louvor")
+senao
+    escreval("aprovado simples")
+  fimse
+fimse</pre>
+
+<pre class="term">$ logica mentirosa.alg
+aprovado
+aprovado simples</pre>
+
+<p>Leia com os olhos de quem confia no alinhamento: o <code>senao</code> está na coluna do <code>se nota &gt;= 6</code>, então parece pertencer a ele. Se pertencesse, o programa imprimiria "aprovado simples" só quando a nota fosse <em>menor</em> que 6 — e a nota é 7. Mas a saída mostra "aprovado simples" junto com "aprovado", o que não faz sentido nenhum.</p>
+
+<p>O que aconteceu: o <code>senao</code> pertence ao <code>se nota &gt;= 9</code>, porque esse <code>se</code> ainda não tinha sido fechado. A indentação diz uma coisa e o código faz outra. Prova: o mesmo programa com a indentação correta tem <strong>a mesma saída</strong>.</p>
+
+<pre class="file" data-file="correta.alg">nota = 7
+se nota &gt;= 6 entao
+  escreval("aprovado")
+  se nota &gt;= 9 entao
+    escreval("com louvor")
+  senao
+    escreval("aprovado simples")
+  fimse
+fimse</pre>
+
+<pre class="term">$ logica correta.alg
+aprovado
+aprovado simples</pre>
+
+<p>Esse é o argumento definitivo a favor da indentação: ela não muda o que a máquina faz, muda o que <strong>você acha</strong> que ela faz. Programa mal indentado é um programa que mente para o leitor — e o leitor, no caso, é você daqui a três semanas.</p>
+
+<p>A convenção do guia é simples: <strong>dois espaços por nível</strong>, sempre. Dois, não quatro e não oito. Menos que isso fica difícil de ver o nível; mais que isso empurra o código para a direita e a linha quebra na tela do celular.</p>
+
+<hr>
+
+<h2>4. Uma instrução por linha</h2>
+
+<p>A linguagem não aceita duas instruções na mesma linha. Isso não é limitação: é uma decisão que força a legibilidade. Quando você tenta, o interpretador reclama com precisão.</p>
+
+<pre class="file" data-file="duas.alg">a = 1 b = 2
+escreval(a + b)</pre>
+
+<pre class="term">$ logica duas.alg
+Erro de sintaxe na linha 1: não entendi "b = 2" no fim da linha</pre>
+
+<p>A mensagem mostra exatamente onde a segunda instrução começou. E o ponto e vírgula, que muita gente traz de outras linguagens, também é recusado — com uma explicação em vez de um erro genérico:</p>
+
+<pre class="file" data-file="ponto-virgula.alg">a = 1;
+escreval(a)</pre>
+
+<pre class="term">$ logica ponto-virgula.alg
+Erro de sintaxe na linha 1: não se usa ";" — aqui cada comando fica numa linha</pre>
+
+<p>Uma instrução por linha tem três efeitos bons. Primeiro, cada linha pode ser apontada por uma mensagem de erro sem ambiguidade. Segundo, o leitor acompanha o programa na vertical, sem precisar caçar o ponto onde parou. Terceiro, fica fácil comentar uma linha específica ou trocá-la de lugar.</p>
+
+<p>Existe uma exceção aparente: linha muito longa. Quando uma chamada tem muitos argumentos, ela pode ser quebrada em várias linhas — mas cuidado, porque a linguagem é de uma linha por comando e não continua automaticamente. Se precisar de muitos dados numa chamada, o sinal é outro: provavelmente esses dados deveriam estar numa lista, ou a função deveria receber menos coisas.</p>
+
+<hr>
+
+<h2>5. Linhas em branco: os três blocos</h2>
+
+<p>Linha em branco é gratuita e é o recurso de legibilidade mais subestimado. Ela não muda nada para a máquina (linhas vazias são ignoradas) e faz o texto respirar. O padrão que funciona em quase todo programa é dividir em três blocos visíveis:</p>
+
+<ul>
+  <li><strong>Entrada:</strong> os dados que o programa recebe, com nomes claros.</li>
+  <li><strong>Cálculo:</strong> o que o programa faz com esses dados.</li>
+  <li><strong>Saída:</strong> o que aparece na tela.</li>
+</ul>
+
+<pre class="file" data-file="blocos.alg">vendas = 320
+gastos = 145
+
+lucro = vendas - gastos
+margem = lucro / vendas * 100
+
+escreval("Lucro: ", lucro)
+escreval("Margem: ", margem, "%")</pre>
+
+<pre class="term">$ logica blocos.alg
+Lucro: 175
+Margem: 54.6875
+%</pre>
+
+<p>Duas coisas a observar. A primeira é o efeito de leitura: dá para apontar onde acaba a entrada e onde começa o cálculo, sem ler uma linha sequer. A segunda é um defeito de forma na saída: <code>escreval("Margem: ", margem, "%")</code> imprimiu o sinal de porcentagem numa linha separada. Por quê? Porque o <code>escreval</code> pula a linha <em>no fim dos argumentos</em> — e o último argumento era <code>"%"</code>, então o pulo veio depois dele. Para colar o sinal no número, o certo é juntar num texto só:</p>
+
+<pre class="file" data-file="blocos2.alg">vendas = 320
+gastos = 145
+
+lucro = vendas - gastos
+margem = lucro / vendas * 100
+
+escreval("Lucro: ", lucro)
+escreval("Margem: " + texto(margem) + "%")</pre>
+
+<pre class="term">$ logica blocos2.alg
+Lucro: 175
+Margem: 54.6875%</pre>
+
+<p>Esse pequeno exemplo mostra por que legibilidade e correção andam juntas: foi a leitura em blocos que deixou visível qual linha produzia qual pedaço da saída. Programa apertado esconde esse tipo de detalhe no meio de um emaranhado.</p>
+
+<hr>
+
+<h2>6. Profundidade: dois níveis, no máximo</h2>
+
+<p>Cada <code>se</code> dentro de outro <code>se</code> empurra o código para a direita e aumenta o que o leitor precisa segurar na cabeça. Dois níveis é confortável. Três é o limite. Quatro é sinal de que a estrutura precisa mudar.</p>
+
+<p>Muitas vezes o aninhamento existe sem necessidade, porque as condições podem ser combinadas com <code>e</code> e <code>ou</code>. Veja as duas versões do mesmo teste de entrada na padaria:</p>
+
+<pre class="file" data-file="aninhada.alg">idade = 20
+tem_convite = verdadeiro
+
+se idade &gt;= 18 entao
+  se tem_convite entao
+    escreval("pode entrar")
+  senao
+    escreval("não pode entrar")
+  fimse
+senao
+  escreval("não pode entrar")
+fimse</pre>
+
+<pre class="term">$ logica aninhada.alg
+pode entrar</pre>
+
+<p>A mesma regra, com a condição combinada:</p>
+
+<pre class="file" data-file="combinada.alg">idade = 20
+tem_convite = verdadeiro
+
+se idade &gt;= 18 e tem_convite entao
+  escreval("pode entrar")
+senao
+  escreval("não pode entrar")
+fimse</pre>
+
+<pre class="term">$ logica combinada.alg
+pode entrar</pre>
+
+<p>Saída igual, leitura muito melhor: uma pergunta, uma resposta. Repare também que a versão aninhada tinha <code>"não pode entrar"</code> escrito duas vezes — duplicação que, num programa maior, vira dois lugares para consertar quando o texto mudar.</p>
+
+<p>Quando as condições <strong>não</strong> podem ser combinadas, existe outra saída: inverter a pergunta e sair cedo. Em vez de "se está tudo certo, faça o trabalho", escreva "se falta algo, avise e pare; faça o trabalho". O caso feliz fica no fim, sem estar dentro de dois blocos.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Profundidade</th><th>Como o leitor se sente</th><th>O que fazer</th></tr>
+<tr><td>0 a 2 níveis</td><td>confortável, acompanha de cima para baixo</td><td>nada, é o alvo</td></tr>
+<tr><td>3 níveis</td><td>precisa voltar para conferir a qual <code>se</code> pertence</td><td>tente combinar com <code>e</code>/<code>ou</code></td></tr>
+<tr><td>4 níveis</td><td>perde o fio; erro de leitura é questão de tempo</td><td>inverta as condições ou extraia uma função</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Números soltos ganham nome</h2>
+
+<p>Um número escrito direto no meio da conta é chamado de "número mágico": aparece do nada, ninguém sabe de onde veio, e quando muda é preciso caçar todas as ocorrências. Dar nome a ele é legibilidade <em>e</em> segurança.</p>
+
+<pre class="file" data-file="magico.alg">preco = 100
+desconto = preco * 0.1
+escreval("Total: ", preco - desconto)</pre>
+
+<pre class="term">$ logica magico.alg
+Total: 90</pre>
+
+<p>Agora com nome, e com o motivo no comentário:</p>
+
+<pre class="file" data-file="nomeado.alg">// desconto da promoção de março, definido pela dona da padaria
+percentual_de_desconto = 0.1
+preco = 100
+
+desconto = preco * percentual_de_desconto
+escreval("Total: ", preco - desconto)</pre>
+
+<pre class="term">$ logica nomeado.alg
+Total: 90</pre>
+
+<p>Mesma saída, mesma conta. A diferença aparece na segunda-feira, quando a promoção muda para 15%: na primeira versão você procura o <code>0.1</code> no arquivo e torce para não haver outro <code>0.1</code> fazendo outra coisa. Na segunda, muda uma linha, e o nome diz o que ela significa.</p>
+
+<div class="trylogica" data-goal="out:Total: 90 cmd:percentual">
+<p class="try-task"><strong>Missão:</strong> dê nome ao número mágico: crie <code>percentual_de_desconto</code> e use na conta. A saída precisa continuar <code>Total: 90</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preco = 100
+desconto = preco * 0.1
+escreval("Total: ", preco - desconto)</pre>
+<pre class="solucao" data-file="programa.alg">percentual_de_desconto = 0.1
+preco = 100
+desconto = preco * percentual_de_desconto
+escreval("Total: ", preco - desconto)</pre>
+</div>
+
+<hr>
+
+<h2>8. A ordem de leitura: de cima para baixo</h2>
+
+<p>Um programa legível conta uma história na ordem em que a história acontece: primeiro os dados, depois a conta, depois o resultado. O leitor não precisa voltar. Existem três vícios que quebram essa ordem:</p>
+
+<p><strong>Saída antes do cálculo.</strong> Imprimir "calculando..." antes de calcular é comum e aceitável em programas interativos, mas imprimir o resultado antes de ele existir é impossível — e imprimir um valor provisório para "conferir" e esquecer de apagar é o começo do lixo.</p>
+
+<p><strong>Variável usada longe de onde nasce.</strong> Se uma variável é criada na linha 3 e usada na linha 40, o leitor precisa carregá-la por 37 linhas. Quanto mais perto do uso, melhor.</p>
+
+<p><strong>Blocos fora de ordem.</strong> Funções no meio do cálculo, saída no meio da entrada. A ordem que funciona: funções primeiro (elas são a caixa de ferramentas), depois entrada, cálculo e saída.</p>
+
+<pre class="file" data-file="ordem.alg">funcao calcular_lucro(vendas, gastos)
+  retorne vendas - gastos
+fimfuncao
+
+vendas = 320
+gastos = 145
+
+lucro = calcular_lucro(vendas, gastos)
+
+escreval("Lucro: ", lucro)</pre>
+
+<pre class="term">$ logica ordem.alg
+Lucro: 175</pre>
+
+<p>A ordem aqui tem uma lógica: a ferramenta (a função) vem antes de ser usada, os dados vêm antes do cálculo, o cálculo antes da saída. Quem lê de cima para baixo nunca encontra uma peça que ainda não foi apresentada.</p>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — vírgula que falta entre argumentos</strong>
+<p>Você quis passar dois pedaços para o <code>escreval</code> e esqueceu a vírgula. O interpretador procura o fechamento do parêntese e não acha.</p>
+<pre class="file" data-file="virgula.alg">total = 34
+escreval("Total: " total)</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta ")" no fim de "escreval"</pre>
+<p>A mensagem fala do parêntese, mas o problema real é a vírgula que sumiu. É a assinatura desse erro: onde falta vírgula, o programa enxerga um parêntese sem fechar. Confira os separadores antes de contar parênteses.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — bloco que não fecha</strong>
+<p>Num programa com <code>se</code> dentro de <code>se</code>, esquecer um <code>fimse</code> é fácil. A mensagem aponta onde o bloco começou, não onde ele deveria terminar.</p>
+<pre class="file" data-file="faltou-fimse.alg">a = 1
+se a &gt; 0 entao
+  escreval("positivo")
+  se a &gt; 10 entao
+    escreval("grande")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+<p>A linha 2 é o <code>se</code> externo. Com a indentação em dia, dá para contar os níveis e ver que o de dentro ficou sem fechamento. Sem indentação, esse erro vira caça ao tesouro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — condição escrita pela metade</strong>
+<p>Quando a condição tem duas partes, cada parte precisa do seu operador e do seu valor. O atalho "maior que 0 e menor que 5" não existe.</p>
+<pre class="file" data-file="condicao.alg">a = 1
+se a &gt; 0 e &lt; 5 entao
+  escreval("ok")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "&lt;" aqui</pre>
+<p>O programa leu a comparação <code>a &gt; 0</code>, juntou com <code>e</code>, e então encontrou <code>&lt;</code> sem nada à esquerda. O certo é repetir o nome: <code>se a &gt; 0 e a &lt; 5 entao</code>. Repetir parece redundante e é exatamente o que a máquina precisa para não adivinhar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — dois comandos na mesma linha</strong>
+<p>Aqui não há dica de conserto, mas a mensagem mostra onde a linha deveria ter terminado.</p>
+<pre class="file" data-file="duas-linhas.alg">preco = 3.5 total = preco * 4</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "total = preco * 4" no fim da linha</pre>
+<p>Separe em duas linhas. A tentação de economizar linha sempre custa mais na leitura do que economiza na digitação.</p>
+</div>
+
+<hr>
+
+<h2>10. Um antes e depois completo</h2>
+
+<p>Junte tudo o que a aula mostrou num programa real da padaria: preço com desconto e frete. Primeiro, a versão que nasce na pressa — válida, curta e opaca:</p>
+
+<pre class="file" data-file="v1.alg">p=100
+d=0.1
+f=5
+t=p-p*d+f
+escreval("Total: ",t)</pre>
+
+<pre class="term">$ logica v1.alg
+Total: 95</pre>
+
+<p>Agora a versão legível. Nenhuma linha faz duas coisas, os blocos estão separados, os números têm nome e a conta final tem nome:</p>
+
+<pre class="file" data-file="v2.alg">preco = 100
+percentual_de_desconto = 0.1
+frete = 5
+
+desconto = preco * percentual_de_desconto
+total = preco - desconto + frete
+
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica v2.alg
+Total: 95</pre>
+
+<p>Mesma saída: 95. A segunda versão tem 6 linhas a mais e leva 30 segundos a mais para escrever. Em troca, qualquer pessoa entende o cálculo em uma leitura, e a mudança de regra tem endereço: o desconto mora em uma linha chamada <code>desconto</code>.</p>
+
+<p>Um jeito de medir a legibilidade sem opinião: peça para alguém ler em voz alta o que o programa faz, sem poder apontar para o código. Se a pessoa consegue explicar a regra, o programa está legível. Se ela trava em <code>p-p*d+f</code>, está na hora de reescrever.</p>
+
+<div class="trylogica" data-goal="out:reprovado por falta">
+<p class="try-task"><strong>Missão:</strong> o programa esqueceu de olhar as faltas quando a nota é boa — a Ana tem 7 de média e 12 faltas, e ele diz "aprovado". Corrija a estrutura para sair <code>reprovado por falta</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nota = 7
+faltas = 12
+se nota &gt;= 6 entao
+  escreval("aprovado")
+senao
+  se faltas &gt; 10 entao
+    escreval("reprovado por falta")
+  senao
+    escreval("reprovado")
+  fimse
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">nota = 7
+faltas = 12
+se faltas &gt; 10 entao
+  escreval("reprovado por falta")
+senao se nota &gt;= 6 entao
+  escreval("aprovado")
+senao
+  escreval("reprovado")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>Bom</th><th>Ruim</th></tr>
+<tr><td>indentação</td><td>2 espaços por nível</td><td>alinhamento que mente sobre o bloco</td></tr>
+<tr><td>instruções por linha</td><td>uma</td><td><code>a = 1 b = 2</code></td></tr>
+<tr><td>ponto e vírgula</td><td>não existe aqui</td><td><code>a = 1;</code></td></tr>
+<tr><td>linha em branco</td><td>entre entrada, cálculo e saída</td><td>nenhuma, tudo grudado</td></tr>
+<tr><td>profundidade</td><td>até 2 níveis</td><td>4 níveis de <code>se</code></td></tr>
+<tr><td>número na conta</td><td><code>percentual_de_desconto</code></td><td><code>0.1</code> solto</td></tr>
+<tr><td>ordem</td><td>funções, entrada, cálculo, saída</td><td>saída no meio da entrada</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem do interpretador</th><th>O que costuma ser</th></tr>
+<tr><td><code>falta ")" no fim de "escreval"</code></td><td>vírgula faltando entre argumentos</td></tr>
+<tr><td><code>falta "fimse" para fechar o "se"</code></td><td>bloco de decisão não fechado</td></tr>
+<tr><td><code>não entendi "&lt;" aqui</code></td><td>condição pela metade; repita o nome</td></tr>
+<tr><td><code>não se usa ";"</code></td><td>uma instrução por linha</td></tr>
+<tr><td><code>não entendi "..." no fim da linha</code></td><td>dois comandos na mesma linha</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. A indentação muda o resultado do programa nesta linguagem?</p><label><input type="radio" name="q1"> sim, como em Python</label><label><input type="radio" name="q1"> sim, se usar tabulação</label><label><input type="radio" name="q1"> não: ela serve para o leitor, e é por isso que uma indentação errada engana</label><label><input type="radio" name="q1"> só quando há <code>se</code> dentro de <code>se</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Qual é o efeito de separar o programa em blocos com linhas em branco?</p><label><input type="radio" name="q2"> o programa roda mais rápido</label><label><input type="radio" name="q2"> o leitor enxerga entrada, cálculo e saída sem ler cada linha</label><label><input type="radio" name="q2"> o interpretador ignora o programa</label><label><input type="radio" name="q2"> aumenta o número de variáveis</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Por que dar nome ao <code>0.1</code> de um desconto?</p><label><input type="radio" name="q3"> porque números decimais dão erro</label><label><input type="radio" name="q3"> para o programa calcular com mais precisão</label><label><input type="radio" name="q3"> porque a linguagem proíbe números soltos</label><label><input type="radio" name="q3"> para saber o que o número significa e mudá-lo num lugar só</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se idade &gt;= 18 <input data-answer="e"> tem_convite entao<br>&nbsp;&nbsp;escreval("pode entrar")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Legibilidade é para o humano: a máquina lê qualquer bagunça, a pessoa não.</li>
+  <li>O mesmo cálculo em duas versões dá a mesma saída — o que muda é o custo de ler.</li>
+  <li>A indentação é livre aqui, e é justamente por isso que uma indentação errada engana.</li>
+  <li>Use 2 espaços por nível, sempre; alinhamento que mente é pior que ausência de alinhamento.</li>
+  <li>Uma instrução por linha; <code>;</code> não existe e dois comandos na mesma linha dão erro.</li>
+  <li>Linha em branco separa entrada, cálculo e saída — e não custa nada.</li>
+  <li>Até dois níveis de aninhamento; combine condições com <code>e</code>/<code>ou</code> ou saia cedo.</li>
+  <li>Número solto na conta ganha nome: legibilidade e segurança na mesma mudança.</li>
+  <li>A ordem natural é funções, entrada, cálculo, saída — sem pulos para trás.</li>
+  <li>Vírgula faltando aparece como <code>falta ")"</code>; bloco aberto aparece como <code>falta "fimse"</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

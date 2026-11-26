@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comentários Úteis — explicar o porquê, não o quê | Guia Lógica</title>
+<meta name="description" content="Comentários úteis na lógica: como usar // para registrar a regra do negócio, por que repetir o código no comentário atrapalha e os erros reais de quem usa # ou /* */.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Comentários Úteis</span></h1>
+
+<p class="intro">A <strong>Ana</strong> cola um bilhete na prateleira: "esta farinha é para o pão de sal — não usar no bolo". O bilhete não assa nada e não muda a receita, mas no domingo seguinte ele evita que alguém estrague a encomenda. Comentário em programa é esse bilhete: uma anotação para quem lê, que o computador ignora por completo. O problema é que bilhete também pode mentir, repetir o óbvio ou virar gaveta de tranqueira. Nesta aula você aprende a escrever o comentário que vale — o que explica <strong>por que</strong> a linha existe.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um comentário e por que o computador não o executa.</li>
+  <li>Como escrever um comentário de linha com <code>//</code>.</li>
+  <li>Por que a saída do programa é <strong>idêntica</strong> com e sem comentário.</li>
+  <li>A diferença entre comentar <em>o que</em> a linha faz e <em>por que</em> ela existe.</li>
+  <li>Os quatro comentários que valem a pena: regra do negócio, aviso, referência e limitação.</li>
+  <li>Como reconhecer o comentário que mente — e o estrago que ele faz.</li>
+  <li>Por que código comentado não é documentação, é lixo guardado.</li>
+  <li>Quando o nome claro resolve e o comentário é desnecessário.</li>
+  <li>Os erros reais de quem tenta comentar com <code>#</code> ou com <code>/* */</code>.</li>
+  <li>O cabeçalho de arquivo: quatro linhas que economizam perguntas.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: o bilhete na prateleira</h2>
+
+<p>Um bilhete na prateleira tem três propriedades que valem para o comentário de código. Primeira: ele é <strong>para gente</strong> — o pão não lê bilhete. Segunda: ele fica <strong>junto</strong> do que explica, no lugar onde a dúvida aparece. Terceira: se o bilhete ficar velho e errado, ele passa a atrapalhar mais do que ajudar.</p>
+
+<p>O comentário é a única parte do programa que existe só para o leitor humano. A máquina passa por cima dele sem parar. Isso dá uma liberdade grande — você pode escrever em português, com acento, com espaço, do jeito que quiser — e uma responsabilidade igualmente grande, porque nada no programa avisa quando o comentário deixa de ser verdade.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>Bilhete: "esta farinha é para o pão de sal"</td><td><code>// esta farinha é a do pão de sal</code></td></tr>
+<tr><td>Bilhete colado no pote certo</td><td>comentário na linha certa, perto do código</td></tr>
+<tr><td>Bilhete antigo que ninguém trocou</td><td>comentário que mentiu depois da mudança</td></tr>
+<tr><td>Bilhete dizendo "aqui tem farinha"</td><td><code>// soma 1 ao total</code> — repete o óbvio</td></tr>
+<tr><td>Pote vazio guardado "para depois"</td><td>código comentado, parado no arquivo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O comentário não muda a saída</h2>
+
+<p>Comece pela prova. Este é o programa sem comentário nenhum:</p>
+
+<pre class="file" data-file="sem.alg">preco = 0.5
+total = preco * 30
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica sem.alg
+Total: 15</pre>
+
+<p>Agora o mesmo programa com três comentários. Repare que a saída é exatamente a mesma, linha por linha:</p>
+
+<pre class="file" data-file="com.alg">// preço do pão francês, em reais
+preco = 0.5
+total = preco * 30   // trinta pães para a encomenda da Dona Inês
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica com.alg
+Total: 15</pre>
+
+<dl class="anatomy">
+  <dt>//</dt><dd>as duas barras avisam que começa um comentário. A partir daqui, até o fim da linha, tudo é ignorado.</dd>
+  <dt>preço do pão francês, em reais</dt><dd>o texto do bilhete. Pode ter acento, vírgula, espaço — nada disso é interpretado.</dd>
+  <dt>preco = 0.5</dt><dd>a linha executada de verdade. O comentário da linha de cima não muda nada nela.</dd>
+  <dt>// trinta pães…</dt><dd>comentário no <strong>fim</strong> da linha de código: tudo o que vem depois das barras é ignorado, então a conta continua valendo.</dd>
+  <dt>escreval(</dt><dd>a saída. Nenhum comentário chega à tela: o leitor do programa vê só o que o programa escreveu.</dd>
+</dl>
+
+<p>Duas consequências práticas. Primeira: comentário <strong>nunca</strong> conserta um programa. Se a conta está errada, o comentário explicando a conta certa não muda o resultado. Segunda: comentário <strong>nunca</strong> quebra um programa que já funciona — desde que as duas barras estejam lá. É uma ferramenta segura, e é por isso que ela é tão usada (e tão abusada).</p>
+
+<p>Um detalhe que confunde: <code>//</code> dentro de um texto entre aspas <strong>não</strong> é comentário. O programa respeita as aspas:</p>
+
+<pre class="file" data-file="endereco.alg">escreval("site: // exemplo")</pre>
+
+<pre class="term">$ logica endereco.alg
+site: // exemplo</pre>
+
+<p>Se as duas barras fossem sempre comentário, essa linha perderia metade do texto. A regra é: dentro de aspas, é texto; fora de aspas, é comentário.</p>
+
+<hr>
+
+<h2>3. Comentar o porquê, não o quê</h2>
+
+<p>Este é o coração da aula. Existem dois tipos de comentário, e só um deles ajuda:</p>
+
+<ul>
+  <li><strong>O quê:</strong> repete em português o que a linha já diz em código. Não informa nada.</li>
+  <li><strong>O porquê:</strong> explica a intenção, a regra, a origem do número. Informa o que o código não consegue dizer.</li>
+</ul>
+
+<pre class="file" data-file="que.alg">total = 0
+total = total + 1        // soma 1 ao total
+preco = 10 * 1.1         // multiplica 10 por 1.1
+escreval(total + preco)</pre>
+
+<pre class="term">$ logica que.alg
+12</pre>
+
+<p>Os dois comentários acima são inúteis: quem lê a linha <code>total = total + 1</code> já viu que é uma soma de 1. O leitor perde tempo lendo o óbvio e, pior, aprende a pular comentários — e aí não lê o que importa.</p>
+
+<p>Agora a mesma conta com comentários de <em>porquê</em>:</p>
+
+<pre class="file" data-file="porque.alg">total = 0
+total = total + 1              // a primeira venda do dia entra sem desconto
+
+// reajuste de 10% definido na assembleia dos comerciantes em março
+preco = 10 * 1.1
+
+escreval(total + preco)</pre>
+
+<pre class="term">$ logica porque.alg
+12</pre>
+
+<p>A saída é a mesma — e a informação não é. O número <code>1.1</code> ganhou origem: qualquer pessoa que questionar o reajuste sabe onde procurar. O <code>1</code> ganhou motivo. Esses comentários sobreviverão à próxima mudança de código, porque falam de intenções, não de sintaxe.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Comentário</th><th>Tipo</th><th>Serve?</th></tr>
+<tr><td><code>// soma 1 ao total</code></td><td>o quê</td><td>não: repete o código</td></tr>
+<tr><td><code>// a primeira venda entra sem desconto</code></td><td>porquê</td><td>sim: explica a exceção</td></tr>
+<tr><td><code>// laço de 1 a 10</code></td><td>o quê</td><td>não: o <code>para</code> já diz isso</td></tr>
+<tr><td><code>// o cliente pediu 10 unidades, não 12</code></td><td>porquê</td><td>sim: guarda uma decisão</td></tr>
+<tr><td><code>// variável auxiliar</code></td><td>o quê</td><td>não: se precisa avisar, o nome está ruim</td></tr>
+<tr><td><code>// arredonda para baixo porque o caixa não tem moeda de 1 centavo</code></td><td>porquê</td><td>sim: explica uma regra do mundo real</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Os quatro comentários que valem a pena</h2>
+
+<p>Na prática, quase todo comentário útil cai em uma destas quatro categorias. Vale memorizar: quando bater dúvida sobre comentar ou não, pergunte se o que você vai escrever é um destes quatro.</p>
+
+<p><strong>1. Regra do negócio.</strong> O código não tem como saber que o desconto de 10% veio de um acordo, que o prazo é de 30 dias ou que o imposto muda em janeiro. Isso é conhecimento do mundo, e só o comentário guarda.</p>
+
+<pre class="file" data-file="regra.alg">// a prefeitura fixa o imposto do pão em 7% desde 2019
+imposto = 0.07
+preco = 10
+escreval("Imposto: ", preco * imposto)</pre>
+
+<pre class="term">$ logica regra.alg
+Imposto: 0.7</pre>
+
+<p><strong>2. Aviso de perigo.</strong> Um trecho que parece estranho mas é necessário. Sem o aviso, alguém "arruma" e quebra tudo.</p>
+
+<pre class="file" data-file="aviso.alg">// NÃO troque a ordem: o desconto precisa vir antes do frete
+subtotal = 100
+desconto = 10
+frete = 5
+escreval("Total: ", subtotal - desconto + frete)</pre>
+
+<pre class="term">$ logica aviso.alg
+Total: 95</pre>
+
+<p><strong>3. Referência externa.</strong> De onde veio aquele número ou aquela fórmula. Um endereço, um documento, o nome de quem definiu.</p>
+
+<pre class="file" data-file="referencia.alg">// tabela de preços da planilha "padaria 2024", aba Fornecedores
+preco_do_quilo = 12
+escreval("2 kg: ", 2 * preco_do_quilo)</pre>
+
+<pre class="term">$ logica referencia.alg
+2 kg: 24</pre>
+
+<p><strong>4. Limitação conhecida.</strong> O que o programa ainda não faz, e por quê. Isso evita que o próximo leitor ache que é defeito — e evita que você mesma tente consertar o que já foi decidido.</p>
+
+<pre class="file" data-file="limitacao.alg">// só trata uma venda por vez; o caixa com várias vendas fica para a versão 2
+venda = 15
+escreval("Venda registrada: ", venda)</pre>
+
+<pre class="term">$ logica limitacao.alg
+Venda registrada: 15</pre>
+
+<div class="tip">
+<strong>A pergunta que decide</strong>
+<p>Antes de escrever um comentário, pergunte: "se eu apagar esta linha, alguém vai tomar uma decisão errada?" Se a resposta for não, o comentário não precisa existir. Se for sim, escreva — e escreva o <em>porquê</em>, não o <em>quê</em>.</p>
+</div>
+
+<div class="trylogica" data-goal="out:Total: 15 cmd://[^\n]*regra">
+<p class="try-task"><strong>Missão:</strong> o programa calcula 30 pães a 0,50 e mostra 15, mas não registra a regra em lugar nenhum. Acrescente um comentário <code>//</code> explicando a regra do preço — a saída precisa continuar <code>Total: 15</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preco_do_pao = 0.5
+quantidade = 30
+total = preco_do_pao * quantidade
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">// regra da padaria: o pão francês sai a 0,50 a unidade, sem desconto por quantidade
+preco_do_pao = 0.5
+quantidade = 30
+total = preco_do_pao * quantidade
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>5. O comentário que mente</h2>
+
+<p>O comentário não é executado, então nada garante que ele continue verdadeiro. Quando o código muda e o comentário fica, nasce o pior tipo de anotação: a que parece confiável e está errada. Ela é mais perigosa que a ausência de comentário, porque ninguém confere o que parece documentado.</p>
+
+<pre class="file" data-file="mentira.alg">// desconto da promoção: 10% para compras acima de 100 reais
+preco = 100
+desconto = preco * 0.2
+escreval("Total: ", preco - desconto)</pre>
+
+<pre class="term">$ logica mentira.alg
+Total: 80</pre>
+
+<p>O comentário diz 10%, o código aplica 20%, e a saída mostra 80. O programa está "funcionando" — só está cobrando o dobro do desconto prometido. Quem for investigar vai começar acreditando no comentário e procurar o defeito no lugar errado, muitas vezes por horas.</p>
+
+<p>Existem duas defesas. A primeira é <strong>comentar pouco</strong>: quanto menos comentário, menos chance de mentir. A segunda é <strong>comentar de um jeito que não precise mudar</strong> — falando de intenção ("desconto da promoção de março") em vez de repetir o número ("10%"), porque o número está no código e vai mudar; a intenção fica.</p>
+
+<p>Ainda assim, há um caso em que repetir o número vale: quando o número é a regra em si e mudá-lo é uma decisão de negócio. Aí o comentário funciona como conferência: se o código divergir do comentário, alguém errou — e é melhor descobrir isso agora.</p>
+
+<div class="trylogica" data-goal="out:Total: 90">
+<p class="try-task"><strong>Missão:</strong> aqui o comentário está certo e o <strong>código</strong> está errado: a promoção é de 10%, mas a conta usa 0,2. Corrija o código para a saída ser <code>Total: 90</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">// promoção de março: 10% de desconto em qualquer compra
+preco = 100
+desconto = preco * 0.2
+escreval("Total: ", preco - desconto)</pre>
+<pre class="solucao" data-file="programa.alg">// promoção de março: 10% de desconto em qualquer compra
+preco = 100
+desconto = preco * 0.1
+escreval("Total: ", preco - desconto)</pre>
+</div>
+
+<hr>
+
+<h2>6. Código comentado é lixo guardado</h2>
+
+<p>Existe um hábito antigo de "desligar" código com comentário em vez de apagar. A intenção é boa: guardar para o caso de precisar depois. O resultado é ruim por três motivos.</p>
+
+<p>Primeiro, o arquivo fica maior e mais difícil de ler: o leitor precisa pular blocos mortos a cada rolagem. Segundo, o código morto envelhece pior que o vivo — ele não é testado, não é corrigido, e quando alguém finalmente o reativa, ele costuma estar errado. Terceiro, ele mente sobre o estado do programa: quem abre o arquivo não sabe se aquilo está ali de propósito ou por esquecimento.</p>
+
+<pre class="file" data-file="morto.alg">preco = 100
+
+// preco = 120
+// if preco &gt; 100 {
+//   preco = preco * 0.9
+// }
+
+desconto = preco * 0.1
+escreval("Total: ", preco - desconto)</pre>
+
+<pre class="term">$ logica morto.alg
+Total: 90</pre>
+
+<p>Para guardar versões antigas existe ferramenta própria — o Git, que tem uma aula inteira neste guia (a aula <em>Guardando Versões</em>, mais adiante neste guia). Ele guarda o histórico completo sem sujar o arquivo. Com histórico, apagar deixou de ser perda: é limpeza.</p>
+
+<p>Se você precisa mesmo desligar uma linha por um tempo muito curto, para um teste, tudo bem — mas deixe isso explícito no comentário: <code>// desligado de propósito até a Dona Inês voltar das férias</code>. O que não pode é o comentário morto virar paisagem.</p>
+
+<hr>
+
+<h2>7. Antes do comentário, o nome</h2>
+
+<p>Muitos comentários existem para compensar um nome ruim. Quando o nome é bom, o comentário fica desnecessário:</p>
+
+<pre class="file" data-file="nome-bom.alg">preco_com_desconto = 90       // não precisa explicar: o nome já disse
+dias_para_vencer = 30
+escreval(preco_com_desconto)
+escreval(dias_para_vencer)</pre>
+
+<pre class="term">$ logica nome-bom.alg
+90
+30</pre>
+
+<p>A regra prática: se você sentiu necessidade de explicar <em>o que</em> é a variável, o problema é o nome. Se sentiu necessidade de explicar <em>por que</em> o valor é aquele, o problema é do comentário — e ele deve existir. Essa divisão simples resolve a maioria das dúvidas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você ia escrever</th><th>Melhor caminho</th></tr>
+<tr><td><code>x = 10 // quantidade de pães</code></td><td><code>quantidade_de_paes = 10</code></td></tr>
+<tr><td><code>t = 0.07 // imposto do pão</code></td><td><code>imposto_do_pao = 0.07</code> + comentário da origem</td></tr>
+<tr><td><code>// calcula o total</code></td><td>nome na função: <code>calcular_total()</code></td></tr>
+<tr><td><code>// não mexa aqui</code></td><td>explicar o motivo real do perigo</td></tr>
+<tr><td><code>// 1.1 = reajuste de março</code></td><td>manter: é o porquê que o nome não guarda</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — comentar com <code>#</code></strong>
+<p>Quem vem de Python (ou de um arquivo de configuração) tenta o cerquilha. A mensagem é curta e direta.</p>
+<pre class="file" data-file="cerquilha.alg"># preço do pão
+preco = 0.5</pre>
+<pre class="out">Erro de sintaxe na linha 1: comentário aqui é com "//"</pre>
+<p>Sem drama: troque <code>#</code> por <code>//</code>. Repare que o erro é de sintaxe, ou seja, o programa nem chegou a rodar — nada foi impresso.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — comentar com <code>/* */</code></strong>
+<p>O estilo de várias linguagens não existe aqui. O interpretador não reconhece as barras com asterisco e trata a linha como comando.</p>
+<pre class="file" data-file="bloco.alg">/* preco do pao */
+preco = 0.5</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "/* preco do pao */"</pre>
+<p>A mensagem mostra a linha inteira que não fez sentido. Aqui não há dica porque não existe comando parecido: o certo é <code>// preco do pao</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — esquecer as duas barras</strong>
+<p>Você escreve a explicação e esquece de marcar como comentário. O programa tenta executar a frase como código.</p>
+<pre class="file" data-file="sem-barra.alg">isto e um comentario
+preco = 0.5</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "isto e um comentario" — para guardar um valor use nome = valor</pre>
+<p>O interpretador tentou entender "isto e um comentario" como uma atribuição. A dica no fim da mensagem ("use nome = valor") é o caminho de volta: faltou <code>//</code> no começo da linha.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — comentário dentro do texto, mas sem querer</strong>
+<p>Este não dá erro — e é justamente o perigo. Se você comentar uma linha que fazia parte de um cálculo, o programa continua rodando com um valor a menos.</p>
+<pre class="file" data-file="apagou.alg">subtotal = 100
+// desconto = 10
+total = subtotal - 0
+escreval("Total: ", total)</pre>
+<pre class="out">Total: 100</pre>
+<p>Nenhuma mensagem de erro: o programa "funciona" e cobra 100 em vez de 90. Quando o resultado é um número plausível, só o teste — comparar com o valor esperado — pega esse defeito. Comentar é seguro para o programa, não para o resultado.</p>
+</div>
+
+<hr>
+
+<h2>9. O cabeçalho do arquivo</h2>
+
+<p>Um comentário por arquivo que quase sempre vale a pena é o cabeçalho: quatro ou cinco linhas no topo dizendo o que é aquilo, quem cuida e do que depende. Ele responde às perguntas que alguém faz ao abrir uma pasta cheia de arquivos.</p>
+
+<pre class="file" data-file="caixa.alg">// caixa.alg — fecha o caixa do dia na padaria
+// entrada: total de vendas e total de gastos, em reais
+// saída: lucro do dia na tela
+// usa a regra de arredondamento do caixa (duas casas, sem moeda de 1 centavo)
+// última revisão: Ana, na versão 2 do programa
+
+vendas = 320
+gastos = 145
+lucro = vendas - gastos
+escreval("Lucro do dia: ", lucro)</pre>
+
+<pre class="term">$ logica caixa.alg
+Lucro do dia: 175</pre>
+
+<p>Repare que o cabeçalho não repete o código: ele diz o que o programa é, de onde vêm os dados e o que sai. Um leitor que abre esse arquivo pela primeira vez já sabe onde está. Cabeçalho não precisa de data de nascimento nem de lista de autores com e-mail — precisa dizer o suficiente para não fazer perder tempo.</p>
+
+<p>E tem o outro lado: cabeçalho que virou romance, com trinta linhas de histórico de mudanças, também atrapalha. Histórico de mudanças é trabalho do Git, não do comentário. O cabeçalho deve caber numa tela junto com o começo do código.</p>
+
+<div class="trylogica" data-goal="out:Total: 90 cmd:percentual">
+<p class="try-task"><strong>Missão:</strong> o número <code>0.1</code> aparece solto na conta, e ninguém sabe o que ele é. Crie a variável <code>percentual_de_desconto</code> com o valor 0.1, use-a na conta e a saída precisa continuar <code>Total: 90</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preco = 100
+desconto = preco * 0.1
+escreval("Total: ", preco - desconto)</pre>
+<pre class="solucao" data-file="programa.alg">// desconto da promoção de março, definido pela dona da padaria
+percentual_de_desconto = 0.1
+preco = 100
+desconto = preco * percentual_de_desconto
+escreval("Total: ", preco - desconto)</pre>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>// texto</code></td><td>ignora a linha inteira</td></tr>
+<tr><td><code>total = 5 // anotação</code></td><td>executa a atribuição e ignora o resto</td></tr>
+<tr><td><code>escreval("//")</code></td><td>mostra as duas barras: dentro de aspas é texto</td></tr>
+<tr><td><code># texto</code></td><td>erro de sintaxe: aqui o comentário é <code>//</code></td></tr>
+<tr><td><code>/* texto */</code></td><td>erro de sintaxe: esse estilo não existe aqui</td></tr>
+<tr><td>linha só com comentário</td><td>nada acontece, nenhuma saída</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Comentário</th><th>Vale?</th><th>Por quê</th></tr>
+<tr><td>regra do negócio</td><td>sim</td><td>guarda conhecimento que o código não tem</td></tr>
+<tr><td>aviso de perigo</td><td>sim</td><td>evita que alguém "arrume" o que funciona</td></tr>
+<tr><td>origem de um número</td><td>sim</td><td>permite conferir e atualizar</td></tr>
+<tr><td>limitação conhecida</td><td>sim</td><td>separa decisão de defeito</td></tr>
+<tr><td>repetição do código</td><td>não</td><td>não informa nada e ensina a pular comentários</td></tr>
+<tr><td>código desligado</td><td>não</td><td>envelhece, engana e suja o arquivo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="1"><p class="mc-q">1. Qual destas linhas é um comentário válido?</p><label><input type="radio" name="q1"> <code>// preço do pão</code></label><label><input type="radio" name="q1"> <code># preço do pão</code></label><label><input type="radio" name="q1"> <code>/* preço do pão */</code></label><label><input type="radio" name="q1"> <code>preço do pão</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Um comentário muda a saída do programa?</p><label><input type="radio" name="q2"> sim, sempre</label><label><input type="radio" name="q2"> sim, quando tem acento</label><label><input type="radio" name="q2"> não, o computador passa por cima dele</label><label><input type="radio" name="q2"> depende do tamanho</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. Qual comentário é o mais útil?</p><label><input type="radio" name="q3"> <code>// soma 1 ao total</code></label><label><input type="radio" name="q3"> <code>// o desconto de 10% foi acordado com os fornecedores em março</code></label><label><input type="radio" name="q3"> <code>// cálculo</code></label><label><input type="radio" name="q3"> <code>// feito às pressas, revisar</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code"><input data-answer="//"> o imposto do pão é 7% desde 2019<br>imposto = 0.07<br>escreval(10 * imposto)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Comentário é uma anotação para quem lê; o computador ignora a linha inteira.</li>
+  <li><code>//</code> comenta até o fim da linha — e dentro de aspas não é comentário, é texto.</li>
+  <li>A saída do programa é idêntica com e sem comentário: ele não conserta nem quebra a conta.</li>
+  <li>Comente o <strong>porquê</strong>: origem do número, regra do negócio, decisão tomada.</li>
+  <li>Não comente o <strong>quê</strong>: repetir o código não informa e ensina a pular comentários.</li>
+  <li>Os quatro que valem: regra do negócio, aviso de perigo, referência externa e limitação conhecida.</li>
+  <li>Comentário que mente é pior que comentário ausente: nada avisa quando ele deixa de ser verdade.</li>
+  <li>Código comentado é lixo guardado — para versões antigas existe Git.</li>
+  <li>Se você precisa explicar o que a variável é, o problema é o nome; se precisa explicar por que o valor é aquele, o comentário é bem-vindo.</li>
+  <li><code>#</code> e <code>/* */</code> dão erro de sintaxe; o certo aqui é <code>//</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
