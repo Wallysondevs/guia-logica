@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decisões Aninhadas — um se dentro de outro | Guia Lógica</title>
+<meta name="description" content="Decisões aninhadas na lógica de programação para quem nunca programou: se dentro de se, níveis de indentação, a que se pertence cada senao, e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Decisões Aninhadas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> guarda o dinheiro da padaria num cofre com dois segredos: primeiro a chave da porta, depois a senha do cofre. Se a chave estiver errada, ela nem chega a digitar a senha — não faz sentido. Essa é a diferença entre "duas coisas precisam ser verdade" e "a segunda pergunta só existe se a primeira der certo". No programa, isso se escreve colocando um <code>se</code> <strong>dentro</strong> de outro, e o nome disso é <strong>aninhamento</strong>. Nesta aula você aprende a montar decisões dentro de decisões, a contar os <code>fimse</code> sem se perder e a descobrir a que <code>se</code> pertence cada <code>senao</code> — a parte que mais confunde quem está começando.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma decisão <strong>aninhada</strong> e por que ela existe.</li>
+  <li>A escrever um <code>se</code> dentro de outro, com o recuo certo em cada nível.</li>
+  <li>Que cada <code>se</code> tem o seu <code>fimse</code>, e como contar os fechos.</li>
+  <li>A regra do <code>senao</code>: ele pertence ao <code>se</code> mais próximo ainda aberto.</li>
+  <li>Quando aninhar é a escolha certa e quando é só um jeito complicado de escrever <code>e</code>.</li>
+  <li>Como o aninhamento evita trabalho inútil e erros de execução.</li>
+  <li>O limite prático de níveis: até onde o olho acompanha.</li>
+  <li>Que o <code>senao se</code> das aulas anteriores é, por dentro, um aninhamento disfarçado.</li>
+  <li>Fazer o teste de mesa com dois níveis, anotando qual caminho foi escolhido.</li>
+  <li>Os erros reais: falta de <code>fimse</code>, <code>senao</code> no lugar errado e a indentação que mente.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>). As saídas e mensagens de erro foram copiadas do terminal, incluindo um caso em que o programa mostra a mensagem errada por causa de um <code>senao</code> mal posicionado.</p>
+
+<hr>
+
+<h2>1. A ideia: portão dentro de portão</h2>
+
+<p>Imagine a entrada de um show. No primeiro portão, o segurança confere se a pessoa é maior de idade. Só depois desse portão é que existe o segundo, onde outro segurança confere o convite. Quem não passa no primeiro nunca vê o segundo — e nem precisa, porque a conversa já acabou. Isso é aninhamento: uma verificação que só acontece <strong>depois</strong> de outra ter sido aprovada.</p>
+
+<p>O aninhamento existe porque há regras que são <strong>dependentes</strong>. "É maior de idade?" e "tem convite?" não são duas exigências paralelas: a segunda só faz sentido para quem passou na primeira. Em alguns casos a dependência é de lógica (não adianta perguntar o convite de quem nem pode entrar); em outros é de segurança (não adianta conferir o saldo antes da senha), ou de economia (não vale consultar o banco de dados antes de validar o formulário).</p>
+
+<p>O custo do aninhamento é a <strong>leitura</strong>. Cada nível empurra o código para a direita e exige que você acompanhe mais uma cerca aberta. Um nível é fácil; dois, tranquilo; três, já pede atenção; quatro ou cinco, ninguém lê sem contar linhas com o dedo. Saber a hora de parar — e de trocar o aninhamento por uma condição composta ou por uma função — é tão importante quanto saber escrevê-lo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No cofre da padaria</th><th>No programa</th></tr>
+<tr><td>Abrir a porta com a chave</td><td>O <code>se</code> de fora</td></tr>
+<tr><td>Depois disso, digitar a senha</td><td>O <code>se</code> de dentro</td></tr>
+<tr><td>Chave errada: não há senha a digitar</td><td>Bloco de fora não roda; o de dentro nem é avaliado</td></tr>
+<tr><td>Chave certa e senha errada</td><td>Entra no <code>se</code> de fora, falha no de dentro</td></tr>
+<tr><td>Dois cadeados, dois fechos</td><td>Dois <code>se</code>, dois <code>fimse</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O primeiro aninhamento: o caixa eletrônico</h2>
+
+<p>O programa abaixo primeiro confere a senha; se ela estiver certa, confere o saldo. As duas decisões estão no mesmo arquivo, e uma está dentro da outra:</p>
+
+<pre class="file" data-file="caixa.alg">saldo = 250
+senha = ""
+leia(senha)
+
+se senha == "1234" entao
+  escreval("Senha correta")
+  se saldo &gt;= 100 entao
+    escreval("Saque liberado")
+  senao
+    escreval("Saldo insuficiente")
+  fimse
+senao
+  escreval("Senha incorreta")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>se senha == "1234" entao</dt><dd>a decisão de <strong>fora</strong>. Ela é a primeira a ser avaliada e funciona como um portão: se der falso, nada do que está dentro é executado.</dd>
+  <dt>se saldo &gt;= 100 entao</dt><dd>a decisão de <strong>dentro</strong>. Está deslocada quatro espaços (dois do primeiro nível mais dois do segundo) para mostrar que depende da de fora.</dd>
+  <dt>fimse (o primeiro)</dt><dd>fecha a decisão de dentro. É ele que delimita o bloco interno, e por isso vem antes do <code>senao</code> de fora.</dd>
+  <dt>senao</dt><dd>o caminho de quem errou a senha. Está alinhado com <code>se senha == "1234"</code>, e esse alinhamento é a pista de a quem ele pertence.</dd>
+  <dt>fimse (o segundo)</dt><dd>fecha a decisão de fora. Dois <code>se</code>, dois <code>fimse</code> — sempre.</dd>
+</dl>
+
+<pre class="term">$ logica caixa.alg
+1234
+Senha correta
+Saque liberado</pre>
+
+<p>Com a senha certa e saldo suficiente, as duas decisões deram verdadeiro e as duas mensagens saíram. Rodando de novo com a senha errada, a saída é outra — e curta:</p>
+
+<pre class="term">$ logica caixa.alg
+0000
+Senha incorreta</pre>
+
+<p>Repare no que <strong>não</strong> apareceu: nenhuma menção ao saldo. O programa nem avaliou a condição interna, porque ela mora dentro do bloco da externa — e a externa deu falso. Isso é o aninhamento funcionando como dependência: a segunda pergunta não foi feita porque a primeira já tinha reprovado.</p>
+
+<hr>
+
+<h2>3. Dois níveis de recuo e o desenho do código</h2>
+
+<p>No programa acima, cada nível de aninhamento acrescenta dois espaços. O resultado é um desenho: quem está mais à direita depende de mais condições para rodar. Com o hábito, você lê a estrutura antes de ler o texto.</p>
+
+<pre class="file" data-file="desenho.alg">se condição_a entao
+  // nível 1: só roda se A
+  se condição_b entao
+    // nível 2: só roda se A e B
+  fimse
+  // de volta ao nível 1
+fimse
+// de volta ao nível 0: roda sempre</pre>
+
+<p>Como você já sabe da aula de <code>se</code>, o interpretador <strong>não liga</strong> para esses espaços: ele sabe quem está dentro de quem pelos <code>se</code> e <code>fimse</code>. A indentação é para você. Mas, no caso do aninhamento, ela deixa de ser só conforto: sem o recuo, é praticamente impossível saber qual <code>fimse</code> fecha qual <code>se</code> — e, como você vai ver na seção 5, é essa contagem que define o comportamento do <code>senao</code>.</p>
+
+<div class="tip">
+<strong>Escreva o fecho antes do miolo</strong>
+<p>Quando for aninhar, digite as duas linhas da decisão de uma vez — <code>se cond entao</code> e <code>fimse</code> — e só depois preencha o meio. Você nunca esquece um fecho, e o recuo já nasce certo. É o equivalente a fechar a chave de fenda antes de começar a mexer.</p>
+</div>
+
+<hr>
+
+<h2>4. Cada <code>se</code> fecha com o seu <code>fimse</code></h2>
+
+<p>A contagem é simples e não tem exceção: o número de <code>fimse</code> é igual ao número de <code>se</code>. Com <code>senao</code> no meio, nada muda — o <code>senao</code> divide um bloco em dois caminhos, mas não cria fecho novo. Quando falta um, o interpretador reclama apontando a linha do <code>se</code> que ficou aberto:</p>
+
+<pre class="file" data-file="falta.alg">idade = 20
+se idade &gt;= 18 entao
+  se idade &gt;= 60 entao
+    escreval("idoso")
+  fimse</pre>
+
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+
+<p>Aqui o <code>se</code> de dentro fechou, mas o de fora ficou aberto. A mensagem aponta a linha 2, que é justamente a do <code>se</code> externo. Se fosse o interno que estivesse sem fecho, a mensagem apontaria a linha 3. Essa diferença é útil: a linha citada é a do <code>se</code> que está sem par, e não a última linha do arquivo — o que assusta no começo, mas é preciso.</p>
+
+<pre class="file" data-file="falta2.alg">a = verdadeiro
+b = falso
+se a entao
+  se b entao
+    escreval("a e b")
+  fimse
+escreval("fim")</pre>
+
+<pre class="out">Erro de sintaxe na linha 3: falta "fimse" para fechar o "se"</pre>
+
+<p>Aqui o <code>se</code> de dentro (linha 3) fechou na linha 6, e o de fora ficou sem. Note que a mensagem fala da linha 3 — e é exatamente ali que o <code>se</code> externo começa. Com a prática, você lê "linha 3" e olha para o <code>se</code> dessa linha para descobrir qual cerca ficou aberta.</p>
+
+<div class="trylogica" data-goal="out:Pode entrar;;semerro">
+<p class="try-task"><strong>Missão:</strong> só entra no show quem é maior de idade <strong>e</strong> tem convite. O programa confere só a idade. Acrescente a segunda decisão, dentro da primeira, mostrando <code>Pode entrar</code> quando <code>tem_convite</code> for verdadeiro, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 20
+tem_convite = verdadeiro
+
+se idade &gt;= 18 entao
+  escreval("Maior de idade")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = 20
+tem_convite = verdadeiro
+
+se idade &gt;= 18 entao
+  se tem_convite entao
+    escreval("Pode entrar")
+  fimse
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>5. A que <code>se</code> pertence o <code>senao</code>?</h2>
+
+<p>Aqui está a armadilha da aula. Quando existem dois <code>se</code> abertos e aparece um <code>senao</code>, o interpretador o associa ao <strong><code>se</code> mais próximo ainda aberto</strong> — e não ao que a indentação sugere. Veja um programa em que a intenção era "se a, então (se b, mostra) — senão, 'não a'":</p>
+
+<pre class="file" data-file="armadilha.alg">a = verdadeiro
+b = falso
+se a entao
+  se b entao
+    escreval("a e b")
+senao
+  escreval("nao a")
+fimse
+fimse</pre>
+
+<pre class="term">$ logica armadilha.alg
+nao a</pre>
+
+<p>O programa mostrou "nao a" — mas <code>a</code> é <code>verdadeiro</code>! O que aconteceu: o <code>senao</code> da linha 6 ficou com o <code>se b</code> da linha 4, porque era o <code>se</code> mais próximo aberto. Ou seja, o programa lê assim: "se a, então (se b, mostra 'a e b', senão mostra 'nao a')". Como <code>b</code> é falso, a mensagem saiu. Se o <code>senao</code> pertencesse ao <code>se a</code>, nada seria mostrado, porque <code>a</code> é verdadeiro.</p>
+
+<p>A lição tem duas partes. A primeira: <strong>a indentação não decide</strong> — o que decide é a ordem de abertura e fechamento. A segunda: quando você quer um <code>senao</code> do <code>se</code> de fora, precisa fechar o <code>se</code> de dentro antes. A versão correta é esta, com o fecho interno antes do <code>senao</code>:</p>
+
+<pre class="file" data-file="certa.alg">a = verdadeiro
+b = falso
+se a entao
+  se b entao
+    escreval("a e b")
+  senao
+    escreval("a e nao b")
+  fimse
+senao
+  escreval("nao a")
+fimse</pre>
+
+<pre class="term">$ logica certa.alg
+a e nao b</pre>
+
+<p>Agora a leitura é a que você queria: <code>a</code> é verdadeiro, entrou no bloco; <code>b</code> é falso, então o <code>senao</code> interno rodou. E repare na contagem: dois <code>se</code>, dois <code>fimse</code>, e agora sim cada <code>senao</code> está na altura do seu <code>se</code>. A regra prática: antes de escrever um <code>senao</code>, pergunte "qual é o <code>se</code> aberto mais próximo?" — e confira se é aquele que você quer.</p>
+
+<div class="warning">
+<strong>Um conselho de estilo que economiza horas</strong>
+<p>Se um aninhamento tem mais de dois níveis, ou se você precisa de <code>senao</code> em mais de um nível, considere mudar a estrutura: extrair as mensagens para variáveis, usar <code>senao se</code> (seção 9) ou juntar as condições com <code>e</code> (seção 6). O programa fica mais longo em linhas e muito mais curto em confusão.</p>
+</div>
+
+<hr>
+
+<h2>6. Aninhar × juntar com <code>e</code></h2>
+
+<p>O programa do show pode ser escrito de dois jeitos. Com aninhamento:</p>
+
+<pre class="file" data-file="aninhado.alg">idade = 20
+tem_convite = verdadeiro
+
+se idade &gt;= 18 entao
+  se tem_convite entao
+    escreval("Pode entrar")
+  fimse
+fimse</pre>
+
+<p>E com uma condição composta, usando o <code>e</code> da aula anterior:</p>
+
+<pre class="file" data-file="composta.alg">idade = 20
+tem_convite = verdadeiro
+
+se idade &gt;= 18 e tem_convite entao
+  escreval("Pode entrar")
+fimse</pre>
+
+<pre class="term">$ logica aninhado.alg
+Pode entrar
+$ logica composta.alg
+Pode entrar</pre>
+
+<p>Mesma saída, duas formas. Qual usar? A regra que evita discussão: use <code>e</code> quando as duas condições são <strong>apenas exigências</strong> e não há nada a fazer entre elas. Use aninhamento quando existe <strong>trabalho no nível de fora</strong> — uma mensagem, uma conta, outro teste — ou quando a segunda condição só pode ser avaliada com segurança depois da primeira.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Melhor forma</th><th>Por quê</th></tr>
+<tr><td>Duas exigências, um resultado só</td><td><code>se a e b entao</code></td><td>uma linha, sem recuo extra</td></tr>
+<tr><td>Uma mensagem para cada motivo de recusa</td><td><code>se a entao … senao se b entao …</code></td><td>o usuário fica sabendo o que faltou</td></tr>
+<tr><td>O segundo teste depende do primeiro para fazer sentido</td><td>aninhamento</td><td>a pergunta interna não existe fora do contexto</td></tr>
+<tr><td>Três exigências iguais</td><td><code>se a e b e c entao</code></td><td>aninhar três níveis só atrapalha</td></tr>
+<tr><td>Regras em que a segunda precisa do resultado da primeira</td><td>aninhamento</td><td>a segunda usa um valor que só existe lá dentro</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Quando o aninhamento é obrigatório</h2>
+
+<p>Há casos em que juntar tudo com <code>e</code> não é só feio: é perigoso. O exemplo clássico é uma conta que só pode ser feita se a quantidade não for zero — porque dividir por zero para o programa:</p>
+
+<pre class="file" data-file="media.alg">total = 100
+quantidade = 0
+
+se quantidade &gt; 0 entao
+  escreval("Média por item: ", total / quantidade)
+senao
+  escreval("Sem itens para calcular")
+fimse</pre>
+
+<pre class="term">$ logica media.alg
+Sem itens para calcular</pre>
+
+<p>Aqui o aninhamento não é necessário — basta o <code>se/senao</code> —, mas o exemplo mostra a ideia de <strong>guarda</strong>: uma decisão que protege o bloco de dentro de um valor inválido. Sem a guarda, a mesma divisão para o programa assim que a quantidade é zero. Rodando a versão sem decisão nenhuma:</p>
+
+<pre class="file" data-file="senguarda.alg">total = 100
+quantidade = 0
+escreval("Calculando a média...")
+escreval("Média por item: ", total / quantidade)</pre>
+
+<pre class="term">$ logica senguarda.alg
+Calculando a média...
+Erro na linha 4: divisão por zero</pre>
+
+<p>Note que "Calculando a média..." apareceu e o erro veio depois: o programa executa linha por linha, e o que já foi mostrado não é desfeito. Com a guarda, a divisão nunca chega a ser executada. Esse é o uso mais nobre do aninhamento no nível 1: não é organizar perguntas, é impedir que uma conta impossível aconteça.</p>
+
+<p>Um segundo uso legítimo: quando a segunda pergunta usa um valor que só foi calculado dentro do primeiro bloco. Não dá para juntar com <code>e</code>, porque a variável ainda não existe antes da primeira decisão. Nesse caso, o aninhamento não é estilo: é a única forma de escrever.</p>
+
+<hr>
+
+<h2>8. Três níveis: até onde o olho acompanha</h2>
+
+<p>Um saque no caixa eletrônico tem três verificações encadeadas: existe saldo, o valor está dentro do limite diário, e a conta não está bloqueada. Escrito de forma direta, isso já pede três níveis:</p>
+
+<pre class="file" data-file="saque.alg">saldo = 500
+limite = 200
+valor = 300
+
+se saldo &gt;= valor entao
+  se valor &lt;= limite entao
+    escreval("Saque aprovado")
+  senao
+    escreval("Acima do limite diário")
+  fimse
+senao
+  escreval("Saldo insuficiente")
+fimse</pre>
+
+<pre class="term">$ logica saque.alg
+Acima do limite diário</pre>
+
+<p>Dois níveis, três desfechos possíveis, e a leitura já exige atenção. Com três níveis e mensagens em cada um, o programa vira um labirinto: cada <code>senao</code> pode pertencer a qualquer um dos <code>se</code> abertos, e você começa a contar recuos em vez de pensar na regra. O conselho prático para o nível 1: <strong>até dois níveis</strong>. Acima disso, prefira uma das três saídas — juntar com <code>e</code>, separar em <code>senao se</code>, ou transformar cada verificação numa decisão independente com mensagem própria.</p>
+
+<p>Cada uma dessas saídas tem um custo. Juntar com <code>e</code> faz você perder a mensagem específica de cada motivo; separar em <code>senao se</code> obriga a ordenar as condições; decisões independentes podem mostrar mais de uma mensagem. Não existe a versão "certa" para todos os casos: existe a que deixa a regra mais fácil de conferir com o cliente da padaria.</p>
+
+<div class="trylogica" data-goal="out:Acima do limite;;semerro">
+<p class="try-task"><strong>Missão:</strong> o saque de 150 com limite 100 está sendo aprovado, porque o programa só confere o saldo. Coloque a conferência do limite <strong>dentro</strong> da conferência de saldo, mostrando <code>Acima do limite</code> quando o valor passar do limite, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">saldo = 500
+limite = 100
+valor = 150
+
+se saldo &gt;= valor entao
+  escreval("Saque aprovado")
+senao
+  escreval("Saldo insuficiente")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">saldo = 500
+limite = 100
+valor = 150
+
+se saldo &gt;= valor entao
+  se valor &lt;= limite entao
+    escreval("Saque aprovado")
+  senao
+    escreval("Acima do limite")
+  fimse
+senao
+  escreval("Saldo insuficiente")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>9. <code>senao se</code> é um aninhamento disfarçado</h2>
+
+<p>Você já usou <code>senao se</code> na aula de escadas. Agora dá para entender o que ele é por dentro: <code>senao</code> seguido de um <code>se</code>, ou seja, um <code>se</code> aninhado dentro do <code>senao</code> do anterior. O interpretador do guia faz exatamente isso — transforma a linha <code>senao se</code> num <code>se</code> novo dentro do bloco do <code>senao</code>.</p>
+
+<pre class="file" data-file="equivalentes.alg">// forma 1: senao se
+nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao se nota &gt;= 5 entao
+  escreval("Recuperação")
+senao
+  escreval("Reprovado")
+fimse</pre>
+
+<p>A forma equivalente, escrita com aninhamento explícito, é mais comprida e mais difícil de ler — e é por isso que o <code>senao se</code> existe:</p>
+
+<pre class="file" data-file="explicito.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao
+  se nota &gt;= 5 entao
+    escreval("Recuperação")
+  senao
+    escreval("Reprovado")
+  fimse
+fimse</pre>
+
+<pre class="term">$ logica equivalentes.alg
+Recuperação
+$ logica explicito.alg
+Recuperação</pre>
+
+<p>Mesma saída, e agora você sabe o que a forma curta esconde: cada <code>senao se</code> é um nível novo de aninhamento, com o seu próprio <code>fimse</code> implícito no <code>fimse</code> final. É por isso que a escada funciona sem fechos intermediários: o interpretador está aninhando para você. E é por isso também que uma escada de dez degraus tem dez níveis internos, mesmo que na tela pareça plana.</p>
+
+<hr>
+
+<h2>10. Teste de mesa com dois níveis</h2>
+
+<p>Com aninhamento, o teste de mesa precisa registrar <strong>as duas decisões</strong>, na ordem em que foram avaliadas. Segue o programa do show com <code>idade = 20</code> e <code>tem_convite = falso</code>:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>idade</code></th><th><code>tem_convite</code></th><th>Decisão</th></tr>
+<tr><td><code>se idade &gt;= 18 entao</code></td><td>20</td><td>falso</td><td>verdadeiro → entra no bloco</td></tr>
+<tr><td><code>se tem_convite entao</code></td><td>20</td><td>falso</td><td>falso → não mostra "Pode entrar"</td></tr>
+<tr><td><code>fimse</code> (interno)</td><td>20</td><td>falso</td><td>volta ao nível de fora</td></tr>
+<tr><td><code>fimse</code> (externo)</td><td>20</td><td>falso</td><td>sai da decisão; nada foi mostrado</td></tr>
+</table>
+</div>
+
+<p>Com <code>idade = 17</code>, a primeira decisão já daria falso e o segundo <code>se</code> nem apareceria na tabela — o que é uma forma elegante de ver que ele nem foi avaliado. É esse tipo de observação que o teste de mesa entrega de graça: ele mostra não só o que rodou, mas o que <strong>poderia</strong> ter rodado e não rodou.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o <code>senao</code> foi para o <code>se</code> errado</strong>
+<p>O programa roda e mostra a mensagem errada. Nenhuma mensagem de erro.</p>
+<pre class="file" data-file="armadilha2.alg">a = verdadeiro
+b = falso
+se a entao
+  se b entao
+    escreval("a e b")
+senao
+  escreval("nao a")
+fimse
+fimse</pre>
+<pre class="out">nao a</pre>
+<p>O <code>senao</code> pertence ao <code>se</code> mais próximo aberto (<code>se b</code>), não ao de fora. Para que ele pertença ao <code>se a</code>, o <code>se b</code> precisa ser fechado antes. Esse é o defeito mais difícil de enxergar desta aula, porque o código "parece" indentado do jeito certo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — falta o <code>fimse</code> interno</strong>
+<p>Aqui o interpretador até ajuda, mas a linha citada pode confundir.</p>
+<pre class="file" data-file="faltainterno.alg">a = verdadeiro
+b = falso
+se a entao
+  se b entao
+    escreval("a e b")
+  fimse
+escreval("fim")</pre>
+<pre class="out">Erro de sintaxe na linha 3: falta "fimse" para fechar o "se"</pre>
+<p>São dois <code>se</code> e um só <code>fimse</code> — então um deles ficou aberto, e é o de fora (linha 3). Conte os <code>se</code> e os <code>fimse</code> do arquivo: a diferença é quantos fechos faltam.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — indentação que mente</strong>
+<p>Uma linha parece estar dentro do bloco, mas foi escrita depois do <code>fimse</code>.</p>
+<pre class="file" data-file="mentira.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+fimse
+  escreval("Sempre aparece")</pre>
+<pre class="out">Sempre aparece</pre>
+<p>O recuo sugere que a última linha depende da decisão, mas ela está fora: roda sempre, com qualquer nota. O interpretador não olha o recuo. Se você quer que a linha dependa da condição, ela precisa estar antes do <code>fimse</code> — e o recuo deve refletir isso.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — aninhar o que era só uma exigência</strong>
+<p>Não é erro de sintaxe nem de execução: é erro de manutenção. Dois <code>se</code> para uma regra só custam um nível de recuo e um <code>fimse</code> a mais.</p>
+<pre class="file" data-file="desnecessario.alg">idade = 20
+tem_convite = verdadeiro
+se idade &gt;= 18 entao
+  se tem_convite entao
+    escreval("Pode entrar")
+  fimse
+fimse</pre>
+<pre class="out">Pode entrar</pre>
+<p>A versão com <code>e</code> produz a mesma saída em uma linha de condição e um <code>fimse</code>. Use o aninhamento quando houver trabalho no nível de fora ou dependência real entre as perguntas; não o use só porque "parece mais organizado".</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>se a entao</code> … <code>se b entao</code></td><td>avalia <code>b</code> só se <code>a</code> for verdadeiro</td></tr>
+<tr><td>dois <code>se</code></td><td>precisa de dois <code>fimse</code>, sempre</td></tr>
+<tr><td><code>senao</code></td><td>pertence ao <code>se</code> aberto mais próximo</td></tr>
+<tr><td><code>fimse</code> antes do <code>senao</code></td><td>garante que o <code>senao</code> é do <code>se</code> de fora</td></tr>
+<tr><td><code>senao se</code></td><td>açúcar sintático para um <code>se</code> dentro do <code>senao</code></td></tr>
+<tr><td><code>se a e b entao</code></td><td>o jeito curto quando as duas são só exigências</td></tr>
+<tr><td>indentação</td><td>não muda a execução; muda a sua leitura</td></tr>
+</table>
+</div>
+
+<p>Um último detalhe que vale para todos os níveis: o aninhamento não é errado, é caro. Cada nível que você acrescenta cobra do próximo leitor — inclusive de você, daqui a um mês. Quando o programa começar a pedir três níveis para expressar uma regra simples, é sinal de que a regra precisa ser dividida em pedaços com nome, ou de que uma condição composta resolve. O interpretador aceita qualquer profundidade; o seu cérebro, não.</p>
+
+<div class="trylogica" data-goal="outre:^Aprovado\n$">
+<p class="try-task"><strong>Missão:</strong> com nota 8, o programa mostra "Aprovado" e depois "Reprovado", porque a última linha está fora do <code>fimse</code> (o recuo engana). Ponha a mensagem "Reprovado" no <code>senao</code> da decisão, de modo que a saída seja só <code>Aprovado</code>, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nota = 8
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+fimse
+  escreval("Reprovado")
+</pre>
+<pre class="solucao" data-file="programa.alg">nota = 8
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Dois <code>se</code> aninhados, com <code>senao</code> no de dentro: quantos <code>fimse</code> o programa precisa?</p><label><input type="radio" name="q1"> um</label><label><input type="radio" name="q1"> nenhum, o <code>senao</code> fecha sozinho</label><label><input type="radio" name="q1"> dois</label><label><input type="radio" name="q1"> três</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Um <code>senao</code> aparece com dois <code>se</code> abertos. A qual deles ele pertence?</p><label><input type="radio" name="q2"> ao <code>se</code> de fora, sempre</label><label><input type="radio" name="q2"> ao <code>se</code> mais próximo ainda aberto</label><label><input type="radio" name="q2"> ao que estiver menos indentado</label><label><input type="radio" name="q2"> dá erro de sintaxe</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Quando o aninhamento é a escolha certa em vez de <code>se a e b entao</code>?</p><label><input type="radio" name="q3"> quando há trabalho no nível de fora ou a segunda pergunta depende da primeira</label><label><input type="radio" name="q3"> sempre que houver duas condições</label><label><input type="radio" name="q3"> quando as duas condições são só exigências</label><label><input type="radio" name="q3"> nunca; o <code>e</code> sempre resolve</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se idade &gt;= 18 entao<br>&nbsp;&nbsp;se tem_convite entao<br>&nbsp;&nbsp;&nbsp;&nbsp;escreval("Pode entrar")<br>&nbsp;&nbsp;<input data-answer="fimse"><br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Decisão aninhada é um <code>se</code> dentro de outro: a pergunta interna só é avaliada se a externa der verdadeiro.</li>
+  <li>Cada nível acrescenta dois espaços de recuo — e o recuo é o desenho de quem depende de quem.</li>
+  <li>O número de <code>fimse</code> é sempre igual ao número de <code>se</code>.</li>
+  <li>O <code>senao</code> pertence ao <code>se</code> aberto <strong>mais próximo</strong>, não ao que a indentação sugere.</li>
+  <li>Para dar um <code>senao</code> ao <code>se</code> de fora, feche o de dentro antes.</li>
+  <li>Duas exigências simples pedem <code>e</code>; aninhamento só quando há trabalho no nível de fora ou dependência real.</li>
+  <li>O aninhamento serve de guarda: impede que uma conta impossível (divisão por zero) seja executada.</li>
+  <li>Até dois níveis é confortável; acima disso, prefira <code>senao se</code>, <code>e</code> ou dividir em decisões independentes.</li>
+  <li><code>senao se</code> é um <code>se</code> aninhado dentro do <code>senao</code>, escrito de forma curta.</li>
+  <li>Indentação não muda a execução — só muda o que o leitor entende. Recuo errado é armadilha para humanos.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

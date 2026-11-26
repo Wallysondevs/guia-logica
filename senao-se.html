@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>senao se — a escada de perguntas em sequência | Guia Lógica</title>
+<meta name="description" content="O senao se na lógica de programação para quem nunca programou: a escada de testes, a primeira resposta verdadeira vence, a ordem dos degraus e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">senao se</span></h1>
+
+<p class="intro">Na porta do banco, a <strong>Ana</strong> vê três filas: preferencial, normal e a fila de quem chegou com criança no colo. O segurança não faz as três perguntas ao mesmo tempo — ele pergunta a primeira coisa, e só faz a segunda se a primeira der não. É uma <strong>escada</strong>: cada degrau só é testado quando os de cima falharam. O <code>senao se</code> é esse degrau no programa, e ele resolve o caso em que duas portas não bastam: quando existem três, quatro ou dez respostas possíveis para a mesma pergunta. Nesta aula você aprende a montar a escada na ordem certa — e vê o que acontece quando a ordem está errada.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que o <code>senao se</code> acrescenta ao <code>se/senao</code>: uma <strong>segunda pergunta</strong>, feita só quando a primeira falhou.</li>
+  <li>Como montar uma escada de três, quatro ou mais degraus.</li>
+  <li>A regra de ouro: a <strong>primeira condição verdadeira vence</strong> e as de baixo nem são testadas.</li>
+  <li>Por que a ordem dos degraus muda a resposta, mesmo com o código "sem erro".</li>
+  <li>Que a escada inteira usa <strong>um</strong> <code>fimse</code>, no fim de tudo.</li>
+  <li>Como transformar faixas numéricas (notas, idades, pesos) em conceitos e setores.</li>
+  <li>A escolher o sinal certo de cada faixa: <code>&gt;=</code> ou <code>&lt;=</code>, olhando os limites.</li>
+  <li>Usar a escada para comparar <strong>textos</strong>, não só números.</li>
+  <li>O teste de mesa com escada: anotar em qual degrau o programa parou.</li>
+  <li>Os erros reais: falta <code>entao</code> num degrau, o <code>elif</code> de outra linguagem e a ordem que ninguém vê.</li>
+</ul>
+</div>
+
+<p>Todos os programas abaixo foram executados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>), e as saídas e mensagens de erro foram copiadas do terminal. Quando um mesmo programa aparece com valores diferentes, cada linha de saída corresponde a uma execução de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia: a escada de perguntas</h2>
+
+<p>Volte ao corredor de duas portas da aula de <code>senao</code>. Ele funciona bem para sim ou não. Agora imagine que a padaria tem quatro categorias de cliente: quem compra acima de 200 reais é "ouro"; acima de 100 é "prata"; acima de 50 é "bronze"; e o resto é "comum". Não dá para resolver com duas portas — e também não dá para perguntar tudo ao mesmo tempo, porque as faixas se sobrepõem (quem gastou 250 também gastou mais de 100).</p>
+
+<p>A solução é perguntar <strong>em ordem</strong>, e parar na primeira resposta sim. O atendente pergunta "passou de 200?"; se sim, acabou, é ouro. Se não, pergunta "passou de 100?"; se sim, é prata. E assim por diante, até o degrau final, que é o <code>senao</code>: o resto de todo mundo. Cada pergunta só é feita depois que as anteriores disseram não, e é justamente isso que o <code>senao se</code> faz.</p>
+
+<p>O ganho é que a escada é <strong>exaustiva e exclusiva</strong>: todo cliente cai em uma categoria e só em uma. O custo é que a <strong>ordem</strong> passa a fazer parte da regra. Se você perguntar "passou de 50?" antes de "passou de 200?", o cliente de 250 vira bronze e ninguém percebe o erro, porque o programa não reclama: ele responde com a primeira pergunta que casou. Essa é a diferença entre esta aula e a anterior, e a razão pela qual a ordem merece um capítulo só para ela.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No banco</th><th>No programa</th></tr>
+<tr><td>"A senhora tem mais de 60?"</td><td><code>se idade &gt;= 60 entao</code></td></tr>
+<tr><td>Se não, "é cliente do banco?"</td><td><code>senao se cliente entao</code></td></tr>
+<tr><td>Se não, "veio com criança?"</td><td><code>senao se crianca entao</code></td></tr>
+<tr><td>Nenhum dos casos: fila normal</td><td><code>senao</code></td></tr>
+<tr><td>A ordem das perguntas no guichê</td><td>A ordem dos degraus no código</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O primeiro <code>senao se</code></h2>
+
+<p>O exemplo abaixo classifica as notas da turma em quatro conceitos. Repare que cada linha <code>senao se</code> carrega uma condição completa, com o seu próprio <code>entao</code>.</p>
+
+<pre class="file" data-file="conceitos.alg">nota = 8.5
+
+se nota &gt;= 9 entao
+  escreval("Conceito A")
+senao se nota &gt;= 7 entao
+  escreval("Conceito B")
+senao se nota &gt;= 5 entao
+  escreval("Conceito C")
+senao
+  escreval("Conceito D")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>se nota &gt;= 9 entao</dt><dd>o primeiro degrau. É o mais alto de todos, e por isso vem primeiro: só as notas que passam aqui ficam com A.</dd>
+  <dt>senao se nota &gt;= 7 entao</dt><dd>o segundo degrau. São <strong>duas</strong> palavras coladas e uma condição <strong>completa</strong>: o <code>entao</code> do fim é obrigatório. Esta linha só é avaliada se a primeira condição deu falso.</dd>
+  <dt>senao se nota &gt;= 5 entao</dt><dd>o terceiro degrau. Note que ele não precisa perguntar "nota entre 5 e 7": quem chegou até aqui já provou que a nota é menor que 7, porque o degrau de cima disse não.</dd>
+  <dt>senao</dt><dd>o pé da escada: o resto, sem pergunta. Aqui caem todas as notas que não entraram em nenhum degrau.</dd>
+  <dt>fimse</dt><dd>um único fecho para a escada inteira. Não existe <code>fimsenao</code> nem um fecho por degrau.</dd>
+</dl>
+
+<pre class="term">$ logica conceitos.alg
+Conceito B</pre>
+
+<p>Com 8,5 o programa desceu um degrau só: 8,5 não é maior ou igual a 9, então a primeira pergunta deu falso; 8,5 é maior ou igual a 7, então a segunda deu verdadeiro e o programa mostrou "Conceito B" — e <strong>parou ali</strong>. Os degraus de baixo nem foram avaliados. Rodando o mesmo arquivo com outros valores, a escada produz:</p>
+
+<pre class="term">$ logica nota95.alg         « nota = 9.5
+Conceito A
+$ logica nota7.alg          « nota = 7
+Conceito B
+$ logica nota69.alg         « nota = 6.9
+Conceito C
+$ logica nota3.alg          « nota = 3
+Conceito D</pre>
+
+<p>Vale olhar para o caso da nota 7, que é a fronteira: ela entrou em B porque a condição é <code>&gt;= 7</code>. Se fosse <code>&gt; 7</code>, a mesma nota cairia em C. A escolha do sinal não é detalhe de estilo: ela decide em qual faixa o valor exatamente igual vai parar. Um programa de notas com o sinal trocado reprova ou aprova gente por engano, e o teste que só usa valores "do meio" (8, 6, 4) nunca descobre.</p>
+
+<hr>
+
+<h2>3. A regra de ouro: a primeira resposta verdadeira vence</h2>
+
+<p>Se você guardar uma frase desta aula, guarde esta: na escada, o programa desce até encontrar a <strong>primeira</strong> condição verdadeira, executa aquele bloco e sai pelo <code>fimse</code>. Nada abaixo é testado, nem mesmo para conferir. Isso tem duas consequências práticas.</p>
+
+<p>A primeira: as condições <strong>não precisam ser exclusivas entre si</strong>. No exemplo das notas, a nota 9.5 é maior ou igual a 9, a 7 e a 5 — as três condições são verdadeiras ao mesmo tempo. Mesmo assim o programa mostra um conceito só, porque para na primeira. Você não precisa escrever a faixa completa ("nota maior ou igual a 7 <em>e</em> menor que 9"): o degrau de cima já cuidou disso. Escrever a faixa completa não é errado, mas é mais texto para manter e mais um lugar para errar.</p>
+
+<p>A segunda: a ordem é a regra. Como o programa para na primeira verdadeira, colocar um degrau largo em cima "engole" os de baixo. É o que acontece no programa da seção 4 — um erro que não gera mensagem nenhuma, só um resultado errado com cara de certo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>nota</th><th>&gt;= 9?</th><th>&gt;= 7?</th><th>&gt;= 5?</th><th>Conceito</th></tr>
+<tr><td>9.5</td><td>sim</td><td>não testado</td><td>não testado</td><td>A</td></tr>
+<tr><td>8.5</td><td>não</td><td>sim</td><td>não testado</td><td>B</td></tr>
+<tr><td>6.9</td><td>não</td><td>não</td><td>sim</td><td>C</td></tr>
+<tr><td>3</td><td>não</td><td>não</td><td>não</td><td>D (pé da escada)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. A ordem dos degraus muda a resposta</h2>
+
+<p>Este é o programa que separa quem leu a seção 3 de quem passou os olhos. A padaria cobra frete por peso: até 5 quilos é "Leve", acima disso é "Pesado". Alguém escreveu os degraus de baixo para cima:</p>
+
+<pre class="file" data-file="ordem-errada.alg">peso = 10
+se peso &gt;= 1 entao
+  escreval("Leve")
+senao se peso &gt;= 5 entao
+  escreval("Pesado")
+fimse</pre>
+
+<pre class="term">$ logica ordem-errada.alg
+Leve</pre>
+
+<p>Um pacote de 10 quilos saiu como "Leve". O programa está sintaticamente perfeito: roda, não reclama, mostra uma resposta plausível. O defeito é de <strong>ordem</strong>: 10 é maior ou igual a 1, então o primeiro degrau casou e a escada parou ali. O degrau "Pesado" virou código morto — existe no arquivo e nunca é alcançado.</p>
+
+<p>O jeito certo é do mais restrito para o mais amplo. Quando as condições usam <code>&gt;=</code>, o degrau mais exigente (o maior número) vem primeiro; quando usam <code>&lt;=</code>, o menor número vem primeiro. Rodando a versão corrigida:</p>
+
+<pre class="file" data-file="ordem-certa.alg">peso = 10
+se peso &gt;= 5 entao
+  escreval("Pesado")
+senao se peso &gt;= 1 entao
+  escreval("Leve")
+fimse</pre>
+
+<pre class="term">$ logica ordem-certa.alg
+Pesado</pre>
+
+<p>Um jeito de nunca errar a ordem: escreva os degraus em voz alta, como um atendente faria. "É mais de 5 quilos? Então é pesado. Não? É mais de 1 quilo? Então é leve. Não? Então é pequeno demais para tarifar." Se a frase soar estranha, a ordem do código está errada. O computador não tem essa intuição — ele obedece à ordem em que você escreveu, sempre.</p>
+
+<div class="trylogica" data-goal="out:Pesado;;semerro">
+<p class="try-task"><strong>Missão:</strong> o pacote de 10 kg está saindo como <code>Leve</code>, porque o primeiro degrau pega qualquer peso acima de 1. Inverta a ordem dos degraus para que 10 kg saia como <code>Pesado</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">peso = 10
+se peso &gt;= 1 entao
+  escreval("Leve")
+senao se peso &gt;= 5 entao
+  escreval("Pesado")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">peso = 10
+se peso &gt;= 5 entao
+  escreval("Pesado")
+senao se peso &gt;= 1 entao
+  escreval("Leve")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>5. A escada completa, com o <code>senao</code> no pé</h2>
+
+<p>Toda escada bem-feita termina no <code>senao</code>. Sem ele, existe a possibilidade de o programa ficar calado — e um programa que às vezes não responde é pior do que um que responde errado, porque o erro aparece na tela e o silêncio não. A escada completa do banco fica assim:</p>
+
+<pre class="file" data-file="banco.alg">idade = 70
+se idade &gt;= 60 entao
+  escreval("Fila preferencial")
+senao se idade &gt;= 18 entao
+  escreval("Fila normal")
+senao
+  escreval("Entrar com acompanhante")
+fimse</pre>
+
+<pre class="term">$ logica banco.alg
+Fila preferencial</pre>
+
+<p>Cada degrau desta escada é uma faixa de idade: 60 ou mais, de 18 a 59, e menos de 18 (o pé). Repare que ninguém escreveu "idade maior ou igual a 18 <strong>e</strong> menor que 60": o degrau de cima já garantiu que a idade é menor que 60. É por isso que a escada é mais fácil de ler do que três <code>se</code> independentes com condições completas — a exclusão vem da ordem, não de mais condições.</p>
+
+<p>O preço de usar a escada é que ela só serve quando as categorias são <strong>exclusivas</strong>. Se as regras podem valer ao mesmo tempo (desconto <em>e</em> brinde, como na aula de <code>senao</code>), a escada está errada por construção: ela sempre escolhe uma só. Antes de escrever qualquer <code>senao se</code>, responda em português: "cada cliente cai em uma categoria só?". Se a resposta for não, use decisões separadas.</p>
+
+<hr>
+
+<h2>6. Um <code>fimse</code> para a escada inteira</h2>
+
+<p>A estrutura é uma só, por mais degraus que tenha. O desenho é este, e o alinhamento conta a história: todos os <code>senao se</code> ficam na mesma coluna do <code>se</code>, e todos os blocos ficam dois espaços à direita.</p>
+
+<pre class="file" data-file="desenho.alg">se condição1 entao
+  // degrau 1
+senao se condição2 entao
+  // degrau 2
+senao se condição3 entao
+  // degrau 3
+senao
+  // o resto
+fimse</pre>
+
+<p>Não existe <code>fimse</code> no meio da escada. Quem tenta fechar cada degrau recebe o mesmo erro da aula anterior, porque o <code>senao</code> fica sem um <code>se</code> aberto para pertencer. E quem esquece o <code>fimse</code> final recebe <code>falta "fimse" para fechar o "se"</code>, apontando a linha do primeiro <code>se</code> — o que assusta, porque o erro parece estar no começo quando na verdade está no fim do arquivo.</p>
+
+<div class="tip">
+<strong>Uma escada dentro da outra?</strong>
+<p>É possível, mas fica confuso rápido. Se você sentir vontade de aninhar escadas, provavelmente o problema pode ser resolvido com <code>e</code> / <code>ou</code> numa única condição (aula <code>condicoes-compostas.html</code>) ou com uma escada mais bem ordenada. A aula <code>aninhamento.html</code> mostra quando o aninhamento é a resposta certa — e como não se perder nele.</p>
+</div>
+
+<hr>
+
+<h2>7. <code>senao se</code> × vários <code>se</code> separados</h2>
+
+<p>Você já pode escrever a classificação de notas de dois jeitos. Com a escada, um único <code>fimse</code> no fim e a garantia de um conceito só. Com decisões separadas, um <code>fimse</code> por regra e a possibilidade de mais de uma mensagem:</p>
+
+<pre class="file" data-file="separados.alg">nota = 8.5
+se nota &gt;= 9 entao
+  escreval("Conceito A")
+fimse
+se nota &gt;= 7 entao
+  escreval("Conceito B")
+fimse
+se nota &gt;= 5 entao
+  escreval("Conceito C")
+fimse</pre>
+
+<pre class="term">$ logica separados.alg
+Conceito B
+Conceito C</pre>
+
+<p>Essa saída é o retrato do problema: a aluna de 8,5 recebeu dois conceitos. Cada <code>se</code> foi avaliado por conta própria e não sabia do anterior. Para usar decisões separadas com faixas, você seria obrigado a escrever a faixa completa em cada uma ("maior ou igual a 7 e menor que 9"), o que é mais texto, mais sinal para errar e mais fácil de deixar buracos entre as faixas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Estrutura</th><th>Por quê</th></tr>
+<tr><td>Categorias exclusivas (conceito, fila, setor)</td><td><code>se / senao se / senao</code></td><td>uma resposta só, garantida pelo pé da escada</td></tr>
+<tr><td>Sim ou não</td><td><code>se / senao</code></td><td>dois caminhos, sem pergunta extra</td></tr>
+<tr><td>Regras que podem valer juntas</td><td>vários <code>se</code></td><td>cada regra é testada de forma independente</td></tr>
+<tr><td>Poucas faixas, sem ordem natural</td><td>vários <code>se</code> com faixa completa</td><td>evita depender da ordem, ao custo de mais condições</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Faixas numéricas: os limites e o sinal</h2>
+
+<p>Quando a escada classifica números, o trabalho de verdade está em decidir onde cada faixa começa e termina, e em escolher o sinal que respeita essa decisão. O exemplo da camiseta é pequeno e mostra tudo: tamanho até 38 é P, até 44 é M, acima disso é G.</p>
+
+<pre class="file" data-file="camiseta.alg">tamanho = 0
+leia(tamanho)
+
+se tamanho &lt;= 38 entao
+  escreval("Tamanho P")
+senao se tamanho &lt;= 44 entao
+  escreval("Tamanho M")
+senao
+  escreval("Tamanho G")
+fimse</pre>
+
+<pre class="term">$ logica camiseta.alg
+36
+Tamanho P
+$ logica camiseta.alg
+42
+Tamanho M
+$ logica camiseta.alg
+50
+Tamanho G</pre>
+
+<p>Como as condições usam <code>&lt;=</code>, os números crescem de cima para baixo: 38, depois 44. Se você inverter a ordem (44 antes de 38), o tamanho 36 casaria no primeiro degrau e sairia como M. Se trocar <code>&lt;=</code> por <code>&lt;</code>, o 38 exato cairia em M em vez de P. Duas trocas de uma letra, dois resultados errados, nenhuma mensagem de erro.</p>
+
+<p>A regra prática: escreva a faixa em português, com os dois extremos, e confira o degrau do limite. "P vai de 0 a 38, incluindo o 38" → <code>tamanho &lt;= 38</code>. "M vai de 39 a 44, incluindo o 44" → o degrau é <code>tamanho &lt;= 44</code>, porque o 38 já saiu no degrau de cima. Não existe fórmula mágica: existe a conferência dos valores de borda, um por um, no teste de mesa.</p>
+
+<div class="trylogica" data-goal="out:Tamanho M;;semerro">
+<p class="try-task"><strong>Missão:</strong> o tamanho 42 deveria sair como <code>Tamanho M</code>, mas está saindo como <code>Tamanho P</code>: o primeiro degrau usa o sinal virado. Conserte a comparação do primeiro degrau e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">tamanho = 42
+se tamanho &gt;= 38 entao
+  escreval("Tamanho P")
+senao se tamanho &lt;= 44 entao
+  escreval("Tamanho M")
+senao
+  escreval("Tamanho G")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">tamanho = 42
+se tamanho &lt;= 38 entao
+  escreval("Tamanho P")
+senao se tamanho &lt;= 44 entao
+  escreval("Tamanho M")
+senao
+  escreval("Tamanho G")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>9. Comparar texto na escada</h2>
+
+<p>A escada não é só para número. O programa abaixo encaminha o cliente para o setor certo conforme o que ele procura — e o degrau final é o "não sei, pergunte no balcão":</p>
+
+<pre class="file" data-file="setores.alg">tipo = ""
+leia(tipo)
+
+se tipo == "pão" entao
+  escreval("Setor 1: padaria")
+senao se tipo == "café" entao
+  escreval("Setor 2: bebidas")
+senao
+  escreval("Pergunte no balcão")
+fimse</pre>
+
+<pre class="term">$ logica setores.alg
+pão
+Setor 1: padaria
+$ logica setores.alg
+café
+Setor 2: bebidas
+$ logica setores.alg
+sabonete
+Pergunte no balcão</pre>
+
+<p>Aqui não existe "maior" nem "menor": texto se compara com <code>==</code> (igual) e <code>!=</code> (diferente), e a comparação é <strong>exata</strong> — maiúscula conta, acento conta, espaço no fim conta. Por isso a escada de texto é sempre acompanhada de um <code>senao</code> que trata o que não casou: é a única rede de proteção contra um "Pão" digitado com P maiúsculo. A aula <code>comparar-textos.html</code> entra nesse assunto com o cuidado que ele merece, inclusive na hora de comparar sem depender de maiúscula.</p>
+
+<p>Note também a inicialização <code>tipo = ""</code> antes do <code>leia</code>. Ela declara que ali mora um texto. Não é obrigatória quando você já vai comparar com texto, mas é um bom hábito: deixa claro para quem lê (e para você mesmo) o tipo do valor que vem de fora.</p>
+
+<hr>
+
+<h2>10. Teste de mesa na escada</h2>
+
+<p>Com escada, o teste de mesa ganha uma coluna nova: <strong>em qual degrau parou</strong>. A tabela abaixo segue o programa do banco com idade 70, marcando cada condição avaliada:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Degrau</th><th>Condição</th><th>Resultado</th><th>O que acontece</th></tr>
+<tr><td>1</td><td><code>idade &gt;= 60</code></td><td>70 ≥ 60 → verdadeiro</td><td>mostra "Fila preferencial" e sai pelo <code>fimse</code></td></tr>
+<tr><td>2</td><td><code>idade &gt;= 18</code></td><td>não avaliado</td><td>—</td></tr>
+<tr><td>3</td><td><code>senao</code></td><td>não avaliado</td><td>—</td></tr>
+</table>
+</div>
+
+<p>Repita com idade 30 e depois com 12, e anote quantos degraus foram avaliados em cada caso: dois e três, respectivamente. Essa contagem é o que revela o defeito de ordem: se um valor alto está parando no primeiro degrau de uma escada que devia classificá-lo mais abaixo, você vê na hora que a ordem está invertida. Sem a tabela, o programa parece certo — ele só está respondendo a pergunta errada.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — falta o <code>entao</code> num degrau do meio</strong>
+<p>É o erro mais comum desta aula, porque cada <code>senao se</code> é uma condição nova e o <code>entao</code> fica longe do começo da linha.</p>
+<pre class="file" data-file="degrausem.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao se nota &gt;= 5
+  escreval("Recuperação")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 4: falta "entao" no fim do "se"</pre>
+<p>A mensagem fala do <code>se</code> porque o <code>senao se</code> é, por dentro, um <code>se</code> novo. Confira todas as linhas de degrau de uma vez: cada uma precisa terminar em <code>entao</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o <code>elif</code> de outra linguagem</strong>
+<p>Em Python o degrau se chama <code>elif</code>. Aqui são duas palavras, em português.</p>
+<pre class="file" data-file="elif.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+elif nota &gt;= 5 entao
+  escreval("Recuperação")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 4: não entendi "elif" — aqui é: senao se condição entao</pre>
+<p>A mensagem escreve o formato completo. Vale o mesmo para <code>else if</code> e <code>elseif</code>: nenhum deles existe; o degrau é sempre <code>senao se</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a ordem errada, que não dá erro nenhum</strong>
+<p>O mais perigoso, porque o programa roda e responde com convicção.</p>
+<pre class="file" data-file="ordem.alg">peso = 10
+se peso &gt;= 1 entao
+  escreval("Leve")
+senao se peso &gt;= 5 entao
+  escreval("Pesado")
+fimse</pre>
+<pre class="out">Leve</pre>
+<p>Não há mensagem de erro: a saída é o defeito. Quando a resposta de uma escada parece "presa" no primeiro caso, desconfie da ordem antes de qualquer outra coisa. O teste que pega isso é justamente o valor extremo — o maior peso, a maior nota, o maior gasto.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>senao se cond entao</code></td><td>testa <code>cond</code> somente se os degraus de cima falharam</td></tr>
+<tr><td><code>senao</code> no pé</td><td>o resto de todos os casos; garante uma resposta sempre</td></tr>
+<tr><td>um <code>fimse</code> no fim</td><td>fecha a escada inteira, não cada degrau</td></tr>
+<tr><td>ordem com <code>&gt;=</code></td><td>do maior número para o menor</td></tr>
+<tr><td>ordem com <code>&lt;=</code></td><td>do menor número para o maior</td></tr>
+<tr><td><code>elif</code> / <code>else if</code></td><td>não existem: é <code>senao se</code></td></tr>
+<tr><td>vários <code>se</code> separados</td><td>todas as regras podem rodar — use quando não forem exclusivas</td></tr>
+</table>
+</div>
+
+<p>Um último exercício de leitura, antes das perguntas. A escada abaixo classifica o gasto do cliente na padaria e o pé é o cliente comum. Ela está correta, e o cliente de 250 reais sai como ouro porque o primeiro degrau é o mais exigente:</p>
+
+<pre class="file" data-file="carteira.alg">gasto = 250
+
+se gasto &gt;= 200 entao
+  escreval("Cliente ouro")
+senao se gasto &gt;= 100 entao
+  escreval("Cliente prata")
+senao se gasto &gt;= 50 entao
+  escreval("Cliente bronze")
+senao
+  escreval("Cliente comum")
+fimse</pre>
+
+<pre class="term">$ logica carteira.alg
+Cliente ouro</pre>
+
+<div class="trylogica" data-goal="out:Conceito C;;semerro">
+<p class="try-task"><strong>Missão:</strong> a nota 6 não cai em degrau nenhum: a escada para depois do B e o programa fica calado. Acrescente o degrau <code>senao se nota &gt;= 5 entao</code> mostrando <code>Conceito C</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nota = 6
+se nota &gt;= 9 entao
+  escreval("Conceito A")
+senao se nota &gt;= 7 entao
+  escreval("Conceito B")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">nota = 6
+se nota &gt;= 9 entao
+  escreval("Conceito A")
+senao se nota &gt;= 7 entao
+  escreval("Conceito B")
+senao se nota &gt;= 5 entao
+  escreval("Conceito C")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Numa escada, a nota 8.5 encontra <code>nota &gt;= 9</code> falso e <code>nota &gt;= 7</code> verdadeiro. O que o programa faz?</p><label><input type="radio" name="q1"> testa também os degraus de baixo e mostra todos os conceitos verdadeiros</label><label><input type="radio" name="q1"> para com erro, porque duas condições poderiam ser verdadeiras</label><label><input type="radio" name="q1"> executa o bloco do segundo degrau e sai pelo <code>fimse</code></label><label><input type="radio" name="q1"> volta para o primeiro degrau</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Por que <code>se peso &gt;= 1 entao Leve senao se peso &gt;= 5 entao Pesado</code> mostra "Leve" para 10 kg?</p><label><input type="radio" name="q2"> porque a primeira condição verdadeira vence e 10 ≥ 1</label><label><input type="radio" name="q2"> porque o <code>senao se</code> não aceita números</label><label><input type="radio" name="q2"> porque o <code>fimse</code> está faltando</label><label><input type="radio" name="q2"> porque 10 é maior que 5</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. Quantos <code>fimse</code> tem uma escada com três degraus e um <code>senao</code> no pé?</p><label><input type="radio" name="q3"> quatro, um para cada degrau</label><label><input type="radio" name="q3"> um, no fim de tudo</label><label><input type="radio" name="q3"> três</label><label><input type="radio" name="q3"> nenhum, a escada se fecha sozinha</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nota = 9.5<br>se nota &gt;= 9 entao<br>&nbsp;&nbsp;escreval("Conceito A")<br><input data-answer="senao se"> nota &gt;= 7 entao<br>&nbsp;&nbsp;escreval("Conceito B")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>senao se</code> é o degrau da escada: uma condição nova, testada só quando os degraus de cima deram falso.</li>
+  <li>Cada degrau tem condição <strong>e</strong> <code>entao</code> próprios; a escada inteira tem <strong>um</strong> <code>fimse</code> no fim.</li>
+  <li>A primeira condição verdadeira vence: o programa executa aquele bloco e sai; os de baixo não são avaliados.</li>
+  <li>Por isso a ordem é parte da regra: o degrau mais exigente vem primeiro (com <code>&gt;=</code>, do maior para o menor).</li>
+  <li>O <code>senao</code> no pé garante que sempre exista uma resposta — inclusive para o caso que você não previu.</li>
+  <li>Escada serve para categorias <strong>exclusivas</strong>; regras que valem juntas pedem decisões separadas.</li>
+  <li>Nas faixas numéricas, confira o sinal e o valor de borda: <code>&gt;= 7</code> e <code>&gt; 7</code> dão respostas diferentes para a nota 7.</li>
+  <li>Escada de texto compara com <code>==</code>, exato, e precisa do <code>senao</code> para o que não casou.</li>
+  <li>Falta de <code>entao</code> num degrau para o programa: <code>falta "entao" no fim do "se"</code>.</li>
+  <li>Ordem errada não gera erro — gera resposta errada. Teste sempre o valor extremo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

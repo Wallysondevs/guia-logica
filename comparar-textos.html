@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparando Textos — igualdade exata, maiúsculas e acentos | Guia Lógica</title>
+<meta name="description" content="Comparar textos na lógica de programação para quem nunca programou: por que Ana e ana são diferentes, o que o acento e o espaço fazem, maiusculo(), contem() e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Comparando Textos</span></h1>
+
+<p class="intro">A <strong>Ana</strong> anota os pedidos da padaria numa libreta: "pão", "leite", "café". Quando o cliente chega e diz o nome do produto, o programa precisa reconhecer a palavra — e é aí que aparecem as surpresas. O cliente digita <code>Pão</code>, com maiúscula; o sistema esperava <code>pão</code>, com minúscula. Outro digita <code>pao</code>, sem o til. Outro digita <code>pão </code> com um espaço sobrando no fim. Para o computador, essas três palavras são <strong>três textos diferentes</strong>, e o pedido cai no "não encontrado". Nesta aula você aprende como o texto é comparado de verdade — letra por letra — e as ferramentas que o guia tem para comparar sem sofrer com maiúscula e para procurar um pedaço dentro de uma frase.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que texto não tem "maior" e "menor" no sentido dos números, mas tem "igual".</li>
+  <li>Como o <code>==</code> compara dois textos: exatamente, letra por letra.</li>
+  <li>Que maiúscula e minúscula <strong>contam</strong>: <code>"Ana" == "ana"</code> é <code>falso</code>.</li>
+  <li>Que acento conta e que espaço conta — inclusive o espaço invisível do fim da linha.</li>
+  <li>O <code>!=</code> e a leitura correta de "diferente".</li>
+  <li>Como comparar ignorando maiúscula com <code>maiusculo()</code> e <code>minusculo()</code>.</li>
+  <li>Como procurar um pedaço dentro de um texto com <code>contem()</code>.</li>
+  <li>Por que texto e número nunca são iguais, e como converter com <code>numero()</code> e <code>texto()</code>.</li>
+  <li>O que <code>"Ana" &lt; "Bia"</code> faz (e por que não é ordem de dicionário).</li>
+  <li>Os erros reais: <code>=</code> no lugar de <code>==</code>, comparação de texto com número e texto vindo do <code>leia()</code>.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>). Toda saída desta página foi copiada do terminal — inclusive as linhas em que o resultado é <code>falso</code> quando a gente esperava <code>verdadeiro</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: texto não tem "maior", mas tem "igual"</h2>
+
+<p>Com números, a comparação é intuitiva: 7 é maior que 3, 10 é menor que 12. Com texto, "maior" só faz sentido em ordem alfabética, e mesmo assim com pegadinhas (você vai ver na seção 10). O que realmente importa no dia a dia é a <strong>igualdade</strong>: este texto é exatamente aquele outro? É com ela que se escreve quase todo programa que lida com nomes, produtos, cidades, senhas e respostas de menu.</p>
+
+<p>A ideia central desta aula é simples de dizer e fácil de esquecer na prática: para o computador, um texto é uma <strong>fila de caracteres</strong>, e dois textos só são iguais quando todas as posições coincidem. Não existe "parecido", não existe "quis dizer". Um espaço a mais no fim é um caractere a mais na fila, e a fila deixa de ser igual. O programa não tem boa vontade para perdoar erro de digitação — quem perdoa é você, escrevendo código que normalize o texto antes de comparar.</p>
+
+<p>O custo dessa exatidão é que o programador precisa decidir, para cada comparação, se ela deve ser rígida (senha, código de produto) ou tolerante (nome digitado por cliente). Senha e código de barras pedem igualdade exata, sempre. Nome de pessoa, produto de menu e resposta de pesquisa pedem tolerância — e a tolerância se constrói com funções como <code>maiusculo()</code>, <code>minusculo()</code> e <code>contem()</code>, que você vai ver aqui.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na libreta da Ana</th><th>No programa</th></tr>
+<tr><td>O nome escrito na linha</td><td>O texto entre aspas: <code>"pão"</code></td></tr>
+<tr><td>Ler o nome e comparar com a lista</td><td><code>se produto == "pão" entao</code></td></tr>
+<tr><td>"Pão" com P maiúsculo é outra palavra?</td><td>Sim: <code>"Pão" != "pão"</code></td></tr>
+<tr><td>Um borrão no fim da linha</td><td>Um espaço a mais: muda a comparação</td></tr>
+<tr><td>Procurar "queijo" na frase "pão de queijo"</td><td><code>contem("pão de queijo", "queijo")</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O <code>==</code> compara exatamente, letra por letra</h2>
+
+<p>A comparação de igualdade em texto usa <code>==</code>, os dois sinais de igual. Um programa que mostra o resultado de várias comparações seguidas é a melhor forma de ver a regra funcionando:</p>
+
+<pre class="file" data-file="comparar.alg">escreval("Ana" == "Ana")
+escreval("Ana" == "ana")
+escreval("Ana" == "Ana ")
+escreval("café" == "cafe")
+escreval("pão" == "Pão")
+escreval("Ana" != "ana")</pre>
+
+<pre class="term">$ logica comparar.alg
+verdadeiro
+falso
+falso
+falso
+falso
+verdadeiro</pre>
+
+<dl class="anatomy">
+  <dt>"Ana"</dt><dd>o primeiro texto. As aspas <strong>não fazem parte</strong> do valor: elas só marcam onde o texto começa e termina. Por isso <code>"Ana"</code> tem três caracteres, não cinco.</dd>
+  <dt>==</dt><dd>a pergunta de igualdade. Dois sinais, sempre. Um sinal só seria atribuição, e o interpretador recusa essa troca dentro da condição.</dd>
+  <dt>"Ana"</dt><dd>o segundo texto, também entre aspas. A comparação é entre os <strong>conteúdos</strong>, caractere por caractere.</dd>
+  <dt>!=</dt><dd>a pergunta contrária: "são diferentes?". Devolve <code>verdadeiro</code> justamente quando o <code>==</code> devolveria <code>falso</code>.</dd>
+</dl>
+
+<p>Das seis linhas, cinco deram <code>falso</code> ou <code>verdadeiro</code> por motivos diferentes, e vale entender cada um. A primeira é o caso fácil: dois textos idênticos. A segunda difere só na primeira letra, e isso basta para separá-los. A terceira difere por um espaço no fim — invisível na tela, mas presente no valor. A quarta troca o acento por uma letra comum. A quinta troca a caixa do P. A sexta pergunta o contrário da segunda, então dá o resultado contrário dela.</p>
+
+<hr>
+
+<h2>3. Maiúscula e minúscula contam</h2>
+
+<p>Este é o tropeço número um de quem começa: o usuário digita o nome com maiúscula e o programa não reconhece. Não é bug do interpretador; é a regra. Dentro de uma comparação, toda letra é um caractere com identidade própria, e <code>A</code> e <code>a</code> são caracteres diferentes, exatamente como <code>A</code> e <code>B</code>.</p>
+
+<pre class="file" data-file="caixa.alg">nome = "ANA"
+
+se nome == "Ana" entao
+  escreval("Bem-vinda, Ana")
+senao
+  escreval("Quem é você?")
+fimse</pre>
+
+<pre class="term">$ logica caixa.alg
+Quem é você?</pre>
+
+<p>O programa não está errado: ele perguntou "o texto é exatamente <code>Ana</code>?" e a resposta honesta é não, porque <code>ANA</code> tem três maiúsculas. O jeito de aceitar as duas formas é <strong>normalizar</strong> os dois lados antes de comparar: passar tudo para maiúsculas (ou tudo para minúsculas) com as funções prontas do guia. Aí <code>ANA</code>, <code>ana</code> e <code>Ana</code> viram o mesmo texto e a comparação funciona.</p>
+
+<div class="trylogica" data-goal="out:Bem-vinda, Ana;;semerro">
+<p class="try-task"><strong>Missão:</strong> a Ana digitou <code>ANA</code> e o programa não a reconheceu. Faça a comparação ignorar a caixa: use <code>maiusculo()</code> dos dois lados do <code>==</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nome = "ANA"
+se nome == "Ana" entao
+  escreval("Bem-vinda, Ana")
+senao
+  escreval("Quem é você?")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">nome = "ANA"
+se maiusculo(nome) == maiusculo("Ana") entao
+  escreval("Bem-vinda, Ana")
+senao
+  escreval("Quem é você?")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>4. Acento conta</h2>
+
+<p>A segunda surpresa é o acento. <code>"café"</code> e <code>"cafe"</code> são textos diferentes, e <code>"pão"</code> e <code>"pao"</code> também. O acento não é enfeite: é um caractere na fila, como qualquer letra. Isso vale também para cedilha, til e trema.</p>
+
+<pre class="file" data-file="acento.alg">escreval("café" == "cafe")
+escreval("pão" == "pao")
+escreval("São Paulo" == "Sao Paulo")
+escreval(maiusculo("pão"))</pre>
+
+<pre class="term">$ logica acento.alg
+falso
+falso
+falso
+PÃO</pre>
+
+<p>A última linha mostra um detalhe importante da ferramenta que resolve o problema da caixa: <code>maiusculo()</code> troca a caixa e <strong>preserva o acento</strong>. <code>"pão"</code> vira <code>"PÃO"</code>, não <code>"PAO"</code>. Consequência prática: <code>maiusculo()</code> resolve maiúscula × minúscula, mas não resolve acento. Se você precisa aceitar as duas grafias, tem de tratar isso à parte — e a forma mais simples e honesta é guardar as duas opções numa condição com <code>ou</code>:</p>
+
+<pre class="file" data-file="aceitar.alg">produto = "pao"
+
+se produto == "pão" ou produto == "pao" entao
+  escreval("Setor da padaria")
+senao
+  escreval("Outro setor")
+fimse</pre>
+
+<pre class="term">$ logica aceitar.alg
+Setor da padaria</pre>
+
+<p>Parece trabalhoso, e é: cada grafia alternativa precisa ser escrita. Programas grandes fazem isso com listas de sinônimos e normalização de acentos, assunto de níveis mais adiante. No nível 1, a lição é saber que <strong>o acento não desaparece sozinho</strong> — e que a comparação com <code>ou</code> é a saída simples para um punhado de casos.</p>
+
+<hr>
+
+<h2>5. Espaço conta — inclusive o invisível do fim</h2>
+
+<p>A terceira surpresa é o espaço. Ele é um caractere como outro qualquer, e um espaço a mais no começo ou no fim basta para que os textos deixem de ser iguais. Pior: como ele não aparece na tela, você jura que o texto é o mesmo.</p>
+
+<pre class="file" data-file="espaco.alg">nome = "Ana "
+escreval(nome == "Ana")
+escreval(tamanho(nome))
+escreval(tamanho("Ana"))</pre>
+
+<pre class="term">$ logica espaco.alg
+falso
+4
+3</pre>
+
+<p>A função <code>tamanho()</code> conta os caracteres do texto e é o detetive desse caso: <code>"Ana "</code> tem 4 caracteres, <code>"Ana"</code> tem 3. Quando uma comparação que devia dar certo dá <code>falso</code>, mostrar <code>tamanho()</code> dos dois lados costuma revelar o intruso na hora. Outra pista é que o valor veio de um <code>leia()</code>: a linha digitada pode ter espaços no fim, e o programa guarda o texto como veio.</p>
+
+<div class="tip">
+<strong>Três suspeitos, nesta ordem</strong>
+<p>Comparação de texto que não dá certo: (1) espaço sobrando, (2) maiúscula diferente, (3) acento diferente. Nessa ordem, porque é a ordem de frequência. Mostrar <code>tamanho()</code> resolve o primeiro; mostrar o texto entre marcadores — <code>escreval("[", nome, "]")</code> — resolve os três de uma vez, porque o espaço fica visível entre os colchetes.</p>
+</div>
+
+<hr>
+
+<h2>6. <code>!=</code>: o outro lado da igualdade</h2>
+
+<p>O <code>!=</code> pergunta se dois textos são diferentes. É o contrário exato do <code>==</code>: onde um dá <code>verdadeiro</code>, o outro dá <code>falso</code>. Na prática, ele serve para o caso "qualquer coisa, menos isso" — e é muito útil como primeira barreira de validação:</p>
+
+<pre class="file" data-file="diferente.alg">nome = ""
+
+se nome != "" entao
+  escreval("Olá, ", nome)
+senao
+  escreval("Você não digitou o nome")
+fimse</pre>
+
+<pre class="term">$ logica diferente.alg
+Você não digitou o nome</pre>
+
+<p>O texto vazio, escrito como <code>""</code> (duas aspas coladas, sem nada dentro), é o "nada" dos textos. Comparar com ele é o jeito de perguntar "o campo está preenchido?". Note que essa comparação não usa <code>&gt;</code> nem <code>tamanho()</code>: é igualdade pura, e funciona.</p>
+
+<p>Há uma tentação comum de escrever a decisão ao contrário, trocando os blocos de lugar em vez de trocar o sinal. Funciona, mas é mais difícil de ler: <code>se nome == "" entao</code> com a mensagem de erro no primeiro bloco e o "Olá" no <code>senao</code> exige uma leitura a mais. Prefira deixar o caminho normal no <code>se</code> e o caso de erro no <code>senao</code>, ou usar o <code>!=</code> explicitamente, como no exemplo.</p>
+
+<hr>
+
+<h2>7. Comparar sem depender da caixa</h2>
+
+<p>O guia tem duas funções prontas para normalizar a caixa do texto: <code>maiusculo(t)</code> devolve o texto em MAIÚSCULAS e <code>minusculo(t)</code> devolve em minúsculas. As duas funcionam com acento preservado. O uso típico é normalizar <strong>os dois lados</strong> da comparação:</p>
+
+<pre class="file" data-file="normalizar.alg">digitado = "Pão"
+esperado = "pão"
+
+se minusculo(digitado) == minusculo(esperado) entao
+  escreval("Produto encontrado")
+senao
+  escreval("Produto não encontrado")
+fimse
+
+escreval(minusculo("São Paulo"))
+escreval(maiusculo("ana paula"))</pre>
+
+<pre class="term">$ logica normalizar.alg
+Produto encontrado
+são paulo
+ANA PAULA</pre>
+
+<p>Normalizar os dois lados é o detalhe que muita gente esquece: se você normalizar só o que veio de fora e comparar com um texto escrito em maiúscula no código, a comparação continua falhando. A regra é simples de lembrar: <strong>ou os dois, ou nenhum</strong>. O custo é uma chamada de função a mais em cada comparação; o benefício é um programa que aceita o que a pessoa realmente digita, com shift apertado ou não.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer aceitar</th><th>Escreva</th></tr>
+<tr><td><code>pão</code>, <code>Pão</code>, <code>PÃO</code></td><td><code>maiusculo(x) == maiusculo("pão")</code></td></tr>
+<tr><td><code>pão</code> e <code>pao</code></td><td><code>x == "pão" ou x == "pao"</code></td></tr>
+<tr><td>qualquer coisa que contenha "pão"</td><td><code>contem(maiusculo(x), "PÃO")</code></td></tr>
+<tr><td>exatamente o código do produto</td><td><code>x == "P001"</code>, sem normalizar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. <code>contem()</code>: procurar um pedaço dentro do texto</h2>
+
+<p>Às vezes você não quer igualdade, quer saber se um trecho aparece dentro da frase. A função <code>contem(texto, pedaco)</code> devolve <code>verdadeiro</code> quando o pedaço está lá e <code>falso</code> quando não está. É o que permite reconhecer "pão de queijo" como um pedido de padaria mesmo sem comparar a frase inteira.</p>
+
+<pre class="file" data-file="contem.alg">pedido = "pão de queijo"
+
+se contem(pedido, "pão") entao
+  escreval("Pedido de padaria")
+senao
+  escreval("Outro setor")
+fimse
+
+escreval(contem("Padaria do Bairro", "Bairro"))
+escreval(contem("Padaria do Bairro", "bairro"))</pre>
+
+<pre class="term">$ logica contem.alg
+Pedido de padaria
+verdadeiro
+falso</pre>
+
+<p>Repare na segunda e na terceira linha de saída: <code>contem</code> também diferencia maiúscula de minúscula. É por isso que a combinação mais útil é <code>contem(maiusculo(frase), maiusculo(trecho))</code> — assim "PÃO DE QUEIJO", "pão de queijo" e "Pão de Queijo" são todos reconhecidos. O preço de usar <code>contem</code> é que ele aceita demais: <code>contem("pão", "ão")</code> também é verdadeiro, e um programa que procura trechos curtos acaba classificando errado. Trechos de uma letra ou dois são armadilha.</p>
+
+<div class="trylogica" data-goal="out:Pedido de padaria;;semerro">
+<p class="try-task"><strong>Missão:</strong> o cliente pediu <code>pão de queijo</code> e o programa mandou para "Outro setor", porque comparou a frase inteira com a palavra <code>pão</code>. Troque o <code>==</code> por <code>contem()</code> para reconhecer o pedido e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">pedido = "pão de queijo"
+se pedido == "pão" entao
+  escreval("Pedido de padaria")
+senao
+  escreval("Outro setor")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">pedido = "pão de queijo"
+se contem(pedido, "pão") entao
+  escreval("Pedido de padaria")
+senao
+  escreval("Outro setor")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>9. Texto × número: nunca são iguais</h2>
+
+<p>Esta é a distinção que mais confunde quem vem de planilha: para o computador, o número <code>10</code> e o texto <code>"10"</code> são valores de <strong>tipos diferentes</strong>, e tipos diferentes nunca são iguais. A comparação devolve <code>falso</code> sem nenhum erro — o que é pior do que um erro, porque passa despercebido.</p>
+
+<pre class="file" data-file="tipos.alg">escreval(10 == "10")
+escreval("10" == "10")</pre>
+
+<pre class="term">$ logica tipos.alg
+falso
+verdadeiro</pre>
+
+<p>E se a comparação usar <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> ou <code>&lt;=</code>, o programa <strong>para</strong>, porque não faz sentido perguntar se um texto é maior que um número:</p>
+
+<pre class="file" data-file="idade.alg">idade = "20"
+se idade &gt; 18 entao
+  escreval("maior")
+fimse</pre>
+
+<pre class="out">Erro na linha 2: não dá para comparar "20" com 18 usando &gt;</pre>
+
+<p>A mensagem mostra o valor entre aspas — e esse é o sinal de que ele é texto. A correção é converter: <code>numero(idade)</code> transforma o texto num número de verdade, e aí a comparação funciona. No caminho oposto, <code>texto(42)</code> transforma número em texto, útil quando você quer juntar com outras palavras. Se o texto não for um número, a conversão avisa: <code>numero("dez")</code> para com <code>Erro na linha 1: "dez" não é um número</code>.</p>
+
+<p>De onde vem esse texto? Quase sempre do <code>leia()</code>. Como você viu na aula de <code>se</code>, o <code>leia</code> converte para número só quando a variável já era número; caso contrário guarda texto. Por isso o hábito de inicializar: <code>idade = 0</code> antes do <code>leia(idade)</code> declara que ali mora um número e evita a confusão inteira.</p>
+
+<div class="trylogica" data-goal="out:maior de idade;;semerro">
+<p class="try-task"><strong>Missão:</strong> a idade chegou como texto (<code>"20"</code>) e o programa respondeu "não é 18" em vez de reconhecer a maioridade. Converta com <code>numero()</code> e compare com <code>&gt;= 18</code>, para a saída ser <code>maior de idade</code>.</p>
+<pre class="script" data-file="programa.alg">idade = "20"
+se idade == 18 entao
+  escreval("maior de idade")
+senao
+  escreval("não é 18")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = "20"
+se numero(idade) &gt;= 18 entao
+  escreval("maior de idade")
+senao
+  escreval("não é 18")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>10. Comparar texto com <code>&lt;</code> e <code>&gt;</code></h2>
+
+<p>O interpretador aceita comparar dois textos com <code>&lt;</code> e <code>&gt;</code>, mas o resultado segue a ordem interna dos caracteres, que não é a ordem do dicionário. Veja as três comparações:</p>
+
+<pre class="file" data-file="ordem.alg">escreval("Ana" &lt; "Bia")
+escreval("Bia" &lt; "Ana")
+escreval("ana" &lt; "Bia")</pre>
+
+<pre class="term">$ logica ordem.alg
+verdadeiro
+falso
+falso</pre>
+
+<p>As duas primeiras fazem sentido: A vem antes de B. A terceira surpreende: <code>"ana"</code> não vem antes de <code>"Bia"</code>? Em ordem de dicionário, viria. Na ordem interna, todas as maiúsculas vêm antes de todas as minúsculas, então qualquer texto que comece com letra minúscula fica "depois" de um que comece com maiúscula. É por isso que ordenar nomes de pessoas exige normalizar a caixa antes (com <code>maiusculo()</code>) — e mesmo assim acentos bagunçam a ordem.</p>
+
+<div class="warning">
+<strong>Regra prática para o nível 1</strong>
+<p>Use <code>&lt;</code> e <code>&gt;</code> com números e com <code>==</code>/<code>!=</code> com textos. Comparar texto por ordem só vale a pena quando os dois lados vêm da mesma fonte e com a mesma caixa, como códigos de produto (<code>"P001" &lt; "P002"</code>). Ordenar nomes de verdade é assunto de nível 2, com listas e uma função de comparação.</p>
+</div>
+
+<hr>
+
+<h2>11. Teste de mesa com texto</h2>
+
+<p>No teste de mesa com texto, a coluna da variável guarda o valor <strong>com as aspas</strong> — é o jeito de não esquecer o espaço sobrando. Veja o programa da seção 3, com <code>nome = "ANA"</code>:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>nome</code></th><th>Comparação</th><th>Resultado</th></tr>
+<tr><td><code>nome = "ANA"</code></td><td><code>"ANA"</code></td><td>—</td><td>—</td></tr>
+<tr><td><code>se nome == "Ana" entao</code></td><td><code>"ANA"</code></td><td><code>"ANA"</code> × <code>"Ana"</code></td><td><code>falso</code> → vai para o <code>senao</code></td></tr>
+<tr><td><code>escreval("Quem é você?")</code></td><td><code>"ANA"</code></td><td>—</td><td>saída <code>Quem é você?</code></td></tr>
+</table>
+</div>
+
+<p>Com a versão normalizada, a linha da comparação fica <code>maiusculo("ANA") == maiusculo("Ana")</code>, ou seja, <code>"ANA" == "ANA"</code>, e o resultado passa a <code>verdadeiro</code>. Escrever o valor normalizado na tabela é o que mostra por que a correção funciona — e não apenas que "agora deu certo".</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — um sinal de igual no lugar de dois</strong>
+<p>O caso mais comum, e o que gera a mensagem mais enganosa do conjunto.</p>
+<pre class="file" data-file="umigual.alg">nome = "Ana"
+se nome = "Ana" entao
+  escreval("oi")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "= "Ana" entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem fala de <code>entao</code> porque, para o interpretador, <code>se nome</code> é o começo de uma pergunta e <code>=</code> não pode fazer parte dela. Ele entende que a pergunta terminou ali e cobra o fecho. A correção é sempre trocar por <code>==</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — comparar texto com número usando <code>&gt;</code></strong>
+<p>O valor veio do <code>leia()</code> como texto e a comparação é numérica.</p>
+<pre class="file" data-file="textonumero.alg">idade = "20"
+se idade &gt; 18 entao
+  escreval("maior")
+fimse</pre>
+<pre class="out">Erro na linha 2: não dá para comparar "20" com 18 usando &gt;</pre>
+<p>As aspas na mensagem denunciam o tipo. Conserte de dois jeitos: convertendo com <code>numero(idade)</code> ou inicializando a variável como número antes do <code>leia</code> (<code>idade = 0</code>).</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — maiúscula que o programa não esperava</strong>
+<p>Não há mensagem de erro: o programa simplesmente segue pelo caminho errado.</p>
+<pre class="file" data-file="maiuscula.alg">nome = "ANA"
+se nome == "Ana" entao
+  escreval("Bem-vinda, Ana")
+senao
+  escreval("Quem é você?")
+fimse</pre>
+<pre class="out">Quem é você?</pre>
+<p>É o defeito mais difícil de achar, porque o código está "certo" e a saída está errada. Quando um menu ou uma busca falha só para alguns clientes, desconfie da caixa: normalize com <code>maiusculo()</code> nos dois lados e teste de novo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — passar número para uma função de texto</strong>
+<p>As funções <code>maiusculo()</code>, <code>minusculo()</code> e <code>contem()</code> esperam texto. Número, lógico ou lista param o programa com uma mensagem específica.</p>
+<pre class="file" data-file="numero.alg">escreval(maiusculo(42))</pre>
+<pre class="out">Erro na linha 1: maiusculo espera um texto, e recebeu 42</pre>
+<p>Esse tipo de mensagem é um presente: ela diz a função, o tipo esperado e o valor recebido. Se o número deve mesmo virar texto, use <code>texto(42)</code> antes. Se ele deveria ser número, o erro está em outro lugar — provavelmente em quem leu o valor.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th></tr>
+<tr><td><code>"Ana" == "Ana"</code></td><td><code>verdadeiro</code> — idênticos</td></tr>
+<tr><td><code>"Ana" == "ana"</code></td><td><code>falso</code> — a caixa conta</td></tr>
+<tr><td><code>"Ana" != "ana"</code></td><td><code>verdadeiro</code> — são diferentes</td></tr>
+<tr><td><code>"café" == "cafe"</code></td><td><code>falso</code> — o acento conta</td></tr>
+<tr><td><code>"Ana " == "Ana"</code></td><td><code>falso</code> — o espaço conta</td></tr>
+<tr><td><code>tamanho("Ana ")</code></td><td><code>4</code> — o detetive do espaço</td></tr>
+<tr><td><code>maiusculo("pão")</code></td><td><code>"PÃO"</code> — caixa trocada, acento preservado</td></tr>
+<tr><td><code>minusculo("São Paulo")</code></td><td><code>"são paulo"</code></td></tr>
+<tr><td><code>contem("pão de queijo", "pão")</code></td><td><code>verdadeiro</code> — procura um pedaço</td></tr>
+<tr><td><code>10 == "10"</code></td><td><code>falso</code> — tipos diferentes nunca são iguais</td></tr>
+<tr><td><code>numero("20")</code></td><td><code>20</code> — o texto vira número</td></tr>
+<tr><td><code>texto(42)</code></td><td><code>"42"</code> — o número vira texto</td></tr>
+</table>
+</div>
+
+<p>Um resumo de bolso para levar: comparar texto é comparar <strong>caractere por caractere</strong>. Um caractere diferente em qualquer posição muda a resposta. Antes de acusar o programa, olhe os três suspeitos na ordem — espaço, maiúscula, acento — e mostre o valor entre colchetes para enxergar o invisível.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que <code>escreval("Ana" == "ana")</code> mostra?</p><label><input type="radio" name="q1"> <code>verdadeiro</code>, porque as letras são as mesmas</label><label><input type="radio" name="q1"> <code>falso</code>, porque maiúscula e minúscula contam</label><label><input type="radio" name="q1"> um erro de sintaxe</label><label><input type="radio" name="q1"> nada, porque falta o <code>fimse</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Como aceitar <code>Pão</code>, <code>pão</code> e <code>PÃO</code> na mesma comparação?</p><label><input type="radio" name="q2"> <code>se produto == "pão" entao</code></label><label><input type="radio" name="q2"> <code>se tamanho(produto) == 3 entao</code></label><label><input type="radio" name="q2"> <code>se maiusculo(produto) == maiusculo("pão") entao</code></label><label><input type="radio" name="q2"> <code>se produto = "pão" entao</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que <code>escreval(10 == "10")</code> dá <code>falso</code>?</p><label><input type="radio" name="q3"> porque número e texto são tipos diferentes</label><label><input type="radio" name="q3"> porque falta converter com <code>maiusculo()</code></label><label><input type="radio" name="q3"> porque o <code>==</code> só funciona com texto</label><label><input type="radio" name="q3"> porque 10 e 10 são diferentes</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nome = "ANA"<br>se <input data-answer="maiusculo">(nome) == maiusculo("Ana") entao<br>&nbsp;&nbsp;escreval("Bem-vinda")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Texto se compara <strong>caractere por caractere</strong>: não existe "parecido", só igual ou diferente.</li>
+  <li><code>==</code> pergunta igualdade; <code>!=</code> pergunta diferença. Sempre dois sinais.</li>
+  <li>Maiúscula e minúscula contam: <code>"Ana" == "ana"</code> é <code>falso</code>.</li>
+  <li>Acento conta: <code>"café" != "cafe"</code>; <code>maiusculo()</code> preserva o acento.</li>
+  <li>Espaço conta, inclusive o invisível do fim. <code>tamanho()</code> e <code>escreval("[", x, "]")</code> revelam o intruso.</li>
+  <li><code>maiusculo()</code> / <code>minusculo()</code> normalizam a caixa — aplique <strong>nos dois lados</strong> da comparação.</li>
+  <li><code>contem(texto, pedaco)</code> procura um trecho dentro do texto e também diferencia maiúscula.</li>
+  <li>Número e texto nunca são iguais: <code>10 == "10"</code> é <code>falso</code>. Use <code>numero()</code> e <code>texto()</code> para converter.</li>
+  <li><code>&gt;</code> e <code>&lt;</code> entre textos seguem a ordem interna dos caracteres, não a do dicionário.</li>
+  <li>Comparação de texto que falha: confira espaço, maiúscula e acento — nessa ordem.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

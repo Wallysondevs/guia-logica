@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condições Compostas — e, ou, nao | Guia Lógica</title>
+<meta name="description" content="Condições compostas na lógica de programação para quem nunca programou: e, ou e nao, tabela-verdade, precedência, parênteses, curto-circuito e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Condições Compostas</span></h1>
+
+<p class="intro">A regra da meia-entrada do cinema da <strong>Ana</strong> não é uma pergunta só: vale para quem tem 60 anos ou mais <em>ou</em> é estudante. A aprovação na escola também não: precisa de nota 7 <em>e</em> de 75% de presença. Repare que são duas palavras diferentes, e elas mudam completamente o resultado. O <code>e</code>, o <code>ou</code> e o <code>nao</code> são as palavras que juntam duas perguntas numa só, e nesta aula você aprende o que cada uma exige — inclusive os casos em que juntar sem parênteses dá a resposta errada sem avisar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>condição composta</strong> e quando você precisa de uma.</li>
+  <li>O <code>e</code>: as duas partes precisam ser verdadeiras para o bloco rodar.</li>
+  <li>O <code>ou</code>: basta uma parte ser verdadeira.</li>
+  <li>O <code>nao</code>: inverte a resposta de uma condição.</li>
+  <li>A <strong>tabela-verdade</strong> do <code>e</code>, do <code>ou</code> e do <code>nao</code>.</li>
+  <li>Que o <code>e</code> é avaliado antes do <code>ou</code>, e como os parênteses mudam a resposta.</li>
+  <li>O <strong>curto-circuito</strong>: o lado direito pode nem ser avaliado — e isso evita erros.</li>
+  <li>Juntar condições com texto, como <code>tipo == "pão" ou tipo == "café"</code>.</li>
+  <li>Ler dois valores com <code>leia()</code> e combinar as duas perguntas.</li>
+  <li>Os erros reais: <code>and</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> e o lado esquerdo que falta.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica arquivo.alg</code>. As saídas e mensagens de erro estão copiadas do terminal — inclusive as que mostram o programa respondendo errado sem dar erro nenhum.</p>
+
+<hr>
+
+<h2>1. A ideia: duas perguntas numa só</h2>
+
+<p>Pense na portaria de um prédio com uma regra de visita: <em>"pode subir quem tem autorização <strong>e</strong> está com documento"</em>. O porteiro faz duas conferências; se qualquer uma falhar, a pessoa não sobe. Agora outra regra, do estacionamento: <em>"pode parar na vaga quem tem o selo de idoso <strong>ou</strong> o selo de pessoa com deficiência"</em>. Basta um dos dois selos: o porteiro não exige ambos.</p>
+
+<p>Essas duas palavras — <code>e</code>, <code>ou</code> — são a diferença entre uma regra exigente e uma regra permissiva. Em programação elas se chamam <strong>operadores lógicos</strong>, e o terceiro membro do grupo é o <code>nao</code>, que inverte a resposta de uma pergunta: "não está chovendo" é o contrário de "está chovendo". Com os três, você monta condições do tamanho que precisar, combinando comparações simples.</p>
+
+<p>O custo é o de sempre que se junta coisa: a chance de errar aumenta. Uma condição composta tem mais partes para testar, e o computador não vai avisar se você trocou o <code>e</code> pelo <code>ou</code> — ele vai obedecer. A regra prática é escrever a frase em português primeiro, com as palavras "e"/"ou" no lugar certo, e só depois traduzir para o código. Se a frase em português estiver confusa, o código também estará.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na vida</th><th>No programa</th></tr>
+<tr><td>"tem autorização e documento"</td><td><code>autorizacao e documento</code></td></tr>
+<tr><td>"é idoso ou tem selo especial"</td><td><code>idade &gt;= 60 ou selo</code></td></tr>
+<tr><td>"não está chovendo"</td><td><code>nao chovendo</code></td></tr>
+<tr><td>"nota 7 ou mais e presença suficiente"</td><td><code>nota &gt;= 7 e frequencia &gt;= 75</code></td></tr>
+<tr><td>"qualquer coisa, menos isto"</td><td><code>nao (condição)</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O <code>e</code>: as duas precisam ser verdadeiras</h2>
+
+<p>A escola da Ana aprova o aluno que tira nota 7 ou mais <strong>e</strong> tem pelo menos 75% de presença. As duas coisas são obrigatórias: quem tira 10 e falta demais não passa; quem tem 100% de presença e nota 5 também não.</p>
+
+<pre class="file" data-file="aprovacao.alg">nota = 8
+frequencia = 60
+
+se nota &gt;= 7 e frequencia &gt;= 75 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>nota &gt;= 7</dt><dd>a primeira pergunta. É uma comparação completa, com os dois lados: quem é comparado com quem.</dd>
+  <dt>e</dt><dd>o operador que exige as duas. Ele é uma <strong>palavra</strong>, não um sinal: espaço dos dois lados, sem acento. Escrever <code>&amp;&amp;</code> ou <code>and</code> não funciona aqui.</dd>
+  <dt>frequencia &gt;= 75</dt><dd>a segunda pergunta, também completa. Note que o <code>e</code> não mistura os valores: cada lado é uma comparação inteira.</dd>
+  <dt>entao</dt><dd>o fecho da condição composta. Só depois das duas perguntas é que o <code>se</code> fica completo.</dd>
+</dl>
+
+<pre class="term">$ logica aprovacao.alg
+Reprovado</pre>
+
+<p>A nota é 8 (passa), mas a frequência é 60 (não passa). Como o <code>e</code> exige as duas, o resultado foi <code>falso</code> e o programa mostrou "Reprovado". Trocando a frequência para 80, a saída vira "Aprovado" — e nenhuma outra linha do programa muda. Esse é o comportamento que você quer de uma regra com duas exigências: basta uma falhar.</p>
+
+<p>Quando a condição fica longa, ela pode ocupar mais de um lado do <code>e</code> sem problema: <code>nota &gt;= 7 e frequencia &gt;= 75 e trabalho_entregue</code> exige três coisas. O programa avalia da esquerda para a direita e para no primeiro <code>falso</code> — detalhe que você vai reencontrar na seção 8.</p>
+
+<hr>
+
+<h2>3. O <code>ou</code>: basta uma ser verdadeira</h2>
+
+<p>O cinema da Ana dá meia-entrada para quem tem 60 anos ou mais <strong>ou</strong> é estudante. Uma condição só, duas formas de cumpri-la:</p>
+
+<pre class="file" data-file="meia.alg">idade = 30
+estudante = verdadeiro
+
+se idade &gt;= 60 ou estudante entao
+  escreval("Meia entrada")
+senao
+  escreval("Inteira")
+fimse</pre>
+
+<pre class="term">$ logica meia.alg
+Meia entrada</pre>
+
+<p>A idade é 30, então a primeira pergunta deu falso. Mas <code>estudante</code> é <code>verdadeiro</code>, e o <code>ou</code> só precisa de um lado verdadeiro para o resultado ser verdadeiro. O programa mostrou "Meia entrada" e ficou por isso. Se a pessoa tivesse 65 anos e não fosse estudante, o resultado seria o mesmo, pela outra ponta. E se tivesse 30 anos e não fosse estudante, aí sim viria a inteira.</p>
+
+<p>Vale notar que o <code>ou</code> da programação é <strong>inclusivo</strong>: se as duas partes forem verdadeiras, o resultado também é verdadeiro. Uma pessoa de 65 anos que também é estudante paga meia, e o programa não fica confuso com a dupla condição. Isso difere do "ou" de algumas conversas do dia a dia, em que "ou um ou outro" significa "nunca os dois". Se você precisa desse "um ou outro, mas não ambos", a condição fica maior e tem nome: ou exclusivo — e a forma simples de escrever é <code>(a ou b) e nao (a e b)</code>. No nível 1, você quase nunca precisa disso.</p>
+
+<hr>
+
+<h2>4. O <code>nao</code>: inverte a resposta</h2>
+
+<p>O <code>nao</code> é o mais simples dos três: ele pega o resultado de uma condição e troca <code>verdadeiro</code> por <code>falso</code>, e vice-versa. Serve para escrever a regra pelo lado negativo, que às vezes é mais natural do que o positivo:</p>
+
+<pre class="file" data-file="nao.alg">chovendo = falso
+
+se nao chovendo entao
+  escreval("Vamos ao parque")
+fimse
+
+nota = 5
+se nao (nota &gt;= 7) entao
+  escreval("Abaixo da média")
+fimse</pre>
+
+<pre class="term">$ logica nao.alg
+Vamos ao parque
+Abaixo da média</pre>
+
+<p>Na primeira decisão, <code>chovendo</code> vale <code>falso</code>; o <code>nao</code> transforma em <code>verdadeiro</code> e o bloco roda. Na segunda, a comparação <code>nota &gt;= 7</code> dá <code>falso</code> (5 não é maior ou igual a 7) e o <code>nao</code> transforma em <code>verdadeiro</code>. Repare nos parênteses: eles deixam claro <strong>o que</strong> está sendo negado — a comparação inteira, não só a nota. Sem eles, o interpretador entende a mesma coisa, mas quem lê o código hesita.</p>
+
+<div class="tip">
+<strong>Uma negação já basta</strong>
+<p><code>nao nao pronto</code> devolve o mesmo que <code>pronto</code> — funciona, e é sinal de que a condição está escrita de um jeito difícil. Se você se pegar escrevendo duas negações, reescreva a frase em português pelo lado positivo. "Não é verdade que não está pronto" é só "está pronto".</p>
+</div>
+
+<hr>
+
+<h2>5. A tabela-verdade</h2>
+
+<p>Como <code>verdadeiro</code> e <code>falso</code> são valores, dá para mostrar o resultado dos operadores direto na tela. A tabela abaixo é a referência definitiva — quatro combinações para o <code>e</code>, quatro para o <code>ou</code>, duas para o <code>nao</code>:</p>
+
+<pre class="file" data-file="tabela.alg">escreval(verdadeiro e verdadeiro)
+escreval(verdadeiro e falso)
+escreval(falso e verdadeiro)
+escreval(falso e falso)
+escreval(verdadeiro ou falso)
+escreval(falso ou falso)</pre>
+
+<pre class="term">$ logica tabela.alg
+verdadeiro
+falso
+falso
+falso
+verdadeiro
+falso</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>A</th><th>B</th><th><code>A e B</code></th><th><code>A ou B</code></th></tr>
+<tr><td>verdadeiro</td><td>verdadeiro</td><td>verdadeiro</td><td>verdadeiro</td></tr>
+<tr><td>verdadeiro</td><td>falso</td><td>falso</td><td>verdadeiro</td></tr>
+<tr><td>falso</td><td>verdadeiro</td><td>falso</td><td>verdadeiro</td></tr>
+<tr><td>falso</td><td>falso</td><td>falso</td><td>falso</td></tr>
+<tr><td colspan="2"><code>nao verdadeiro</code></td><td colspan="2"><code>falso</code></td></tr>
+<tr><td colspan="2"><code>nao falso</code></td><td colspan="2"><code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<p>O jeito de memorizar sem decorar: o <code>e</code> é o exigente (só aprova quando tudo está bem), e o <code>ou</code> é o generoso (aprova com qualquer coisa). Se você lembrar de uma linha só de cada, lembre da mais reveladora: <code>verdadeiro e falso</code> é <code>falso</code> (o exigente reprova), e <code>verdadeiro ou falso</code> é <code>verdadeiro</code> (o generoso aprova).</p>
+
+<hr>
+
+<h2>6. Precedência: o <code>e</code> vem antes do <code>ou</code></h2>
+
+<p>Quando a condição tem os dois operadores e nenhum parêntese, existe uma ordem de avaliação: o <code>e</code> é resolvido <strong>antes</strong> do <code>ou</code>. É a mesma ideia de multiplicação antes da soma em aritmética. Veja a diferença na prática:</p>
+
+<pre class="file" data-file="precedencia.alg">escreval(verdadeiro ou falso e falso)
+escreval((verdadeiro ou falso) e falso)</pre>
+
+<pre class="term">$ logica precedencia.alg
+verdadeiro
+falso</pre>
+
+<p>As duas linhas parecem a mesma conta, e dão resultados opostos. Na primeira, o <code>e</code> junta <code>falso</code> com <code>falso</code>, dando <code>falso</code>; depois o <code>ou</code> junta <code>verdadeiro</code> com esse <code>falso</code>, dando <code>verdadeiro</code>. Na segunda, os parênteses forçam o <code>ou</code> primeiro: <code>verdadeiro ou falso</code> dá <code>verdadeiro</code>; depois <code>e falso</code> derruba tudo para <code>falso</code>.</p>
+
+<p>A conclusão prática é curta: <strong>use parênteses sempre que misturar <code>e</code> e <code>ou</code></strong>. Você não ganha nada em confiar na precedência, e perde a chance de errar. Parênteses não custam nada na execução e economizam meia hora de depuração. O mesmo vale quando a condição tem <code>nao</code> junto com os outros dois.</p>
+
+<hr>
+
+<h2>7. Parênteses mudam a resposta (e o defeito não avisa)</h2>
+
+<p>O caso abaixo é uma regra de aposentadoria simplificada: pode se aposentar quem tem 65 anos ou mais, <em>ou</em> quem tem 60 ou mais <strong>e</strong> já contribuiu — mas em qualquer caso é preciso ter contribuído. Escrito sem parênteses, o programa faz outra coisa:</p>
+
+<pre class="file" data-file="aposentadoria.alg">idade = 70
+contribuiu = falso
+
+se idade &gt;= 65 ou idade &gt;= 60 e contribuiu entao
+  escreval("Pode se aposentar")
+senao
+  escreval("Ainda não")
+fimse</pre>
+
+<pre class="term">$ logica aposentadoria.alg
+Pode se aposentar</pre>
+
+<p>Uma pessoa de 70 anos que nunca contribuiu acabou de receber a aposentadoria. O motivo é a precedência da seção 6: o programa avaliou <code>idade &gt;= 65 ou (idade &gt;= 60 e contribuiu)</code>. Como a primeira parte é verdadeira, o resto foi ignorado. Com os parênteses no lugar certo — <code>(idade &gt;= 65 ou idade &gt;= 60) e contribuiu</code> — a resposta muda:</p>
+
+<pre class="term">$ logica aposentadoria2.alg
+Ainda não</pre>
+
+<p>Repare que o programa <em>compilou</em> nos dois casos: nenhuma mensagem de erro, nenhum aviso. O interpretador não sabe qual era a sua intenção; ele só sabe a ordem das operações. Por isso a frase em português precisa vir antes do código: "tem idade <strong>e</strong> contribuiu" → o <code>e</code> fica por fora, envolvendo tudo. Se você escrever o código primeiro e traduzir depois, vai traduzir a sua própria confusão.</p>
+
+<div class="trylogica" data-goal="out:Ainda não;;semerro">
+<p class="try-task"><strong>Missão:</strong> quem tem 70 anos e nunca contribuiu não pode se aposentar, mas o programa liberou — porque falta agrupar as idades antes do <code>e</code>. Ponha os parênteses no lugar certo e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 70
+contribuiu = falso
+
+se idade &gt;= 65 ou idade &gt;= 60 e contribuiu entao
+  escreval("Pode se aposentar")
+senao
+  escreval("Ainda não")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = 70
+contribuiu = falso
+
+se (idade &gt;= 65 ou idade &gt;= 60) e contribuiu entao
+  escreval("Pode se aposentar")
+senao
+  escreval("Ainda não")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>8. Curto-circuito: o lado direito pode nem ser avaliado</h2>
+
+<p>O <code>e</code> para de avaliar assim que encontra um <code>falso</code>, e o <code>ou</code> para assim que encontra um <code>verdadeiro</code>. Esse comportamento tem nome — <strong>curto-circuito</strong> — e tem uma consequência muito útil: o lado direito pode nunca ser executado, inclusive quando ele daria erro.</p>
+
+<pre class="file" data-file="curto.alg">se falso e (1 / 0 &gt; 0) entao
+  escreval("entrou")
+fimse
+
+escreval("terminou")</pre>
+
+<pre class="term">$ logica curto.alg
+terminou</pre>
+
+<p>Dividir por zero é um erro que para o programa. Mas aqui nada parou: como o lado esquerdo do <code>e</code> já era <code>falso</code>, o interpretador nem olhou para a divisão. O programa seguiu em frente e mostrou "terminou". Se você inverter a ordem — <code>1 / 0 &gt; 0 e falso</code> — a divisão é avaliada primeiro e o programa para com <code>Erro na linha 1: divisão por zero</code>.</p>
+
+<p>No começo, o curto-circuito parece só curiosidade. Na prática, ele é o que permite escrever <code>se lista != nulo e tamanho(lista) &gt; 0 entao</code> com segurança: quando a lista é nula, a segunda parte nem é avaliada. Guarde a ideia; ela volta nas aulas de listas e de validação. Por ora, o que importa é saber que a ordem dos operandos pode mudar o resultado — e que "só o lado esquerdo rodou" é uma explicação possível para um programa que parece ter pulado uma linha.</p>
+
+<hr>
+
+<h2>9. Combinar condições com texto</h2>
+
+<p>Condições compostas não são privilégio de número. O caso mais comum é aceitar várias respostas possíveis para a mesma pergunta, como um menu de produtos:</p>
+
+<pre class="file" data-file="texto.alg">tipo = "café"
+
+se tipo == "pão" ou tipo == "café" entao
+  escreval("Atendemos no balcão 1")
+senao
+  escreval("Pergunte no balcão 2")
+fimse</pre>
+
+<pre class="term">$ logica texto.alg
+Atendemos no balcão 1</pre>
+
+<p>Cada lado do <code>ou</code> é uma comparação completa (<code>tipo == "pão"</code>, <code>tipo == "café"</code>). Não existe o atalho <code>tipo == "pão" ou "café"</code>: isso compararia um texto com outro texto e o resultado não seria o que você espera. A regra é repetir a variável em cada comparação — chato de escrever, mas é assim que a linguagem funciona, e é assim em praticamente toda linguagem de programação.</p>
+
+<p>Para aceitar variações de caixa junto com várias opções, combine as ferramentas da aula anterior: <code>se maiusculo(tipo) == "PÃO" ou maiusculo(tipo) == "CAFÉ" entao</code>. Fica comprido. Quando a lista de opções passa de três ou quatro, o código começa a pedir outra estrutura (uma lista de valores e uma função de busca, assunto do nível 2) — e saber a hora de parar de empilhar <code>ou</code> é parte do ofício.</p>
+
+<hr>
+
+<h2>10. Ler valores e combinar as duas perguntas</h2>
+
+<p>No programa de verdade, os valores vêm do teclado. A condição composta não muda: ela só passa a usar variáveis que foram lidas antes. O exemplo é o do cinema, com a idade digitada e o selo de estudante guardado numa variável lógica:</p>
+
+<pre class="file" data-file="cinema.alg">idade = 0
+leia(idade)
+estudante = verdadeiro
+
+se idade &gt;= 60 ou estudante entao
+  escreval("Meia entrada")
+senao
+  escreval("Inteira")
+fimse</pre>
+
+<pre class="term">$ logica cinema.alg
+30
+Meia entrada</pre>
+
+<p>Repare na inicialização <code>idade = 0</code>: como você viu nas aulas de <code>se</code> e de texto, ela é o que faz o <code>leia</code> converter o que foi digitado em número. Sem essa linha, o valor entraria como texto e a comparação <code>idade &gt;= 60</code> pararia o programa com <code>não dá para comparar "30" com 60 usando &gt;=</code>. Já <code>estudante = verdadeiro</code> não vem de leitura nenhuma aqui: é um dado que, num sistema real, viria do cadastro do cliente.</p>
+
+<p>Esse é o formato da maioria das condições compostas em produção: uma parte vem de um valor calculado ou lido (a idade), outra de um estado guardado (é estudante, já contribuiu, tem convite). Juntar as duas numa condição só é o que evita um monte de <code>se</code> aninhado — e você vai ver na aula de aninhamento o momento em que vale a pena separar de novo.</p>
+
+<div class="trylogica" data-goal="out:Meia entrada;;semerro">
+<p class="try-task"><strong>Missão:</strong> a Ana tem 70 anos e não é estudante, mas o programa cobrou inteira — porque usa <code>e</code> onde a regra pede <code>ou</code>. Corrija o operador e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 70
+estudante = falso
+
+se idade &gt;= 60 e estudante entao
+  escreval("Meia entrada")
+senao
+  escreval("Inteira")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = 70
+estudante = falso
+
+se idade &gt;= 60 ou estudante entao
+  escreval("Meia entrada")
+senao
+  escreval("Inteira")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o <code>and</code> do inglês</strong>
+<p>Quem já programou em Python escreve <code>and</code> por reflexo. A palavra aqui é <code>e</code>.</p>
+<pre class="file" data-file="and.alg">idade = 20
+se idade &gt;= 18 and idade &lt; 60 entao
+  escreval("adulto")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "and idade &lt; 60 entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem fala em <code>entao</code> porque o interpretador considerou a pergunta terminada em <code>idade &gt;= 18</code>. Trocar <code>and</code> por <code>e</code> resolve. O mesmo vale para <code>or</code> (é <code>ou</code>) e <code>not</code> (é <code>nao</code>).</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — os sinais <code>&amp;&amp;</code>, <code>||</code> e <code>!</code></strong>
+<p>Vindos de JavaScript, C e Java. O interpretador do guia reconhece esses sinais e diz exatamente qual palavra usar.</p>
+<pre class="file" data-file="ecomercial.alg">idade = 20
+se idade &gt;= 18 &amp;&amp; idade &lt; 60 entao
+  escreval("adulto")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: para juntar condições use a palavra "e"</pre>
+<p>Com <code>||</code> a mensagem é <code>para juntar condições use a palavra "ou"</code>, e com <code>!</code> é <code>o "diferente" aqui é "!=" (e o "não" é a palavra "nao")</code>. São mensagens feitas para ensinar: leia até o fim.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o lado direito que ficou sem lado esquerdo</strong>
+<p>Este é o erro de lógica mais comum de todos: a pessoa acha que pode omitir a variável na segunda comparação.</p>
+<pre class="file" data-file="falta.alg">nota = 8
+se nota &gt;= 7 e &lt;= 9 entao
+  escreval("Aprovado")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "&lt;=" aqui</pre>
+<p>Cada lado do <code>e</code> precisa ser uma comparação completa, com valor dos dois lados do sinal. O correto é <code>se nota &gt;= 7 e nota &lt;= 9 entao</code>. Escrever a variável de novo parece redundante, mas é o que a linguagem pede — e ajuda a lembrar que o <code>e</code> junta <strong>duas perguntas</strong>, não dois pedaços de uma.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o <code>ou</code> usado onde a regra pedia <code>e</code></strong>
+<p>Sem mensagem de erro: o programa roda e aprova quem não devia.</p>
+<pre class="file" data-file="ouerrado.alg">nota = 8
+frequencia = 60
+se nota &gt;= 7 ou frequencia &gt;= 75 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse</pre>
+<pre class="out">Aprovado</pre>
+<p>O aluno tem nota suficiente, mas faltou demais. Como a regra é "as duas coisas", o operador certo era <code>e</code>. Esse defeito é o mais caro dos quatro: passa em qualquer teste que só verifique se o programa roda, e só aparece quando alguém confere um caso real de reprovação.</p>
+</div>
+
+<hr>
+
+<h2>12. Como ler uma condição composta em voz alta</h2>
+
+<p>Antes de escrever, diga a regra em português e marque as palavras de ligação: "meia-entrada <strong>se</strong> idade maior ou igual a 60 <strong>ou</strong> estudante". Depois traduza na mesma ordem, mantendo os grupos com parênteses. Três hábitos que evitam quase todos os problemas desta aula:</p>
+
+<p><strong>Um: parênteses em toda mistura.</strong> Se a condição tem <code>e</code> e <code>ou</code> juntos, coloque parênteses mesmo quando a precedência já daria o resultado certo. Quem lê não precisa saber a precedência de cor, e você não precisa confiar na memória.</p>
+
+<p><strong>Dois: nomes que já são perguntas.</strong> Em vez de uma condição enorme, guarde pedaços em variáveis lógicas: <code>maior_de_idade = idade &gt;= 18</code> e depois <code>se maior_de_idade e tem_convite entao</code>. O programa fica com mais linhas e muito mais fácil de ler — e cada pedaço pode ser testado sozinho.</p>
+
+<p><strong>Três: prefira o lado positivo.</strong> <code>nao (nota &gt;= 7)</code> é o mesmo que <code>nota &lt; 7</code>, e o segundo é mais fácil de ler. Use o <code>nao</code> quando a regra realmente for negativa ("não está chovendo"), não como ginástica.</p>
+
+<pre class="file" data-file="legivel.alg">nota = 8
+frequencia = 80
+
+passou_na_nota = nota &gt;= 7
+tem_presenca = frequencia &gt;= 75
+
+se passou_na_nota e tem_presenca entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse</pre>
+
+<pre class="term">$ logica legivel.alg
+Aprovado</pre>
+
+<p>Esse último programa faz o mesmo que o primeiro da aula e é mais fácil de manter: se amanhã a regra de presença mudar para 80%, você mexe numa linha só, num lugar onde o nome diz exatamente o que ela significa.</p>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th></tr>
+<tr><td><code>a e b</code></td><td><code>verdadeiro</code> só quando os dois são verdadeiros</td></tr>
+<tr><td><code>a ou b</code></td><td><code>verdadeiro</code> quando pelo menos um é verdadeiro</td></tr>
+<tr><td><code>nao a</code></td><td>o contrário de <code>a</code></td></tr>
+<tr><td><code>a e b ou c</code></td><td>avaliado como <code>a e b</code>, depois <code>ou c</code></td></tr>
+<tr><td><code>(a ou b) e c</code></td><td>parênteses primeiro: agrupa antes de juntar</td></tr>
+<tr><td><code>nota &gt;= 7 e nota &lt;= 9</code></td><td>o jeito certo de escrever uma faixa</td></tr>
+<tr><td><code>nota &gt;= 7 e &lt;= 9</code></td><td>erro: cada lado precisa de uma comparação completa</td></tr>
+<tr><td><code>and</code>, <code>or</code>, <code>not</code></td><td>não existem aqui: são <code>e</code>, <code>ou</code>, <code>nao</code></td></tr>
+<tr><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td><td>não existem aqui</td></tr>
+</table>
+</div>
+
+<p>Uma última coisa que vale saber: o <code>e</code> e o <code>ou</code> funcionam com qualquer valor lógico, inclusive os que vieram de comparações de texto. <code>se nome != "" e idade &gt;= 18 entao</code> é uma condição composta perfeitamente válida, e é o tipo de linha que aparece em todo cadastro do mundo: um campo preenchido e uma idade mínima.</p>
+
+<div class="trylogica" data-goal="out:Reprovado;;semerro">
+<p class="try-task"><strong>Missão:</strong> a regra da escola exige nota 7 ou mais <strong>e</strong> presença de 75% ou mais. O aluno abaixo tem nota 8 e só 60% de presença, mas o programa o aprovou. Troque o operador e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nota = 8
+frequencia = 60
+
+se nota &gt;= 7 ou frequencia &gt;= 75 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">nota = 8
+frequencia = 60
+
+se nota &gt;= 7 e frequencia &gt;= 75 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Um aluno tem nota 9 e frequência 50%. Com <code>se nota &gt;= 7 ou frequencia &gt;= 75 entao</code>, o que acontece?</p><label><input type="radio" name="q1"> reprova, porque falta uma das duas</label><label><input type="radio" name="q1"> aprova, porque basta uma ser verdadeira</label><label><input type="radio" name="q1"> dá erro, porque os valores são diferentes</label><label><input type="radio" name="q1"> não mostra nada</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. O que <code>escreval(verdadeiro ou falso e falso)</code> mostra?</p><label><input type="radio" name="q2"> <code>verdadeiro</code>, porque o <code>e</code> é avaliado antes</label><label><input type="radio" name="q2"> <code>falso</code>, porque tudo é avaliado da esquerda para a direita</label><label><input type="radio" name="q2"> um erro de sintaxe</label><label><input type="radio" name="q2"> <code>nulo</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">3. Qual é o jeito correto de perguntar se a nota está entre 7 e 9, incluindo os extremos?</p><label><input type="radio" name="q3"> <code>se nota &gt;= 7 e &lt;= 9 entao</code></label><label><input type="radio" name="q3"> <code>se nota &gt;= 7 ou nota &lt;= 9 entao</code></label><label><input type="radio" name="q3"> <code>se nota &gt;= 7 e nota &lt;= 9 entao</code></label><label><input type="radio" name="q3"> <code>se 7 &lt;= nota &lt;= 9 entao</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">idade = 65<br>estudante = falso<br>se idade &gt;= 60 <input data-answer="ou"> estudante entao<br>&nbsp;&nbsp;escreval("Meia entrada")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Condição composta junta duas ou mais comparações com <code>e</code>, <code>ou</code> ou <code>nao</code>.</li>
+  <li><code>e</code> exige as duas verdadeiras: basta uma falhar para o bloco não rodar.</li>
+  <li><code>ou</code> exige apenas uma: é inclusivo, então duas verdadeiras também dão verdadeiro.</li>
+  <li><code>nao</code> inverte a resposta; use parênteses para deixar claro o que está sendo negado.</li>
+  <li>O <code>e</code> é avaliado antes do <code>ou</code>. Em qualquer mistura, ponha parênteses.</li>
+  <li>Curto-circuito: o <code>e</code> para no primeiro <code>falso</code>, o <code>ou</code> para no primeiro <code>verdadeiro</code> — o lado direito pode nem rodar.</li>
+  <li>Cada lado do operador é uma comparação completa: <code>nota &gt;= 7 e nota &lt;= 9</code>, nunca <code>nota &gt;= 7 e &lt;= 9</code>.</li>
+  <li>Para texto, repita a variável: <code>tipo == "pão" ou tipo == "café"</code>.</li>
+  <li>As palavras são portuguesas: <code>e</code>, <code>ou</code>, <code>nao</code> — <code>and</code>, <code>&amp;&amp;</code>, <code>||</code> e <code>!</code> não existem aqui.</li>
+  <li>Guardar cada pedaço numa variável lógica de nome claro deixa a condição legível.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
