@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seu Primeiro Algoritmo Completo — do problema ao programa | Guia Lógica</title>
+<meta name="description" content="Monte o primeiro algoritmo completo: entender o problema, escrever os passos em português, ler os dados com leia, calcular, mostrar a saída e testar com outros valores.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Seu Primeiro Algoritmo Completo</span></h1>
+
+<p class="intro">Até aqui você viu pedaços: mostrar na tela, guardar valores, ler o que a pessoa digita. Um <strong>algoritmo completo</strong> é quando esses pedaços viram uma coisa só, com começo, meio e fim: o programa <strong>recebe</strong> os dados, <strong>calcula</strong> o que precisa e <strong>mostra</strong> a resposta. Nesta aula você vai construir um do zero, na frente da <strong>Ana</strong>, na padaria dela — o troco de uma venda. São quatro versões, cada uma resolvendo o problema de uma forma um pouco melhor. No fim, você vai ter o roteiro que serve para qualquer programa que fizer daqui para frente.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>As três partes de todo algoritmo: <strong>entrada</strong>, processamento e <strong>saída</strong>.</li>
+  <li>A escrever o problema em português antes de escrever código.</li>
+  <li>Por que começar com os números na mão ajuda a entender o programa.</li>
+  <li>Como trocar os números fixos por caixas com nome.</li>
+  <li>Como ler o que a pessoa digita com <code>leia()</code>, e a caixa que precisa existir antes.</li>
+  <li>Calcular o troco e mostrar a resposta com rótulo e unidade.</li>
+  <li>Testar o mesmo programa com outros valores — e por que isso é obrigatório.</li>
+  <li>Quando o pedido fica na mesma linha da resposta e quando ele pula a linha.</li>
+  <li>Os erros reais de entrada: texto onde se esperava número e entrada que acaba.</li>
+  <li>O roteiro de seis passos para atacar qualquer problema novo.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas com extensão <code>.alg</code> e o comando <code>logica</code> para rodar. Os programas que pedem dados usam <code>--digitar</code> para responder ao <code>leia()</code>; na caixa "Experimente", as mesmas respostas ficam no painel de entrada, ao lado do programa.</p>
+
+<hr>
+
+<h2>1. A ideia: entrada, processamento e saída</h2>
+
+<p>Todo programa útil tem o mesmo esqueleto. Ele <strong>recebe</strong> alguma coisa, <strong>faz</strong> alguma coisa com ela e <strong>devolve</strong> um resultado. A calculadora da padaria recebe o preço e o valor pago, faz a subtração e devolve o troco. O caixa eletrônico recebe o valor do saque, confere o saldo e devolve as notas.</p>
+
+<p>Quem está começando costuma pular a primeira parte: escreve o programa com os números já dentro dele, roda, vê funcionar e considera o trabalho terminado. Funciona para aquele caso e só para aquele. O algoritmo de verdade recebe os números de fora — e é isso que o torna útil amanhã, com outro pão e outro cliente.</p>
+
+<p>Cada uma das três partes tem um nome que você vai ouvir muito. A entrada é o que vem de fora (o que a pessoa digita). O processamento é a conta, a decisão, a repetição — o miolo. A saída é o que o programa mostra. Escrever essas três etapas em português, antes de qualquer código, é metade do trabalho.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No balcão da padaria</th><th>No programa</th><th>Como se escreve</th></tr>
+<tr><td>A cliente diz o preço do pão</td><td>Entrada</td><td><code>leia(preco)</code></td></tr>
+<tr><td>A cliente entrega o dinheiro</td><td>Entrada</td><td><code>leia(pago)</code></td></tr>
+<tr><td>A Ana faz a conta de cabeça</td><td>Processamento</td><td><code>troco = pago - preco</code></td></tr>
+<tr><td>A Ana diz "seu troco é 3"</td><td>Saída</td><td><code>escreval("Troco: ", troco)</code></td></tr>
+</table>
+</div>
+
+<p>Repare que a tabela tem quatro linhas e só uma é conta. A maior parte do programa é transporte: buscar o dado, levar para a conta, levar o resultado para a tela. Isso é normal e vale para programas grandes também.</p>
+
+<hr>
+
+<h2>2. Primeiro, o problema em português</h2>
+
+<p>Antes de escrever qualquer coisa que o computador entenda, escreva o que você quer que aconteça — em português, numerado, sem pressa. Para o troco da padaria:</p>
+
+<ol>
+  <li>Perguntar o preço do pão.</li>
+  <li>Guardar esse preço.</li>
+  <li>Perguntar quanto a cliente entregou.</li>
+  <li>Guardar esse valor.</li>
+  <li>Calcular o troco: o que foi entregue menos o preço.</li>
+  <li>Mostrar o troco na tela.</li>
+</ol>
+
+<p>Seis passos que qualquer pessoa da padaria entenderia. Note que não há nenhuma palavra de programação aqui: nada de variável, nada de <code>escreval</code>. Isso é de propósito. Se a lista em português estiver errada, o programa também vai estar — e é muito mais barato consertar a lista.</p>
+
+<p>Tem um passo que costuma faltar nas primeiras tentativas: o <strong>guardar</strong>. Sem ele, você pergunta o preço, pergunta o valor pago e não tem onde comparar os dois. Guardar é o que permite usar o mesmo dado duas vezes, em momentos diferentes.</p>
+
+<div class="tip">
+<strong>Uma frase por passo, um verbo por frase</strong>
+<p>Se um passo precisar de "e" para fazer sentido ("calcular o troco e mostrar"), provavelmente são dois passos. Separar agora evita juntar depois, no código, duas coisas que dão errado por motivos diferentes.</p>
+</div>
+
+<hr>
+
+<h2>3. Versão 1: só a saída, com o número na mão</h2>
+
+<p>A primeira versão é a mais burra possível, e é assim mesmo que se começa: números fixos, sem entrada, só para ver a saída certa na tela.</p>
+
+<pre class="file" data-file="troco-v1.alg">escreval("Padaria da Ana")
+escreval("Troco: ", 10 - 7)</pre>
+
+<pre class="term">$ logica troco-v1.alg
+Padaria da Ana
+Troco: 3</pre>
+
+<p>A conta <code>10 - 7</code> foi feita pelo programa, não por você: ele calculou 3 e mostrou. Isso já é melhor do que escrever <code>"Troco: 3"</code>, porque o texto <code>"3"</code> seria só um caractere — e, se o preço mudasse, o texto continuaria dizendo 3.</p>
+
+<p>O que essa versão <strong>não</strong> faz: servir para outra venda. Amanhã o pão custa 7,50 e a cliente entrega 20, e o programa continua mostrando 3. O próximo passo é justamente tirar os números de dentro do código.</p>
+
+<hr>
+
+<h2>4. Versão 2: guardar os valores em caixas</h2>
+
+<p>Guardar um valor numa variável é dar um nome a ele. A partir daí, o programa inteiro fala desse nome, e mudar o número é mudar uma linha só — a da atribuição.</p>
+
+<pre class="file" data-file="troco-v2.alg">pago = 10
+preco = 7
+troco = pago - preco
+escreval("Troco: ", troco)</pre>
+
+<pre class="term">$ logica troco-v2.alg
+Troco: 3</pre>
+
+<p>Três caixas: <code>pago</code>, <code>preco</code> e <code>troco</code>. A terceira é calculada a partir das duas primeiras, na ordem em que aparecem — o programa lê a direita, calcula e guarda na esquerda, como você viu no <a href="teste-de-mesa.html">Teste de Mesa</a>.</p>
+
+<p>O ganho parece pequeno e é grande. Agora existe <strong>um lugar</strong> onde o preço mora. Se o preço mudar, você muda a linha do <code>preco</code> e o resto continua certo. Na versão 1 não havia lugar nenhum: o 7 estava dentro de uma conta, no meio de uma linha de saída.</p>
+
+<p>Ainda falta a parte mais importante do algoritmo: os valores continuam fixos no código. Para outra venda, você teria de editar o programa — o que não é programa, é calculadora de um caso só.</p>
+
+<hr>
+
+<h2>5. Versão 3: ler o que a pessoa digita</h2>
+
+<p>Aqui entra o comando de entrada. <code>leia(variavel)</code> espera uma linha digitada e guarda o que veio na variável indicada:</p>
+
+<pre class="file" data-file="troco-v3.alg">preco = 0
+pago = 0
+escreval("Preço do pão: ")
+leia(preco)
+escreval("Quanto a cliente pagou: ")
+leia(pago)
+troco = pago - preco
+escreval("Troco: ", troco)</pre>
+
+<dl class="anatomy">
+  <dt>leia</dt><dd>o comando de <strong>entrada</strong>. Ele não mostra nada: fica esperando a pessoa digitar uma linha e apertar Enter.</dd>
+  <dt>(preco)</dt><dd>a <strong>variável que vai receber</strong> o valor. Sempre um nome, nunca um texto entre aspas: <code>leia("preço")</code> não faz sentido.</dd>
+  <dt>preco = 0</dt><dd>a linha <strong>antes</strong>, que cria a caixa já com um número. É o que diz ao <code>leia</code> que ele deve converter o texto digitado em número. Sem ela, o que entra é texto — e conta com texto dá erro (seção 11).</dd>
+  <dt>troco = pago - preco</dt><dd>o <strong>processamento</strong>. Usa as duas caixas preenchidas pelo <code>leia</code>, na ordem em que foram lidas.</dd>
+</dl>
+
+<pre class="term">$ logica troco-v3.alg --digitar "7\n10"
+Preço do pão: 
+Quanto a cliente pagou: 
+Troco: 3</pre>
+
+<p>Funciona. Duas observações sobre a sessão acima. A primeira: as respostas <code>7</code> e <code>10</code> vão no <code>--digitar</code>, uma por linha, porque este programa foi rodado sem uma pessoa digitando — e o eco do teclado não existe. A segunda: cada pedido ficou na sua própria linha porque usa <code>escreval</code>, que pula a linha no fim.</p>
+
+<p>A caixa criada com <code>preco = 0</code> merece atenção, porque é a maior fonte de confusão desta aula. O <code>leia</code> precisa saber em que tipo de valor converter o texto digitado. Se a variável já existe e é número, ele converte; se não existe, ele guarda o texto puro. E aí <code>pago - preco</code> vira "texto menos texto", que o interpretador recusa.</p>
+
+<h3>Quando o pedido fica na mesma linha</h3>
+
+<p>Se você usar <code>escreva</code> (sem o <code>l</code>), o pedido fica na mesma linha, esperando a resposta ao lado. Num terminal de verdade, com alguém digitando, isso fica bonito: o número aparece colado no pedido. Rodando sem teclado, sem eco, os pedidos se acumulam na mesma linha:</p>
+
+<pre class="term">$ logica troco-semlinha.alg --digitar "7\n10"
+Preço do pão: Quanto a cliente pagou: Troco: 3</pre>
+
+<p>Não é erro: é a falta do "fim de linha" que o <code>escreval</code> acrescentaria. Para quem vai ler o resultado numa tela sem teclado — como as caixas deste guia —, o <code>escreval</code> nos pedidos deixa tudo mais legível. A aula <a href="leia.html">leia()</a> trata desse comando em detalhe.</p>
+
+<hr>
+
+<h2>6. O programa completo, com a conta no lugar certo</h2>
+
+<p>Vamos fechar a versão que faz o serviço inteiro: pede, lê, calcula, confere e só então mostra. A ordem importa — a conta só pode acontecer depois que as duas caixas têm valor.</p>
+
+<pre class="file" data-file="troco.alg">preco = 0
+pago = 0
+escreval("=== Padaria da Ana ===")
+escreval()
+escreval("Preço do pão: ")
+leia(preco)
+escreval("Quanto a cliente pagou: ")
+leia(pago)
+troco = pago - preco
+escreval()
+escreval("Troco: ", troco, " reais")</pre>
+
+<pre class="term">$ logica troco.alg --digitar "7\n10"
+=== Padaria da Ana ===
+
+Preço do pão: 
+Quanto a cliente pagou: 
+
+Troco: 3 reais</pre>
+
+<p>Compare com o roteiro em português do começo da aula: perguntar, guardar, perguntar, guardar, calcular, mostrar. Está tudo lá, na mesma ordem, e cada passo do roteiro virou uma ou duas linhas.</p>
+
+<p>Os dois <code>escreval()</code> vazios são enfeite de propósito: separam o título dos pedidos e os pedidos da resposta. A aula <a href="escreva.html">escreva() e escreval()</a> explica essa chamada sem argumentos. E o <code>" reais"</code> no fim diz de que unidade se trata — número sem unidade é o tipo de detalhe que faz alguém achar que o troco é 3 centavos.</p>
+
+<div class="trylogica" data-goal="outre:Média: 8" data-entrada="7&#10;9">
+<p class="try-task"><strong>Missão:</strong> este programa deveria calcular a média de duas notas, mas mostra <code>Média: 11.5</code> para as notas 7 e 9. Faça a conta somar as duas notas antes de dividir e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nota1 = 0
+nota2 = 0
+leia(nota1)
+leia(nota2)
+media = nota1 + nota2 / 2
+escreval("Média: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 0
+nota2 = 0
+leia(nota1)
+leia(nota2)
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+</div>
+
+<hr>
+
+<h2>7. Testar com outros valores (a parte que quase todo mundo pula)</h2>
+
+<p>Um programa que funciona com um valor não está pronto. Está apenas começando. A pergunta certa é: "e se o preço for outro?". Rode de novo, com valores diferentes, e veja se a resposta continua fazendo sentido:</p>
+
+<pre class="term">$ logica troco.alg --digitar "12\n20"
+=== Padaria da Ana ===
+
+Preço do pão: 
+Quanto a cliente pagou: 
+
+Troco: 8 reais</pre>
+
+<p>Pão de 12, cliente paga 20, troco 8. Confere na cabeça: sim. Duas execuções com valores diferentes é o mínimo para confiar num programa de conta. O ideal é escolher os casos de propósito:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso</th><th>Valores</th><th>Por que testar</th></tr>
+<tr><td>normal</td><td>preço 7, pago 10</td><td>o caso do dia a dia</td></tr>
+<tr><td>valores grandes</td><td>preço 12, pago 20</td><td>mostra se a conta continua certa fora do exemplo</td></tr>
+<tr><td>troco zero</td><td>preço 7, pago 7</td><td>o cliente pagou certinho; a resposta deve ser 0</td></tr>
+<tr><td>pago menor que o preço</td><td>preço 10, pago 7</td><td>aqui o programa mostra troco negativo — decisão sua o que fazer</td></tr>
+</table>
+</div>
+
+<p>O último caso é o mais interessante, porque o programa não reclama: ele calcula <code>7 - 10</code> e mostra <code>Troco: -3</code>. Isso está "certo" como conta e errado como troco. Quem trata esse caso é a <a href="se.html">decisão</a> (<code>se</code>), que vem nas próximas aulas. Por enquanto, saber que o caso existe já vale: é a diferença entre um programa que funciona no exemplo e um que funciona na vida.</p>
+
+<div class="trylogica" data-goal="outre:Troco: 3" data-entrada="7&#10;10">
+<p class="try-task"><strong>Missão:</strong> a cliente pagou 10 e o pão custou 7, mas o programa mostrou <code>Troco: -3</code>. Conserte a ordem da subtração e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preco = 0
+pago = 0
+leia(preco)
+leia(pago)
+troco = preco - pago
+escreval("Troco: ", troco)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 0
+pago = 0
+leia(preco)
+leia(pago)
+troco = pago - preco
+escreval("Troco: ", troco)</pre>
+</div>
+
+<hr>
+
+<h2>8. Do problema ao programa: o roteiro de seis passos</h2>
+
+<p>O caminho que você percorreu nesta aula não é só para o troco. É um roteiro que serve para qualquer problema que você for atacar daqui para frente:</p>
+
+<ol>
+  <li><strong>Entenda o problema</strong> e escreva as três partes: o que entra, o que se calcula, o que sai.</li>
+  <li><strong>Liste os passos em português</strong>, um verbo por passo, na ordem em que acontecem.</li>
+  <li><strong>Faça a versão fixa</strong>: números no código, só a saída, para ver o resultado certo aparecendo.</li>
+  <li><strong>Troque os números por caixas com nome</strong>, uma variável por valor do problema.</li>
+  <li><strong>Troque as caixas fixas por <code>leia</code></strong> quando o dado vem de fora, criando antes cada caixa como número.</li>
+  <li><strong>Teste com outros valores</strong> — inclusive os esquisitos: zero, número grande, valor negativo.</li>
+</ol>
+
+<p>Por que começar pela versão fixa, se ela vai ser jogada fora? Porque separa dois problemas que costumam se misturar: "a conta está certa?" e "os dados chegam certo?". Consertar os dois ao mesmo tempo é o caminho mais rápido para não entender nenhum. O custo de fazer assim é digitar um pouco mais; o ganho é saber onde olhar quando algo der errado.</p>
+
+<p>Tem gente que prefere escrever tudo de uma vez e depois testar. Funciona para quem já tem experiência e sabe prever onde estão as armadilhas. Para quem está começando, o roteiro é mais rápido no total: cada passo tem uma pergunta só, e a resposta aparece na hora.</p>
+
+<div class="trylogica" data-goal="outre:A pagar: 18" data-entrada="20">
+<p class="try-task"><strong>Missão:</strong> complete o programa do desconto de 10%: com o preço 20, a saída deve ser <code>A pagar: 18</code>. A linha do desconto está errada — 10% se escreve <code>0.1</code>, não <code>1.0</code>. Corrija e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preco = 0
+leia(preco)
+desconto = preco * 1.0
+escreval("Desconto: ", desconto)
+escreval("A pagar: ", preco - desconto)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 0
+leia(preco)
+desconto = preco * 0.1
+escreval("Desconto: ", desconto)
+escreval("A pagar: ", preco - desconto)</pre>
+</div>
+
+<hr>
+
+<h2>9. Melhorando a saída sem mexer na conta</h2>
+
+<p>Depois que a conta está certa, o trabalho que sobra é de comunicação. Um recibo legível muda a experiência de quem usa o programa, e mexer nisso não deve mudar o resultado do cálculo — se mudar, você mexeu na conta sem querer.</p>
+
+<pre class="file" data-file="recibo.alg">preco = 0
+pago = 0
+escreval("=== Padaria da Ana ===")
+escreval("Data: 12/03   Caixa: 2")
+escreval()
+escreval("Preço do pão: ")
+leia(preco)
+escreval("Quanto a cliente pagou: ")
+leia(pago)
+troco = pago - preco
+escreval()
+escreval("Preço:  ", preco)
+escreval("Pago:   ", pago)
+escreval("Troco:  ", troco, " reais")</pre>
+
+<pre class="term">$ logica recibo.alg --digitar "7\n10"
+=== Padaria da Ana ===
+Data: 12/03   Caixa: 2
+
+Preço do pão: 
+Quanto a cliente pagou: 
+
+Preço:  7
+Pago:   10
+Troco:  3 reais</pre>
+
+<p>Os espaços extras depois de <code>Preço:</code> e <code>Pago:</code> alinham os números na vertical. É o tipo de ajuste chato de fazer e fácil de entender: como o <code>escreval</code> não separa nada por conta própria, o alinhamento é responsabilidade sua — o mesmo assunto da aula <a href="formatar-saida.html">Formatando a Saída</a>.</p>
+
+<p>Repare também que a conta continua sendo uma linha só. Todo o resto é <code>escreval</code>. Programas de verdade têm essa proporção: muito transporte de dado, pouca conta.</p>
+
+<hr>
+
+<h2>10. Ler o programa de novo, em voz alta</h2>
+
+<p>Um hábito simples e eficaz: depois de terminar, leia o programa em voz alta como se estivesse contando para alguém. "Crio o preço como zero. Crio o pago como zero. Mostro o título. Mostro uma linha em branco. Peço o preço. Leio o preço..." Se alguma frase soar estranha, provavelmente a linha também está.</p>
+
+<p>Esse teste pega o erro mais comum dos primeiros algoritmos: <strong>usar antes de ter</strong>. Calcular o troco antes de ler o preço, mostrar a média antes de calcular. O programa roda e faz algo, mas com o valor errado — e a leitura em voz alta denuncia a ordem trocada na hora.</p>
+
+<p>Outra coisa que a leitura revela: passos que sobraram. Se você criar uma caixa e nunca usá-la, a frase "crio X" aparece sozinha, sem continuação. Não é erro de sintaxe, é gordura — e gordura em programa pequeno vira confusão em programa grande.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Os erros abaixo são os que aparecem justamente quando o programa cresce e passa a ler dados. Todos foram copiados do interpretador, com o número da linha.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a caixa não foi criada como número</strong>
+<p>Você esqueceu o <code>preco = 0</code>. O <code>leia</code> guarda o texto digitado, e a subtração reclama.</p>
+<pre class="file" data-file="semzero.alg">escreval("Preço do pão: ")
+leia(preco)
+escreval("Quanto a cliente pagou: ")
+leia(pago)
+troco = pago - preco</pre>
+<pre class="out">Erro na linha 5: não dá para subtrair "10" com "7"</pre>
+<p>As aspas na mensagem são a pista: o interpretador está mostrando que os dois valores são <strong>texto</strong>. A correção é criar as caixas como número antes de ler: <code>preco = 0</code> e <code>pago = 0</code> no começo do programa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a pessoa digitou uma palavra</strong>
+<p>O programa pediu um número e recebeu <code>sete</code> por extenso. Como a caixa foi criada como número, o <code>leia</code> tenta converter e não consegue.</p>
+<pre class="file" data-file="media.alg">nota1 = 0
+nota2 = 0
+escreval("Notas da turma")
+escreva("Primeira nota: ")
+leia(nota1)
+escreva("Segunda nota: ")
+leia(nota2)
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+<pre class="out">Erro de entrada na linha 5: "sete" não é um número</pre>
+<p>Note o começo diferente: <strong>"Erro de entrada"</strong>, e não "Erro na linha". O problema não está na forma do programa nem na conta: está no dado que chegou. A linha 5 é o <code>leia</code> que recebeu o valor. Tratar isso com uma mensagem amigável exige decisão (<code>se</code>), assunto das próximas aulas.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a entrada acabou antes da hora</strong>
+<p>O programa pede dois valores e só recebe um. O segundo <code>leia</code> não tem o que ler e devolve <code>nulo</code>.</p>
+<pre class="file" data-file="faltou.alg">nota1 = 0
+nota2 = 0
+leia(nota1)
+leia(nota2)
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+<pre class="out">Erro na linha 5: não dá para somar 7 com nulo</pre>
+<p>A palavra <code>nulo</code> na mensagem quer dizer "nenhum valor". Quando a entrada termina, o <code>leia</code> não inventa zero: ele devolve nulo, e a conta com nulo para o programa. Repare que a mensagem mostra os dois lados da soma: o <code>7</code> que a primeira leitura conseguiu e o <code>nulo</code> que veio no lugar da segunda nota. Na caixa "Experimente", isso acontece quando o painel de entrada tem menos linhas do que o programa pede.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>preco = 0</code></td><td>cria a caixa como número, pronta para o <code>leia</code></td></tr>
+<tr><td><code>leia(preco)</code></td><td>lê uma linha digitada e guarda em <code>preco</code></td></tr>
+<tr><td><code>leia("preço")</code></td><td>não existe: o <code>leia</code> recebe uma variável, não um texto</td></tr>
+<tr><td><code>escreval("Preço: ")</code></td><td>pedido numa linha própria</td></tr>
+<tr><td><code>escreva("Preço: ")</code></td><td>pedido sem pular linha; a resposta fica ao lado, num terminal</td></tr>
+<tr><td><code>troco = pago - preco</code></td><td>processamento: calcula a direita e guarda na esquerda</td></tr>
+<tr><td><code>escreval("Troco: ", troco, " reais")</code></td><td>saída com rótulo e unidade</td></tr>
+<tr><td><code>escreval()</code></td><td>linha em branco para separar blocos</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Quais são as três partes de um algoritmo completo?</p><label><input type="radio" name="q1"> título, código e comentário</label><label><input type="radio" name="q1"> entrada, processamento e saída</label><label><input type="radio" name="q1"> variável, conta e erro</label><label><input type="radio" name="q1"> leia, escreva e escreval</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Para que serve a linha <code>preco = 0</code> antes de <code>leia(preco)</code>?</p><label><input type="radio" name="q2"> para mostrar zero na tela primeiro</label><label><input type="radio" name="q2"> para apagar o que a pessoa digitar</label><label><input type="radio" name="q2"> para a caixa já ser número, e o texto digitado ser convertido</label><label><input type="radio" name="q2"> não serve para nada, é enfeite</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O programa mostrou <code>Troco: -3</code> para um pão de 7 pago com 10. Qual é o defeito mais provável?</p><label><input type="radio" name="q3"> a subtração está invertida: <code>preco - pago</code></label><label><input type="radio" name="q3"> falta um <code>escreval</code></label><label><input type="radio" name="q3"> o <code>leia</code> não funciona com números</label><label><input type="radio" name="q3"> o programa está certo, o cliente deve 3</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">preco = 0<br>leia(preco)<br>desconto = preco * <input data-answer="0.1"> &nbsp;// 10% de desconto</div><p>Complete a conta do desconto de 10% sobre o preço lido.</p></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Algoritmo completo tem <strong>entrada</strong>, <strong>processamento</strong> e <strong>saída</strong> — nessa ordem.</li>
+  <li>Antes do código, escreva os passos em português, um verbo por passo.</li>
+  <li>Comece pela versão com números fixos: ela mostra se a conta está certa antes de complicar.</li>
+  <li>Depois troque os números por variáveis, e as variáveis por <code>leia</code>.</li>
+  <li>Crie cada caixa como número (<code>preco = 0</code>) antes do <code>leia</code>, senão o que entra é texto.</li>
+  <li><code>escreval</code> no pedido deixa a resposta em linha própria; <code>escreva</code> deixa ao lado, num terminal com teclado.</li>
+  <li>Saída boa tem rótulo e unidade: <code>Troco: 3 reais</code>, não <code>3</code>.</li>
+  <li>Teste com outros valores, inclusive zero e valor menor que o preço.</li>
+  <li><code>Erro de entrada na linha N</code> quer dizer dado ruim; <code>nulo</code> quer dizer que a entrada acabou.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

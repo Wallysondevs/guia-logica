@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de Mesa — acompanhar o programa no papel | Guia Lógica</title>
+<meta name="description" content="Teste de mesa para quem nunca programou: uma coluna por variável, uma linha por comando, e a previsão conferida contra a saída real do interpretador. Com erros reais explicados.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Teste de Mesa</span></h1>
+
+<p class="intro">A <strong>Ana</strong> faz a conta do troco no guardanapo antes de abrir o caixa: escreve o preço, escreve o que a cliente entregou, risca, soma, confere. Quando o número no papel não bate com o número na gaveta, ela sabe que errou em algum passo — e procura qual. O <strong>teste de mesa</strong> é isso, aplicado a um programa: você senta com papel e caneta, acompanha o programa linha por linha e anota o valor de cada caixa depois de cada comando. Se a sua previsão não bater com a saída real, o defeito está exatamente onde os dois se separaram. Nesta aula você aprende a montar essa tabela e a usá-la para achar defeitos que o olho não vê.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um teste de mesa e por que ele funciona melhor que "olhar o código".</li>
+  <li>Como montar a tabela: uma coluna por variável, uma linha por comando.</li>
+  <li>A regra de ouro da atribuição: o programa calcula a direita e só depois guarda na esquerda.</li>
+  <li>A acompanhar um programa de cinco linhas do começo ao fim, sem pular etapa.</li>
+  <li>Como a tabela denuncia uma conta errada que roda sem dar erro nenhum.</li>
+  <li>O caso clássico de trocar dois valores e perder um deles no caminho.</li>
+  <li>O que acontece com textos: o valor é copiado no momento da atribuição e fica congelado.</li>
+  <li>Os cinco erros mais comuns de quem está começando a traçar programas.</li>
+  <li>Como conferir a previsão contra a saída real do interpretador.</li>
+  <li>Quando o teste de mesa não resolve e o que fazer no lugar.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas com extensão <code>.alg</code> e o comando <code>logica</code> para rodar. Cada tabela desta página foi conferida contra a saída real — e é isso que torna o teste de mesa confiável: no fim, o papel e a tela têm de dizer a mesma coisa.</p>
+
+<hr>
+
+<h2>1. A ideia: o rascunho no guardanapo</h2>
+
+<p>Ninguém faz uma conta de troco de cabeça e confia no primeiro número que aparece. A Ana escreve. Escrever deixa rastro: dá para voltar, conferir, apontar o passo em que o valor mudou. A memória engana; o papel não.</p>
+
+<p>Um programa tem o mesmo problema que a cabeça da Ana, só que em escala maior. Ele muda o conteúdo de várias caixas com nome — as <strong>variáveis</strong> — em sequência, e cada mudança depende do valor anterior. Depois de dez linhas, ninguém consegue acompanhar de memória. O teste de mesa resolve isso do jeito mais analógico possível: uma tabela em que cada coluna é uma variável e cada linha é um comando executado.</p>
+
+<p>E tem um ganho que vai além de achar erro. Quando você traça um programa, descobre se <em>entendeu</em> o que ele faz. Muita gente roda o programa, vê a saída, e pensa "era isso que eu queria". Só que "ver a saída" não prova entendimento: prova que o computador obedeceu. Prever a saída no papel e depois conferir é o que separa as duas coisas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No guardanapo da Ana</th><th>No teste de mesa</th></tr>
+<tr><td>O preço escrito numa linha</td><td>Uma linha da tabela para <code>preco = 7</code></td></tr>
+<tr><td>O valor riscado e substituído pelo novo</td><td>A célula atualizada quando a variável muda</td></tr>
+<tr><td>A conta feita passo a passo</td><td>Uma linha por comando, na ordem do arquivo</td></tr>
+<tr><td>Conferir o papel contra a gaveta</td><td>Conferir a tabela contra a saída do programa</td></tr>
+<tr><td>Procurar onde o número mudou</td><td>Achar a primeira linha em que a previsão divergiu</td></tr>
+</table>
+</div>
+
+<p>Repare na quarta linha: o teste de mesa não substitui rodar o programa. Ele é a previsão; o programa é a resposta. Os dois juntos é que fecham o raciocínio.</p>
+
+<hr>
+
+<h2>2. Por que prever antes de rodar</h2>
+
+<p>Existe um jeito rápido de usar o computador: escrever, rodar, olhar a saída e decidir se "parece certo". Para programas de três linhas, funciona. Para tudo o mais, é uma armadilha, por três motivos concretos.</p>
+
+<p>Primeiro: a saída pode estar certa por acidente. Um programa com a conta errada pode produzir o número certo para um caso específico e errado em todos os outros. Segundo: quando a saída está errada, você não tem para onde olhar — não existe mensagem de erro, existe só um número diferente do que você esperava. Terceiro: sem previsão, você não sabe se o problema está no programa ou na sua cabeça.</p>
+
+<p>O teste de mesa ataca os três de uma vez. Você faz a previsão no papel, roda, compara. Se bater, você <strong>sabe</strong> que entendeu. Se não bater, a tabela mostra a linha exata em que o programa fez algo diferente do que você imaginou — e essa linha é o começo da conversa.</p>
+
+<div class="tip">
+<strong>Faça no papel, não na cabeça</strong>
+<p>Escrever a tabela parece perda de tempo nas primeiras três linhas. É justamente aí que a maioria dos erros aparece, e é aí que a cabeça costuma pular etapas sem avisar. Use papel de verdade, ou um caderno de anotações: o ato de escrever obriga a decidir cada valor.</p>
+</div>
+
+<hr>
+
+<h2>3. A tabela: uma coluna por variável, uma linha por comando</h2>
+
+<p>A estrutura é simples e não muda nunca: no topo, o nome de cada variável do programa; à esquerda, as linhas do programa na ordem; no meio, o valor de cada variável <strong>depois</strong> daquela linha ter rodado.</p>
+
+<p>Para traçar direito, você precisa entender o que a linha mais comum do programa faz. Ela tem duas partes separadas pelo sinal de igual:</p>
+
+<pre class="file" data-file="uma-linha.alg">total = total + 2.5</pre>
+
+<dl class="anatomy">
+  <dt>total (à esquerda do =)</dt><dd>a <strong>caixa que vai receber</strong> o valor. O que estava dentro dela será substituído — sem piedade e sem aviso.</dd>
+  <dt>=</dt><dd>a <strong>atribuição</strong>. Não é "é igual a" da matemática: é uma ordem, "guarde". A ordem que importa é a da direita para a esquerda.</dd>
+  <dt>total (à direita do =)</dt><dd>o <strong>valor atual</strong> da caixa. O programa lê o que está lá <em>antes</em> de qualquer mudança. No teste de mesa, é o número da célula da linha anterior.</dd>
+  <dt>+ 2.5</dt><dd>a conta feita com esse valor. Só depois do cálculo pronto é que o resultado vai para a caixa da esquerda.</dd>
+</dl>
+
+<p>Dessa ordem sai a regra que resolve metade das dúvidas de quem começa: <strong>calcule a direita, guarde na esquerda</strong>. Se <code>total</code> valia 3, a direita vale <code>3 + 2.5 = 5.5</code>, e é 5.5 que fica guardado. A caixa não "sabe" que tinha 3 antes; o 3 deixou de existir.</p>
+
+<hr>
+
+<h2>4. Primeiro teste de mesa completo</h2>
+
+<p>Vamos traçar um programa de verdade, dos dois lados: o código e a saída. É uma venda de pão com um café junto.</p>
+
+<pre class="file" data-file="compra.alg">pao = 0.5
+quantidade = 6
+total = pao * quantidade
+total = total + 2.5
+escreval("Total: ", total)</pre>
+
+<p>Antes de rodar, monte a tabela. Três colunas, porque o programa tem três variáveis: <code>pao</code>, <code>quantidade</code> e <code>total</code>. Uma linha para cada comando, na ordem do arquivo:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>pao</code></th><th><code>quantidade</code></th><th><code>total</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>pao = 0.5</code></td><td>0.5</td><td>—</td><td>—</td><td>a caixa do pão nasceu com 0.5</td></tr>
+<tr><td><code>quantidade = 6</code></td><td>0.5</td><td>6</td><td>—</td><td>a quantidade nasceu com 6</td></tr>
+<tr><td><code>total = pao * quantidade</code></td><td>0.5</td><td>6</td><td>3</td><td>0,5 × 6 = 3</td></tr>
+<tr><td><code>total = total + 2.5</code></td><td>0.5</td><td>6</td><td>5.5</td><td>3 + 2,5 = 5,5</td></tr>
+</table>
+</div>
+
+<p>O "—" marca a caixa que ainda não existe. Não é zero: é vazio, ainda não criado. Essa distinção parece detalhe de desenho, mas é importante — usar uma caixa que ainda não existe é erro de execução, como você vai ver na seção 11.</p>
+
+<p>Previsão anotada: a saída deve ser <code>Total: 5.5</code>. Agora rode e compare:</p>
+
+<pre class="term">$ logica compra.alg
+Total: 5.5</pre>
+
+<p>Bateu. E repare no que o teste de mesa fez de útil mesmo quando tudo dá certo: ele mostrou que o <code>total</code> muda de valor duas vezes no mesmo programa. Na terceira linha vale 3; na quarta, 5.5. Quem só olha o código e pensa "total é 3" erra a conta do café.</p>
+
+<div class="trylogica" data-goal="outre:^Total: 12">
+<p class="try-task"><strong>Missão:</strong> faça o teste de mesa antes de rodar. O programa abaixo mostra <code>Total: 6</code>, mas a Ana vendeu 3 pães de 2 e 2 cafés de 3. Ajuste a conta para a saída ser <code>Total: 12</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">pao = 2
+cafe = 3
+total = pao * 3
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">pao = 2
+cafe = 3
+total = pao * 3 + cafe * 2
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>5. A linha que confunde: <code>total = total + 2.5</code></h2>
+
+<p>Esta linha merece uma seção só dela, porque é a que mais trava quem está começando. Lida como matemática, ela diz que um número é igual a ele mesmo mais 2,5 — o que é impossível. Lida como programa, é uma ordem em duas etapas:</p>
+
+<p>Primeiro o programa olha para a <strong>direita</strong>: pega o que está dentro de <code>total</code> agora, soma 2,5 e guarda o resultado em algum lugar da memória. Só então ele olha para a <strong>esquerda</strong> e manda esse resultado para a caixa <code>total</code>, apagando o valor anterior.</p>
+
+<p>No teste de mesa, isso aparece como duas linhas com o mesmo nome de variável e valores diferentes. É a beleza da tabela: ela mostra o tempo passando. Quando você escreve "total = 3" e depois "total = 5.5", está dizendo a verdade — em momentos diferentes. O erro é dizer "total é 3" como se isso valesse para sempre.</p>
+
+<p>Um jeito de não se perder: leia a linha em voz alta como "total <strong>recebe</strong> total mais 2,5". A palavra "recebe" força a ideia de movimento, e movimento é o que a variável tem.</p>
+
+<hr>
+
+<h2>6. Um teste de mesa que acha um defeito</h2>
+
+<p>Agora o caso que interessa: o programa roda sem erro, mostra um número, e o número está errado. A Ana vendeu um pão de 7 reais, a cliente pagou com 20, e o troco deveria ser 13. Veja o que o programa faz:</p>
+
+<pre class="file" data-file="troco.alg">pago = 20
+preco = 7
+troco = pago - preco * 2
+escreval("Troco: ", troco)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>pago</code></th><th><code>preco</code></th><th><code>troco</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>pago = 20</code></td><td>20</td><td>—</td><td>—</td><td>a caixa do pagamento nasceu com 20</td></tr>
+<tr><td><code>preco = 7</code></td><td>20</td><td>7</td><td>—</td><td>o preço nasceu com 7</td></tr>
+<tr><td><code>troco = pago - preco * 2</code></td><td>20</td><td>7</td><td>6</td><td>primeiro 7 × 2 = 14; depois 20 − 14 = 6</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica troco.alg
+Troco: 6</pre>
+
+<p>O programa rodou, não reclamou de nada, e mostrou 6 — quando a resposta certa é 13. O teste de mesa mostra por quê: o <code>* 2</code> está multiplicando o <strong>preço</strong>, e não deveria existir. A multiplicação acontece antes da subtração, sempre, e é isso que a linha da tabela registra.</p>
+
+<p>Sem a tabela, o caminho seria adivinhar: "será que o 20 está errado? será que a conta é outra?". Com a tabela, a linha culpada é a terceira, e o conserto é apagar dois caracteres: <code>troco = pago - preco</code> passa a dar 13.</p>
+
+<p>Esse tipo de defeito — o que não quebra o programa e só produz o valor errado — é o mais caro de achar. A aula <a href="erros-comuns.html">Os Erros Mais Comuns</a> volta a ele mais tarde; aqui o que importa é que o teste de mesa é a ferramenta certa para essa família.</p>
+
+<div class="trylogica" data-goal="outre:^Troco: 13">
+<p class="try-task"><strong>Missão:</strong> o troco deveria ser <code>13</code>, mas o programa mostra <code>6</code>. Faça a tabela, ache a linha culpada, conserte e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">pago = 20
+preco = 7
+troco = pago - preco * 2
+escreval("Troco: ", troco)</pre>
+<pre class="solucao" data-file="programa.alg">pago = 20
+preco = 7
+troco = pago - preco
+escreval("Troco: ", troco)</pre>
+</div>
+
+<hr>
+
+<h2>7. Trocar dois valores: quando a tabela mostra o que se perde</h2>
+
+<p>Existe um problema que parece bobo e derruba muita gente: trocar o conteúdo de duas caixas. A Ana quer que <code>a</code> fique com o valor de <code>b</code> e <code>b</code> com o valor de <code>a</code>. A tentativa mais natural é esta:</p>
+
+<pre class="file" data-file="troca.alg">a = 10
+b = 3
+a = b
+b = a
+escreval(a, " e ", b)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>a</code></th><th><code>b</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>a = 10</code></td><td>10</td><td>—</td><td>a caixa <code>a</code> nasceu com 10</td></tr>
+<tr><td><code>b = 3</code></td><td>10</td><td>3</td><td>a caixa <code>b</code> nasceu com 3</td></tr>
+<tr><td><code>a = b</code></td><td>3</td><td>3</td><td>o 10 de <code>a</code> foi <strong>apagado</strong></td></tr>
+<tr><td><code>b = a</code></td><td>3</td><td>3</td><td>copia o 3 de <code>a</code>: nada muda</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica troca.alg
+3 e 3</pre>
+
+<p>O 10 desapareceu na terceira linha, e a tabela deixa isso visível: a coluna de <code>a</code> muda de 10 para 3, e não há mais de onde recuperar o valor antigo. A solução é guardar o valor numa terceira caixa antes de sobrescrever:</p>
+
+<pre class="file" data-file="troca-certa.alg">a = 10
+b = 3
+auxiliar = a
+a = b
+b = auxiliar
+escreval(a, " e ", b)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>a</code></th><th><code>b</code></th><th><code>auxiliar</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>a = 10</code></td><td>10</td><td>—</td><td>—</td><td>nasce <code>a</code></td></tr>
+<tr><td><code>b = 3</code></td><td>10</td><td>3</td><td>—</td><td>nasce <code>b</code></td></tr>
+<tr><td><code>auxiliar = a</code></td><td>10</td><td>3</td><td>10</td><td>o 10 fica guardado a salvo</td></tr>
+<tr><td><code>a = b</code></td><td>3</td><td>3</td><td>10</td><td><code>a</code> recebe o 3</td></tr>
+<tr><td><code>b = auxiliar</code></td><td>3</td><td>10</td><td>10</td><td><code>b</code> recebe o 10 guardado</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica troca-certa.alg
+3 e 10</pre>
+
+<p>Funciona, e a tabela mostra por que funciona: em nenhum momento um valor necessário foi apagado antes de ser usado. A aula <a href="trocar-valores.html">Trocando Valores</a> explora esse problema com outras soluções; o que fica desta seção é o método — quando a tabela mostra um valor sumindo, o defeito está na linha que o sobrescreveu.</p>
+
+<hr>
+
+<h2>8. Texto na tabela: o valor fica congelado</h2>
+
+<p>Variáveis também guardam texto, e a tabela funciona igual. A diferença é que, com texto, o valor é <strong>copiado no momento</strong> da atribuição: se a caixa de origem mudar depois, a cópia não muda.</p>
+
+<pre class="file" data-file="saudacao.alg">nome = "Ana"
+saudacao = "Olá, " + nome
+nome = "Bia"
+escreval(saudacao)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>nome</code></th><th><code>saudacao</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>nome = "Ana"</code></td><td>Ana</td><td>—</td><td>nasceu com o texto Ana</td></tr>
+<tr><td><code>saudacao = "Olá, " + nome</code></td><td>Ana</td><td>Olá, Ana</td><td>o texto foi montado com o valor daquele instante</td></tr>
+<tr><td><code>nome = "Bia"</code></td><td>Bia</td><td>Olá, Ana</td><td><code>nome</code> mudou; a saudação não</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica saudacao.alg
+Olá, Ana</pre>
+
+<p>Quem espera "Olá, Bia" errou o momento: a saudação foi montada quando <code>nome</code> ainda era Ana, e texto montado não se atualiza sozinho. O teste de mesa mostra isso de forma quase óbvia — a célula <code>Olá, Ana</code> não muda na linha seguinte. Essa é a vantagem de traçar: o que na cabeça é uma dúvida, no papel é uma célula parada.</p>
+
+<div class="trylogica" data-goal="cmd:nome = &quot;Ana&quot; outre:^Olá, Bia">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>Olá, Ana</code>, mas a Ana quer cumprimentar a Bia. Mude a <strong>ordem</strong> das linhas (sem trocar o texto "Ana" de lugar) para a saída ser <code>Olá, Bia</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana"
+saudacao = "Olá, " + nome
+nome = "Bia"
+escreval(saudacao)</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana"
+nome = "Bia"
+saudacao = "Olá, " + nome
+escreval(saudacao)</pre>
+</div>
+
+<hr>
+
+<h2>9. Cinco erros comuns no teste de mesa</h2>
+
+<p>Traçar é fácil; traçar direito é que exige atenção. Estes são os tropeços que aparecem em quase toda primeira tentativa:</p>
+
+<ol>
+  <li><strong>Pular a linha que não parece importante.</strong> Toda linha muda alguma coisa, mesmo quando só mostra. Se você não anotou, a próxima conta sai errada.</li>
+  <li><strong>Anotar o valor antes da conta.</strong> Em <code>total = total + 2.5</code>, a célula recebe 5.5, não 3. O valor novo só existe depois do cálculo completo.</li>
+  <li><strong>Esquecer que a direita é calculada primeiro.</strong> É o que produz o erro do troco da seção 6: a multiplicação acontece antes da subtração, mesmo estando à direita.</li>
+  <li><strong>Usar o valor velho depois que a caixa mudou.</strong> A partir da linha em que <code>a</code> recebe 3, o 10 não existe mais — a não ser que alguém o tenha guardado antes.</li>
+  <li><strong>Traçar de trás para a frente.</strong> O programa executa de cima para baixo; a tabela tem de seguir a mesma ordem, mesmo quando você já sabe o resultado final.</li>
+</ol>
+
+<p>Tem também um erro de atitude: traçar depois de ver a saída. Aí você já sabe o número e a tabela vira uma justificativa, não uma previsão. O valor do exercício está em errar antes — o erro no papel custa trinta segundos; o erro no caixa custa dinheiro.</p>
+
+<hr>
+
+<h2>10. Do papel para a máquina: conferir a previsão</h2>
+
+<p>Existe um jeito de fazer o computador participar do teste de mesa sem entregar a resposta antes da hora: mostrar os valores no meio do programa. Você acrescenta linhas de <code>escreval</code> para imprimir cada variável e compara com a sua tabela linha por linha.</p>
+
+<pre class="file" data-file="espiao.alg">nota1 = 7
+nota2 = 9
+soma = nota1 + nota2
+escreval("soma: ", soma)
+media = soma / 2
+escreval("media: ", media)</pre>
+
+<pre class="term">$ logica espiao.alg
+soma: 16
+media: 8</pre>
+
+<p>Aqui o programa conta o que está fazendo. Se a sua tabela dizia que <code>soma</code> valia 15, a divergência aparece na primeira linha da saída e você já sabe onde olhar. Depois de conferir, essas linhas extras podem sair — ou virar comentário, se você quiser guardá-las para depois (aula <a href="comentarios.html">Comentários</a>).</p>
+
+<p>Esse truque tem um nome no mundo da programação: <strong>depuração</strong>. Você vai ver o assunto com calma em <a href="testar.html">Testando o Programa</a>, no nível 2. Por enquanto, basta saber que imprimir valores intermediários é a forma mais barata de conversar com um programa que não faz o que você espera.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Os três erros abaixo são casos em que o teste de mesa teria evitado o susto. Todos foram copiados do interpretador.</p>
+
+<div class="cenario">
+<strong>Erro 1 — usar a caixa antes de criá-la</strong>
+<p>A linha está escrita como se <code>total</code> já existisse. Na tabela, a coluna estaria vazia até ali.</p>
+<pre class="file" data-file="antes.alg">total = total + 2.5
+escreval(total)</pre>
+<pre class="out">Erro na linha 1: a variável "total" não existe</pre>
+<p>O sinal de <code>=</code> não cria um valor do nada: ele lê a direita primeiro, e a direita usa uma caixa que ainda não existe. A correção é dar um valor inicial antes: <code>total = 0</code> na primeira linha.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — conta com texto no meio</strong>
+<p>Uma das variáveis guardava texto e você tratou como número. A tabela teria mostrado as aspas na célula.</p>
+<pre class="file" data-file="texto.alg">nome = "Ana"
+idade = 28
+resultado = idade - "5"
+escreval(resultado)</pre>
+<pre class="out">Erro na linha 3: não dá para subtrair 28 com "5"</pre>
+<p>Repare nas aspas em volta do 5 dentro da mensagem: é assim que o interpretador mostra que aquele valor é texto. Subtrair texto de número não faz sentido, e ele avisa em vez de inventar um resultado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — divisão por zero</strong>
+<p>Uma variável que devia ter a quantidade de clientes ficou em zero, e o programa dividiu por ela.</p>
+<pre class="file" data-file="zero.alg">clientes = 0
+media = 30 / clientes
+escreval(media)</pre>
+<pre class="out">Erro na linha 2: divisão por zero</pre>
+<p>Não existe resposta para "trinta dividido entre ninguém", e o programa para em vez de devolver um número falso. No teste de mesa, a célula <code>clientes</code> com 0 apareceria antes da conta — e é aí que você percebe que o problema é o valor, não a divisão.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida: o teste de mesa em seis passos</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>O que fazer</th></tr>
+<tr><td>1</td><td>Leia o programa inteiro antes de anotar qualquer coisa.</td></tr>
+<tr><td>2</td><td>Desenhe uma coluna para cada variável; deixe uma coluna para a saída.</td></tr>
+<tr><td>3</td><td>Uma linha por comando, na ordem do arquivo, inclusive os <code>escreval</code>.</td></tr>
+<tr><td>4</td><td>Em cada atribuição, calcule a direita primeiro e só depois atualize a célula da esquerda.</td></tr>
+<tr><td>5</td><td>Marque "—" na variável que ainda não existe; não invente zero.</td></tr>
+<tr><td>6</td><td>Rode o programa e compare a última coluna com a sua previsão.</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Se a previsão…</th><th>Significa</th><th>O que fazer</th></tr>
+<tr><td>bate com a saída</td><td>você entendeu o programa</td><td>testar com outros valores, para não confiar em coincidência</td></tr>
+<tr><td>não bate, e o programa parece certo</td><td>seu modelo mental está errado</td><td>refazer a tabela devagar, linha por linha</td></tr>
+<tr><td>não bate, e o programa está errado</td><td>defeito localizado</td><td>a primeira linha divergente é a culpada</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Depois de <code>total = 3</code> e <code>total = total + 2.5</code>, quanto vale <code>total</code>?</p><label><input type="radio" name="q1"> 3</label><label><input type="radio" name="q1"> 2.5</label><label><input type="radio" name="q1"> 5.5</label><label><input type="radio" name="q1"> dá erro, porque a variável aparece dos dois lados</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. No programa <code>a = 10</code>, <code>b = 3</code>, <code>a = b</code>, qual é o valor de <code>a</code> no fim?</p><label><input type="radio" name="q2"> 10</label><label><input type="radio" name="q2"> 3</label><label><input type="radio" name="q2"> 13</label><label><input type="radio" name="q2"> 0</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Para que serve o teste de mesa?</p><label><input type="radio" name="q3"> prever a saída antes de rodar e achar onde o programa se desvia</label><label><input type="radio" name="q3"> deixar o programa mais rápido</label><label><input type="radio" name="q3"> corrigir erros de sintaxe automaticamente</label><label><input type="radio" name="q3"> substituir o interpretador</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">a = 10<br>b = 3<br><input data-answer="auxiliar = a"> &nbsp;// guarde o valor de a antes de perder<br>a = b<br>b = auxiliar</div><p>Complete a linha que evita perder o valor de <code>a</code> na troca.</p></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Teste de mesa é acompanhar o programa no papel: <strong>uma coluna por variável, uma linha por comando</strong>.</li>
+  <li>A previsão vem <strong>antes</strong> de rodar; a saída real serve para conferir, não para adivinhar.</li>
+  <li>Toda atribuição funciona igual: calcule a <strong>direita</strong>, guarde na <strong>esquerda</strong>.</li>
+  <li><code>total = total + 2.5</code> não é equação: é "leia o valor atual, some, substitua".</li>
+  <li>Variável que ainda não existe fica como "—" na tabela; tratá-la como zero esconde o defeito.</li>
+  <li>A primeira linha em que a sua tabela diverge da saída é o lugar do problema.</li>
+  <li>Trocar dois valores exige uma terceira caixa: sem ela, o primeiro valor é apagado.</li>
+  <li>Texto é copiado no momento da atribuição e não se atualiza depois.</li>
+  <li>Imprimir valores intermediários com <code>escreval</code> é a versão automática do teste de mesa.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
