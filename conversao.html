@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertendo Tipos — de texto para número e de volta | Guia Lógica</title>
+<meta name="description" content="Conversão de tipos na lógica de programação para quem nunca programou: texto() e numero(), por que 5 e &quot;5&quot; são diferentes, o leia() e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Convertendo Tipos</span></h1>
+
+<p class="intro">A <strong>Ana</strong> anota o preço do bolo num papel: 19,90. Ela sabe que é dinheiro porque está acostumada. O computador não sabe — para ele, um valor entre aspas é <strong>texto</strong>, e texto não soma. Esse é o motivo de a conta mais simples do mundo, num programa, poder virar um absurdo: <code>"5" + 2</code> dá <code>52</code>. Nesta aula você aprende a reconhecer quando um valor é texto e quando é número, e as duas funções que trocam um pelo outro sem quebrar o programa.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que <code>5</code> e <code>"5"</code> são valores diferentes para o programa.</li>
+  <li>Como transformar número em texto com <code>texto()</code>.</li>
+  <li>Como transformar texto em número com <code>numero()</code>.</li>
+  <li>Quais textos o <code>numero()</code> aceita e quais ele recusa.</li>
+  <li>Por que o <code>+</code> engana quando um dos lados é texto.</li>
+  <li>Como o <code>leia()</code> decide o tipo pela variável que já existe.</li>
+  <li>Como converter e depois cortar ou arredondar.</li>
+  <li>Como comparar valores depois de converter.</li>
+  <li>O limite de precisão dos números grandes.</li>
+  <li>Os erros reais: <code>"abc" não é um número</code>, a vírgula decimal e o texto que vira cola.</li>
+</ul>
+</div>
+
+<p>Os programas foram executados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica arquivo.alg</code>. As saídas e as mensagens de erro são cópias da execução real.</p>
+
+<hr>
+
+<h2>1. A ideia: o mesmo desenho, valores diferentes</h2>
+
+<p>Pense numa etiqueta de preço escrita à mão: “19,90”. Ela serve para o cliente ler e para a Ana cobrar. Mas a etiqueta não calcula nada — se você colar duas etiquetas lado a lado, o resultado é “19,9019,90”, não 39,80. Para calcular, é preciso transformar aquilo em número; para mostrar bonito, é preciso transformar o número de volta em texto.</p>
+
+<p>No programa acontece o mesmo. O tipo <strong>texto</strong> guarda caracteres — letras, espaços, sinais, dígitos. O tipo <strong>número</strong> guarda quantidade. Os dois podem exibir “5” na tela, e ainda assim serem valores diferentes: um é o caractere cinco, o outro é a quantidade cinco. A aula <a href="variavel.html">Variáveis</a> apresentou os tipos; esta aula ensina a atravessar de um para o outro.</p>
+
+<p>Vale entender por que essa separação existe, em vez de o programa adivinhar. Adivinhar dá erro em casos ambíguos: “10” é dez ou é o texto que começa com 1 e termina com 0? Se o programa decidisse sozinho, um telefone com cara de número viraria quantidade e perderia o zero da frente. A regra é: quem sabe a intenção é você, e você avisa com uma função.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Valor</th><th>Tipo</th><th>O que dá para fazer</th></tr>
+<tr><td><code>5</code></td><td>número</td><td>somar, dividir, comparar como quantidade</td></tr>
+<tr><td><code>"5"</code></td><td>texto</td><td>juntar com outro texto, medir o tamanho, mostrar</td></tr>
+<tr><td><code>"19.90"</code></td><td>texto</td><td>guardar como veio do teclado, antes de converter</td></tr>
+<tr><td><code>19.9</code></td><td>número</td><td>multiplicar por quantidade, somar ao total</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. <code>texto()</code>: número vira texto</h2>
+
+<p>A função <code>texto()</code> recebe um valor e devolve a versão em texto dele. Serve para montar frases: quando você junta pedaços com <code>+</code>, os dois lados precisam ser texto.</p>
+
+<pre class="file" data-file="para-texto.alg">total = 42
+escreval("Total: " + texto(total) + " reais")
+escreval(texto(3.5))
+escreval(texto(verdadeiro))</pre>
+
+<dl class="anatomy">
+  <dt>texto(total)</dt><dd>pega o número guardado em <code>total</code> (42) e devolve o texto <code>"42"</code>. O valor numérico continua intacto na variável.</dd>
+  <dt>+ " reais"</dt><dd>junta o texto convertido com outro texto. Sem a conversão, o <code>+</code> ainda funcionaria, mas por outro caminho — e é isso que confunde.</dd>
+  <dt>texto(3.5)</dt><dd>devolve <code>"3.5"</code>, com ponto. A conversão não muda o separador decimal.</dd>
+  <dt>texto(verdadeiro)</dt><dd>devolve o texto <code>"verdadeiro"</code>. Qualquer valor pode virar texto.</dd>
+</dl>
+
+<pre class="term">$ logica para-texto.alg
+Total: 42 reais
+3.5
+verdadeiro</pre>
+
+<p>Na primeira linha, o resultado é uma frase só, montada em três pedaços. Repare que o espaço antes de “reais” foi escrito dentro das aspas, de propósito: a conversão não acrescenta espaço nenhum.</p>
+
+<p>Uma pergunta justa: se o <code>escreval</code> já mostra números junto com texto quando você usa vírgula, para que serve o <code>texto()</code>? Serve quando você precisa de <strong>um texto só</strong>, guardado numa variável, e não de vários pedaços mostrados em sequência. Uma mensagem que vai ser enviada por e-mail, uma linha de arquivo, um nome de produto que inclui o tamanho: tudo isso precisa estar num valor único antes de sair do programa.</p>
+
+<hr>
+
+<h2>3. <code>numero()</code>: texto vira número</h2>
+
+<p>A função <code>numero()</code> faz o caminho contrário. Recebe um texto e devolve o número que ele representa — ou para o programa, se o texto não for um número.</p>
+
+<pre class="file" data-file="para-numero.alg">escreval(numero("42") + 1)
+escreval(numero("3.5") * 2)
+escreval(numero("-7") + 10)
+escreval(numero(" 42 ") + 1)</pre>
+
+<pre class="term">$ logica para-numero.alg
+43
+7
+3
+43</pre>
+
+<p>A primeira linha é o caso normal: <code>"42"</code> vira 42, e a soma dá 43. A segunda mostra que o ponto decimal é aceito: <code>"3.5"</code> vira 3,5 e o dobro dá 7. A terceira aceita o sinal negativo. A quarta é um detalhe prático: <strong>espaços em volta são ignorados</strong>, o que é ótimo quando o valor vem de um arquivo ou de um campo digitado.</p>
+
+<p>O que ele <em>não</em> aceita: letras (<code>"abc"</code>), vírgula decimal (<code>"3,5"</code>), texto vazio (<code>""</code>), dois números no mesmo texto (<code>"4 2"</code>) e notação científica (<code>"1e3"</code>). Em todos esses casos, o programa para com uma mensagem que mostra exatamente o que recebeu. A lista completa está na seção 5.</p>
+
+<div class="trylogica" data-goal="out:Total: 43">
+<p class="try-task"><strong>Missão:</strong> o total está guardado como texto (<code>"42"</code>) e o programa mostrou <code>Total: 421</code>, porque o <code>+</code> colou em vez de somar. Converta antes de somar para sair <code>Total: 43</code>.</p>
+<pre class="script" data-file="total.alg">total = "42"
+escreval("Total: ", total + 1)</pre>
+<pre class="solucao" data-file="total.alg">total = "42"
+escreval("Total: ", numero(total) + 1)</pre>
+</div>
+
+<hr>
+
+<h2>4. O <code>+</code> que engana</h2>
+
+<p>Este é o defeito silencioso mais comum de quem está começando, e ele não gera mensagem nenhuma. Quando um dos lados do <code>+</code> é texto, o programa junta em vez de somar.</p>
+
+<pre class="file" data-file="cola.alg">a = "5"
+b = 2
+escreval(a + b)
+escreval(numero(a) + b)</pre>
+
+<pre class="term">$ logica cola.alg
+52
+7</pre>
+
+<p>A primeira linha mostrou <code>52</code> — e não é “cinquenta e dois”: é o texto “5” com o texto “2” colado no fim. A segunda mostrou 7, porque o <code>numero(a)</code> transformou o texto em número antes da soma.</p>
+
+<p>Por que a primeira não dá erro? Porque juntar texto com número é uma operação que a linguagem permite: o número vira texto e entra na fila. É útil quando você quer montar “Rua 5” a partir de uma rua e um número, e é desastroso quando o número deveria ser quantidade. A pista para desconfiar está no resultado: <code>52</code> é um valor plausível, então ninguém estranha. Se o valor fosse <code>"5" + 7</code>, sairia <code>57</code>, e aí a diferença de 50 apareceria no total do dia.</p>
+
+<div class="warning">
+<strong>Sinais de que algo virou texto</strong>
+<p>Três pistas: o resultado veio “grudado” em vez de somado; apareceu um zero à esquerda (<code>05</code>); ou a saída mostra o valor com mais dígitos do que o esperado. Em qualquer um dos casos, procure aspas no valor ou no <code>leia()</code> que o produziu.</p>
+</div>
+
+<hr>
+
+<h2>5. O que <code>numero()</code> aceita</h2>
+
+<p>Nem todo texto é um número, e vale conhecer a fronteira antes de bater nela. A tabela abaixo foi montada rodando cada caso no interpretador.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Texto</th><th><code>numero()</code></th><th>Por quê</th></tr>
+<tr><td><code>"42"</code></td><td><code>42</code></td><td>dígitos puros</td></tr>
+<tr><td><code>"3.5"</code></td><td><code>3.5</code></td><td>ponto decimal é aceito</td></tr>
+<tr><td><code>"-7"</code></td><td><code>-7</code></td><td>sinal negativo é aceito</td></tr>
+<tr><td><code>" 42 "</code></td><td><code>42</code></td><td>espaços em volta são ignorados</td></tr>
+<tr><td><code>"3,5"</code></td><td>erro</td><td>vírgula não é separador decimal aqui</td></tr>
+<tr><td><code>"abc"</code></td><td>erro</td><td>não há número nenhum</td></tr>
+<tr><td><code>""</code></td><td>erro</td><td>texto vazio não é zero</td></tr>
+<tr><td><code>"4 2"</code></td><td>erro</td><td>dois números no mesmo texto</td></tr>
+<tr><td><code>"1e3"</code></td><td>erro</td><td>notação científica não existe aqui</td></tr>
+</table>
+</div>
+
+<p>A mensagem de erro é sempre a mesma forma, com o texto entre aspas: <code>"abc" não é um número</code>. Isso ajuda a identificar o valor culpado quando a conversão acontece no meio de um programa grande.</p>
+
+<p>Repare no caso de <code>"4 2"</code>: um espaço no meio é suficiente para o texto deixar de ser um número. Isso importa porque muitos formulários aceitam o que o usuário digitar, e “1 000” com espaço de milhar é uma entrada comum. Se o seu programa recebe valores assim, trate o texto antes de converter: tirar espaços é mais seguro do que confiar que ninguém vai digitar errado.</p>
+
+<hr>
+
+<h2>6. <code>leia()</code> e o tipo da variável</h2>
+
+<p>Aqui está a razão pela qual a conversão importa tanto na prática. O <code>leia()</code> lê uma linha de texto. O que ele faz com ela depende do que a variável <strong>já era</strong> antes da leitura: se era número, ele converte; se era texto, ele guarda o texto como veio.</p>
+
+<pre class="file" data-file="numero.alg">idade = 0
+leia(idade)
+escreval("Ano que vem: ", idade + 1)</pre>
+
+<pre class="term">$ logica numero.alg --digitar "30"
+Ano que vem: 31</pre>
+
+<p>A linha <code>idade = 0</code> parece inútil, mas é ela que faz o programa funcionar: a variável nasce numérica, então o <code>leia()</code> converte o “30” digitado em número. A soma com 1 dá 31. Sem essa linha, o resultado é outro:</p>
+
+<pre class="file" data-file="texto.alg">idade = ""
+leia(idade)
+escreval("Ano que vem: ", idade + 1)</pre>
+
+<pre class="term">$ logica texto.alg --digitar "30"
+Ano que vem: 301</pre>
+
+<p>Mesma entrada, mesma soma, resultado completamente diferente — porque agora <code>idade</code> é texto, e o <code>+</code> colou o 1 no fim. <code>301</code> em vez de <code>31</code>. Nenhum erro, nenhum aviso.</p>
+
+<p>Qual dos dois usar? O primeiro, quase sempre: criar a variável com um número da mesma “família” do que vem do teclado. O segundo formato é útil quando a entrada é mesmo texto — um nome, um código de produto — e você não vai fazer contas com ela. Escolher errado custa uma tarde de depuração; escolher certo custa uma linha.</p>
+
+
+<div class="trylogica" data-goal="out:Dobro: 7" data-entrada="3.5">
+<p class="try-task"><strong>Missão:</strong> o preço vem digitado e a variável nasceu como texto, então o programa colou o valor nele mesmo e mostrou <code>Dobro: 3.53.5</code>. Converta antes da conta para mostrar <code>Dobro: 7</code>.</p>
+<pre class="script" data-file="preco.alg">preco = ""
+leia(preco)
+escreval("Dobro: ", preco + preco)</pre>
+<pre class="solucao" data-file="preco.alg">preco = ""
+leia(preco)
+escreval("Dobro: ", numero(preco) * 2)</pre>
+</div>
+
+<hr>
+
+<h2>7. Converter e depois cortar ou arredondar</h2>
+
+<p><code>inteiro()</code> e <code>arredonde()</code> não convertem texto: elas esperam número e reclamam se recebem outra coisa. Quando o valor vem de texto, a conversão tem de vir primeiro, e as funções se encaixam como bonecas russas.</p>
+
+<pre class="file" data-file="encaixe.alg">escreval(inteiro(numero("7.9")))
+escreval(arredonde(numero("7.9")))</pre>
+
+<pre class="term">$ logica encaixe.alg
+7
+8</pre>
+
+<p>O programa resolve de dentro para fora: <code>numero("7.9")</code> vira 7,9; depois <code>inteiro(7.9)</code> vira 7 e <code>arredonde(7.9)</code> vira 8. A ordem importa, e inverter dá erro: <code>inteiro("7.9")</code> para o programa com <code>inteiro espera um número, e recebeu "7.9"</code> — a mensagem está na seção 11.</p>
+
+<p>Essa composição é o jeito normal de trabalhar com valores digitados. A leitura traz texto, a conversão transforma em número, e a conta acontece. Cada passo é uma função, e cada função faz uma coisa só — o que facilita muito quando algo dá errado.</p>
+
+<hr>
+
+<h2>8. Comparar depois de converter</h2>
+
+<p>Conversão não serve só para conta: serve para comparação. Um texto e um número nunca são iguais, mesmo que pareçam iguais na tela.</p>
+
+<pre class="file" data-file="comparar.alg">a = "10"
+b = 10
+escreval(a == b)
+escreval(numero(a) == b)
+escreval(texto(b) == a)</pre>
+
+<pre class="term">$ logica comparar.alg
+falso
+verdadeiro
+verdadeiro</pre>
+
+<p>A primeira linha compara texto com número e dá <code>falso</code> — a regra é que tipos diferentes nunca são iguais. As outras duas convertem antes e dão <code>verdadeiro</code>: 10 é 10 e “10” é “10”. Qual usar depende do lado que você quer manter: converter o texto em número costuma ser melhor quando o valor representa quantidade.</p>
+
+<p>Uma armadilha irmã: comparar o que o usuário digitou com uma palavra fixa. Se a variável nasceu numérica, o texto digitado já foi convertido e a comparação com texto vai falhar — o programa para. Se nasceu texto, funciona, mas “Ana” e “ana” continuam sendo diferentes, como a aula <a href="comparacao.html">Comparações</a> explicou.</p>
+
+
+<div class="trylogica" data-goal="out:iguais">
+<p class="try-task"><strong>Missão:</strong> <code>a</code> é o texto “10” e <code>b</code> é o número 10. O programa mostra “diferentes”. Converta o lado certo para mostrar <code>iguais</code>.</p>
+<pre class="script" data-file="comparar.alg">a = "10"
+b = 10
+se a == b entao
+  escreval("iguais")
+senao
+  escreval("diferentes")
+fimse</pre>
+<pre class="solucao" data-file="comparar.alg">a = "10"
+b = 10
+se numero(a) == b entao
+  escreval("iguais")
+senao
+  escreval("diferentes")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>9. O limite dos números grandes</h2>
+
+<p>Existe um limite para a precisão dos números, e ele aparece quando o valor tem muitos dígitos. O programa guarda cerca de 15 algarismos significativos; acima disso, os últimos são arredondados.</p>
+
+<pre class="file" data-file="precisao.alg">escreval(123456789012345678)
+escreval(0.1 + 0.2)</pre>
+
+<pre class="term">$ logica precisao.alg
+123456789012345680
+0.3</pre>
+
+<p>O primeiro número foi escrito com 18 dígitos e apareceu com os últimos trocados: termina em 680, e não em 678. Não é erro de digitação — é o limite de armazenamento. Na segunda linha, a soma de 0,1 com 0,2 mostra <code>0.3</code>, mas o valor guardado é um pouquinho maior, como a aula <a href="comparacao.html">Comparações</a> mostrou com <code>0.1 + 0.2 == 0.3</code> dando <code>falso</code>.</p>
+
+<p>Para o dia a dia da padaria, nada disso atrapalha. Para números de telefone, CPF, códigos de barras e valores acima de 15 dígitos, a regra é outra: <strong>não converta para número</strong>. Guarde como texto e trate como texto. Um CPF convertido em número perde os zeros da frente e vira outro documento — e esse defeito é famoso em sistemas brasileiros.</p>
+
+<hr>
+
+<h2>10. Teste de mesa</h2>
+
+<p>O programa abaixo lê um preço como texto (porque veio de um cadastro antigo) e calcula o total de três unidades.</p>
+
+<pre class="file" data-file="mesa.alg">preco = "19.90"
+quantidade = 3
+total = numero(preco) * quantidade
+escreval("Total: ", total)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>preco</code></th><th><code>quantidade</code></th><th><code>total</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>preco = "19.90"</code></td><td>"19.90" (texto)</td><td>—</td><td>—</td><td>guardou como texto, com aspas</td></tr>
+<tr><td><code>quantidade = 3</code></td><td>"19.90"</td><td>3</td><td>—</td><td>número inteiro</td></tr>
+<tr><td><code>numero(preco)</code></td><td>"19.90"</td><td>3</td><td>—</td><td>devolveu 19.9, sem alterar a variável</td></tr>
+<tr><td><code>19.9 * 3</code></td><td>"19.90"</td><td>3</td><td>59.7</td><td>a conta de verdade</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+Total: 59.7</pre>
+
+<p>Repare na terceira linha da tabela: <code>numero(preco)</code> devolveu um valor novo, e a variável <code>preco</code> continuou sendo texto. Se o programa usasse <code>preco</code> outra vez numa conta, precisaria converter de novo — ou guardar o resultado: <code>preco = numero(preco)</code>. Essa diferença entre “converter para usar” e “converter para guardar” é a mesma que existe entre mostrar arredondado e guardar arredondado, na aula <a href="arredondamento.html">Arredondando</a>.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — texto que não é número</strong>
+<p>A conversão encontrou letras onde esperava dígitos.</p>
+<pre class="file" data-file="abc.alg">escreval(numero("abc"))</pre>
+<pre class="out">Erro na linha 1: "abc" não é um número</pre>
+<p>A mensagem mostra o valor entre aspas, o que confirma que o problema é o conteúdo, não a função. A correção depende da origem do dado: se era para ser número, o erro está em quem gerou o texto; se é mesmo texto (um nome, um código), não converta.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a vírgula decimal</strong>
+<p>O valor veio no formato brasileiro, com vírgula, e a conversão recusa.</p>
+<pre class="file" data-file="virgula.alg">escreval(numero("3,5"))</pre>
+<pre class="out">Erro na linha 1: "3,5" não é um número</pre>
+<p>Aqui não há mágica: o programa não sabe se a vírgula é decimal ou separador de milhar. Se os dados chegam sempre nesse formato, o caminho é tratar antes — trocar a vírgula por ponto com as funções de texto da aula <a href="strings.html">Textos por Dentro</a> e só então converter. O guia prefere essa transparência a um programa que “adivinha” e erra em silêncio.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — cortar antes de converter</strong>
+<p>A função de corte recebeu texto diretamente, sem passar pelo <code>numero()</code>.</p>
+<pre class="file" data-file="cortar.alg">escreval(inteiro("7.9"))</pre>
+<pre class="out">Erro na linha 1: inteiro espera um número, e recebeu "7.9"</pre>
+<p>A mensagem é explícita: “espera um número”. A correção é encaixar a conversão por dentro: <code>inteiro(numero("7.9"))</code>, que dá 7. Note que o <code>numero()</code> é quem aceita o texto; o <code>inteiro()</code> só trabalha com números.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o <code>leia()</code> sem entrada</strong>
+<p>Quando a entrada acaba, <code>leia()</code> devolve <code>nulo</code> em vez de travar. A conta seguinte reclama.</p>
+<pre class="file" data-file="vazio.alg">idade = 0
+leia(idade)
+escreval("Ano que vem: ", idade + 1)</pre>
+<pre class="out">Erro na linha 3: não dá para somar nulo com 1</pre>
+<p>Rodando sem nenhuma resposta digitada, a leitura devolve <code>nulo</code> — o valor “não tem nada”. A mensagem não fala em conversão, mas a causa é a mesma família: o valor não é um número. Em programas de verdade, isso se resolve testando antes de usar, com <code>se idade == nulo entao</code>, assunto das aulas de decisão.</p>
+</div>
+
+
+<div class="cenario">
+<strong>Erro 5 — multiplicar texto</strong>
+<p>O valor está entre aspas e alguém tenta usar a conta de multiplicar. Diferente do <code>+</code>, o <code>*</code> não cola: ele para o programa.</p>
+<pre class="file" data-file="multiplicar.alg">preco = "35"
+escreval(preco * 2)</pre>
+<pre class="out">Erro na linha 2: não dá para multiplicar "35" com 2</pre>
+<p>É o mesmo texto e o mesmo número do começo da aula, mas agora com o operador errado. Com <code>+</code>, o programa teria colado e mostrado <code>352</code> sem avisar; com <code>*</code>, ele avisa. Guarde a comparação: <strong>a colagem silenciosa só acontece no <code>+</code></strong>, e é por isso que ela é mais perigosa.</p>
+</div>
+
+<hr>
+
+<h2>12. Formas diferentes e quando usar cada uma</h2>
+
+<pre class="file" data-file="formas.alg">a = "7"
+escreval(a + 1)
+escreval(numero(a) + 1)
+escreval(numero(a + "1"))</pre>
+
+<pre class="term">$ logica formas.alg
+71
+8
+71</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Resultado</th><th>Quando usar</th></tr>
+<tr><td><code>a + 1</code> com <code>a</code> texto</td><td><code>71</code> (texto)</td><td>quase nunca: é o efeito colateral, não a intenção</td></tr>
+<tr><td><code>numero(a) + 1</code></td><td><code>8</code></td><td>o caso normal: converta antes de calcular</td></tr>
+<tr><td><code>numero(a + "1")</code></td><td><code>71</code></td><td>quando o texto precisa ser juntado antes (códigos, matrículas)</td></tr>
+<tr><td><code>texto(n) + " reais"</code></td><td>frase montada</td><td>quando você precisa de um texto só para guardar ou enviar</td></tr>
+<tr><td><code>escreval("Total: ", n)</code></td><td>mostra sem converter</td><td>o caso mais simples para exibir na tela</td></tr>
+</table>
+</div>
+
+<p>A segunda e a terceira linhas do programa mostram a diferença entre converter <em>antes</em> e juntar <em>primeiro</em>: com <code>numero(a) + 1</code> a conta é 7 + 1 = 8; com <code>numero(a + "1")</code> o texto vira “71” e depois é convertido em 71. As duas são válidas — dependendo do que o dado representa. Um código de produto “71” não é a soma de 7 com 1; é um identificador. Saber qual dos dois você tem em mãos é metade do trabalho.</p>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>Observação</th></tr>
+<tr><td><code>texto(42)</code></td><td><code>"42"</code></td><td>número vira texto</td></tr>
+<tr><td><code>texto(3.5)</code></td><td><code>"3.5"</code></td><td>mantém o ponto</td></tr>
+<tr><td><code>texto(verdadeiro)</code></td><td><code>"verdadeiro"</code></td><td>lógico também converte</td></tr>
+<tr><td><code>numero("42")</code></td><td><code>42</code></td><td>texto vira número</td></tr>
+<tr><td><code>numero(" 42 ")</code></td><td><code>42</code></td><td>espaços em volta são ignorados</td></tr>
+<tr><td><code>numero("3,5")</code></td><td>erro</td><td>vírgula não é decimal</td></tr>
+<tr><td><code>numero("abc")</code></td><td>erro</td><td>não há número no texto</td></tr>
+<tr><td><code>inteiro(numero("7.9"))</code></td><td><code>7</code></td><td>converter, depois cortar</td></tr>
+<tr><td><code>arredonde(numero("7.9"))</code></td><td><code>8</code></td><td>converter, depois arredondar</td></tr>
+<tr><td><code>"5" + 2</code></td><td><code>"52"</code></td><td>cola em vez de somar</td></tr>
+<tr><td><code>numero("5") + 2</code></td><td><code>7</code></td><td>soma de verdade</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que aparece com <code>escreval("5" + 2)</code>?</p><label><input type="radio" name="q1"> 7</label><label><input type="radio" name="q1"> 52</label><label><input type="radio" name="q1"> "52" com aspas na tela</label><label><input type="radio" name="q1"> dá erro</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que faz <code>numero("42")</code>?</p><label><input type="radio" name="q2"> transforma o número 42 em texto</label><label><input type="radio" name="q2"> devolve o texto <code>"42"</code></label><label><input type="radio" name="q2"> devolve o número 42</label><label><input type="radio" name="q2"> dá erro, porque 42 está entre aspas</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que acontece com <code>escreval(numero("3,5"))</code>?</p><label><input type="radio" name="q3"> mostra 3.5</label><label><input type="radio" name="q3"> mostra 35</label><label><input type="radio" name="q3"> mostra 3</label><label><input type="radio" name="q3"> para com <code>"3,5" não é um número</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">preco = "19.90"
+total = <input data-answer="numero">(preco) * 3 &nbsp;// total tem de valer 59.7</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>5</code> é número e <code>"5"</code> é texto: valores diferentes, mesmo desenhados igual na tela.</li>
+  <li><code>texto(x)</code> transforma qualquer valor em texto; use quando precisar de um texto só.</li>
+  <li><code>numero(x)</code> transforma texto em número e <strong>para o programa</strong> se o texto não for número.</li>
+  <li><code>numero()</code> aceita <code>"42"</code>, <code>"3.5"</code>, <code>"-7"</code> e <code>" 42 "</code>; recusa <code>"3,5"</code>, <code>"abc"</code>, <code>""</code> e <code>"1e3"</code>.</li>
+  <li>Com texto em um dos lados, o <code>+</code> cola: <code>"5" + 2</code> dá <code>52</code>, sem aviso.</li>
+  <li>O tipo do <code>leia()</code> vem da variável: <code>idade = 0</code> converte, <code>idade = ""</code> mantém texto.</li>
+  <li>Para cortar ou arredondar texto, converta antes: <code>inteiro(numero("7.9"))</code>.</li>
+  <li>Texto e número nunca são iguais: <code>"10" == 10</code> dá <code>falso</code>; converta um dos lados.</li>
+  <li>Acima de 15 dígitos o número perde precisão: CPF e telefone ficam como texto.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

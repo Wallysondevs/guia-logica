@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arredondando — escolhendo quantas casas mostrar | Guia Lógica</title>
+<meta name="description" content="Arredondar números na lógica de programação para quem nunca programou: arredonde(), inteiro(), cortar versus arredondar, duas casas decimais e os tropeços reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Arredondando</span></h1>
+
+<p class="intro">A <strong>Ana</strong> fez a conta do dia e chegou a R$ 59,699999999999996. Ela não vai cobrar isso de ninguém — nem o cliente entenderia, nem a maquininha aceitaria. No papel ela escreveria 59,70 e seguiria a vida. No programa, esse “escolher quantas casas mostrar” tem nome, tem função e tem armadilha: existe uma diferença entre <strong>cortar</strong> e <strong>arredondar</strong>, e o computador guarda mais casas do que mostra. Nesta aula você aprende a decidir quantas casas o seu programa entrega — e por que a resposta nem sempre é a que você espera.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que o resultado de uma divisão pode ter tantas casas decimais.</li>
+  <li>O que a tela mostra e o que o programa guarda por dentro.</li>
+  <li>Como usar <code>arredonde()</code> para chegar ao inteiro mais próximo.</li>
+  <li>Como usar <code>inteiro()</code> para <strong>cortar</strong> a parte decimal.</li>
+  <li>A diferença entre cortar e arredondar, com números negativos incluídos.</li>
+  <li>Como arredondar para duas casas decimais (e o que fazer com o resultado).</li>
+  <li>Por que alguns valores “óbvios” não arredondam como você espera.</li>
+  <li>Como montar um preço com vírgula, no formato brasileiro.</li>
+  <li>As funções vizinhas: <code>abs()</code>, <code>max()</code> e <code>min()</code>.</li>
+  <li>Os erros reais: arredondar texto e cortar texto.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram executados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica arquivo.alg</code>. As saídas e as mensagens de erro foram copiadas da execução real.</p>
+
+<hr>
+
+<h2>1. A ideia: quantas casas o cliente precisa ver</h2>
+
+<p>Um número pode ser escrito de infinitas formas: 3, 3,0, 3,00, 3,000. O valor é o mesmo; o que muda é o quanto de precisão você está mostrando. Arredondar é decidir que a partir de certa casa o detalhe não importa mais — e escolher o número mais próximo que caiba no formato desejado.</p>
+
+<p>Na padaria, ninguém paga R$ 12,333333 por três pães. O preço é 12,33, ou 12,30, ou 12,00, dependendo da regra da casa. A escolha não é matemática, é de negócio: o que o cliente vê, o que o caixa soma, o que a nota fiscal exige. O programa precisa que essa decisão esteja escrita em algum lugar, porque ele não tem bom senso para decidir sozinho.</p>
+
+<p>Existem dois jeitos de “tirar as casas” e eles dão resultados diferentes. <strong>Arredondar</strong> escolhe o inteiro mais próximo (2,9 vira 3). <strong>Cortar</strong> joga fora o que vem depois do ponto (2,9 vira 2). A escolha entre os dois muda o total de uma compra, o resultado de uma média e o humor do cliente. Nesta aula você vai ver os dois, com o custo de cada um.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th><th>Resultado</th></tr>
+<tr><td>“cobra 12,33 no total”</td><td><code>arredonde(12.333 * 100) / 100</code></td><td><code>12.33</code></td></tr>
+<tr><td>“só os reais inteiros”</td><td><code>inteiro(12.99)</code></td><td><code>12</code></td></tr>
+<tr><td>“o mais próximo de 13”</td><td><code>arredonde(12.99)</code></td><td><code>13</code></td></tr>
+<tr><td>“quantos quilos inteiros”</td><td><code>inteiro(2.9)</code></td><td><code>2</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Por que tantas casas?</h2>
+
+<p>A primeira surpresa de quem divide no programa é o tamanho do resultado. Divida 10 por 3 e veja:</p>
+
+<pre class="file" data-file="casas.alg">escreval(10 / 3)
+escreval(1 / 3)
+escreval(2 / 3)
+escreval(10 / 4)</pre>
+
+<dl class="anatomy">
+  <dt>10 / 3</dt><dd>a divisão de sempre. O resultado não é exato em base 10: 3,333... não termina nunca.</dd>
+  <dt>o resultado</dt><dd>o programa mostra até 15 algarismos significativos e para. Não é o valor “verdadeiro” (que não existe escrito), é o máximo que cabe.</dd>
+  <dt>10 / 4</dt><dd>a mesma operação, mas com resultado exato: <code>2.5</code>, sem sobra nenhuma.</dd>
+  <dt>escreval(…)</dt><dd>mostra o número já convertido para texto. É aqui que as casas “extras” aparecem para o leitor.</dd>
+</dl>
+
+<pre class="term">$ logica casas.alg
+3.33333333333333
+0.333333333333333
+0.666666666666667
+2.5</pre>
+
+<p>Repare na terceira linha: <code>0.666666666666667</code> termina em 7, e não em 6. Isso não é erro de digitação nem pegadinha: é o arredondamento acontecendo <strong>na hora de mostrar</strong>. O valor guardado é o mais próximo possível de dois terços, e o último algarismo visível já foi ajustado para cima porque o seguinte era um 6.</p>
+
+<p>Isso cria uma distinção importante para o resto da aula: existe o <strong>valor guardado</strong> (que o programa usa em todas as contas) e existe o <strong>valor mostrado</strong> (que o leitor vê). Eles não são iguais. E é justamente por isso que, mais adiante, uma conta que “deveria” dar certo pode dar um resultado estranho.</p>
+
+<hr>
+
+<h2>3. <code>arredonde()</code>: o inteiro mais próximo</h2>
+
+<p>A função <code>arredonde()</code> recebe um número e devolve o inteiro mais próximo. Ela é uma função pronta da linguagem — como <code>tamanho()</code> ou <code>max()</code> — e se usa com parênteses, como qualquer chamada.</p>
+
+<pre class="file" data-file="arredonde.alg">escreval(arredonde(2.5))
+escreval(arredonde(3.5))
+escreval(arredonde(2.4))
+escreval(arredonde(-2.5))
+escreval(arredonde(7))</pre>
+
+<pre class="term">$ logica arredonde.alg
+3
+4
+2
+-3
+7</pre>
+
+<p>O caso de 2,4 é o mais fácil de aceitar: está mais perto de 2 do que de 3. O caso de 2,5 é o empate, e o programa escolhe <strong>subir</strong> (3). O de 3,5 também sobe (4). Já −2,5 desce para −3, porque “subir” aqui significa afastar-se do zero: −3 está mais longe do zero que −2.</p>
+
+<p>Essa escolha em relação ao empate tem nome — “metade para longe do zero” — e é a que a maioria das pessoas espera. Vale saber que outras linguagens e sistemas às vezes usam “metade para o par” (2,5 viraria 2 e 3,5 viraria 4), o que causa diferenças de um centavo em relatórios financeiros. Aqui, a regra é sempre a mesma, e você pode comprovar com uma linha.</p>
+
+<p>Com número que já é inteiro, nada muda: <code>arredonde(7)</code> devolve 7. A função não “quebra” o que já está certo — o que ela faz é, no fundo, perguntar “qual inteiro está mais perto?”.</p>
+
+<hr>
+
+<h2>4. <code>inteiro()</code>: corta, não arredonda</h2>
+
+<p>A função <code>inteiro()</code> parece fazer a mesma coisa, mas não faz: ela joga fora a parte depois do ponto, sem olhar se estava mais perto do próximo inteiro.</p>
+
+<pre class="file" data-file="inteiro.alg">escreval(inteiro(2.9))
+escreval(inteiro(2.1))
+escreval(inteiro(-2.9))
+escreval(inteiro(7))</pre>
+
+<pre class="term">$ logica inteiro.alg
+2
+2
+-2
+7</pre>
+
+<p><code>inteiro(2.9)</code> devolve 2, embora 2,9 esteja muito mais perto de 3. Isso não é defeito: é a definição da função. Ela responde “qual é a parte inteira deste número?”, e a parte inteira de 2,9 é 2. No negativo, ela anda em direção ao zero: −2,9 vira −2, e não −3.</p>
+
+<p>Essa diferença é a fonte de metade dos erros de cálculo de dinheiro em programas iniciantes. Quem quer “o valor arredondado” e usa <code>inteiro()</code> perde centavos em toda conta — e, como o resultado é sempre um número plausível, ninguém percebe até o fechamento do mês. A regra é simples: <strong>arredondar é <code>arredonde()</code>; cortar é <code>inteiro()</code></strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Valor</th><th><code>arredonde()</code></th><th><code>inteiro()</code></th><th>Quem está certo?</th></tr>
+<tr><td>2.4</td><td>2</td><td>2</td><td>os dois concordam</td></tr>
+<tr><td>2.5</td><td>3</td><td>2</td><td>depende da regra do negócio</td></tr>
+<tr><td>2.9</td><td>3</td><td>2</td><td>arredondar, se a intenção é “o mais próximo”</td></tr>
+<tr><td>-2.5</td><td>-3</td><td>-2</td><td>cuidado: os dois mudam de lado</td></tr>
+<tr><td>-2.9</td><td>-3</td><td>-2</td><td>idem</td></tr>
+<tr><td>7</td><td>7</td><td>7</td><td>não há casas para mexer</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:Total: 19">
+<p class="try-task"><strong>Missão:</strong> a compra deu 18.6 e a Ana só cobra valor redondo. O programa mostra <code>Total: 18.6</code>; use a função certa para sair <code>Total: 19</code>.</p>
+<pre class="script" data-file="total.alg">escreval("Total: ", 18.6)</pre>
+<pre class="solucao" data-file="total.alg">escreval("Total: ", arredonde(18.6))</pre>
+</div>
+
+<hr>
+
+<h2>5. Arredondando para duas casas</h2>
+
+<p><code>arredonde()</code> devolve inteiro. Para duas casas decimais — o formato de dinheiro — existe um truque de três passos: multiplique por 100, arredonde e divida por 100 de volta.</p>
+
+<pre class="file" data-file="duas-casas.alg">preco = 3.14159
+escreval(arredonde(preco * 100) / 100)
+escreval(arredonde(preco * 10) / 10)</pre>
+
+<pre class="term">$ logica duas-casas.alg
+3.14
+3.1</pre>
+
+<p>Por que funciona? Multiplicar por 100 “empurra” as duas casas que interessam para antes do ponto: 3,14159 vira 314,159. Aí <code>arredonde()</code> transforma em 314, e dividir por 100 traz de volta para 3,14. Para uma casa, multiplica-se por 10 e divide-se por 10: 314,159 vira 31,4159, arredonda para 31, e volta como 3,1.</p>
+
+<p>O custo desse truque é que ele não formata: <code>3.14</code> está certo, mas <code>3.10</code> apareceria como <code>3.1</code>, porque o programa não guarda zeros à direita. Se você precisa do zero (numa nota fiscal, por exemplo), o caminho é montar o texto à mão — o assunto da seção 7.</p>
+
+<hr>
+
+<h2>6. O tropeço do 1,005</h2>
+
+<p>Agora um caso que parece pegadinha e é matemática de verdade. Arredondar 1,005 para duas casas deveria dar 1,01, certo? Veja o que o programa faz:</p>
+
+<pre class="file" data-file="tropeco.alg">escreval(1.005 * 100)
+escreval(arredonde(1.005 * 100) / 100)
+escreval(arredonde(2.675 * 100) / 100)</pre>
+
+<pre class="term">$ logica tropeco.alg
+100.5
+1
+2.68</pre>
+
+<p>A primeira linha mostra <code>100.5</code> — parece exato. A segunda mostra <code>1</code>, e não <code>1.01</code>. O que aconteceu? O valor guardado de <code>1.005 * 100</code> <strong>não é</strong> 100,5: é 100,49999999999999. A tela arredondou para mostrar, mas o <code>arredonde()</code> trabalhou com o valor de verdade e desceu para 100. Dividido por 100, dá 1.</p>
+
+<p>Já a terceira linha, com 2,675, deu certo: 2,68. Isso mostra que o problema não é “sempre errado” — é imprevisível, dependendo de como cada número é guardado por dentro. Os computadores trabalham em base 2, e algumas frações que terminam em base 10 não terminam em base 2.</p>
+
+<div class="warning">
+<strong>Como conviver com isso</strong>
+<p>Para dinheiro, o jeito profissional é trabalhar com <strong>centavos inteiros</strong>: R$ 1,005 não existe, então guarde 100 centavos e arredonde antes de converter. Se precisar mesmo arredondar decimais calculados, some uma margem minúscula antes (<code>arredonde(x * 100 + 0.0000001) / 100</code>) ou aceite que o resultado pode variar em um centavo. Documentar a escolha é parte do trabalho.</p>
+</div>
+
+<hr>
+
+<h2>7. Dinheiro com vírgula, do jeito brasileiro</h2>
+
+<p>O programa mostra números com ponto. O cliente brasileiro lê com vírgula. Juntar as duas coisas exige montar o texto em pedaços: a parte inteira, uma vírgula escrita como texto e os centavos.</p>
+
+<pre class="file" data-file="dinheiro.alg">preco = 49.9
+escreval("R$ ", inteiro(preco), ",", inteiro(preco * 100) % 100)</pre>
+
+<pre class="term">$ logica dinheiro.alg
+R$ 49,90</pre>
+
+<p>A conta tem três partes. <code>inteiro(preco)</code> dá os reais: 49. <code>inteiro(preco * 100) % 100</code> dá os centavos: 4990 % 100 = 90. E a vírgula entre eles é um texto de um caractere só, colado pelos argumentos do <code>escreval</code>. O <code>%</code> aqui é o operador de resto da aula <a href="resto.html">O Resto (%)</a> — não é porcentagem.</p>
+
+<p>Essa montagem tem uma limitação que você precisa conhecer: quando os centavos são menores que 10, o zero da frente desaparece. Veja com 49,05:</p>
+
+<pre class="file" data-file="centavos.alg">preco = 49.05
+escreval("R$ ", inteiro(preco), ",", inteiro(preco * 100) % 100)</pre>
+
+<pre class="term">$ logica centavos.alg
+R$ 49,5</pre>
+
+<p>O valor certo seria “R$ 49,05”, mas o programa mostrou “R$ 49,5” — que um leitor desavisado pode entender como cinquenta centavos. É o tipo de detalhe que parece pequeno e aparece em toda nota fiscal. A correção exige comparar os centavos com 10 e acrescentar o zero na mão, com um <code>se</code>. Fica como exercício: o importante agora é saber que o formato não vem de graça.</p>
+
+<div class="trylogica" data-goal="out:R$ 49,90">
+<p class="try-task"><strong>Missão:</strong> o preço é 49.9 e a Ana quer ver <code>R$ 49,90</code>, com vírgula e dois dígitos nos centavos — do jeito que o cliente lê no balcão. Complete a montagem.</p>
+<pre class="script" data-file="etiqueta.alg">preco = 49.9
+escreval("R$ ", 49.9)</pre>
+<pre class="solucao" data-file="etiqueta.alg">preco = 49.9
+escreval("R$ ", inteiro(preco), ",", inteiro(preco * 100) % 100)</pre>
+</div>
+
+<hr>
+
+<h2>8. A média da turma</h2>
+
+<p>Um uso cotidiano do arredondamento: a média das notas. Ela raramente dá um número redondo, e o boletim precisa de uma decisão.</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7.5
+nota2 = 8.25
+nota3 = 6
+media = (nota1 + nota2 + nota3) / 3
+escreval("Média: ", media)
+escreval("Arredondada: ", arredonde(media))</pre>
+
+<pre class="term">$ logica media.alg
+Média: 7.25
+Arredondada: 7</pre>
+
+<p>A média exata é 7,25. Arredondada, vira 7. Repare que a aluna “perdeu” 0,25 e ficou com 7 — se a regra da escola fosse arredondar para cima, ela teria 8. Nenhuma das duas está errada: são regras diferentes, e a escola precisa escolher uma e escrever no regimento. O programa só executa.</p>
+
+<p>Um detalhe importante: a média calculada continua guardada em <code>media</code> com todas as casas. O <code>arredonde()</code> usado na segunda linha <strong>não altera</strong> a variável — só devolve um valor novo para o <code>escreval</code>. Se você quisesse substituir o conteúdo, precisaria escrever <code>media = arredonde(media)</code>. Essa distinção entre “mostrar arredondado” e “guardar arredondado” decide muitos relatórios: mostrar 7 e somar 7,25 dá totais que não fecham.</p>
+
+
+<div class="trylogica" data-goal="outre:Média: 7\s*$">
+<p class="try-task"><strong>Missão:</strong> a média de 7.5, 8.25 e 6 é 7.25, e o boletim precisa de um número inteiro. Faça o programa mostrar <code>Média: 7</code> (sem casas).</p>
+<pre class="script" data-file="boletim.alg">nota1 = 7.5
+nota2 = 8.25
+nota3 = 6
+escreval("Média: ", (nota1 + nota2 + nota3) / 3)</pre>
+<pre class="solucao" data-file="boletim.alg">nota1 = 7.5
+nota2 = 8.25
+nota3 = 6
+escreval("Média: ", arredonde((nota1 + nota2 + nota3) / 3))</pre>
+</div>
+
+<hr>
+
+<h2>9. As funções vizinhas: <code>abs</code>, <code>max</code> e <code>min</code></h2>
+
+<p>O guia traz três funções prontas que resolvem problemas parecidos com o arredondamento e aparecem sempre junto:</p>
+
+<pre class="file" data-file="vizinhas.alg">escreval(abs(-3))
+escreval(abs(-2.5))
+escreval(max(4, 9))
+escreval(min(4, 9))</pre>
+
+<pre class="term">$ logica vizinhas.alg
+3
+2.5
+9
+4</pre>
+
+<dl class="anatomy">
+  <dt>abs(-3)</dt><dd>o <strong>valor absoluto</strong>: o número sem o sinal. Serve para medir distância, que nunca é negativa.</dd>
+  <dt>abs(-2.5)</dt><dd>funciona igual com casas decimais: devolve 2,5.</dd>
+  <dt>max(4, 9)</dt><dd>o <strong>maior</strong> dos dois. Útil para nunca deixar um valor abaixo de um mínimo.</dd>
+  <dt>min(4, 9)</dt><dd>o <strong>menor</strong> dos dois. Útil para limitar um valor a um teto.</dd>
+</dl>
+
+<pre class="file" data-file="saldo.alg">saldo = -35.7
+escreval("Saldo: ", max(0, saldo))
+escreval("Saldo: ", saldo)</pre>
+
+<pre class="term">$ logica saldo.alg
+Saldo: 0
+Saldo: -35.7</pre>
+
+<p>A segunda linha usa <code>max(0, saldo)</code> para nunca mostrar um saldo negativo: entre 0 e −35,7, o maior é 0. A terceira linha mostra o valor original intacto — <code>max()</code> devolve um valor novo e não mexe na variável. Se a intenção fosse corrigir o saldo, a linha seria <code>saldo = max(0, saldo)</code>, e aí a diferença apareceria no extrato.</p>
+
+<p>Essas três não arredondam nada — mas resolvem problemas que costumam aparecer na mesma conta. <code>max(0, saldo)</code>, por exemplo, é um jeito rápido de impedir que um saldo apareça negativo na tela. E <code>abs(a - b)</code> mede a distância entre dois valores, o que serve para comparar com tolerância (a aula <a href="comparacao.html">Comparações</a> mostrou por que comparar decimais com <code>==</code> é arriscado).</p>
+
+<hr>
+
+<h2>10. Teste de mesa</h2>
+
+<p>O programa abaixo calcula o total de três pães e arredonda o resultado. Acompanhe com a tabela, anotando o valor de cada variável depois de cada linha.</p>
+
+<pre class="file" data-file="mesa.alg">preco = 19.9
+quantidade = 3
+bruto = preco * quantidade
+total = arredonde(bruto)
+escreval("Bruto: ", bruto)
+escreval("Total: ", total)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>preco</code></th><th><code>quantidade</code></th><th><code>bruto</code></th><th><code>total</code></th></tr>
+<tr><td><code>preco = 19.9</code></td><td>19.9</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>quantidade = 3</code></td><td>19.9</td><td>3</td><td>—</td><td>—</td></tr>
+<tr><td><code>bruto = preco * quantidade</code></td><td>19.9</td><td>3</td><td>59.7</td><td>—</td></tr>
+<tr><td><code>total = arredonde(bruto)</code></td><td>19.9</td><td>3</td><td>59.7</td><td>60</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+Bruto: 59.7
+Total: 60</pre>
+
+<p>Repare que <code>bruto</code> guarda 59,7 depois do arredondamento — ele não foi alterado. É por isso que a saída mostra os dois valores diferentes: um é o cálculo real, o outro é a decisão de cobrança. Em um programa de verdade, os dois aparecem numa nota fiscal, e a diferença entre eles precisa ser justificada em algum lugar.</p>
+
+<hr>
+
+<h2>11. Arredondar antes ou depois de somar</h2>
+
+<p>Esta é a decisão que mais muda resultados em programas de dinheiro, e ela quase nunca aparece nos tutoriais. Arredondar cada parcela e depois somar dá um resultado diferente de somar tudo e arredondar no fim.</p>
+
+<pre class="file" data-file="soma.alg">a = 10.4
+b = 10.4
+c = 10.4
+soma = a + b + c
+primeiro = arredonde(soma)
+segundo = arredonde(a) + arredonde(b) + arredonde(c)
+escreval("Soma: ", soma)
+escreval("Arredonda no fim: ", primeiro)
+escreval("Arredonda cada uma: ", segundo)</pre>
+
+<pre class="term">$ logica soma.alg
+Soma: 31.2
+Arredonda no fim: 31
+Arredonda cada uma: 30</pre>
+
+<p>Três valores de 10,4 somam 31,2. Arredondando no fim, o total é 31. Arredondando cada parcela antes de somar, cada 10,4 vira 10, e o total é 30. Um real de diferença — e as duas contas foram feitas com as mesmas funções, apenas em ordens diferentes.</p>
+
+<p>Qual está certa? Depende de onde o valor aparece. Se a nota fiscal cobra cada item separadamente, o cliente vê três linhas de 10 e um total de 30: arredondar cada uma é o correto, porque é o que ele vai pagar item por item. Se o total é calculado sobre a soma e mostrado uma vez só (num relatório de vendas do dia, por exemplo), arredondar no fim é o correto.</p>
+
+<p>O erro comum é misturar os dois: guardar valores arredondados nas variáveis e depois somar esperando o total “exato”. Se você arredonda, o valor arredondado passa a ser o valor. O custo de decidir cedo é pensar um pouco antes de escrever; o custo de decidir tarde é um relatório que não fecha e uma tarde inteira procurando o centavo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Quando arredondar</th><th>Serve para</th><th>Risco</th></tr>
+<tr><td>em cada parcela</td><td>nota item por item, preço de etiqueta</td><td>o total pode diferir da soma “real”</td></tr>
+<tr><td>no fim da soma</td><td>relatórios, médias, totais internos</td><td>o total pode não bater com a soma das linhas mostradas</td></tr>
+<tr><td>nunca (guardar o valor cheio)</td><td>cálculos intermediários e comparações</td><td>aparece um número feio na tela se você esquecer de formatar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — arredondar texto</strong>
+<p>O valor veio entre aspas. <code>arredonde()</code> espera número e não converte sozinho.</p>
+<pre class="file" data-file="texto.alg">escreval(arredonde("2.5"))</pre>
+<pre class="out">Erro na linha 1: arredonde espera um número, e recebeu "2.5"</pre>
+<p>A mensagem mostra o valor com aspas, o que denuncia o tipo. A correção é <code>arredonde(numero("2.5"))</code>, convertendo antes — a aula <a href="conversao.html">Convertendo Tipos</a> explica esse caminho. É o erro típico de quem leu a entrada com <code>leia()</code> numa variável que nasceu como texto.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — cortar texto</strong>
+<p>O mesmo problema com a outra função, e a mesma solução.</p>
+<pre class="file" data-file="inteiro-texto.alg">escreval(inteiro("7.9"))</pre>
+<pre class="out">Erro na linha 1: inteiro espera um número, e recebeu "7.9"</pre>
+<p>Repare que a mensagem é quase idêntica à anterior, mudando só o nome da função. Isso ajuda: se a mensagem fala em “espera um número”, o problema é o tipo do valor, não a conta. Converta com <code>numero()</code> antes.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o arredondamento que desce quando devia subir</strong>
+<p>Este não gera mensagem: gera um centavo de diferença.</p>
+<pre class="file" data-file="milhar.alg">escreval(arredonde(1.005 * 100) / 100)</pre>
+<pre class="out">1</pre>
+<p>A explicação está na seção 6: por dentro, o valor multiplicado é 100,49999999999999, e o arredondamento desce. A tela, que mostra só 15 algarismos, esconde isso. Para dinheiro, trabalhe com centavos inteiros; para relatórios, documente a margem de erro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — confiar na memória do arredondamento</strong>
+<p>Aqui o resultado não é um erro do interpretador, é uma expectativa equivocada.</p>
+<pre class="file" data-file="expectativa.alg">valor = 2.5
+valor = arredonde(valor)
+escreval(valor)
+valor = valor + 1
+escreval(valor)</pre>
+<pre class="out">3
+4</pre>
+<p>Quem esperava 3,5 na primeira linha esqueceu que <code>arredonde()</code> devolve inteiro. E quem esperava 3,5 na segunda esqueceu que a variável foi substituída pelo resultado. O programa está certo; a expectativa estava errada. Por isso o teste de mesa é obrigatório em contas de dinheiro.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>Observação</th></tr>
+<tr><td><code>arredonde(2.4)</code></td><td><code>2</code></td><td>mais perto de 2</td></tr>
+<tr><td><code>arredonde(2.5)</code></td><td><code>3</code></td><td>empate sobe (para longe do zero)</td></tr>
+<tr><td><code>arredonde(-2.5)</code></td><td><code>-3</code></td><td>empate desce, no caso negativo</td></tr>
+<tr><td><code>inteiro(2.9)</code></td><td><code>2</code></td><td>corta, não arredonda</td></tr>
+<tr><td><code>inteiro(-2.9)</code></td><td><code>-2</code></td><td>anda em direção ao zero</td></tr>
+<tr><td><code>arredonde(x * 100) / 100</code></td><td>duas casas</td><td>multiplica, arredonda, divide</td></tr>
+<tr><td><code>arredonde(x * 10) / 10</code></td><td>uma casa</td><td>mesmo truque com 10</td></tr>
+<tr><td><code>inteiro(preco * 100) % 100</code></td><td>os centavos</td><td>para montar “R$ 49,90”</td></tr>
+<tr><td><code>abs(-3)</code></td><td><code>3</code></td><td>valor sem sinal</td></tr>
+<tr><td><code>max(4, 9)</code> / <code>min(4, 9)</code></td><td><code>9</code> / <code>4</code></td><td>maior e menor</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que aparece com <code>escreval(inteiro(7.9))</code>?</p><label><input type="radio" name="q1"> 8</label><label><input type="radio" name="q1"> 7.9</label><label><input type="radio" name="q1"> 7</label><label><input type="radio" name="q1"> dá erro</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. E com <code>escreval(arredonde(7.9))</code>?</p><label><input type="radio" name="q2"> 7</label><label><input type="radio" name="q2"> 8</label><label><input type="radio" name="q2"> 7.9</label><label><input type="radio" name="q2"> 0.9</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Para mostrar 3,14 a partir de <code>x = 3.14159</code>, qual conta funciona?</p><label><input type="radio" name="q3"> <code>arredonde(x)</code></label><label><input type="radio" name="q3"> <code>inteiro(x)</code></label><label><input type="radio" name="q3"> <code>arredonde(x) / 100</code></label><label><input type="radio" name="q3"> <code>arredonde(x * 100) / 100</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">media = 7.6
+escreval("Nota: ", <input data-answer="arredonde">(media)) &nbsp;// tem de mostrar 8</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O programa mostra até 15 algarismos significativos e arredonda <strong>na exibição</strong>; o valor guardado pode ser diferente.</li>
+  <li><code>arredonde(x)</code> devolve o inteiro mais próximo; no empate, vai para longe do zero.</li>
+  <li><code>inteiro(x)</code> <strong>corta</strong> a parte decimal: 2,9 vira 2, e −2,9 vira −2.</li>
+  <li>Para duas casas: <code>arredonde(x * 100) / 100</code>; para uma casa, troque 100 por 10.</li>
+  <li>Os zeros à direita não existem no número: 3,10 aparece como 3,1.</li>
+  <li>Decimais calculados podem surpreender: <code>arredonde(1.005 * 100) / 100</code> dá 1, não 1,01.</li>
+  <li>Para dinheiro, prefira centavos inteiros e monte o texto com <code>inteiro()</code> e <code>%</code>.</li>
+  <li><code>abs</code>, <code>max</code> e <code>min</code> resolvem problemas vizinhos: distância, teto e piso.</li>
+  <li>Arredondar no <code>escreval</code> não altera a variável; para guardar, use <code>x = arredonde(x)</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
