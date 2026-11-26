@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atribuição — o sinal de igual guarda valores | Guia Lógica</title>
+<meta name="description" content="Atribuição na lógica para quem nunca programou: o = que guarda em vez de comparar, a ordem calcular-guardar, saldo = saldo - 30, teste de mesa e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Atribuição</span></h1>
+
+<p class="intro">Na <strong>Ana</strong> acontece toda hora: ela olha o caderno, vê “saldo 100”, recebe 30 de uma cliente e precisa riscar o 100 para escrever 130. O caderno aceita rasura; o programa não. Ele faz a mesma coisa de um jeito organizado: calcula o valor novo e <strong>guarda</strong> por cima do antigo. Esse ato de guardar tem nome — <strong>atribuição</strong> — e um sinal, o <code>=</code>, que aqui não quer dizer “é igual”. Nesta aula você aprende o que esse sinal manda fazer, em que ordem o programa pensa e por que <code>saldo = saldo - 30</code> não é mágica.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que o <code>=</code> do programa é uma <strong>ordem</strong> e não uma comparação.</li>
+  <li>As três partes de uma linha de atribuição: nome, sinal e valor.</li>
+  <li>A ordem que o programa segue: calcula a direita, guarda na esquerda.</li>
+  <li>Como usar a própria variável no cálculo: <code>saldo = saldo - 30</code>.</li>
+  <li>Que o valor que vale é sempre o da <strong>última</strong> atribuição executada.</li>
+  <li>Como copiar o valor de uma variável para outra.</li>
+  <li>Guardar texto, lógico e lista — e por que trocar o tipo no meio do caminho é má ideia.</li>
+  <li>O que <strong>não</strong> guarda nada: <code>escreval</code> e conta solta.</li>
+  <li>Que <code>+=</code> e <code>++</code> não existem aqui.</li>
+  <li>Os erros reais: usar antes de criar, valor faltando, <code>=</code> sem nome e atribuição dentro de <code>escreval</code>.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (usuária <code>ana</code>, computador <code>notebook</code>), com o comando <code>logica</code>. As saídas e as mensagens de erro foram copiadas da tela. As caixas “Experimente” rodam o mesmo interpretador no seu navegador.</p>
+
+<hr>
+
+<h2>1. A ideia: <code>=</code> é uma ordem, não uma igualdade</h2>
+
+<p>Na matemática, <code>x = 5</code> é uma afirmação: “x é igual a cinco”. Uma afirmação é verdadeira ou falsa, e não muda nada. No programa, <code>x = 5</code> é uma <strong>ordem</strong>: “guarde o cinco na caixa chamada x”. Ela não é verdadeira nem falsa — ela é executada.</p>
+
+<p>Essa diferença parece filosofia e tem consequência prática imediata. Se <code>=</code> fosse igualdade, a linha <code>saldo = saldo - 30</code> seria uma contradição: “o saldo é igual ao saldo menos trinta” não faz sentido nenhum na matemática. No programa, ela é a coisa mais comum do mundo: “calcule o saldo atual menos 30 e guarde o resultado de volta na caixa do saldo”.</p>
+
+<p>Pense no caderno da padaria. Quando a Ana recebe 30, ela não cria um caderno novo: ela faz a conta com o valor que está lá e <strong>risca</strong> o antigo. O programa faz a mesma coisa, sem rasura: o valor novo ocupa o lugar do velho, e o velho deixa de existir.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno da Ana</th><th>No programa</th></tr>
+<tr><td>Escrever “100” na coluna do saldo</td><td><code>saldo = 100</code></td></tr>
+<tr><td>Riscar o 100 e escrever 70</td><td><code>saldo = 70</code></td></tr>
+<tr><td>Fazer a conta com o valor que está lá</td><td><code>saldo = saldo - 30</code></td></tr>
+<tr><td>Copiar um número de uma coluna para outra</td><td><code>guardado = saldo</code></td></tr>
+<tr><td>Conferir se dois valores são iguais</td><td><code>saldo == 70</code> (com dois sinais)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A linha de atribuição, pedaço por pedaço</h2>
+
+<p>Toda atribuição tem a mesma forma: um nome à esquerda, o sinal <code>=</code> no meio e um valor (ou uma conta que produz um valor) à direita. Simples assim — e é por isso que a linha parece inocente até você precisar explicá-la.</p>
+
+<pre class="file" data-file="troco.alg">pago = 50
+preco = 18.50
+troco = pago - preco
+escreval("troco: ", troco)</pre>
+
+<dl class="anatomy">
+  <dt>troco</dt><dd>o <strong>destino</strong>. É o nome da caixa que vai receber o valor. Se a caixa não existe, ela é criada neste momento — não precisa declarar antes.</dd>
+  <dt>=</dt><dd>a <strong>ordem de guardar</strong>. Tudo o que está à direita é calculado primeiro; o resultado é colocado na caixa da esquerda. Não é comparação: para comparar, usa-se <code>==</code>.</dd>
+  <dt>pago</dt><dd>uma variável que já existe e vale <code>50</code>. O programa busca o conteúdo dela, não o nome.</dd>
+  <dt>-</dt><dd>a subtração. É o que transforma dois valores num resultado só.</dd>
+  <dt>preco</dt><dd>a segunda variável, valendo <code>18.5</code>. Repare que o valor original foi escrito <code>18.50</code>; o zero à direita não é guardado.</dd>
+  <dt>resultado</dt><dd><code>31.5</code>. Esse é o valor que vai para <code>troco</code>. As variáveis <code>pago</code> e <code>preco</code> continuam com os valores que tinham: a atribuição não as altera.</dd>
+</dl>
+
+<pre class="term">$ logica troco.alg
+troco: 31.5</pre>
+
+<p>Uma coisa que confunde no começo: <code>troco</code> aparece nas duas pontas de uma atribuição, mas com papéis diferentes. À esquerda do <code>=</code>, é o destino — a caixa onde o valor vai entrar. À direita, dentro do <code>escreval</code>, é o conteúdo — o que está guardado. É o mesmo nome, posições diferentes, significados diferentes.</p>
+
+<hr>
+
+<h2>3. A ordem: calcula a direita, guarda na esquerda</h2>
+
+<p>Essa é a regra que resolve <code>saldo = saldo - 30</code>. O programa faz sempre nesta ordem: primeiro calcula tudo o que está à direita do <code>=</code>, usando os valores que as variáveis têm <em>naquele momento</em>; só depois coloca o resultado na caixa da esquerda.</p>
+
+<pre class="file" data-file="saldo.alg">saldo = 100
+escreval("antes: ", saldo)
+saldo = saldo - 30
+escreval("depois: ", saldo)</pre>
+
+<pre class="term">$ logica saldo.alg
+antes: 100
+depois: 70</pre>
+
+<p>Na terceira linha, o programa leu <code>saldo</code> e achou 100, subtraiu 30 e achou 70, e só então guardou 70 na caixa <code>saldo</code>. A caixa antiga não é consultada de novo: o valor 100 deixou de existir naquele instante. Se a linha fosse executada outra vez, ela acharia 70 e chegaria a 40.</p>
+
+<p>Existe uma técnica simples e poderosa para acompanhar isso: o <strong>teste de mesa</strong>. Você desenha uma coluna para cada variável e anota o conteúdo depois de cada linha, com lápis e papel. Se o programa fizer algo diferente do que está no papel, o defeito está onde os dois se separaram.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>saldo</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>saldo = 100</code></td><td>100</td><td>a caixa nasceu com 100</td></tr>
+<tr><td><code>escreval("antes: ", saldo)</code></td><td>100</td><td>só mostrou; nada mudou</td></tr>
+<tr><td><code>saldo = saldo - 30</code></td><td>70</td><td>leu 100, subtraiu 30, guardou 70 por cima</td></tr>
+<tr><td><code>escreval("depois: ", saldo)</code></td><td>70</td><td>mostrou o valor novo</td></tr>
+</table>
+</div>
+
+<p>Repare no vocabulário: dizer “o saldo <strong>é</strong> 100” é impreciso. O certo é “o saldo <strong>está</strong> com 100 neste momento”. Uma variável muda de conteúdo várias vezes durante o programa, e o valor válido é sempre o último que foi guardado.</p>
+
+<hr>
+
+<h2>4. Usar a variável dos dois lados</h2>
+
+<p>Usar o mesmo nome dos dois lados do <code>=</code> é o padrão de três operações que você vai escrever a vida inteira: somar a um acumulador, descontar de um saldo e avançar um contador.</p>
+
+<pre class="file" data-file="acumular.alg">total = 0
+total = total + 10
+total = total + 5
+total = total + 2
+escreval(total)
+saldo = 100
+saldo = saldo * 2
+saldo = saldo / 4
+escreval(saldo)</pre>
+
+<pre class="term">$ logica acumular.alg
+17
+50</pre>
+
+<p>A primeira parte soma três compras num acumulador que começou em zero: 0, 10, 15, 17. A segunda multiplica e divide o saldo por dois números, mostrando que qualquer conta serve — o importante é que o resultado volte para a mesma caixa.</p>
+
+<p>Por que começar em zero? Porque a variável precisa existir antes de ser usada à direita. Se você escrever <code>total = total + 10</code> sem criar <code>total</code> antes, o programa para com <code>a variável "total" não existe</code>. O zero é o ponto de partida natural de uma soma; para uma multiplicação, o ponto de partida natural é 1.</p>
+
+<div class="trylogica" data-goal="out:15 cmd:total\s*=\s*total\s*\+\s*5">
+<p class="try-task"><strong>Missão:</strong> a Ana tinha 10 no caixa e recebeu 5. Acrescente a linha que atualiza o total (usando <code>total</code> dos dois lados) para a saída ser <code>15</code>.</p>
+<pre class="script" data-file="programa.alg">total = 10
+escreval(total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 10
+total = total + 5
+escreval(total)</pre>
+</div>
+
+<hr>
+
+<h2>5. Guardar várias vezes: vale o último</h2>
+
+<p>Uma variável pode receber valores quantas vezes você quiser. Cada atribuição substitui a anterior, e não há limite nem aviso. O valor válido é sempre o da última linha executada — e “executada” é importante: em um <code>se</code>, uma linha pode não rodar.</p>
+
+<pre class="file" data-file="estoque.alg">estoque = 20
+estoque = 15
+estoque = 14
+escreval(estoque)</pre>
+
+<pre class="term">$ logica estoque.alg
+14</pre>
+
+<p>As duas primeiras atribuições foram inúteis, e o programa não reclama. Isso é normal e às vezes necessário — mas se você escreve três valores seguidos para a mesma caixa, provavelmente um deles é resto de edição e deveria sair. Um jeito de conferir é mostrar o valor logo depois de cada mudança, enquanto o programa é novo; quando ele estiver pronto, você tira as linhas de conferência.</p>
+
+<p>Quem decide qual linha roda é a condição. Neste programa, só um dos blocos executa, e é por isso que o valor final depende do saldo:</p>
+
+<pre class="file" data-file="condicional.alg">saldo = 30
+desconto = 0
+se saldo &gt;= 50 entao
+  desconto = 10
+senao
+  desconto = 3
+fimse
+escreval("desconto: ", desconto)</pre>
+
+<pre class="term">$ logica condicional.alg
+desconto: 3</pre>
+
+<p>O saldo era 30, então a condição <code>saldo &gt;= 50</code> deu falso e o caminho executado foi o do <code>senao</code>: <code>desconto</code> recebeu 3, e o <code>desconto = 10</code> nunca rodou. O valor da variável no fim do programa é o da última atribuição <strong>executada</strong>, e não a última escrita no arquivo.</p>
+
+<p>Repare na variável <code>desconto</code>: ela foi criada antes do <code>se</code>, com zero, justamente para existir em qualquer caminho. Se ela fosse criada só dentro do bloco, o programa quebraria no outro caminho — e a lição é que a atribuição inicial também serve para garantir que a caixa existe.</p>
+
+<hr>
+
+<h2>6. Copiar de uma variável para outra</h2>
+
+<p><code>b = a</code> copia o valor que está em <code>a</code> para <code>b</code>. Depois disso, as duas caixas são independentes: mudar uma não muda a outra. Esse detalhe é o que faz a troca de valores da próxima aula precisar de uma terceira caixa.</p>
+
+<pre class="file" data-file="copiar.alg">a = 10
+b = a
+a = 99
+escreval("a: ", a)
+escreval("b: ", b)</pre>
+
+<pre class="term">$ logica copiar.alg
+a: 99
+b: 10</pre>
+
+<p><code>b</code> ficou com 10 porque a cópia aconteceu antes de <code>a</code> mudar. Não existe laço entre as duas: <code>b</code> não “segue” <code>a</code>. Isso vale para número, texto, lógico — e, no caso de listas, tem uma sutileza que a aula de listas do nível 2 explica.</p>
+
+<hr>
+
+<h2>7. Atribuir texto, lógico e lista</h2>
+
+<p>A atribuição não é exclusiva de número. Ela guarda qualquer valor, e o tipo pode até mudar de uma linha para outra.</p>
+
+<pre class="file" data-file="tipos.alg">x = 1
+escreval(x)
+x = "um"
+escreval(x)
+x = verdadeiro
+escreval(x)
+x = [1, 2, 3]
+escreval(x)</pre>
+
+<pre class="term">$ logica tipos.alg
+1
+um
+verdadeiro
+[1, 2, 3]</pre>
+
+<p>A linguagem permite trocar o tipo da variável, mas o guia recomenda não fazer isso. O motivo é o mesmo da aula <a href="nomes-de-variaveis.html">Nomes de Variáveis</a>: o nome <code>x</code> não promete nada, e as quatro linhas acima mostram quatro coisas diferentes na mesma caixa. Se o nome fosse <code>total</code>, guardar <code>"um"</code> nele seria uma promessa quebrada — e a conta seguinte daria resultado errado sem aviso.</p>
+
+<p>A regra prática: uma variável, um tipo, do começo ao fim. Se você precisa guardar um texto e um número relacionados, use duas variáveis com nomes que digam o que são — <code>idade_texto</code> e <code>idade</code>, por exemplo.</p>
+
+<hr>
+
+<h2>8. O que não guarda nada</h2>
+
+<p>Duas confusões comuns de quem começa: achar que <code>escreval</code> guarda, e achar que uma conta sozinha guarda. Nenhum dos dois guarda.</p>
+
+<pre class="file" data-file="mostrar.alg">total = 10
+escreval(total + 5)
+escreval(total)</pre>
+
+<pre class="term">$ logica mostrar.alg
+15
+10</pre>
+
+<p>A primeira linha mostrou 15, e o total continuou 10. O <code>escreval</code> só <strong>mostra</strong>: ele não altera nada. Para o total virar 15, é preciso uma atribuição explícita:</p>
+
+<pre class="file" data-file="guardar.alg">total = 10
+total = total + 5
+escreval(total)</pre>
+
+<pre class="term">$ logica guardar.alg
+15</pre>
+
+<p>E uma conta solta, sem nome à esquerda? O programa recusa o arquivo inteiro, porque uma conta não é um comando — ela precisa de alguém para receber o resultado ou de um <code>escreval</code> para mostrar.</p>
+
+<pre class="file" data-file="conta-solta.alg">x = 5
+x + 1
+escreval(x)</pre>
+
+<pre class="out">Erro de sintaxe na linha 2: não entendi "x + 1" — para guardar um valor use nome = valor</pre>
+
+<p>“Erro de sintaxe” quer dizer que o programa nem executou: ele lê o arquivo inteiro antes. Por isso nem o <code>x = 5</code> da linha 1 nem o <code>escreval</code> da linha 3 aconteceram.</p>
+
+<hr>
+
+<h2>9. A ordem das linhas muda o resultado</h2>
+
+<p>Dois programas com as mesmas linhas, em ordens diferentes, dão resultados diferentes. Isso não é defeito: é a natureza de um programa, que é executado de cima para baixo.</p>
+
+<pre class="file" data-file="ordem.alg">a = 5
+b = a + 1
+a = 1
+escreval("a: ", a, " b: ", b)
+
+c = 5
+c = 1
+d = c + 1
+escreval("c: ", c, " d: ", d)</pre>
+
+<pre class="term">$ logica ordem.alg
+a: 1 b: 6
+c: 1 d: 2</pre>
+
+<p>No primeiro bloco, <code>b</code> foi calculado quando <code>a</code> valia 5, então <code>b</code> ficou 6 mesmo depois de <code>a</code> virar 1. No segundo, a ordem foi trocada e <code>d</code> ficou 2. A lição: o valor de uma variável usado à direita é o que ela tem <strong>naquele instante</strong>, e não o que ela vai ter no fim do programa.</p>
+
+<p>É por isso que o teste de mesa se faz linha por linha, e não de uma vez. Quem tenta “prever o resultado final” olhando o programa inteiro erra justamente nos casos em que a ordem importa.</p>
+
+<div class="trylogica" data-goal="out:troco: 31.5 cmd:troco\s*=\s*pago\s*-\s*preco">
+<p class="try-task"><strong>Missão:</strong> a Ana recebeu 50 e a compra deu 18,50. Crie a variável <code>troco</code> com a conta e mostre <code>troco: 31.5</code>.</p>
+<pre class="script" data-file="programa.alg">pago = 50
+preco = 18.50
+escreval(preco)</pre>
+<pre class="solucao" data-file="programa.alg">pago = 50
+preco = 18.50
+troco = pago - preco
+escreval("troco: ", troco)</pre>
+</div>
+
+<hr>
+
+<h2>10. O que não existe: <code>+=</code>, <code>++</code> e <code>:=</code></h2>
+
+<p>Se você ler código de outras linguagens, vai encontrar atalhos para “somar 1 a esta variável”: <code>total += 1</code>, <code>total++</code>, <code>total := total + 1</code>. Nenhum deles existe aqui. A forma é sempre escrever a conta inteira.</p>
+
+<pre class="file" data-file="atalho.alg">total = 10
+total += 1</pre>
+
+<pre class="out">Erro de sintaxe na linha 2: não entendi "total += 1" — para guardar um valor use nome = valor</pre>
+
+<p>O custo de não ter atalho é digitar um pouco mais. O ganho é que a linha <code>total = total + 1</code> mostra, sem abreviação, que a variável é lida, somada e guardada de volta. Quem nunca programou entende essa linha na primeira leitura; <code>total++</code> precisa ser decorado.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Escreve assim</th><th>Não escreva</th></tr>
+<tr><td>somar 1 ao contador</td><td><code>contador = contador + 1</code></td><td><code>contador++</code></td></tr>
+<tr><td>somar 10 ao total</td><td><code>total = total + 10</code></td><td><code>total += 10</code></td></tr>
+<tr><td>descontar 30 do saldo</td><td><code>saldo = saldo - 30</code></td><td><code>saldo -= 30</code></td></tr>
+<tr><td>dobrar o valor</td><td><code>valor = valor * 2</code></td><td><code>valor *= 2</code></td></tr>
+<tr><td>guardar e depois mostrar</td><td>uma linha para guardar, outra para mostrar</td><td><code>escreval(x = 5)</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^3\s*$ cmd:contador\s*=\s*contador\s*\+\s*1">
+<p class="try-task"><strong>Missão:</strong> passaram três clientes na padaria e a Ana quer contar cada um. O programa contou só o primeiro e mostrou <code>1</code>. Acrescente mais duas linhas de contagem, no mesmo formato, para sair <code>3</code>.</p>
+<pre class="script" data-file="programa.alg">contador = 0
+contador = contador + 1
+escreval(contador)</pre>
+<pre class="solucao" data-file="programa.alg">contador = 0
+contador = contador + 1
+contador = contador + 1
+contador = contador + 1
+escreval(contador)</pre>
+</div>
+
+<p>Repare que o 3 final é o resultado de três atribuições, uma por linha: não existe uma linha que conte os três clientes de uma vez. O programa avança um por linha, e é assim que um contador funciona. Quando você aprender o <code>enquanto</code>, essas três linhas vão virar uma repetição — mas o mecanismo interno continua sendo este, uma soma de cada vez.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Quatro mensagens reais. As três primeiras são de sintaxe (nada executa); a última acontece durante a execução e é a mais comum de todas.</p>
+
+<div class="cenario">
+<strong>Erro 1 — usar a variável antes de criar</strong>
+<p>O caso clássico: a conta usa a própria variável, mas a caixa ainda não existia.</p>
+<pre class="file" data-file="sem-criar.alg">saldo = saldo - 30
+escreval(saldo)</pre>
+<pre class="out">Erro na linha 1: a variável "saldo" não existe</pre>
+<p>Para o programa, <code>saldo</code> à direita do <code>=</code> é uma leitura, e não existe nada para ler. O conserto é criar a caixa antes: <code>saldo = 100</code> na primeira linha. Note que a mensagem fala da linha 1 e não menciona a atribuição: para o interpretador, o problema é só a leitura de um nome desconhecido.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a conta termina no meio</strong>
+<p>Ficou um sinal esperando o segundo valor.</p>
+<pre class="file" data-file="incompleta.alg">total = 10
+total = total + </pre>
+<pre class="out">Erro de sintaxe na linha 2: a expressão terminou no meio — falta um valor</pre>
+<p>O programa chegou ao fim da linha esperando um número. A mensagem é literal: falta um valor. Vale para <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> e <code>%</code> — todos precisam de dois lados.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o <code>=</code> sem nome</strong>
+<p>O destino da atribuição não pode ficar vazio: alguém tem de receber o valor.</p>
+<pre class="file" data-file="sem-nome.alg">= 5</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "= 5"</pre>
+<p>Aqui não há muito o que explicar: o programa não sabe onde guardar o 5. Se a intenção era mostrar, use <code>escreval(5)</code>; se era guardar, escolha um nome.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — atribuição dentro do <code>escreval</code></strong>
+<p>Dentro dos parênteses do <code>escreval</code> só cabem valores; o <code>=</code> não é valor.</p>
+<pre class="file" data-file="dentro.alg">escreval(x = 5)</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+<p>A mensagem fala do parêntese porque, ao encontrar o <code>=</code>, o interpretador conclui que a lista de valores terminou e cobra o fechamento. Duas linhas resolvem: <code>x = 5</code> e depois <code>escreval(x)</code>. A mensagem aponta o parêntese, mas o culpado é o <code>=</code> no lugar errado — e essa é uma boa lição sobre ler mensagens: elas indicam <em>onde</em> o programa desistiu, e não sempre <em>qual</em> foi a causa.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que o programa faz</th></tr>
+<tr><td><code>nome = "Ana"</code></td><td>cria a caixa e guarda o texto</td></tr>
+<tr><td><code>saldo = 100</code></td><td>cria (ou substitui) com o número 100</td></tr>
+<tr><td><code>saldo = saldo - 30</code></td><td>lê 100, calcula 70, guarda 70 por cima</td></tr>
+<tr><td><code>contador = contador + 1</code></td><td>avança o contador em um</td></tr>
+<tr><td><code>b = a</code></td><td>copia o valor de <code>a</code>; as caixas ficam independentes</td></tr>
+<tr><td><code>troco = pago - preco</code></td><td>calcula a direita e guarda na esquerda</td></tr>
+<tr><td><code>saldo == 70</code></td><td>compara e devolve lógico (não guarda nada)</td></tr>
+<tr><td><code>escreval(x)</code></td><td>mostra; não altera a variável</td></tr>
+<tr><td><code>x + 1</code></td><td>erro: conta solta não é comando</td></tr>
+<tr><td><code>x += 1</code>, <code>x++</code></td><td>erro: esses atalhos não existem aqui</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Depois de <code>saldo = 100</code>, o que <code>saldo = saldo - 30</code> deixa guardado?</p><label><input type="radio" name="q1"> 100</label><label><input type="radio" name="q1"> 70</label><label><input type="radio" name="q1"> 30</label><label><input type="radio" name="q1"> dá erro: a variável aparece dos dois lados</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. O que sai com <code>x = 10</code>, <code>escreval(x + 5)</code> e depois <code>escreval(x)</code>?</p><label><input type="radio" name="q2"> <code>15</code> e <code>15</code></label><label><input type="radio" name="q2"> <code>10</code> e <code>10</code></label><label><input type="radio" name="q2"> dá erro, porque <code>escreval</code> não soma</label><label><input type="radio" name="q2"> <code>15</code> e <code>10</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual linha faz o contador avançar em um, nesta linguagem?</p><label><input type="radio" name="q3"> <code>contador = contador + 1</code></label><label><input type="radio" name="q3"> <code>contador++</code></label><label><input type="radio" name="q3"> <code>contador += 1</code></label><label><input type="radio" name="q3"> <code>contador == contador + 1</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">saldo = 100
+<input data-answer="saldo = saldo - 30"> &nbsp;// desconte 30 do saldo e guarde o resultado</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>=</code> é <strong>ordem de guardar</strong>, não comparação: para comparar, use <code>==</code>.</li>
+  <li>A ordem é sempre a mesma: <strong>calcula a direita</strong> (com os valores daquele instante) e <strong>guarda na esquerda</strong>.</li>
+  <li><code>saldo = saldo - 30</code> não é mágica: lê o valor antigo, calcula o novo e substitui.</li>
+  <li>O valor válido é o da <strong>última</strong> atribuição executada; em um <code>se</code>, pode ser que uma das linhas nem rode.</li>
+  <li><code>b = a</code> copia o valor; depois disso, cada variável vive a própria vida.</li>
+  <li>Atribuição guarda texto, número, lógico e lista — mas trocar o tipo da mesma variável é pedir confusão.</li>
+  <li><code>escreval</code> só mostra, e conta solta é erro: para mudar o valor, uma atribuição explícita.</li>
+  <li><code>+=</code>, <code>++</code> e <code>:=</code> não existem aqui: escreva <code>x = x + 1</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lógico — verdadeiro, falso e o se que decide | Guia Lógica</title>
+<meta name="description" content="Valores lógicos na lógica para quem nunca programou: verdadeiro e falso, comparações, os operadores e, ou e nao, o se que decide e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Lógico</span> (verdadeiro/falso)</h1>
+
+<p class="intro">A <strong>Ana</strong> tem uma caixinha na comanda da padaria com duas posições: <em>pagou</em> e <em>não pagou</em>. Não existe meio pagou, e não adianta escrever “mais ou menos”. Um programa precisa da mesma coisa para escolher caminhos: um valor que só pode ser <strong>verdadeiro</strong> ou <strong>falso</strong>. Nesta aula você conhece esse tipo, descobre que toda comparação produz um valor dele e aprende a mandar o programa decidir com <code>se</code> — o primeiro comando que faz o programa escolher sozinho.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é o tipo <strong>lógico</strong> e por que ele tem só dois valores.</li>
+  <li>Como escrever <code>verdadeiro</code> e <code>falso</code>, sem aspas e em minúsculas.</li>
+  <li>Que toda comparação (<code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>) devolve lógico.</li>
+  <li>Como guardar um resultado lógico numa variável e mostrar na tela.</li>
+  <li>Como usar o lógico para decidir com <code>se … entao … senao … fimse</code>.</li>
+  <li>Como juntar duas condições com <code>e</code>, <code>ou</code> e <code>nao</code>.</li>
+  <li>O que é curto-circuito e por que ele pode evitar uma divisão por zero.</li>
+  <li>Quais valores contam como verdadeiro numa condição mesmo sem ser lógico.</li>
+  <li>Os erros reais: falta <code>entao</code>, falta <code>fimse</code>, somar lógico e comparar em cadeia.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (usuária <code>ana</code>, computador <code>notebook</code>), com o comando <code>logica</code>. As saídas e as mensagens de erro foram copiadas da tela. As caixas “Experimente” rodam o mesmo interpretador no seu navegador.</p>
+
+<hr>
+
+<h2>1. A ideia: uma resposta de sim ou não</h2>
+
+<p>Existem perguntas que têm resposta de dois jeitos. “O cliente pagou?” — pagou ou não pagou. “A nota é 7 ou mais?” — é ou não é. “A porta está aberta?” — está ou não está. Repare que essas perguntas não pedem um número nem um nome: pedem uma <strong>decisão</strong>. O tipo lógico existe para guardar exatamente isso.</p>
+
+<p>Ele tem só dois valores: <code>verdadeiro</code> e <code>falso</code>. Não tem “talvez”, não tem 0,5, não tem “depende”. Essa pobreza é a força dele: quando o programa encontra um valor lógico, ele sabe que só existem dois caminhos e não precisa adivinhar nada.</p>
+
+<p>O valor lógico aparece no programa de dois jeitos. O primeiro é você escrevendo: <code>pago = verdadeiro</code>. O segundo é o programa calculando: qualquer comparação devolve um lógico, e é aí que a coisa fica interessante, porque o programa começa a decidir por conta própria.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na comanda da Ana</th><th>No programa</th></tr>
+<tr><td>A caixinha “pagou” marcada</td><td><code>pago = verdadeiro</code></td></tr>
+<tr><td>A mesma caixinha vazia</td><td><code>pago = falso</code></td></tr>
+<tr><td>Perguntar “o total passou de 50?”</td><td><code>total &gt; 50</code> → <code>verdadeiro</code> ou <code>falso</code></td></tr>
+<tr><td>Escolher o caminho conforme a resposta</td><td><code>se total &gt; 50 entao … fimse</code></td></tr>
+<tr><td>“Não foi pago”</td><td><code>nao pago</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Os dois valores e como eles aparecem na tela</h2>
+
+<p>Escreve-se <code>verdadeiro</code> e <code>falso</code>, sem aspas, em minúsculas. Com aspas, viram texto — e o programa aceita, porque texto também é valor, mas o comportamento muda completamente na hora de decidir.</p>
+
+<pre class="file" data-file="pago.alg">pago = falso
+escreval("pagou? ", pago)
+pago = verdadeiro
+escreval("pagou? ", pago)</pre>
+
+<pre class="term">$ logica pago.alg
+pagou? falso
+pagou? verdadeiro</pre>
+
+<p>Na tela aparece a palavra inteira, e não <code>V</code>, <code>F</code>, <code>1</code> ou <code>0</code>. Isso é uma escolha do interpretador do guia para você ler a saída sem tradução. Repare também que o valor mudou no meio do programa: a variável <code>pago</code> começou falsa e virou verdadeira, porque uma variável guarda o <em>último</em> valor atribuído.</p>
+
+<p>Uma variável lógica costuma receber nomes que já são perguntas: <code>pago</code>, <code>pronto</code>, <code>tem_troco</code>, <code>e_fim_de_semana</code>. Quando você lê <code>se pago entao</code>, a frase fica parecida com o português. Um nome como <code>flag</code> ou <code>x</code> obriga quem lê a voltar no programa para descobrir o que aquilo significa.</p>
+
+<hr>
+
+<h2>3. Toda comparação devolve lógico</h2>
+
+<p>Comparar é fazer uma pergunta sobre dois valores, e a resposta é sempre um lógico. A linguagem tem seis comparações, e a tabela abaixo é a lista completa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal</th><th>Pergunta que faz</th><th>Exemplo</th><th>Resposta</th></tr>
+<tr><td><code>==</code></td><td>é igual a?</td><td><code>7 == 7</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>!=</code></td><td>é diferente de?</td><td><code>7 != 7</code></td><td><code>falso</code></td></tr>
+<tr><td><code>&gt;</code></td><td>é maior que?</td><td><code>7 &gt; 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>é maior ou igual a?</td><td><code>3 &gt;= 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;</code></td><td>é menor que?</td><td><code>7 &lt; 3</code></td><td><code>falso</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>é menor ou igual a?</td><td><code>7 &lt;= 7</code></td><td><code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<p>Dois detalhes de escrita que confundem no começo. O primeiro: a comparação de igualdade é <code>==</code>, com dois sinais, porque um sinal só é a atribuição. <code>nota = 7</code> guarda; <code>nota == 7</code> pergunta. O segundo: “diferente” é <code>!=</code>, com o ponto de exclamação na frente — o mesmo sinal que em português às vezes se lê como “não”.</p>
+
+<pre class="file" data-file="comparacoes.alg">nota = 7
+escreval(nota == 7)
+escreval(nota != 7)
+escreval(nota &gt; 7)
+escreval(nota &gt;= 7)
+escreval(nota &lt; 7)
+escreval(nota &lt;= 7)</pre>
+
+<pre class="term">$ logica comparacoes.alg
+verdadeiro
+falso
+falso
+verdadeiro
+falso
+verdadeiro</pre>
+
+<p>Seis perguntas sobre o mesmo número, seis respostas. Repare que <code>nota &gt; 7</code> é falso e <code>nota &gt;= 7</code> é verdadeiro: o sinal de igual no fim muda a resposta justamente no caso em que os dois valores são iguais. Esse é o par de sinais que mais causa defeito em programa de nota, de idade e de preço — sempre que o limite “pode ser igual”, use <code>&gt;=</code> ou <code>&lt;=</code>.</p>
+
+<div class="trylogica" data-goal="out:aprovado">
+<p class="try-task"><strong>Missão:</strong> a Ana considera aprovado quem tira <strong>7 ou mais</strong>. O programa não mostra nada quando a nota é 7. Conserte a comparação para aparecer <code>aprovado</code>.</p>
+<pre class="script" data-file="programa.alg">nota = 7
+se nota &gt; 7 entao
+  escreval("aprovado")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">nota = 7
+se nota &gt;= 7 entao
+  escreval("aprovado")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>4. Guardar a resposta numa variável</h2>
+
+<p>Como o resultado de uma comparação é um valor, ele pode ser guardado. Isso serve para dar nome a uma regra e não repetir a conta em cinco lugares do programa.</p>
+
+<pre class="file" data-file="guardar.alg">nota = 7
+passou = nota &gt;= 7
+escreval(passou)
+escreval("reprovado? ", nao passou)</pre>
+
+<pre class="term">$ logica guardar.alg
+verdadeiro
+reprovado? falso</pre>
+
+<p>A variável <code>passou</code> guarda <code>verdadeiro</code>, e o <code>nao</code> da segunda linha inverte: se <code>passou</code> é verdadeiro, <code>nao passou</code> é falso. O custo dessa escolha é uma variável a mais; o ganho é que a regra “7 ou mais” fica escrita uma vez só. Se a nota de corte mudar para 6, você muda uma linha em vez de cinco.</p>
+
+<hr>
+
+<h2>5. Decidir com <code>se</code></h2>
+
+<p>Aqui o valor lógico começa a trabalhar. O comando <code>se</code> faz uma pergunta e executa um bloco de linhas apenas quando a resposta é verdadeira. Quando existe um caminho para o não, ele vem depois do <code>senao</code>. E o bloco termina sempre com <code>fimse</code>.</p>
+
+<pre class="file" data-file="decidir.alg">nota = 7
+se nota &gt;= 7 entao
+  escreval("aprovado")
+senao
+  escreval("reprovado")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>se</dt><dd>a palavra que abre a decisão. Ela não recebe parênteses nem dois-pontos: é só <code>se</code> e a pergunta.</dd>
+  <dt>nota &gt;= 7</dt><dd>a <strong>condição</strong>: uma expressão que resulta em lógico. Pode ser uma comparação, uma variável lógica ou uma combinação das duas com <code>e</code>/<code>ou</code>/<code>nao</code>.</dd>
+  <dt>entao</dt><dd>a palavra que fecha a pergunta e diz “começa aqui o que fazer se for verdadeiro”. Sem ela, o programa nem roda — a mensagem exata está na seção 11.</dd>
+  <dt>escreval(&quot;aprovado&quot;)</dt><dd>o bloco do verdadeiro. Está indentado com dois espaços só para o olho humano: o programa não exige, mas quem lê agradece.</dd>
+  <dt>senao</dt><dd>o caminho do falso. É opcional: sem ele, o programa simplesmente não faz nada quando a condição é falsa.</dd>
+  <dt>fimse</dt><dd>o fim do bloco. Sem essa palavra, o programa não sabe onde a decisão acaba e para com erro.</dd>
+</dl>
+
+<pre class="term">$ logica decidir.alg
+aprovado</pre>
+
+<p>O programa mostrou uma linha só, porque só um dos dois blocos executa. Isso é o que diferencia uma decisão de duas linhas seguidas: das duas linhas, as duas rodam; dos dois blocos, só um.</p>
+
+<p>Note também uma coisa que vai importar muito mais adiante: o <code>se</code> é a primeira estrutura que faz o programa <em>escolher</em>. Até aqui, os programas faziam sempre a mesma coisa, do começo ao fim. A partir daqui, o mesmo arquivo pode se comportar de formas diferentes conforme os valores que recebe.</p>
+
+<p>Existe mais de um jeito de escrever a mesma decisão, e vale conhecer os três porque você vai encontrar os três em código dos outros. Todos os programas abaixo mostram a mesma coisa para a nota 7:</p>
+
+<pre class="file" data-file="jeitos.alg">nota = 7
+
+// 1) o caminho mais direto
+se nota &gt;= 7 entao
+  escreval("sim")
+senao
+  escreval("não")
+fimse
+
+// 2) invertendo a pergunta com nao
+se nao (nota &lt; 7) entao
+  escreval("sim")
+senao
+  escreval("não")
+fimse
+
+// 3) trocando os blocos de lugar
+se nota &lt; 7 entao
+  escreval("não")
+senao
+  escreval("sim")
+fimse</pre>
+
+<pre class="term">$ logica jeitos.alg
+sim
+sim
+sim</pre>
+
+<p>As três formas dão o mesmo resultado, e a primeira é a que o guia usa. O custo das outras duas é a leitura: com <code>nao (nota &lt; 7)</code> você precisa pensar duas vezes para concordar com a frase, e com os blocos trocados você lê o “não” antes do “sim”. Programa é lido muito mais vezes do que é escrito — inclusive por você, semanas depois.</p>
+
+<hr>
+
+<h2>6. Juntar condições com <code>e</code>, <code>ou</code> e <code>nao</code></h2>
+
+<p>Uma decisão de verdade raramente depende de uma coisa só. “Pode entrar” depende da idade <strong>e</strong> do dinheiro. “Está fechado” depende de ser domingo <strong>ou</strong> de ser depois das 18h. Para isso existem três operadores lógicos, escritos em português.</p>
+
+<pre class="file" data-file="logica.alg">idade = 20
+tem_dinheiro = verdadeiro
+se idade &gt;= 18 e tem_dinheiro entao
+  escreval("pode entrar")
+fimse
+escreval(nao verdadeiro)
+escreval(verdadeiro e falso)
+escreval(verdadeiro ou falso)</pre>
+
+<pre class="term">$ logica logica.alg
+pode entrar
+falso
+falso
+verdadeiro</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operador</th><th>É verdadeiro quando</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>e</code></td><td>os <strong>dois</strong> lados são verdadeiros</td><td><code>verdadeiro e falso</code></td><td><code>falso</code></td></tr>
+<tr><td><code>ou</code></td><td><strong>pelo menos um</strong> lado é verdadeiro</td><td><code>falso ou verdadeiro</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>nao</code></td><td>o lado é falso (inverte um valor só)</td><td><code>nao verdadeiro</code></td><td><code>falso</code></td></tr>
+</table>
+</div>
+
+<p>O <code>e</code> é exigente: basta um lado falso para o resultado ser falso. O <code>ou</code> é generoso: basta um lado verdadeiro. O <code>nao</code> trabalha com um valor só e troca o sinal. E os três se escrevem como palavras, sem símbolo: <code>&amp;&amp;</code>, <code>||</code> e <code>!</code> não existem aqui.</p>
+
+<div class="trylogica" data-goal="out:verdadeiro cmd:\be\b">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>falso</code>, mas a Ana quer que a resposta seja <code>verdadeiro</code> mantendo o <code>e</code>. Troque o segundo teste por outro que também seja verdadeiro — por exemplo, comparando 4 com 2.</p>
+<pre class="script" data-file="programa.alg">escreval(5 &gt; 3 e 2 &gt; 4)</pre>
+<pre class="solucao" data-file="programa.alg">escreval(5 &gt; 3 e 4 &gt; 2)</pre>
+</div>
+
+<hr>
+
+<h2>7. Precedência e curto-circuito</h2>
+
+<p>Quando há mais de um operador lógico na mesma expressão, o <code>nao</code> vem primeiro, depois o <code>e</code>, e por último o <code>ou</code>. Quando há dúvida, parênteses resolvem — e são de graça.</p>
+
+<pre class="file" data-file="precedencia.alg">escreval(verdadeiro ou falso e falso)
+escreval((verdadeiro ou falso) e falso)
+escreval(nao verdadeiro e falso)
+escreval(nao (verdadeiro e falso))</pre>
+
+<pre class="term">$ logica precedencia.alg
+verdadeiro
+falso
+falso
+verdadeiro</pre>
+
+<p>A primeira linha parece que ia dar falso, e dá verdadeiro: o <code>e</code> foi resolvido antes, o que dá <code>falso</code>, e <code>verdadeiro ou falso</code> dá verdadeiro. A segunda usou parênteses para forçar a outra ordem e deu falso. As duas são corretas — a diferença está na intenção de quem escreveu.</p>
+
+<p>Agora a parte que economiza uma explicação longa depois: o <code>e</code> e o <code>ou</code> têm <strong>curto-circuito</strong>. Isso quer dizer que o programa pode parar de avaliar antes de olhar o lado direito, quando o lado esquerdo já decidiu a resposta. No <code>e</code>, se o esquerdo é falso, o resultado é falso de qualquer jeito. No <code>ou</code>, se o esquerdo é verdadeiro, o resultado é verdadeiro de qualquer jeito.</p>
+
+<pre class="file" data-file="curto.alg">escreval(1 == 2 e 1 / 0 == 0)
+escreval(1 == 1 ou 1 / 0 == 0)
+escreval(1 == 1 e 1 / 0 == 0)</pre>
+
+<pre class="term">$ logica curto.alg
+falso
+verdadeiro
+Erro na linha 3: divisão por zero</pre>
+
+<p>As duas primeiras linhas rodaram sem erro porque o lado direito nunca foi calculado: no primeiro caso o <code>e</code> já sabia que era falso, no segundo o <code>ou</code> já sabia que era verdadeiro. A terceira linha precisou do lado direito e a divisão por zero estourou.</p>
+
+<p>O custo dessa economia é uma dependência escondida: se a expressão da direita tem efeito (muda uma variável, chama uma função que escreve), esse efeito pode não acontecer. Por isso o guia recomenda colocar à esquerda a condição mais barata e mais decisiva, e deixar as contas caras para a direita. Na prática, o curto-circuito é usado com moderação e com consciência.</p>
+
+<hr>
+
+<h2>8. O que conta como verdadeiro numa condição</h2>
+
+<p>A condição do <code>se</code> aceita qualquer valor, não só lógico. Quando não é lógico, o programa aplica uma regra de conversão: número zero, texto vazio, <code>nulo</code> e lista vazia contam como falso; todo o resto conta como verdadeiro.</p>
+
+<pre class="file" data-file="vazio.alg">se 0 entao
+  escreval("zero é verdadeiro")
+senao
+  escreval("zero é falso")
+fimse
+se "" entao
+  escreval("texto vazio é verdadeiro")
+senao
+  escreval("texto vazio é falso")
+fimse
+se nulo entao
+  escreval("nulo é verdadeiro")
+senao
+  escreval("nulo é falso")
+fimse</pre>
+
+<pre class="term">$ logica vazio.alg
+zero é falso
+texto vazio é falso
+nulo é falso</pre>
+
+<p>Esse comportamento é útil quando você quer perguntar “tem alguma coisa aí?”: <code>se nome entao</code> é uma forma curta de dizer “se o nome não está vazio”. Mas ele é uma armadilha quando a variável devia ser lógica e por acidente guardou texto: <code>pago = "falso"</code> é um texto de cinco letras, e texto com conteúdo conta como <strong>verdadeiro</strong>. O programa entra no caminho do “pagou” e ninguém entende por quê.</p>
+
+<div class="warning">
+<strong>Sempre lógico, quando a intenção é decidir</strong>
+<p>Se a variável vai ser usada numa condição, guarde <code>verdadeiro</code> ou <code>falso</code>, sem aspas. Se ela vem de fora e pode ser texto, compare de propósito — <code>se resposta == "sim" entao</code> — em vez de confiar na conversão automática.</p>
+</div>
+
+<hr>
+
+<h2>9. Comparar textos com lógico</h2>
+
+<p>Comparar textos também devolve lógico, e as seis comparações funcionam. Duas regras importam: maiúscula e minúscula são diferentes, e a comparação de ordem é alfabética.</p>
+
+<pre class="file" data-file="textos.alg">nome = "Ana"
+escreval(nome == "Ana")
+escreval(nome == "ana")
+escreval(nome != "Bia")
+escreval("Ana" &lt; "Bia")</pre>
+
+<pre class="term">$ logica textos.alg
+verdadeiro
+falso
+verdadeiro
+verdadeiro</pre>
+
+<p>A segunda linha é a que mais causa problema em sistema de verdade: quem digitar “ana” não é reconhecido como “Ana”. Comparar texto é assunto da aula <a href="comparar-textos.html">Comparando Textos</a>, e a saída para esse caso é padronizar o texto antes de comparar.</p>
+
+<hr>
+
+<h2>10. Uma decisão dentro da outra</h2>
+
+<p>Quando uma decisão depende da resposta de outra, você escreve um <code>se</code> dentro do outro. O bloco de dentro precisa do próprio <code>fimse</code>, e a indentação passa a ser a sua única aliada para não se perder.</p>
+
+<pre class="file" data-file="aninhado.alg">nota = 7
+faltas = 2
+se nota &gt;= 7 entao
+  se faltas &lt;= 3 entao
+    escreval("aprovado")
+  senao
+    escreval("reprovado por falta")
+  fimse
+senao
+  escreval("reprovado por nota")
+fimse</pre>
+
+<pre class="term">$ logica aninhado.alg
+aprovado</pre>
+
+<p>A leitura de um programa assim é sempre de fora para dentro: primeiro a nota, depois as faltas. Se a nota não alcança, o programa nem olha as faltas — mais um caso de caminho que não é percorrido. A aula <a href="aninhamento.html">Decisões Aninhadas</a> aprofunda o assunto no nível 1.</p>
+
+<div class="trylogica" data-goal="out:Não pode comprar">
+<p class="try-task"><strong>Missão:</strong> a Ana só deixa comprar a prazo com saldo de 50 ou mais. O programa está sem o caminho do “não”, então não mostra nada quando o saldo é 30. Acrescente o <code>senao</code> para aparecer <code>Não pode comprar</code>.</p>
+<pre class="script" data-file="programa.alg">saldo = 30
+se saldo &gt;= 50 entao
+  escreval("pode comprar")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">saldo = 30
+se saldo &gt;= 50 entao
+  escreval("pode comprar")
+senao
+  escreval("Não pode comprar")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Quatro mensagens reais. As duas primeiras são de <strong>sintaxe</strong>: o programa nem começa a rodar, porque a forma do bloco está errada. As duas últimas acontecem durante a execução.</p>
+
+<div class="cenario">
+<strong>Erro 1 — esqueceu o <code>entao</code></strong>
+<p>A condição está certa, mas falta a palavra que fecha a pergunta.</p>
+<pre class="file" data-file="faltou-entao.alg">nota = 7
+se nota &gt;= 7
+  escreval("aprovado")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "entao" no fim do "se"</pre>
+<p>Repare que a mensagem aponta a linha 1, e não a 2 onde está o <code>se</code>. O interpretador conta a linha do começo do bloco que ele estava lendo; quando o arquivo tem vários blocos, use a mensagem como pista e procure o <code>se</code> mais próximo dali para baixo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — esqueceu o <code>fimse</code></strong>
+<p>Sem o fechamento, o programa não sabe onde a decisão termina.</p>
+<pre class="file" data-file="faltou-fimse.alg">nota = 7
+se nota &gt;= 7 entao
+  escreval("aprovado")</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "fimse" para fechar o "se"</pre>
+<p>Quando há <code>se</code> dentro de <code>se</code>, o número de <code>fimse</code> tem de bater com o número de <code>se</code>. Uma forma de conferir é contar quantos <code>se</code> você abriu e quantos <code>fimse</code> fechou.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — somar lógico</strong>
+<p>O lógico serve para decidir, não para calcular. <code>+</code>, <code>-</code>, <code>*</code> e <code>/</code> não aceitam lógico.</p>
+<pre class="file" data-file="somar-logico.alg">pago = verdadeiro
+escreval(pago + 1)</pre>
+<pre class="out">Erro na linha 2: não dá para somar verdadeiro com 1</pre>
+<p>Se você precisa contar quantos clientes pagaram, some <strong>1 por cliente</strong> dentro de um <code>se</code> — o contador é número, o lógico só decide. Esse é o padrão do acumulador, que tem aula própria no nível 1.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — comparação em cadeia</strong>
+<p>A matemática aceita <code>7 &gt; 2 &gt; 1</code>; o programa não. Ele resolve da esquerda para a direita: <code>7 &gt; 2</code> vira <code>verdadeiro</code>, e depois ele tenta comparar lógico com número.</p>
+<pre class="file" data-file="cadeia.alg">escreval(7 &gt; 2 &gt; 1)</pre>
+<pre class="out">Erro na linha 1: não dá para comparar verdadeiro com 1 usando &gt;</pre>
+<p>O conserto é escrever as duas comparações e juntá-las com <code>e</code>: <code>7 &gt; 2 e 2 &gt; 1</code>. Assim cada comparação envolve dois números e devolve um lógico, e o <code>e</code> combina os dois resultados.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>O que aconteceu</th></tr>
+<tr><td><code>pago = verdadeiro</code></td><td><code>verdadeiro</code></td><td>guardou o lógico; sem aspas</td></tr>
+<tr><td><code>pago = "verdadeiro"</code></td><td><code>verdadeiro</code></td><td>guardou <strong>texto</strong>: na condição, conta como verdadeiro por ter conteúdo</td></tr>
+<tr><td><code>7 &gt;= 7</code></td><td><code>verdadeiro</code></td><td>maior <em>ou igual</em></td></tr>
+<tr><td><code>7 != 7</code></td><td><code>falso</code></td><td>diferente com <code>!=</code></td></tr>
+<tr><td><code>verdadeiro e falso</code></td><td><code>falso</code></td><td><code>e</code> exige os dois</td></tr>
+<tr><td><code>verdadeiro ou falso</code></td><td><code>verdadeiro</code></td><td><code>ou</code> aceita um</td></tr>
+<tr><td><code>nao falso</code></td><td><code>verdadeiro</code></td><td>inverte um valor</td></tr>
+<tr><td><code>se … entao … senao … fimse</code></td><td>—</td><td>só um dos blocos executa</td></tr>
+<tr><td><code>7 &gt; 2 &gt; 1</code></td><td>erro</td><td>comparação em cadeia; use <code>e</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é o resultado de <code>5 &gt; 3 e 2 &gt; 4</code>?</p><label><input type="radio" name="q1"> <code>verdadeiro</code></label><label><input type="radio" name="q1"> dá erro, porque compara texto</label><label><input type="radio" name="q1"> <code>falso</code></label><label><input type="radio" name="q1"> <code>verdadeiro e falso</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. A nota do aluno é 7 e a regra é “aprovado com 7 ou mais”. Qual condição aprova?</p><label><input type="radio" name="q2"> <code>se nota &gt;= 7 entao</code></label><label><input type="radio" name="q2"> <code>se nota &gt; 7 entao</code></label><label><input type="radio" name="q2"> <code>se nota = 7 entao</code></label><label><input type="radio" name="q2"> <code>se nota == 8 entao</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. Dentro de uma condição, qual destes valores conta como <strong>falso</strong>?</p><label><input type="radio" name="q3"> o texto <code>"falso"</code></label><label><input type="radio" name="q3"> o número <code>0</code></label><label><input type="radio" name="q3"> o número <code>-1</code></label><label><input type="radio" name="q3"> o texto <code>" "</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">idade = 20
+se idade <input data-answer="&gt;="> 18 entao &nbsp;// maior ou igual a 18
+  escreval("maior de idade")
+fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O tipo <strong>lógico</strong> tem dois valores: <code>verdadeiro</code> e <code>falso</code>, sem aspas e em minúsculas.</li>
+  <li>Toda comparação devolve lógico: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>.</li>
+  <li><code>=</code> guarda e <code>==</code> pergunta — um sinal de diferença muda o sentido da linha.</li>
+  <li><code>se … entao … senao … fimse</code> executa <strong>um</strong> dos blocos; sem <code>senao</code>, o caso falso não faz nada.</li>
+  <li><code>e</code> exige os dois lados, <code>ou</code> aceita um, <code>nao</code> inverte. A ordem é <code>nao</code>, <code>e</code>, <code>ou</code>; parênteses furam a fila.</li>
+  <li><code>e</code> e <code>ou</code> têm <strong>curto-circuito</strong>: às vezes o lado direito nem é avaliado.</li>
+  <li>Em condição, <code>0</code>, <code>""</code>, <code>nulo</code> e lista vazia contam como falso; o resto conta como verdadeiro.</li>
+  <li>Erros clássicos: falta de <code>entao</code>, falta de <code>fimse</code>, somar lógico e comparação em cadeia (<code>7 &gt; 2 &gt; 1</code>).</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomes de Variáveis — as regras da etiqueta | Guia Lógica</title>
+<meta name="description" content="Nomes de variáveis para quem nunca programou: as regras do interpretador, por que acento e espaço não entram, maiúscula que cria outra variável e como escolher nomes claros.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Nomes de Variáveis</span></h1>
+
+<p class="intro">A <strong>Ana</strong> etiqueta os potes da padaria à mão: “açúcar”, “farinha”, “café”. Um dia ela escreveu “açucar” num pote e passou dez minutos procurando o açúcar que estava na frente dela. Com variável acontece igual: o nome é a etiqueta, e uma etiqueta errada faz o programa procurar uma caixa que não existe. Nesta aula você aprende as regras que o interpretador cobra, as que ele não cobra mas você deveria seguir e o preço de escolher um nome ruim.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Para quem serve o nome de uma variável: para o computador e para você.</li>
+  <li>As quatro regras de forma: começar com letra ou <code>_</code>, só letras/números/<code>_</code>, sem acento, sem espaço.</li>
+  <li>Por que <code>preço</code> e <code>nome do cliente</code> não são nomes válidos — e a mensagem que o programa dá.</li>
+  <li>Que <code>total</code> e <code>Total</code> são <strong>duas variáveis diferentes</strong>.</li>
+  <li>Quais palavras já têm dono na linguagem (e não podem virar nome).</li>
+  <li>Como escolher nomes descritivos e o custo de usar <code>x</code> e <code>y</code>.</li>
+  <li>A convenção do guia: minúsculas e sublinhado entre palavras.</li>
+  <li>Nomes parecidos que se confundem: <code>nota1</code> e <code>nota_1</code>, <code>soma</code> e <code>somar</code>.</li>
+  <li>Os erros reais: acento, espaço, começar com número e variável que não existe.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (usuária <code>ana</code>, computador <code>notebook</code>), com o comando <code>logica</code>. As mensagens de erro abaixo são copiadas da tela, com o número da linha. As caixas “Experimente” rodam o mesmo interpretador no seu navegador.</p>
+
+<hr>
+
+<h2>1. A ideia: o nome é a etiqueta do pote</h2>
+
+<p>Uma variável é um pote com etiqueta: o nome fica, o conteúdo muda. O nome serve para o computador encontrar o pote e para você lembrar o que tem dentro. São dois públicos diferentes, e é por isso que existem dois tipos de regra: as regras de <strong>forma</strong>, que o interpretador cobra na hora, e as regras de <strong>clareza</strong>, que ninguém cobra e que decidem se o programa vai ser fácil ou difícil de manter.</p>
+
+<p>As regras de forma são poucas e valem para quase toda linguagem de programação, não só para a do guia. As de clareza são uma escolha de equipe, e o guia tem a sua: nomes em minúsculas, palavras separadas por sublinhado, nada de abreviação obscura.</p>
+
+<p>Um detalhe importante antes de começar: o nome de uma variável <strong>não é</strong> um texto. <code>nome</code> e <code>"nome"</code> são coisas diferentes — o primeiro é uma caixa, o segundo é a palavra escrita numa etiqueta. Essa confusão é a origem de metade dos erros desta aula e da anterior, e vale reler a aula <a href="texto.html">Textos</a> se ela ainda não estiver clara.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>A etiqueta colada no pote</td><td>O nome: <code>total</code></td></tr>
+<tr><td>Etiqueta escrita à mão, sem acento e sem espaço</td><td><code>total_de_compras</code>, e não “total de compras”</td></tr>
+<tr><td>Dois potes, um “saldo” e um “Saldo”</td><td>Duas variáveis diferentes</td></tr>
+<tr><td>“Farinha” e “farinha” na mesma prateleira</td><td>Confusão garantida; use um padrão só</td></tr>
+<tr><td>Procurar um pote que não existe</td><td>Erro: a variável não existe</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. As quatro regras de forma</h2>
+
+<p>Um nome válido nesta linguagem obedece a quatro regras. Elas são checadas quando o programa é lido, antes de qualquer linha executar — então um nome errado impede o programa inteiro de rodar, mesmo que ele esteja na última linha.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>Vale</th><th>Não vale</th></tr>
+<tr><td>Começa com letra ou sublinhado</td><td><code>total</code>, <code>_total</code></td><td><code>2total</code>, <code>_</code> sozinho não ajuda ninguém</td></tr>
+<tr><td>Só letras, números e sublinhado</td><td><code>nota1</code>, <code>total_2</code>, <code>a_1</code></td><td><code>total-de-compras</code>, <code>preço</code>, <code>nome do cliente</code></td></tr>
+<tr><td>Sem acento e sem cedilha</td><td><code>preco</code>, <code>endereco</code>, <code>numero</code></td><td><code>preço</code>, <code>endereço</code>, <code>número</code></td></tr>
+<tr><td>Não pode ser palavra da linguagem</td><td><code>soma</code>, <code>total</code>, <code>valor</code></td><td><code>se</code>, <code>entao</code>, <code>escreval</code>, <code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<p>A terceira regra merece uma explicação, porque parece implicância. O acento existe em texto — dentro das aspas, “São Paulo” funciona perfeitamente. Fora das aspas, o acento é um caractere composto (a letra mais um sinal), e aceitar isso em nomes abriria espaço para <code>preço</code> e <code>preco</code> conviverem como duas variáveis diferentes. Em vez de lidar com essa bagunça, a linguagem recusa o acento no nome e avisa. O nome da variável é uma etiqueta técnica; o acento fica para o que o leitor vê na tela.</p>
+
+<pre class="file" data-file="validos.alg">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+_total = 3
+a_1 = 5
+escreval("média: ", media)
+escreval(_total, " ", a_1)</pre>
+
+<pre class="term">$ logica validos.alg
+média: 8
+3 5</pre>
+
+<p>Repare que <code>nota1</code> e <code>nota2</code> usam o número no <strong>fim</strong> do nome. Não é enfeite: quando você tem várias notas, numerar as variáveis é mais claro do que inventar <code>notaA</code>, <code>notaB</code>, e é o que você vai ver em todo programa de média. O número não pode vir no começo porque o programa reserva os dígitos para os valores numéricos.</p>
+
+<hr>
+
+<h2>3. O que acontece quando o nome é inválido</h2>
+
+<p>As mensagens abaixo saem antes de o programa executar. Elas citam a linha e, no caso do acento, dizem o nome que você deveria usar. Ler a mensagem até o fim resolve o problema em segundos.</p>
+
+<div class="cenario">
+<strong>Acento no nome</strong>
+<pre class="file" data-file="acento.alg">preço = 10
+escreval(preço)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "ç" — nome de variável aqui é sem acento (use "preco", não "preço")</pre>
+<p>A mensagem já entrega o conserto: trocar <code>preço</code> por <code>preco</code> nas duas linhas. Repare que o erro está na <strong>primeira</strong> linha e o programa nem chegou na segunda. Isso é típico de erro de sintaxe: o interpretador lê o arquivo inteiro antes de executar qualquer coisa.</p>
+</div>
+
+<div class="cenario">
+<strong>Espaço dentro do nome</strong>
+<pre class="file" data-file="espaco.alg">nome do cliente = "Ana"</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "nome do cliente = "Ana"" — para guardar um valor use nome = valor</pre>
+<p>Para o programa, <code>nome</code>, <code>do</code> e <code>cliente</code> são três nomes diferentes, e ele esperava uma atribuição logo depois do primeiro. O conserto é juntar tudo com sublinhado: <code>nome_do_cliente = "Ana"</code>. A mensagem mostra o trecho inteiro porque é isso que ele não conseguiu encaixar na forma esperada.</p>
+</div>
+
+<div class="cenario">
+<strong>Hífen no nome</strong>
+<pre class="file" data-file="hifen.alg">total-de-compras = 5</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "total-de-compras = 5" — para guardar um valor use nome = valor</pre>
+<p>Parece que daria certo, porque hífen é comum em português. Mas o <code>-</code> já é o sinal de subtração: o programa lê <code>total</code>, depois <code>-</code>, e conclui que era uma conta, não uma etiqueta. Use sublinhado: <code>total_de_compras</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Começar com número</strong>
+<pre class="file" data-file="numero-nome.alg">2total = 5</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "2total = 5"</pre>
+<p>O programa começa a ler um valor numérico e tropeça na letra que vem depois. Os dígitos têm outro trabalho no começo da linha: são o valor. O conserto é inverter a ordem — <code>total2 = 5</code> — ou usar uma palavra antes: <code>grupo2 = 5</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Palavra que já tem dono</strong>
+<pre class="file" data-file="reservada.alg">se = 3</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "=" aqui</pre>
+<p><code>se</code> abre uma decisão, então o programa espera uma condição e a palavra <code>entao</code> — e não um sinal de igual. O mesmo acontece com <code>entao</code>, <code>fimse</code>, <code>enquanto</code>, <code>para</code>, <code>funcao</code>, <code>escreval</code>, <code>leia</code>, <code>verdadeiro</code>, <code>falso</code>, <code>nulo</code>. A seção 6 traz a lista completa.</p>
+</div>
+
+<hr>
+
+<h2>4. Maiúscula e minúscula: duas variáveis diferentes</h2>
+
+<p>Esta é a regra que mais surpreende quem nunca programou: para a linguagem, <code>total</code> e <code>Total</code> são nomes diferentes, como “total” e “Total” colados em potes distintos. Não existe “quase igual”: ou é o mesmo nome, letra por letra, ou é outro.</p>
+
+<pre class="file" data-file="maiuscula.alg">Total = 100
+total = 50
+escreval(Total)
+escreval(total)</pre>
+
+<pre class="term">$ logica maiuscula.alg
+100
+50</pre>
+
+<p>Duas variáveis, dois valores, nenhum aviso. Se você criar <code>total</code> e depois escrever <code>Total</code>, o programa para com <code>a variável "Total" não existe</code> — a mensagem mostra o nome exatamente como você digitou, com maiúscula, e é a dica para achar o erro.</p>
+
+<pre class="file" data-file="nao-existe.alg">total = 10
+escreval(totall)</pre>
+
+<pre class="term">$ logica nao-existe.alg
+Erro na linha 2: a variável "totall" não existe</pre>
+
+<p>Um <code>l</code> a mais e o programa não achou a caixa. Repare que ele não tenta adivinhar: não existe “achei parecido” em programação, e isso é uma proteção. Um programa que adivinhasse nomes parecidos esconderia o defeito em vez de mostrá-lo.</p>
+
+<div class="trylogica" data-goal="semerro out:10 cmd:preco\s*=">
+<p class="try-task"><strong>Missão:</strong> o programa tem um nome com acento e nem chega a rodar. Troque o nome para a forma sem acento (nas duas linhas) e faça aparecer <code>10</code>.</p>
+<pre class="script" data-file="programa.alg">preço = 10
+escreval(preço)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 10
+escreval(preco)</pre>
+</div>
+
+<hr>
+
+<h2>5. Por que as regras existem</h2>
+
+<p>Quem vem de planilha costuma achar as regras chatas: na planilha, o título da coluna pode ser “Total de compras (R$)” e ninguém reclama. A diferença é que a planilha tem uma célula para cada coisa e você clica nela; no programa, o nome é a única forma de o programa saber de qual caixa você está falando.</p>
+
+<p>Com acento, espaço e hífen liberados, duas coisas quebram. Primeiro, a leitura do programa: o espaço separa palavras, e o interpretador precisa dividir a linha em pedaços para entender o que é nome e o que é comando. Segundo, a digitação: <code>preço</code> e <code>preco</code> ficariam a uma tecla de distância e seriam variáveis diferentes. As regras existem para que exista <strong>uma</strong> forma de escrever cada nome — e para que o programa consiga separar nomes de comandos sem ambiguidade.</p>
+
+<p>O custo da regra é escrever “endereco” em vez de “endereço” no código. A compensação é que o texto que aparece na tela continua com acento, porque lá dentro das aspas tudo é permitido. Você escreve <code>endereco</code> na etiqueta e mostra <code>"Endereço: "</code> na tela.</p>
+
+<hr>
+
+<h2>6. As palavras que já têm dono</h2>
+
+<p>A linguagem reserva algumas palavras para os comandos dela. Elas não podem virar nome de variável, porque o programa precisa saber que <code>se</code> é uma decisão e não uma caixa com esse nome. A lista é curta e vale a pena reconhecer:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Grupo</th><th>Palavras</th></tr>
+<tr><td>decisão</td><td><code>se</code>, <code>entao</code>, <code>senao</code>, <code>fimse</code></td></tr>
+<tr><td>repetição</td><td><code>enquanto</code>, <code>faca</code>, <code>fimenquanto</code>, <code>para</code>, <code>de</code>, <code>ate</code>, <code>passo</code>, <code>fimpara</code></td></tr>
+<tr><td>função</td><td><code>funcao</code>, <code>retorne</code>, <code>fimfuncao</code></td></tr>
+<tr><td>entrada e saída</td><td><code>escreva</code>, <code>escreval</code>, <code>leia</code></td></tr>
+<tr><td>lógica</td><td><code>e</code>, <code>ou</code>, <code>nao</code>, <code>verdadeiro</code>, <code>falso</code>, <code>nulo</code></td></tr>
+</table>
+</div>
+
+<p>Uma armadilha específica: <code>e</code> e <code>ou</code> são palavras de uma letra (e duas), então um nome como <code>e</code> sozinho não funciona. Já <code>total</code>, <code>soma</code>, <code>valor</code> e <code>nota</code> não estão na lista e são ótimos nomes. Quando estiver em dúvida, tente rodar: o interpretador avisa na hora.</p>
+
+<div class="trylogica" data-goal="cmd:nota_final\s*= out:nota final: 7.5">
+<p class="try-task"><strong>Missão:</strong> o programa funciona, mas o nome <code>notafinal</code> não segue a convenção do guia. Renomeie para <code>nota_final</code>, nas duas linhas, mantendo a saída <code>nota final: 7.5</code>.</p>
+<pre class="script" data-file="programa.alg">notafinal = 7.5
+escreval("nota final: ", notafinal)</pre>
+<pre class="solucao" data-file="programa.alg">nota_final = 7.5
+escreval("nota final: ", nota_final)</pre>
+</div>
+
+<hr>
+
+<h2>7. Nome bom e nome ruim: o custo de <code>x</code></h2>
+
+<p><code>x = 7</code> é válido. O programa roda, mostra, calcula. O problema não é o programa de hoje: é o de daqui a três semanas, quando você abrir o arquivo e não lembrar o que era <code>x</code>. Programa é lido muito mais vezes do que escrito, e o nome é a documentação mais barata que existe.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nome ruim</th><th>Nome bom</th><th>Por quê</th></tr>
+<tr><td><code>x</code></td><td><code>preco_do_pao</code></td><td>diz o que é, sem precisar de comentário</td></tr>
+<tr><td><code>n</code></td><td><code>quantidade_de_paes</code></td><td>“n” pode ser qualquer coisa</td></tr>
+<tr><td><code>t</code></td><td><code>total_da_compra</code></td><td>distingue do total do dia</td></tr>
+<tr><td><code>aux</code></td><td><code>valor_guardado</code></td><td>“aux” só faz sentido no contexto da troca</td></tr>
+<tr><td><code>flag</code></td><td><code>pago</code></td><td>nome de lógico deve ser uma pergunta</td></tr>
+</table>
+</div>
+
+<p>O custo de um nome comprido é digitar mais e a linha ficar mais larga. O ganho é não precisar reler o programa inteiro para entender uma linha. Um nome com três palavras é normal em programa de verdade; o que não pode é o nome mentir. Uma variável chamada <code>total</code> que guarda a quantidade de pães é pior do que <code>x</code>, porque o nome engana.</p>
+
+<div class="tip">
+<strong>Três perguntas antes de aceitar um nome</strong>
+<p>1) Se eu ler só esta linha daqui a um mês, entendo o que está guardado? 2) Este nome pode significar outra coisa neste programa? 3) Ele descreve o conteúdo, ou descreve o tipo (<code>numero1</code>, <code>texto2</code>)? Nome de tipo envelhece mal: se o valor virar texto, o nome passa a mentir.</p>
+</div>
+
+<hr>
+
+<h2>8. A convenção do guia: minúsculas e sublinhado</h2>
+
+<p>Nomes em minúsculas, palavras separadas por <code>_</code>. Essa é a convenção do guia inteiro, e ela tem uma vantagem prática enorme: você nunca precisa pensar se a palavra do meio começa com maiúscula. <code>nome_do_cliente</code> é sempre igual; <code>nomeDoCliente</code> e <code>NomeDoCliente</code> são duas variantes que convivem mal.</p>
+
+<dl class="anatomy">
+  <dt>nota_final</dt><dd>o nome inteiro. É por ele que o programa encontra a caixa, e é ele que a mensagem de erro vai citar se você errar.</dd>
+  <dt>nota</dt><dd>a primeira palavra: o que está sendo medido. Poderia ser <code>media</code>, se fosse média.</dd>
+  <dt>_</dt><dd>o sublinhado que separa as palavras no lugar do espaço, que é proibido. Um sublinhado, não dois, e nunca no fim.</dd>
+  <dt>final</dt><dd>a segunda palavra: qual das notas. É o que diferencia <code>nota_final</code> de <code>nota_prova</code> e de <code>nota_trabalho</code>.</dd>
+  <dt>=</dt><dd>a atribuição, separando o nome do valor. Sem espaço antes é mais comum; com espaço dos dois lados é mais legível, e o guia usa com espaço.</dd>
+  <dt>7.5</dt><dd>o valor guardado. Repare que é número (sem aspas) e com ponto decimal, como a aula <a href="numeros.html">Números</a> explicou.</dd>
+</dl>
+
+<pre class="file" data-file="convencao.alg">nome_do_cliente = "Ana"
+nota_final = 7.5
+preco_total = 49.90
+escreval(nome_do_cliente, " tirou ", nota_final)
+escreval("total: ", preco_total)</pre>
+
+<pre class="term">$ logica convencao.alg
+Ana tirou 7.5
+total: 49.9</pre>
+
+<p>Repare no contraste: o nome da variável é <code>preco_total</code>, sem acento e com sublinhado, e o texto que aparece na tela é <code>"total: "</code>, com dois-pontos e espaço. A etiqueta é técnica; a tela é para o cliente. Cada uma tem a sua regra, e elas não se atrapalham.</p>
+
+<hr>
+
+<h2>9. Nomes parecidos que se confundem</h2>
+
+<p>Alguns pares de nomes são armadilhas previsíveis. Conhecer os pares evita metade dos erros de digitação:</p>
+
+<ul>
+  <li><code>nota1</code> e <code>nota_1</code> são <strong>dois</strong> nomes. Escolha um padrão e use sempre.</li>
+  <li><code>soma</code> e <code>somar</code> são diferentes; se você criar um e usar o outro, o programa para.</li>
+  <li><code>total</code> e <code>totais</code> são diferentes; plural em nome de variável raramente ajuda.</li>
+  <li><code>preco</code> e <code>preço</code> não convivem: o segundo nem é aceito.</li>
+  <li><code>Total</code> e <code>total</code> são diferentes, como a seção 4 mostrou.</li>
+</ul>
+
+<div class="trylogica" data-goal="semerro out:média: 8">
+<p class="try-task"><strong>Missão:</strong> o programa deveria calcular a média de 7 e 9, mas um nome está escrito de outro jeito e ele nem roda. Ache o nome errado, conserte e faça aparecer <code>média: 8</code>.</p>
+<pre class="script" data-file="programa.alg">nota1 = 7
+nota2 = 9
+escreval("média: ", (nota1 + nota_2) / 2)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 7
+nota2 = 9
+escreval("média: ", (nota1 + nota2) / 2)</pre>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Já vimos os erros de forma. Falta o erro que aparece <strong>durante</strong> a execução, e que é o mais frequente de todos: usar um nome que existe na sua cabeça, mas não no programa.</p>
+
+<div class="cenario">
+<strong>Erro — variável que não existe</strong>
+<p>Quase sempre é um nome digitado diferente do que foi criado, ou uma variável usada antes da linha que a cria.</p>
+<pre class="file" data-file="antes.alg">escreval(saldo)
+saldo = 100</pre>
+<pre class="out">Erro na linha 1: a variável "saldo" não existe</pre>
+<p>Aqui o nome está certo nas duas linhas, mas a ordem está errada: o programa executa de cima para baixo, e na linha 1 a caixa ainda não tinha sido criada. Inverter as duas linhas resolve. Repare que a mensagem cita a linha 1 e o nome exato: as duas informações que você precisa para achar o problema.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro — maiúscula trocada na hora de usar</strong>
+<pre class="file" data-file="trocada.alg">total = 10
+escreval(Total)</pre>
+<pre class="out">Erro na linha 2: a variável "Total" não existe</pre>
+<p>A caixa existe, mas o nome dela é <code>total</code>, em minúsculas. A mensagem mostra o nome como você escreveu, com maiúscula, e é essa pista que aponta o dedo para a diferença de caixa. Em programa de mil linhas, esse é o tipo de erro que se acha em dois segundos se a mensagem for lida com atenção — e em meia hora se você começar a mexer no código sem ler.</p>
+</div>
+
+<div class="cenario">
+<strong>O caso sem erro — um sublinhado a mais</strong>
+<p>O sublinhado é permitido no fim do nome, e é aí que ele fica perigoso: <code>nome</code> e <code>nome_</code> são caixas diferentes, e a diferença é invisível numa olhada rápida.</p>
+<pre class="file" data-file="quase.alg">nome = "Ana"
+nome_ = "Bia"
+escreval(nome)</pre>
+<pre class="term">$ logica quase.alg
+Ana</pre>
+<p>A Ana esperava <code>Bia</code>: ela trocou o valor na linha 2 e não entendeu por que a saída continuou “Ana”. Não houve troca nenhuma — a linha 2 criou <strong>outra</strong> caixa, com outro nome. Nenhuma mensagem de erro, porque o programa fez o que estava escrito. Um teste simples pega esse defeito: depois de criar uma variável, mostrar o valor dela na hora, em vez de esperar o fim do programa.</p>
+</div>
+
+<div class="cenario">
+<strong>O caso sem erro — nome que engana</strong>
+<pre class="file" data-file="engana.alg">total = "10"
+escreval("total: ", total + 5)</pre>
+<pre class="term">$ logica engana.alg
+total: 105</pre>
+<p>Nenhuma mensagem, nenhum aviso: só um total errado. O nome <code>total</code> prometia um número e a caixa guardava um texto. O programa confiou no valor, e não no nome. É por isso que a escolha do valor e a escolha do nome são decisões que andam juntas.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Vale?</th><th>Por quê</th></tr>
+<tr><td><code>total</code></td><td>sim</td><td>letras minúsculas, sem acento</td></tr>
+<tr><td><code>total_de_compras</code></td><td>sim</td><td>sublinhado separa as palavras</td></tr>
+<tr><td><code>nota1</code>, <code>total2</code></td><td>sim</td><td>número no fim é permitido</td></tr>
+<tr><td><code>_total</code></td><td>sim</td><td>pode começar com sublinhado</td></tr>
+<tr><td><code>Total</code></td><td>sim, mas evite</td><td>é válido e é <strong>outra</strong> variável</td></tr>
+<tr><td><code>preço</code></td><td>não</td><td>acento fora das aspas não entra</td></tr>
+<tr><td><code>nome do cliente</code></td><td>não</td><td>espaço separa palavras</td></tr>
+<tr><td><code>total-de-compras</code></td><td>não</td><td>hífen é subtração</td></tr>
+<tr><td><code>2total</code></td><td>não</td><td>não começa com letra</td></tr>
+<tr><td><code>se</code>, <code>escreval</code>, <code>verdadeiro</code></td><td>não</td><td>palavras reservadas da linguagem</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual destes nomes <strong>não</strong> é aceito pelo interpretador?</p><label><input type="radio" name="q1"> <code>total_de_compras</code></label><label><input type="radio" name="q1"> <code>nota1</code></label><label><input type="radio" name="q1"> <code>preço</code></label><label><input type="radio" name="q1"> <code>_total</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Depois de <code>total = 10</code>, o que acontece com <code>escreval(Total)</code>?</p><label><input type="radio" name="q2"> mostra <code>10</code></label><label><input type="radio" name="q2"> dá erro: a variável <code>Total</code> não existe</label><label><input type="radio" name="q2"> mostra <code>Total</code></label><label><input type="radio" name="q2"> mostra <code>0</code></label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Qual é a melhor correção para o nome <code>nome do cliente</code>?</p><label><input type="radio" name="q3"> <code>nome-do-cliente</code></label><label><input type="radio" name="q3"> <code>nomedocliente</code>, se preferir</label><label><input type="radio" name="q3"> <code>NomeDoCliente</code>, que é mais bonito</label><label><input type="radio" name="q3"> <code>nome_do_cliente</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">preco_<input data-answer="total"> = 49.90 &nbsp;// total em reais, com sublinhado entre as palavras</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O nome é a <strong>etiqueta</strong> da caixa: o programa encontra a variável por ele, e você entende o programa por ele.</li>
+  <li>Regras de forma: começa com letra ou <code>_</code>; só letras, números e <code>_</code>; <strong>sem acento</strong>, sem espaço, sem hífen.</li>
+  <li>Palavras da linguagem (<code>se</code>, <code>entao</code>, <code>escreval</code>, <code>verdadeiro</code>…) não podem ser nome — a lista está na seção 6.</li>
+  <li><code>total</code> e <code>Total</code> são <strong>duas variáveis</strong>; a mensagem de erro mostra o nome exatamente como você digitou.</li>
+  <li>A convenção do guia: minúsculas e sublinhado — <code>nota_final</code>, <code>nome_do_cliente</code>.</li>
+  <li>Nome descritivo custa digitação e economiza leitura; nome que mente (<code>total</code> guardando texto) é o pior caso.</li>
+  <li>O erro mais comum na execução é <code>a variável "x" não existe</code>: nome errado ou variável usada antes de ser criada.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
