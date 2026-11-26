@@ -160,7 +160,19 @@ escreval(ficha)</pre>
 <pre class="term">$ logica ficha.alg
 ["Ana", 28, verdadeiro]</pre>
 
-<p>Aceita, mas tenha consciência do preço: para percorrer essa lista e fazer algo com cada item, você precisa saber <em>qual</em> item é texto e qual é número. Um laço que soma todos os itens quebra no primeiro texto. Quando os dados são de tipos diferentes, o mais comum é usar <strong>duas listas paralelas</strong>, uma para cada informação, na mesma ordem:</p>
+<p>Aceita, mas tenha consciência do preço: para percorrer essa lista e fazer algo com cada item, você precisa saber <em>qual</em> item é texto e qual é número. E o programa não avisa quando você erra o tipo: um laço que soma todos os itens não quebra — ele <strong>junta</strong> tudo num texto sem sentido. Veja o que sai de uma soma ingênua nessa ficha:</p>
+
+<pre class="file" data-file="ficha-soma.alg">ficha = ["Ana", 28, verdadeiro]
+total = 0
+para i de 0 ate tamanho(ficha) - 1 faca
+  total = total + ficha[i]
+fimpara
+escreval(total)</pre>
+
+<pre class="term">$ logica ficha-soma.alg
+0Ana28verdadeiro</pre>
+
+<p>Nenhum erro, nenhum aviso: só um total que não serve para nada. Quando os dados são de tipos diferentes, o mais comum é usar <strong>duas listas paralelas</strong>, uma para cada informação, na mesma ordem:</p>
 
 <pre class="file" data-file="paralelas.alg">itens = ["pão", "leite", "café"]
 precos = [0.5, 4.2, 18.9]
@@ -325,7 +337,7 @@ escreval("b: ", b)</pre>
 a: [1, 2, 3]
 b: [1, 2, 3]</pre>
 
-<p>Você acrescentou em <code>b</code> e o <code>a</code> cresceu. Não é bug: é assim que listas funcionam. A variável guarda a <em>folha de papel</em>, não o texto escrito nela. Duas variáveis apontando para a mesma folha veem a mesma escrita. Números e textos são diferentes: <code>x = 5</code> e <code>y = x</code> copiam o valor, e mudar <code>y</code> não mexe em <code>x</code>.</p>
+<p>Você acrescentou em <code>b</code> e o <code>a</code> cresceu. Não é defeito: é assim que listas funcionam. A variável guarda a <em>folha de papel</em>, não o texto escrito nela. Duas variáveis apontando para a mesma folha veem a mesma escrita. Números e textos são diferentes: <code>x = 5</code> e <code>y = x</code> copiam o valor, e mudar <code>y</code> não mexe em <code>x</code>.</p>
 
 <p>O custo dessa escolha aparece quando você quer guardar "a lista antes da mudança" para comparar depois. Escrever <code>antes = compras</code> não guarda nada: as duas mudam juntas. Para ter uma lista independente, é preciso construir outra — copiando item por item num laço, o que você aprende na próxima aula. Em troca dessa surpresa, o programa não gasta memória duplicando listas grandes a cada atribuição.</p>
 
