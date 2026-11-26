@@ -97,7 +97,7 @@ verdadeiro
 falso
 falso</pre>
 
-<p>Duas linhas dessa saída merecem atenção. A quarta deu <code>verdadeiro</code> e a quinta deu <code>falso</code>, mesmo parecendo a mesma pergunta: para o programa, <code>"Ana"</code> e <code>"ana"</code> são textos diferentes, porque maiúscula e minúscula contam. Isso vale para texto sempre, e tem uma aula inteira nesta mesma trilha (a próxima depois desta é <code>comparar-textos.html</code>). E todas as respostas saíram como palavras na tela: <code>verdadeiro</code> e <code>falso</code> são valores de verdade, não enfeite de texto.</p>
+<p>Duas linhas dessa saída merecem atenção. A quarta deu <code>verdadeiro</code> e a quinta deu <code>falso</code>, mesmo parecendo a mesma pergunta: para o programa, <code>"Ana"</code> e <code>"ana"</code> são textos diferentes, porque maiúscula e minúscula contam. Isso vale para texto sempre, e tem uma aula inteira nesta mesma trilha (é a aula <a href="comparar-textos.html">Comparando Textos</a>, logo depois de <a href="senao-se.html">senao se</a>). E todas as respostas saíram como palavras na tela: <code>verdadeiro</code> e <code>falso</code> são valores de verdade, não enfeite de texto.</p>
 
 <div class="tip">
 <strong>Por que não usar vírgula decimal nem acento nos sinais?</strong>
@@ -300,11 +300,22 @@ O pão saiu do forno</pre>
 
 <div class="warning">
 <strong>Cuidado: número também "funciona" como condição</strong>
-<p>O interpretador aceita um número no lugar da condição, e a regra é silenciosa: <code>0</code> conta como falso, qualquer outro número conta como verdadeiro. Rodando de verdade:</p>
+<p>O interpretador aceita um número no lugar da condição, e a regra é silenciosa: <code>0</code> conta como falso, qualquer outro número conta como verdadeiro.</p>
+<pre class="file" data-file="saldo.alg">saldo = 0
+se saldo entao
+  escreval("tem saldo")
+senao
+  escreval("sem saldo")
+fimse
+
+saldo = 3
+se saldo entao
+  escreval("tem saldo")
+fimse</pre>
 <pre class="term">$ logica saldo.alg
 sem saldo
 tem saldo</pre>
-<p>O programa acima testa <code>se saldo entao</code> com <code>saldo = 0</code> (deu falso) e depois com <code>saldo = 3</code> (deu verdadeiro). Nenhum erro, nenhum aviso. <strong>Não faça isso.</strong> Quem lê <code>se saldo entao</code> não sabe se a pergunta é "tem saldo?", "o saldo é maior que zero?" ou "o saldo é diferente de zero?". Escreva a comparação: <code>se saldo &gt; 0 entao</code>. O programa fica maior por alguns caracteres e infinitamente mais claro.</p>
+<p>O programa testa <code>se saldo entao</code> com <code>saldo = 0</code> (deu falso) e depois com <code>saldo = 3</code> (deu verdadeiro). Nenhum erro, nenhum aviso. <strong>Não faça isso.</strong> Quem lê <code>se saldo entao</code> não sabe se a pergunta é "tem saldo?", "o saldo é maior que zero?" ou "o saldo é diferente de zero?". Escreva a comparação: <code>se saldo &gt; 0 entao</code>. O programa fica maior por alguns caracteres e infinitamente mais claro.</p>
 </div>
 
 <hr>

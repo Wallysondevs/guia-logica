@@ -157,7 +157,7 @@ fimse</pre>
 <pre class="term">$ logica senaocond.alg
 Recuperação</pre>
 
-<p>A nota é 2. O programa mostrou "Recuperação". Deveria mostrar, não? Com 2, a aluna não está nem perto de recuperação — mas o texto extra depois do <code>senao</code> foi simplesmente <strong>ignorado</strong>: a linha virou um <code>senao</code> comum, e o bloco rodou porque a condição do <code>se</code> deu falso. Nenhum erro, nenhum aviso, resultado errado. Esse é o pior tipo de defeito que existe: o programa "funciona" e mente.</p>
+<p>A nota é 2. O programa mostrou "Recuperação". Deveria mostrar, não? Com 2, a aluna não está nem perto de recuperação — mas o texto extra depois do <code>senao</code> foi <strong>ignorado</strong>, sem nenhum aviso: a linha virou um <code>senao</code> comum, e o bloco rodou porque a condição do <code>se</code> deu falso. Nenhum erro, nenhum aviso, resultado errado. Esse é o pior tipo de defeito que existe: o programa "funciona" e mente.</p>
 
 <div class="warning">
 <strong>A regra, escrita de outro jeito</strong>
@@ -376,7 +376,7 @@ fimse
 <tr><th>Você escreve</th><th>O programa faz</th></tr>
 <tr><td><code>se cond entao</code> … <code>senao</code> … <code>fimse</code></td><td>escolhe um dos dois blocos, sempre exatamente um</td></tr>
 <tr><td><code>senao</code> sozinho</td><td>o caminho do "todo o resto"; não pergunta nada</td></tr>
-<tr><td><code>senao se cond entao</code></td><td>testa uma segunda condição (aula <code>senao-se.html</code>)</td></tr>
+<tr><td><code>senao se cond entao</code></td><td>testa uma segunda condição (aula <a href="senao-se.html">senao se</a>)</td></tr>
 <tr><td><code>senao cond entao</code></td><td>a condição é <strong>ignorada</strong>: vira um <code>senao</code> comum, sem aviso</td></tr>
 <tr><td><code>fimse</code> antes do <code>senao</code></td><td>erro: <code>"senao" sem um "se" antes dele</code></td></tr>
 <tr><td>dois <code>se</code> separados</td><td>as duas regras podem rodar; use quando forem independentes</td></tr>
