@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo de Adivinhação — projeto com sorteio e laço | Guia Lógica</title>
+<meta name="description" content="Projeto Jogo de Adivinhação em pseudocódigo: comparar o palpite com o segredo, a dica certa, o laço enquanto com contador, o sorteie() e o limite de palpites. Três versões reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Jogo de Adivinhação</span></h1>
+
+<p class="intro">O sobrinho da <strong>Ana</strong> passa as tardes na padaria e vive pedindo para ela "pensar num número". Ela pensa, ele chuta, ela diz "maior" ou "menor", e ele vai fechando o cerco. Cansada de ser o computador da brincadeira, ela decidiu escrever o jogo: o programa pensa num número, o menino chuta, o programa dá a dica e conta os palpites. Neste projeto você constrói três versões: a primeira dá <strong>uma</strong> dica, a segunda repete até acertar e a terceira sorteia o número, limita as tentativas e guarda o placar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Comparar dois números e escolher <strong>três</strong> respostas possíveis com <code>se</code>, <code>senao se</code> e <code>senao</code>.</li>
+  <li>Repetir até acertar com <code>enquanto</code>, sem saber de antemão quantas voltas serão.</li>
+  <li>Contar tentativas com um contador — e por que a ordem do incremento muda a resposta.</li>
+  <li>Sortear um número com <code>sorteie(1, 100)</code> e o que isso faz com os testes do programa.</li>
+  <li>Guardar um "sim ou não" numa variável <strong>lógica</strong>: <code>acertou = falso</code>.</li>
+  <li>Limitar as tentativas combinando duas condições com <code>e</code>.</li>
+  <li>Entender por que "o número secreto é maior" é o aviso mais confundido do jogo.</li>
+  <li>Calcular quantos palpites bastam para achar qualquer número de 1 a 100 (sete).</li>
+  <li>Tratar o fim da entrada no meio de uma partida.</li>
+  <li>Escrever o jogo ao contrário: o <strong>programa</strong> adivinha o número da Ana.</li>
+</ul>
+</div>
+
+<p>Os programas desta página rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana (<code>ana@notebook</code>), os arquivos são <code>.alg</code> e o comando é <code>logica</code>. Nas sessões de terminal, o que foi digitado aparece depois dos dois-pontos; o resto é saída do programa, copiada da execução. O sorteio muda a cada execução — quando uma sessão depende de sorte, o texto avisa qual foi o número sorteado naquela vez.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: adivinhar é fechar o cerco</h2>
+
+<p>Quando alguém diz "pensei num número de 1 a 100" e responde "maior" ou "menor", o que está acontecendo não é mágica: cada resposta <strong>elimina metade das possibilidades</strong>. Se o número é maior que 50, os candidatos de 1 a 50 desapareceram de uma vez. Chutar 51, 52, 53… desperdiça essa informação; chutar o meio do intervalo restante usa toda ela.</p>
+
+<p>Um jogo de adivinhação, no computador, é a mesma conversa com os papéis trocados: quem guarda o número é o programa, e quem chuta é a pessoa. O programa tem três coisas para fazer — guardar o segredo, comparar o palpite com ele e responder — e uma coisa para <em>não</em> fazer: contar o segredo para quem está jogando. Isso parece bobo, mas é o primeiro programa desta série que tem um <strong>segredo</strong>: um dado que existe e não aparece na tela.</p>
+
+<p>As três perguntas de sempre:</p>
+
+<ol class="passo">
+  <li><strong>O que entra?</strong> Os palpites, um por linha. Na versão 3, também a resposta "jogar de novo?" no fim de cada partida.</li>
+  <li><strong>O que sai?</strong> A dica ("o número secreto é maior", "é menor") e o resultado: acertou em quantas tentativas, ou acabaram os palpites e o número era tal.</li>
+  <li><strong>O que pode dar errado?</strong> Palpite em letras; palpite comparado como texto; sorteio com os limites invertidos; laço que nunca termina porque o contador não anda; entrada que acaba no meio da partida.</li>
+</ol>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na brincadeira da padaria</th><th>No programa</th></tr>
+<tr><td>A Ana pensa num número e não conta</td><td><code>secreto = 42</code> ou <code>sorteie(1, 100)</code></td></tr>
+<tr><td>O menino chuta 70</td><td><code>leia(leitura)</code> e <code>palpite = numero(leitura)</code></td></tr>
+<tr><td>"É menor!"</td><td><code>escreval("O número secreto é menor.")</code></td></tr>
+<tr><td>"Você já chutou 4 vezes"</td><td><code>tentativas = tentativas + 1</code></td></tr>
+<tr><td>"Só mais três palpites"</td><td><code>enquanto tentativas &lt; 7 e acertou == falso faca</code></td></tr>
+<tr><td>"Acertou! Quer jogar de novo?"</td><td>o laço de fora, com <code>jogar = "s"</code></td></tr>
+<tr><td>A Ana esquece o número que pensou</td><td>o programa perde o segredo: variável recriada dentro do laço</td></tr>
+</table>
+</div>
+
+<p>Repare na última linha da tabela: ela descreve um defeito clássico. Se o <code>secreto</code> for sorteado <em>dentro</em> do laço de palpites, cada palpite enfrenta um segredo diferente e o jogo fica impossível. O lugar do sorteio é uma decisão de projeto — e é a primeira coisa que a versão 3 precisa acertar.</p>
+
+<hr>
+
+<h2>2. Versão 1 — uma pergunta, três respostas</h2>
+
+<p>A versão 1 tem o segredo fixo e aceita um palpite. É o menor programa possível que já é um jogo: ele compara e responde.</p>
+
+<pre class="file" data-file="jogo.alg">secreto = 42
+escreval("=== Adivinhação ===")
+escreval("Pensei num número de 1 a 100.")
+escreva("Seu palpite: ")
+leia(leitura)
+palpite = numero(leitura)
+se palpite == secreto entao
+  escreval("Acertou!")
+senao se palpite &lt; secreto entao
+  escreval("O número secreto é maior.")
+senao
+  escreval("O número secreto é menor.")
+fimse</pre>
+
+<p>Três execuções: acertando, chutando baixo e chutando alto.</p>
+
+<pre class="term">$ logica jogo.alg
+=== Adivinhação ===
+Pensei num número de 1 a 100.
+Seu palpite: 42
+Acertou!
+$ logica jogo.alg
+=== Adivinhação ===
+Pensei num número de 1 a 100.
+Seu palpite: 30
+O número secreto é maior.
+$ logica jogo.alg
+=== Adivinhação ===
+Pensei num número de 1 a 100.
+Seu palpite: 80
+O número secreto é menor.</pre>
+
+<p>Agora o detalhe que faz este projeto diferente dos outros: leia as duas últimas mensagens com atenção. Quando o palpite é <strong>30</strong>, o programa diz que o número secreto é <strong>maior</strong>. Quando é <strong>80</strong>, diz que é <strong>menor</strong>. A frase fala do segredo, não do palpite. Isso é uma escolha de redação, e ela é a fonte do erro mais comum do jogo: quem programa pensa "meu palpite é menor, então eu escrevo 'menor'" — e o jogador é informado ao contrário. Escrever <code>"Você chutou baixo"</code> também funcionaria e evita a confusão; a escolha do guia é falar sempre do segredo, porque é ele que a pessoa está procurando.</p>
+
+<dl class="anatomy">
+  <dt>secreto = 42</dt><dd>o <strong>dado escondido</strong>. Fica numa variável porque o programa precisa comparar com ele várias vezes, e porque na versão 3 ele vai virar sorteio. Se estivesse escrito direto em cada comparação, mudar o segredo exigiria mudar cinco linhas.</dd>
+  <dt>leia(leitura)</dt><dd>lê o palpite como <strong>texto</strong>. A variável se chama <code>leitura</code> e não <code>palpite</code> de propósito: o que vem do teclado ainda não é número.</dd>
+  <dt>palpite = numero(leitura)</dt><dd>a <strong>conversão</strong>. Sem ela, <code>palpite &lt; secreto</code> seria uma comparação entre texto e número — e o motor recusa, com uma mensagem que você vai ver na seção 6.</dd>
+  <dt>se palpite == secreto entao</dt><dd>o teste do <strong>acerto</strong>, e ele vem primeiro. Se você testasse <code>&lt;</code> antes, o palpite certo cairia no ramo "menor" e o jogador nunca ganharia.</dd>
+  <dt>senao se palpite &lt; secreto entao</dt><dd>o teste do <strong>chute baixo</strong>: o palpite é menor que o segredo, então o segredo é maior. Note que a condição fala do palpite e a mensagem fala do segredo — é aqui que a cabeça troca as palavras.</dd>
+  <dt>senao</dt><dd>o que sobrou: palpite maior que o segredo. Não precisa de condição porque, depois dos dois testes acima, só resta esse caso.</dd>
+  <dt>fimse</dt><dd>fecha a escada. Um só, para os três caminhos.</dd>
+</dl>
+
+<p>Uma coisa que a versão 1 permite e é bom você ver: se a pessoa digitar <code>42</code> e o segredo mudar amanhã para 7, o programa continua correto — o segredo mora num lugar só. Programas ficam melhores quando cada dado tem um dono único.</p>
+
+<div class="trylogica" data-goal="out:O número secreto é maior ;; cmd:senao se" data-entrada="30">
+<p class="try-task"><strong>Missão (versão 1):</strong> o palpite é <code>30</code> e o segredo é 42, mas o programa só sabe dizer "Errou." — sem dica, o jogo não tem graça. Acrescente os dois ramos de dica para a saída virar <code>O número secreto é maior.</code></p>
+<pre class="script" data-file="jogo.alg">secreto = 42
+escreva("Seu palpite: ")
+leia(leitura)
+palpite = numero(leitura)
+se palpite == secreto entao
+  escreval("Acertou!")
+senao
+  escreval("Errou.")
+fimse</pre>
+<pre class="solucao" data-file="jogo.alg">secreto = 42
+escreva("Seu palpite: ")
+leia(leitura)
+palpite = numero(leitura)
+se palpite == secreto entao
+  escreval("Acertou!")
+senao se palpite &lt; secreto entao
+  escreval("O número secreto é maior.")
+senao
+  escreval("O número secreto é menor.")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>3. O que a versão 1 não resolve</h2>
+
+<p>O jogo de uma pergunta só é uma curiosidade, não um jogo. O que falta:</p>
+
+<ul>
+  <li><strong>Uma tentativa só.</strong> Errar significa rodar o programa de novo — e o segredo, nesse caso, é sempre o mesmo 42. Não existe jogo em que o erro encerra a partida sem repetição.</li>
+  <li><strong>Nenhuma contagem.</strong> O jogador não sabe quantas vezes chutou, então não tem como melhorar.</li>
+  <li><strong>Nenhum sorteio.</strong> Todo mundo que ler o código sabe que o número é 42. Segredo escrito no programa não é segredo.</li>
+  <li><strong>Nenhum limite.</strong> Sem limite de tentativas, o jogo é uma pergunta sem fim — e é aí que entra a versão 3.</li>
+</ul>
+
+<p>A ordem em que esses problemas são resolvidos importa. Primeiro o laço (repetir), depois o contador (quantas vezes), depois o sorteio (segredo de verdade) e por último o limite (sete palpites). Cada um é uma peça que depende da anterior: não dá para limitar tentativas sem contar tentativas, e não dá para jogar de novo sem saber quando a partida acabou.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que falta</th><th>Como se percebe</th><th>Peça que resolve</th></tr>
+<tr><td>Repetir</td><td>errar termina o programa</td><td><code>enquanto palpite != secreto faca</code></td></tr>
+<tr><td>Contar</td><td>a mensagem não diz em quantas tentativas</td><td><code>tentativas = tentativas + 1</code></td></tr>
+<tr><td>Sortear</td><td>o número é sempre 42</td><td><code>sorteie(1, 100)</code></td></tr>
+<tr><td>Limitar</td><td>dá para chutar para sempre</td><td><code>e tentativas &lt; 7</code></td></tr>
+<tr><td>Jogar de novo</td><td>fechar o programa a cada partida</td><td>um segundo <code>enquanto</code>, por fora</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Versão 2 — repetir até acertar</h2>
+
+<p>A versão 2 muda uma coisa estrutural: o palpite e a comparação passam a viver dentro de um laço. A condição do laço é o próprio objetivo do jogo — "enquanto o palpite não for o segredo" — e o contador entra de carona para informar o jogador.</p>
+
+<pre class="file" data-file="jogo.alg">secreto = 42
+tentativas = 0
+palpite = 0
+escreval("=== Adivinhação ===")
+escreval("Pensei num número de 1 a 100.")
+enquanto palpite != secreto faca
+  escreva("Seu palpite: ")
+  leia(leitura)
+  palpite = numero(leitura)
+  tentativas = tentativas + 1
+  se palpite == secreto entao
+    escreval("Acertou em ", tentativas, " tentativa(s)!")
+  senao se palpite &lt; secreto entao
+    escreval("O número secreto é maior.")
+  senao
+    escreval("O número secreto é menor.")
+  fimse
+fimenquanto</pre>
+
+<p>Uma partida inteira, do jeito que o menino da Ana joga:</p>
+
+<pre class="term">$ logica jogo.alg
+=== Adivinhação ===
+Pensei num número de 1 a 100.
+Seu palpite: 50
+O número secreto é menor.
+Seu palpite: 25
+O número secreto é maior.
+Seu palpite: 37
+O número secreto é maior.
+Seu palpite: 43
+O número secreto é menor.
+Seu palpite: 42
+Acertou em 5 tentativa(s)!</pre>
+
+<p>Duas coisas técnicas acontecem aqui. Primeira: <code>palpite = 0</code> antes do laço não é decoração — a condição é testada <strong>antes</strong> da primeira volta, e sem a variável o programa pararia com <code>a variável "palpite" não existe</code>. Zero é um valor seguro porque o segredo está entre 1 e 100 e nunca será igual a 0. Segunda: o contador <code>tentativas</code> começa em 0 e é incrementado <em>antes</em> de comparar, então o número que aparece na mensagem é o da tentativa que acabou de acontecer.</p>
+
+<p>Essa ordem — incrementa, depois compara — é o que a segunda caixa da página pede para consertar. Se você incrementar <em>depois</em> do <code>se</code>, o acerto na primeira tentativa anuncia "Acertou em 0 tentativa(s)!", e o jogador acha que o programa quebrou.</p>
+
+<div class="trylogica" data-goal="out:Acertou em 1 tentativa" data-entrada="42">
+<p class="try-task"><strong>Missão (versão 2):</strong> o palpite é <code>42</code>, que é o segredo — acerto de primeira. Mas a mensagem sai <code>Acertou em 0 tentativa(s)!</code>, porque o contador é somado depois da comparação. Mova o incremento para antes do <code>se</code>.</p>
+<pre class="script" data-file="jogo.alg">secreto = 42
+tentativas = 0
+palpite = 0
+enquanto palpite != secreto faca
+  escreva("Seu palpite: ")
+  leia(leitura)
+  palpite = numero(leitura)
+  se palpite == secreto entao
+    escreval("Acertou em ", tentativas, " tentativa(s)!")
+  senao
+    escreval("O número secreto é maior.")
+  fimse
+  tentativas = tentativas + 1
+fimenquanto</pre>
+<pre class="solucao" data-file="jogo.alg">secreto = 42
+tentativas = 0
+palpite = 0
+enquanto palpite != secreto faca
+  escreva("Seu palpite: ")
+  leia(leitura)
+  palpite = numero(leitura)
+  tentativas = tentativas + 1
+  se palpite == secreto entao
+    escreval("Acertou em ", tentativas, " tentativa(s)!")
+  senao
+    escreval("O número secreto é maior.")
+  fimse
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>5. O custo de chutar: quantos palpites bastam?</h2>
+
+<p>Com cem números possíveis, o pior jogador chuta 100 vezes. Quem usa a dica e sempre chuta o <strong>meio</strong> do intervalo que sobrou acha qualquer número em <strong>sete</strong> palpites — porque cada dica divide os candidatos por dois, e 2 elevado a 7 é 128, maior que 100. Não é sorte: é a conta que faz a busca binária funcionar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Palpites</th><th>Números que dá para distinguir</th><th>Exemplo de intervalo</th></tr>
+<tr><td>1</td><td>2</td><td>1 a 2</td></tr>
+<tr><td>3</td><td>8</td><td>1 a 8</td></tr>
+<tr><td>5</td><td>32</td><td>1 a 32</td></tr>
+<tr><td>7</td><td>128</td><td>1 a 100 (com folga)</td></tr>
+<tr><td>10</td><td>1.024</td><td>1 a 1.000</td></tr>
+<tr><td>20</td><td>1.048.576</td><td>1 a 1 milhão</td></tr>
+</table>
+</div>
+
+<p>É por isso que sete é o limite que a versão 3 usa: quem joga bem sempre ganha, quem chuta ao acaso quase nunca. E é também a razão de o limite não ser 3 (impossível) nem 100 (sem graça). Escolher o número 7 é escolher uma regra do jogo — e toda regra tem consequência: com 7, o jogo fica difícil mas justo. A página da <a href="busca-binaria.html">busca binária</a> volta nessa ideia para procurar em listas.</p>
+
+<div class="tip">
+<strong>Duas estratégias, dois custos</strong>
+<p>Chutar 1, 2, 3, 4… acerta em até 100 tentativas e é fácil de explicar. Chutar o meio acerta em até 7 e exige guardar dois números (o menor e o maior candidato). A segunda é mais rápida e mais difícil de escrever — o mesmo trade-off que aparece em toda escolha de algoritmo. Na seção 8 você vê a segunda estratégia <em>implementada</em>, com o programa adivinhando o número da Ana.</p>
+</div>
+
+<hr>
+
+<h2>6. Versão 3 — sorteio, limite de tentativas e placar</h2>
+
+<p>A versão final é o jogo que a Ana queria: o número é sorteado a cada partida, o jogador tem sete palpites, a dica sai de uma função (porque é usada em dois lugares) e o placar fecha a sessão.</p>
+
+<pre class="file" data-file="jogo.alg">funcao dica(palpite, secreto)
+  se palpite &lt; secreto entao
+    retorne "maior"
+  fimse
+  se palpite &gt; secreto entao
+    retorne "menor"
+  fimse
+  retorne "igual"
+fimfuncao
+
+acertos = 0
+partidas = 0
+jogar = "s"
+escreval("=== Adivinhação ===")
+enquanto jogar == "s" ou jogar == "S" faca
+  secreto = sorteie(1, 100)
+  partidas = partidas + 1
+  tentativas = 0
+  acertou = falso
+  escreval()
+  escreval("Pensei num número de 1 a 100. Você tem 7 palpites.")
+  enquanto tentativas &lt; 7 e acertou == falso faca
+    escreva("Palpite ", tentativas + 1, ": ")
+    leia(leitura)
+    se leitura == nulo entao
+      tentativas = 7
+    senao
+      tentativas = tentativas + 1
+      palpite = numero(leitura)
+      d = dica(palpite, secreto)
+      se d == "igual" entao
+        escreval("Acertou em ", tentativas, " tentativa(s)!")
+        acertou = verdadeiro
+        acertos = acertos + 1
+      senao
+        escreval("O número secreto é ", d, ".")
+      fimse
+    fimse
+  fimenquanto
+  se acertou == falso entao
+    escreval("Acabaram os palpites. O número era ", secreto, ".")
+  fimse
+  escreva("Jogar de novo? (s/n): ")
+  leia(jogar)
+fimenquanto
+escreval("Placar: ", acertos, " de ", partidas, " partida(s).")</pre>
+
+<p>Esta é uma sessão de verdade, de duas partidas — uma ganha com a estratégia do meio, outra perdida de propósito, chutando 1, 2, 3, 4, 5, 6, 7:</p>
+
+<pre class="term">$ logica jogo.alg
+=== Adivinhação ===
+
+Pensei num número de 1 a 100. Você tem 7 palpites.
+Palpite 1: 50
+O número secreto é menor.
+Palpite 2: 25
+O número secreto é maior.
+Palpite 3: 37
+O número secreto é maior.
+Palpite 4: 43
+Acertou em 4 tentativa(s)!
+Jogar de novo? (s/n): s
+
+Pensei num número de 1 a 100. Você tem 7 palpites.
+Palpite 1: 1
+O número secreto é maior.
+Palpite 2: 2
+O número secreto é maior.
+Palpite 3: 3
+O número secreto é maior.
+Palpite 4: 4
+O número secreto é maior.
+Palpite 5: 5
+O número secreto é maior.
+Palpite 6: 6
+O número secreto é maior.
+Palpite 7: 7
+O número secreto é maior.
+Acabaram os palpites. O número era 43.
+Jogar de novo? (s/n): n
+Placar: 1 de 2 partida(s).</pre>
+
+<p>O número 43 nas duas partidas não é erro: nessa execução o sorteio caiu no mesmo valor duas vezes. Isso acontece em uma a cada cem sessões de duas partidas — e é uma boa lembrança de que sorteio é sorteio. Em cada execução nova, <code>sorteie(1, 100)</code> devolve um número diferente.</p>
+
+<dl class="anatomy">
+  <dt>funcao dica(palpite, secreto)</dt><dd>a regra do jogo em uma função: recebe o chute e o segredo, devolve <strong>uma palavra</strong> — <code>"maior"</code>, <code>"menor"</code> ou <code>"igual"</code>. Quem chama decide como escrever a frase. Duas chamadas no mesmo programa justificam a função; uma só, não.</dd>
+  <dt>retorne "igual"</dt><dd>o caminho que sobra. Se não é menor nem maior, é igual. Colocar esse <code>retorne</code> no fim, sem condição, evita um terceiro <code>se</code>.</dd>
+  <dt>secreto = sorteie(1, 100)</dt><dd>o <strong>sorteio</strong> de um inteiro entre 1 e 100, incluindo os dois extremos. Fica fora do laço de palpites: o segredo é sorteado uma vez por partida, não a cada chute.</dd>
+  <dt>acertou = falso</dt><dd>o <strong>sinalizador</strong> (ou "flag"): uma variável lógica que responde "a partida já foi ganha?". Ela existe porque a condição do laço precisa de duas coisas ao mesmo tempo — tentativas sobrando <em>e</em> ainda não ter acertado.</dd>
+  <dt>enquanto tentativas &lt; 7 e acertou == falso faca</dt><dd>a <strong>condição dupla</strong>. O <code>e</code> exige as duas verdadeiras: para de pedir palpite quando o contador chega a 7 <em>ou</em> quando o jogador acerta. É o que permite as duas saídas do laço de dentro existirem.</dd>
+  <dt>se leitura == nulo entao / tentativas = 7</dt><dd>o <strong>fim da entrada</strong> tratado: em vez de converter <code>nulo</code> e derrubar o programa, o contador vai para 7 e o laço termina como se as tentativas tivessem acabado.</dd>
+  <dt>se acertou == falso entao</dt><dd>depois do laço, só um dos dois desfechos aconteceu. Este <code>se</code> descobre qual: se o sinalizador continua falso, o jogador perdeu e tem direito a saber o número.</dd>
+  <dt>acertos = acertos + 1</dt><dd>o <strong>placar</strong>, que sobrevive de uma partida para outra porque está fora do laço interno. Contador dentro de laço interno zera a cada partida; fora, acumula.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:O número secreto é maior" data-entrada="30">
+<p class="try-task"><strong>Missão (versão 3):</strong> a função <code>dica</code> está invertida: com segredo 42 e palpite 30, ela devolve <code>"menor"</code> e o jogo passa a mentir. Conserte os dois <code>retorne</code> para a saída virar <code>O número secreto é maior.</code></p>
+<pre class="script" data-file="dica.alg">funcao dica(palpite, secreto)
+  se palpite &lt; secreto entao
+    retorne "menor"
+  fimse
+  se palpite &gt; secreto entao
+    retorne "maior"
+  fimse
+  retorne "igual"
+fimfuncao
+
+secreto = 42
+escreva("Seu palpite: ")
+leia(leitura)
+palpite = numero(leitura)
+escreval("O número secreto é ", dica(palpite, secreto), ".")</pre>
+<pre class="solucao" data-file="dica.alg">funcao dica(palpite, secreto)
+  se palpite &lt; secreto entao
+    retorne "maior"
+  fimse
+  se palpite &gt; secreto entao
+    retorne "menor"
+  fimse
+  retorne "igual"
+fimfuncao
+
+secreto = 42
+escreva("Seu palpite: ")
+leia(leitura)
+palpite = numero(leitura)
+escreval("O número secreto é ", dica(palpite, secreto), ".")</pre>
+</div>
+
+<div class="warning">
+<strong>Por que o teste do jogo precisa de segredo fixo</strong>
+<p>Testar um programa com sorteio é diferente de testar um programa com números fixos: se o segredo muda a cada execução, "funcionou" e "não funcionou" deixam de significar alguma coisa. O jeito profissional é separar a parte que sorteia da parte que decide — a função <code>dica</code> — e testar só ela, com pares de valores escolhidos a dedo. Foi por isso que as caixas desta página usam segredo fixo: o que está sendo testado é a lógica, não a sorte.</p>
+</div>
+
+<hr>
+
+<h2>7. Quando dá errado</h2>
+
+<p>Quatro defeitos reais deste projeto: dois que o motor acusa e dois que ele não acusa — e os que ele não acusa são os que mais custam.</p>
+
+<div class="cenario">
+<strong>Erro 1 — palpite com letra</strong>
+<pre class="out">Erro na linha 6: "cinquenta" não é um número</pre>
+<p>A linha 6 é <code>palpite = numero(leitura)</code> na versão 1. O programa para e a partida acaba sem o jogador saber o número. Um jogo de verdade pediria de novo; nesta linguagem, tratar isso exigiria validar o texto antes de converter, e não há ferramenta para isso no nível 1. Mostrar o erro é a atitude honesta.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — comparar o palpite sem converter</strong>
+<p>Falta o <code>numero()</code>. O palpite continua texto e a comparação é recusada:</p>
+<pre class="out">Erro na linha 3: não dá para comparar "30" com 42 usando &lt;</pre>
+<p>Repare nas três informações da mensagem: o valor com aspas (é texto!), o valor sem aspas (é número) e o operador usado. Texto com texto compara letra por letra — <code>"30" &lt; "42"</code> é verdadeiro e <code>"8" &gt; "10"</code> também, o que confunde muita gente. Comparar texto com número, o motor recusa: melhor um erro do que uma resposta errada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — sorteio com os limites trocados</strong>
+<pre class="out">Erro na linha 1: sorteie precisa do mínimo menor ou igual ao máximo (recebeu 100 e 1)</pre>
+<p>A ordem dos argumentos é <code>sorteie(minimo, maximo)</code>. Trocar dá essa mensagem, que é autoexplicativa — e o mesmo vale para texto no lugar de número: <code>sorteie espera dois números, e recebeu "um" e 10</code>. Ler a mensagem inteira economiza mais tempo do que qualquer depurador.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o contador que não anda</strong>
+<p>Este é o mais perigoso: parece programa, roda, e nunca termina.</p>
+<pre class="file" data-file="parado.alg">tentativas = 0
+enquanto tentativas &lt; 7 faca
+  escreval("palpite ", tentativas)
+fimenquanto</pre>
+<pre class="out">Erro na linha 3: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+<p>Não existe <code>tentativas = tentativas + 1</code> dentro do laço, então a condição é sempre verdadeira. O motor conta os caracteres e para; em outras linguagens, o programa ficaria girando. A mensagem aponta a linha 3 (o <code>enquanto</code>), que neste caso <em>é</em> o lugar do defeito — mas o defeito é uma linha que <strong>falta</strong>, e mensagem nenhuma aponta linha que falta.</p>
+</div>
+
+<hr>
+
+<h2>8. O jogo ao contrário: o programa adivinha</h2>
+
+<p>Uma variação que ensina mais do que o jogo original: a Ana pensa num número, o <strong>programa</strong> chuta e ela só responde <code>m</code> (maior), <code>n</code> (menor) ou <code>i</code> (igual). O programa usa a estratégia do meio — guarda o menor e o maior candidato e chuta o meio do intervalo.</p>
+
+<pre class="file" data-file="bissecta.alg">escreval("Pense num número de 1 a 100. Eu adivinho.")
+minimo = 1
+maximo = 100
+tentativas = 0
+acertou = falso
+enquanto acertou == falso faca
+  palpite = inteiro((minimo + maximo) / 2)
+  tentativas = tentativas + 1
+  escreval("Palpite ", tentativas, ": ", palpite)
+  escreva("É maior (m), menor (n) ou igual (i)? ")
+  leia(resposta)
+  se resposta == nulo entao
+    acertou = verdadeiro
+  senao se resposta == "i" entao
+    acertou = verdadeiro
+    escreval("Acertei em ", tentativas, " tentativas!")
+  senao se resposta == "m" entao
+    minimo = palpite + 1
+  senao se resposta == "n" entao
+    maximo = palpite - 1
+  senao
+    escreval("Não entendi: responda m, n ou i.")
+  fimse
+fimenquanto</pre>
+
+<p>A Ana pensou em 73. A sessão mostra o cerco fechando:</p>
+
+<pre class="term">$ logica bissecta.alg
+Pense num número de 1 a 100. Eu adivinho.
+Palpite 1: 50
+É maior (m), menor (n) ou igual (i)? m
+Palpite 2: 75
+É maior (m), menor (n) ou igual (i)? n
+Palpite 3: 62
+É maior (m), menor (n) ou igual (i)? m
+Palpite 4: 68
+É maior (m), menor (n) ou igual (i)? m
+Palpite 5: 71
+É maior (m), menor (n) ou igual (i)? m
+Palpite 6: 73
+É maior (m), menor (n) ou igual (i)? i
+Acertei em 6 tentativas!</pre>
+
+<p>O coração do programa é uma linha: <code>palpite = inteiro((minimo + maximo) / 2)</code>. O <code>inteiro</code> existe porque a média de 51 e 100 é 75.5, e palpite não pode ser quebrado. Depois de cada resposta, uma das pontas do intervalo se move: <code>minimo = palpite + 1</code> ou <code>maximo = palpite - 1</code>. O intervalo encolhe pela metade a cada volta — e é isso que garante o fim em sete palpites, mesmo no pior caso.</p>
+
+<p>Repare também no <code>se resposta == nulo</code> colocado primeiro: se a entrada acabar, <code>acertou</code> vira verdadeiro e o laço termina sem erro. É o mesmo cuidado da versão 3, agora do lado de dentro de uma escada maior. E note o último <code>senao</code>: quem digitar <code>x</code> não quebra o programa, só recebe "Não entendi" e o palpite se repete com o mesmo intervalo — porque nenhuma ponta se moveu.</p>
+
+<hr>
+
+<h2>9. Teste de mesa: o contador e o sinalizador</h2>
+
+<p>Este projeto tem duas variáveis que mudam de um jeito que a tela não mostra: <code>tentativas</code> e <code>acertou</code>. A tabela abaixo segue a primeira partida da versão 3 (segredo 43, palpites 50, 25, 37, 43):</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>palpite</code></th><th><code>d</code></th><th><code>tentativas</code></th><th><code>acertou</code></th><th>O que a tela mostrou</th></tr>
+<tr><td>antes</td><td>—</td><td>—</td><td>0</td><td><code>falso</code></td><td>o cabeçalho da partida</td></tr>
+<tr><td>1</td><td>50</td><td>"menor"</td><td>1</td><td><code>falso</code></td><td><code>O número secreto é menor.</code></td></tr>
+<tr><td>2</td><td>25</td><td>"maior"</td><td>2</td><td><code>falso</code></td><td><code>O número secreto é maior.</code></td></tr>
+<tr><td>3</td><td>37</td><td>"maior"</td><td>3</td><td><code>falso</code></td><td><code>O número secreto é maior.</code></td></tr>
+<tr><td>4</td><td>43</td><td>"igual"</td><td>4</td><td><code>verdadeiro</code></td><td><code>Acertou em 4 tentativa(s)!</code></td></tr>
+<tr><td>depois</td><td>43</td><td>"igual"</td><td>4</td><td><code>verdadeiro</code></td><td>o laço interno termina, o externo pergunta "jogar de novo?"</td></tr>
+</table>
+</div>
+
+<p>Três conclusões que só a tabela mostra. Primeira: <code>acertou</code> é o que faz o laço de dentro parar antes das sete tentativas — sem ele, o programa pediria mais três palpites depois do acerto. Segunda: <code>tentativas</code> não volta a zero quando a partida termina, então a segunda partida começa com <code>tentativas = 0</code> por causa da linha que **reinicia** a variável dentro do laço externo; se essa linha estivesse fora, a segunda partida começaria com 4. Terceira: <code>palpite</code> guarda o último chute e continua existindo depois do fim — nada é apagado.</p>
+
+<p>Faça o exercício com a partida perdida: sete palpites de 1 a 7, todos com dica "maior", <code>acertou</code> falso até o fim, e a mensagem final revelando o 43. Se o seu teste de mesa mostrar "Acertou" em algum momento, você encontrou o defeito antes de rodar.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th><th>Onde aparece aqui</th></tr>
+<tr><td><code>sorteie(1, 100)</code></td><td>inteiro aleatório entre 1 e 100, incluindo as pontas</td><td>o segredo da versão 3</td></tr>
+<tr><td><code>se a == b entao</code></td><td>igualdade (dois sinais)</td><td>o teste do acerto</td></tr>
+<tr><td><code>se a != b entao</code></td><td>diferença</td><td><code>enquanto palpite != secreto</code></td></tr>
+<tr><td><code>se a &lt; b entao</code></td><td>menor que</td><td>a dica "maior"</td></tr>
+<tr><td><code>se a &gt;= b entao</code></td><td>maior ou igual</td><td>fronteiras de aprovação</td></tr>
+<tr><td><code>e</code>, <code>ou</code>, <code>nao</code></td><td>juntam condições</td><td><code>tentativas &lt; 7 e acertou == falso</code></td></tr>
+<tr><td><code>verdadeiro</code> / <code>falso</code></td><td>valores lógicos</td><td>o sinalizador <code>acertou</code></td></tr>
+<tr><td><code>tentativas = tentativas + 1</code></td><td>contador</td><td>contar palpites</td></tr>
+<tr><td><code>inteiro((a + b) / 2)</code></td><td>o meio do intervalo, sem casas</td><td>o programa que adivinha</td></tr>
+<tr><td><code>escreval()</code></td><td>linha em branco</td><td>separar partidas</td></tr>
+<tr><td><code>retorne "maior"</code></td><td>devolve texto de uma função</td><td>a função <code>dica</code></td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Nomes que dizem a direção</strong>
+<p>Em vez de <code>d</code>, use <code>dica_atual</code>. Em vez de <code>palpite</code>, <code>chute_do_jogador</code>. O programa de 46 linhas ainda cabe na cabeça; o de 400 não cabe, e a diferença entre os dois é o nome das variáveis. Nomes curtos só se justificam em trechos de três linhas.</p>
+</div>
+
+<hr>
+
+<h2>11. Para ir além</h2>
+
+<p><strong>1. Dificuldade escolhida.</strong> Perguntar o intervalo antes de começar (1 a 10, 1 a 100, 1 a 1000) e calcular o limite de palpites a partir dele. O detalhe é que o limite ideal é o logaritmo na base 2 — e essa conta não existe pronta no motor. Uma tabela de três casos com <code>se</code> resolve, ao custo de mais uma escada de decisões.</p>
+
+<p><strong>2. Histórico de palpites.</strong> Guardar cada chute numa lista e mostrar no fim, para o jogador ver o caminho que percorreu: <code>acrescente(chutes, palpite)</code> e, no fim, um laço imprimindo. Custa memória e um laço; vale para quem quer estudar as próprias decisões.</p>
+
+<p><strong>3. Dois jogadores.</strong> Em vez de sortear, o primeiro jogador digita o segredo — e o segundo tenta. Aqui aparece um problema novo: o segredo fica visível na tela quando é digitado. Um programa de terminal não tem como esconder o que foi digitado; é por isso que jogos de verdade usam tela gráfica.</p>
+
+<p><strong>4. Dica por proximidade.</strong> Em vez de "maior/menor", responder "quente" quando o chute está a menos de 10 do segredo. A conta é <code>abs(palpite - secreto)</code> — e o programa passa a precisar de dois níveis de dica (quente/frio e maior/menor). Mais informação para o jogador, mais linhas para você.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O segredo é 42 e o palpite é 30. O que o programa deve dizer?</p>
+<label><input type="radio" name="jogo-q1"> O número secreto é menor.</label>
+<label><input type="radio" name="jogo-q1"> O número secreto é maior.</label>
+<label><input type="radio" name="jogo-q1"> Acertou!</label>
+<label><input type="radio" name="jogo-q1"> Errou.</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que <code>palpite = 0</code> aparece antes do <code>enquanto</code>?</p>
+<label><input type="radio" name="jogo-q2"> porque 0 é o primeiro palpite válido</label>
+<label><input type="radio" name="jogo-q2"> para o contador começar em zero</label>
+<label><input type="radio" name="jogo-q2"> porque a condição é testada antes da primeira volta e a variável precisa existir</label>
+<label><input type="radio" name="jogo-q2"> para o sorteio funcionar</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Se o incremento de <code>tentativas</code> ficar depois do <code>se</code>, o que acontece no acerto de primeira?</p>
+<label><input type="radio" name="jogo-q3"> a mensagem diz "Acertou em 0 tentativa(s)!"</label>
+<label><input type="radio" name="jogo-q3"> o programa entra em laço infinito</label>
+<label><input type="radio" name="jogo-q3"> a mensagem diz "Acertou em 1 tentativa(s)!"</label>
+<label><input type="radio" name="jogo-q3"> o programa dá erro de sintaxe</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">acertou = <input data-answer="falso"> &nbsp;escreva("Palpite: ")</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O jogo guarda um <strong>segredo</strong> que nunca aparece na tela até o fim; sorteie uma vez por partida, fora do laço de palpites.</li>
+  <li>A dica fala do <strong>segredo</strong>, não do palpite: palpite menor significa "o número secreto é maior".</li>
+  <li><code>enquanto</code> repete sem saber quantas voltas; o contador <code>tentativas = tentativas + 1</code> vem <strong>antes</strong> de comparar.</li>
+  <li>Condição composta com <code>e</code> dá duas saídas ao laço: acabaram as tentativas ou o jogador acertou.</li>
+  <li>O sinalizador lógico (<code>acertou = falso</code> / <code>verdadeiro</code>) guarda o que já aconteceu e é consultado depois do laço.</li>
+  <li><code>sorteie(min, max)</code> inclui as duas pontas; min maior que max dá erro com mensagem clara.</li>
+  <li>Testar programa com sorteio exige separar a sorte da lógica: a função <code>dica</code> testa com valores fixos.</li>
+  <li>Sete palpites bastam para 1 a 100 porque cada dica divide o intervalo por dois (2⁷ = 128).</li>
+  <li>Textos não se comparam com números: a mensagem <code>não dá para comparar "30" com 42 usando &lt;</code> é falta de <code>numero()</code>.</li>
+  <li>Contador que não anda vira laço infinito e o motor para em <code>a saída passou de 1.000.000 de caracteres</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

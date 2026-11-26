@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de Contatos — projeto com duas listas e busca | Guia Lógica</title>
+<meta name="description" content="Projeto Agenda de Contatos em pseudocódigo: duas listas em paralelo, menu com enquanto, busca por nome, remova() nas duas listas e busca que ignora maiúsculas. Saída real.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Agenda de Contatos</span></h1>
+
+<p class="intro">A <strong>Ana</strong> guarda os telefones dos clientes da padaria num caderno de capa plástica. Quando alguém liga pedindo entrega, ela folheia o caderno inteiro — e às vezes o telefone está no meio de uma página rasgada. O programa deste projeto faz o que o caderno deveria fazer: guarda nome e telefone, lista todos, acha um pelo nome e apaga quem mudou de número. Nas três versões você vai ver o problema central de toda agenda: <strong>manter duas informações ligadas</strong> quando o computador só sabe guardar listas soltas.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Guardar dois dados por contato em <strong>duas listas paralelas</strong> e por que o índice é o que as liga.</li>
+  <li>Acrescentar dados com <code>acrescente()</code> e listar com <code>para</code> de 0 até <code>tamanho - 1</code>.</li>
+  <li>Montar um menu de quatro operações e repeti-lo com <code>enquanto</code> até a pessoa sair.</li>
+  <li>Procurar um contato com uma <strong>bandeira</strong> (<code>achou = falso</code>) em vez de parar o laço no meio.</li>
+  <li>Comparar textos com <code>==</code> e descobrir que <code>Ana</code> e <code>ana</code> são diferentes.</li>
+  <li>Normalizar com <code>minusculo()</code> e procurar pedaços com <code>contem()</code>.</li>
+  <li>Apagar um contato com <code>remova()</code> — nas duas listas, no mesmo índice.</li>
+  <li>Usar <code>retorne -1</code> como "não achei" e por que esse número foi escolhido.</li>
+  <li>Validar nome vazio e telefone curto antes de gravar.</li>
+  <li>Entender por que remover dentro de um <code>para</code> embaralha a lista.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta página rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana (<code>ana@notebook</code>), os arquivos são <code>.alg</code> e o comando é <code>logica</code>. Nas sessões de terminal, o que a Ana digitou aparece depois dos dois-pontos; o resto é saída do programa, copiada da execução de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: duas listas que andam juntas</h2>
+
+<p>Um contato é um par: <strong>nome</strong> e <strong>telefone</strong>. A linguagem deste guia guarda listas de coisas soltas, não pares. Então o jeito é guardar duas listas do mesmo tamanho, na mesma ordem: a posição 0 de <code>nomes</code> e a posição 0 de <code>telefones</code> falam da mesma pessoa. O índice é a cola.</p>
+
+<p>Essa cola é forte e frágil ao mesmo tempo. Forte porque é simples: para achar o telefone de alguém, ache a posição do nome e use a mesma posição na outra lista. Frágil porque <strong>nada garante o alinhamento</strong>: se você acrescentar um nome e esquecer o telefone, todas as posições seguintes passam a apontar para o contato errado — e o programa não avisa. É o tipo de defeito que só aparece quando o cliente errado recebe a entrega.</p>
+
+<p>Existe uma alternativa: guardar cada contato como <strong>um texto só</strong>, com um separador — <code>"Ana;9999-1111"</code> — numa lista única. O alinhamento deixa de ser um problema porque há uma coisa só. O custo é ter de quebrar o texto na hora de usar, com <code>separa()</code>, e remontar com <code>junta()</code>. Este projeto usa as duas listas na versão 1 e 2 (mais fácil de ler) e mostra a alternativa na seção 11, com o custo de cada escolha.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno da Ana</th><th>No programa</th></tr>
+<tr><td>Uma linha escrita "Caio — 9777-3333"</td><td><code>nomes[2]</code> e <code>telefones[2]</code></td></tr>
+<tr><td>Escrever no fim da página</td><td><code>acrescente(nomes, nome)</code></td></tr>
+<tr><td>Folhear até achar o nome</td><td><code>para i de 0 ate tamanho(nomes) - 1</code></td></tr>
+<tr><td>"Não tem esse cliente"</td><td><code>achou == falso</code> no fim da busca</td></tr>
+<tr><td>Passar a borracha na linha</td><td><code>remova(nomes, i)</code> e <code>remova(telefones, i)</code></td></tr>
+<tr><td>Quantas linhas tem a página</td><td><code>tamanho(nomes)</code></td></tr>
+<tr><td>Número anotado pela metade</td><td><code>tamanho(fone) &lt; 8</code></td></tr>
+<tr><td>O caderno com duas páginas de números e nomes trocados</td><td>as duas listas desalinhadas</td></tr>
+</table>
+</div>
+
+<p>As três perguntas de sempre:</p>
+
+<ol class="passo">
+  <li><strong>O que entra?</strong> A opção do menu, e depois o nome e/ou o telefone, um por linha.</li>
+  <li><strong>O que sai?</strong> A lista numerada, o contato encontrado, e o resultado de cada remoção.</li>
+  <li><strong>O que pode dar errado?</strong> Nome vazio; nome repetido; telefone curto; remover quem não existe; remover durante um <code>para</code>; listas desalinhadas.</li>
+</ol>
+
+<hr>
+
+<h2>2. Versão 1 — acrescentar e listar</h2>
+
+<p>A versão 1 começa com dois contatos fixos, pergunta um terceiro, acrescenta nas duas listas e imprime tudo. É o suficiente para ver o alinhamento funcionando.</p>
+
+<pre class="file" data-file="agenda.alg">nomes = ["Ana", "Bia"]
+telefones = ["9999-1111", "9888-2222"]
+escreval("=== Agenda da padaria ===")
+escreva("Nome: ")
+leia(nome)
+escreva("Telefone: ")
+leia(fone)
+acrescente(nomes, nome)
+acrescente(telefones, fone)
+escreval("Agenda com ", tamanho(nomes), " contato(s):")
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(nomes[i], " — ", telefones[i])
+fimpara</pre>
+
+<pre class="term">$ logica agenda.alg
+=== Agenda da padaria ===
+Nome: Caio
+Telefone: 9777-3333
+Agenda com 3 contato(s):
+Ana — 9999-1111
+Bia — 9888-2222
+Caio — 9777-3333</pre>
+
+<p>Duas observações sobre a lista do programa. Primeira: ela estava escrita com dois contatos no código; as listas nascem com tamanho 2 e viram 3 depois do <code>acrescente</code>. A função não cria outra lista, ela cresce a que já existe — e o <code>tamanho(nomes)</code> usado na mensagem é calculado <em>depois</em> do acréscimo, por isso aparece 3. Segunda: o laço de impressão vai de 0 a <code>tamanho - 1</code> porque a lista tem três itens e os índices são 0, 1 e 2. Usar o mesmo <code>para i de 1 ate 3</code> da leitura aqui daria erro no primeiro passo.</p>
+
+<dl class="anatomy">
+  <dt>nomes = ["Ana", "Bia"]</dt><dd>uma lista literal: os itens entre colchetes, separados por vírgula, textos entre aspas. Nasce com <strong>dois</strong> itens, e o primeiro mora no índice 0.</dd>
+  <dt>leia(nome)</dt><dd>lê o nome como <strong>texto</strong> — aqui não há conversão nenhuma, porque nome é texto mesmo. A variável <code>nome</code> e a lista <code>nomes</code> são coisas diferentes; o plural no nome da lista é só convenção.</dd>
+  <dt>acrescente(nomes, nome)</dt><dd>põe <code>nome</code> no <strong>fim</strong> da lista <code>nomes</code> e devolve a própria lista. O tamanho cresce sozinho — você não escreve em que posição, e é isso que evita índice errado.</dd>
+  <dt>acrescente(telefones, fone)</dt><dd>a segunda metade do par. Se esta linha faltar, as listas deixam de andar juntas: é o defeito da primeira caixa da página.</dd>
+  <dt>tamanho(nomes)</dt><dd>quantos itens existem <strong>agora</strong>. Serve para o divisor, para o limite do <code>para</code> e para a mensagem. Nunca escreva 3 no lugar disso: amanhã são quatro contatos.</dd>
+  <dt>para i de 0 ate tamanho(nomes) - 1 faca</dt><dd>o <strong>percurso</strong>. <code>i</code> é um número que assume cada índice válido, do primeiro ao último, e as duas listas são lidas com o mesmo <code>i</code> — é essa repetição que mantém o par unido.</dd>
+  <dt>nomes[i], " — ", telefones[i]</dt><dd>três pedaços mostrados em sequência: o nome daquela posição, o traço e o telefone da mesma posição. Note que <code>nomes[i]</code> não leva aspas: é o conteúdo da lista, não a palavra "nomes".</dd>
+  <dt>fimpara</dt><dd>fim do bloco repetido. Depois dele, o programa segue para a próxima linha — neste caso, o fim do arquivo.</dd>
+</dl>
+
+<p>Repare no separador " — " (espaço, travessão, espaço) entre nome e telefone. Ele não é decoração: sem separador, "Ana" e "9999-1111" sairiam grudados se um dos dois terminasse sem espaço. Em listas de contatos é comum usar um caractere que não aparece nos dados — travessão, barra vertical ou ponto e vírgula — para conseguir separar as partes depois. É o que a seção 11 faz.</p>
+
+<div class="trylogica" data-goal="semerro ;; out:Caio — 9777-3333" data-entrada="Caio&#10;9777-3333">
+<p class="try-task"><strong>Missão (versão 1):</strong> o programa anota o nome de Caio mas esquece de anotar o telefone, e na hora de listar o programa morre com <code>índice 2 fora da lista (tamanho 2)</code>. Acrescente o telefone na lista certa para a saída mostrar <code>Caio — 9777-3333</code>.</p>
+<pre class="script" data-file="agenda.alg">nomes = ["Ana", "Bia"]
+telefones = ["9999-1111", "9888-2222"]
+escreva("Nome: ")
+leia(nome)
+escreva("Telefone: ")
+leia(fone)
+acrescente(nomes, nome)
+escreval("Agenda com ", tamanho(nomes), " contato(s):")
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(nomes[i], " — ", telefones[i])
+fimpara</pre>
+<pre class="solucao" data-file="agenda.alg">nomes = ["Ana", "Bia"]
+telefones = ["9999-1111", "9888-2222"]
+escreva("Nome: ")
+leia(nome)
+escreva("Telefone: ")
+leia(fone)
+acrescente(nomes, nome)
+acrescente(telefones, fone)
+escreval("Agenda com ", tamanho(nomes), " contato(s):")
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(nomes[i], " — ", telefones[i])
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>3. O que a versão 1 não resolve</h2>
+
+<p>A versão 1 guarda e mostra. Falta o resto — e o resto é 80% de uma agenda:</p>
+
+<ul>
+  <li><strong>Um contato por execução.</strong> Para cadastrar cinco clientes, rode o programa cinco vezes. As listas nascem do zero a cada execução, então os contatos anteriores desaparecem.</li>
+  <li><strong>Não busca.</strong> Com trinta contatos, achar um é ler a lista inteira na tela.</li>
+  <li><strong>Não apaga.</strong> Quem mudou de número fica com dois registros, e o antigo continua lá.</li>
+  <li><strong>Não valida.</strong> Nome vazio é aceito, telefone de dois dígitos é aceito, nome repetido é aceito. Tudo entra.</li>
+</ul>
+
+<p>O caso do nome vazio merece um exemplo porque é invisível. Rodando a versão 1 sem digitar nada — a entrada acaba logo na primeira leitura — o resultado é este:</p>
+
+<pre class="term">$ logica agenda.alg
+=== Agenda da padaria ===
+Nome: Telefone: Agenda com 3 contato(s):
+Ana — 9999-1111
+Bia — 9888-2222
+nulo — nulo</pre>
+
+<p>A agenda aceitou um contato chamado <code>nulo</code> com telefone <code>nulo</code>. Nenhum erro, nenhum aviso: o <code>leia</code> devolveu <code>nulo</code> quando a entrada acabou, o <code>acrescente</code> guardou o nada e o programa imprimiu o nada. Uma agenda com um contato fantasma é pior do que uma agenda vazia, porque o fantasma aparece em toda listagem. A versão 3 resolve isso com uma comparação antes de gravar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Falta</th><th>Como se percebe</th><th>Peça que resolve</th></tr>
+<tr><td>Repetir</td><td>um contato por execução</td><td><code>enquanto</code> com menu</td></tr>
+<tr><td>Buscar</td><td>é preciso ler a lista na tela</td><td><code>para</code> + bandeira <code>achou</code></td></tr>
+<tr><td>Apagar</td><td>contato velho continua</td><td><code>remova()</code> nas duas listas</td></tr>
+<tr><td>Validar</td><td><code>nulo — nulo</code> na listagem</td><td><code>se nome == "" ou nome == nulo</code></td></tr>
+<tr><td>Ignorar maiúsculas</td><td>buscar "ana" não acha "Ana"</td><td><code>minusculo()</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Versão 2 — o menu e a busca exata</h2>
+
+<p>A versão 2 vira programa de verdade: um menu que volta, quatro operações e uma busca que percorre a lista. A busca usa o padrão da <strong>bandeira</strong> — uma variável lógica que começa falsa e vira verdadeira quando algo é encontrado.</p>
+
+<pre class="file" data-file="agenda.alg">nomes = ["Ana", "Bia"]
+telefones = ["9999-1111", "9888-2222"]
+opcao = ""
+enquanto opcao != "4" e opcao != nulo faca
+  escreval()
+  escreval("=== Agenda da padaria ===")
+  escreval("1 - listar   2 - adicionar   3 - buscar   4 - sair")
+  escreva("Opção: ")
+  leia(opcao)
+  se opcao == "1" entao
+    escreval("Agenda com ", tamanho(nomes), " contato(s):")
+    para i de 0 ate tamanho(nomes) - 1 faca
+      escreval("  ", i + 1, ". ", nomes[i], " - ", telefones[i])
+    fimpara
+  senao se opcao == "2" entao
+    escreva("Nome: ")
+    leia(nome)
+    escreva("Telefone: ")
+    leia(fone)
+    acrescente(nomes, nome)
+    acrescente(telefones, fone)
+    escreval("Anotei ", nome, ".")
+  senao se opcao == "3" entao
+    escreva("Buscar por: ")
+    leia(procurado)
+    achou = falso
+    para i de 0 ate tamanho(nomes) - 1 faca
+      se nomes[i] == procurado entao
+        escreval(nomes[i], " - ", telefones[i])
+        achou = verdadeiro
+      fimse
+    fimpara
+    se achou == falso entao
+      escreval("Não achei ", procurado, ".")
+    fimse
+  senao se opcao == "4" entao
+    escreval("Até logo!")
+  fimse
+fimenquanto</pre>
+
+<p>Uma sessão com as quatro operações:</p>
+
+<pre class="term">$ logica agenda.alg
+
+=== Agenda da padaria ===
+1 - listar   2 - adicionar   3 - buscar   4 - sair
+Opção: 1
+Agenda com 2 contato(s):
+  1. Ana - 9999-1111
+  2. Bia - 9888-2222
+
+=== Agenda da padaria ===
+1 - listar   2 - adicionar   3 - buscar   4 - sair
+Opção: 2
+Nome: Caio
+Telefone: 9777-3333
+Anotei Caio.
+
+=== Agenda da padaria ===
+1 - listar   2 - adicionar   3 - buscar   4 - sair
+Opção: 3
+Buscar por: Caio
+Caio - 9777-3333
+
+=== Agenda da padaria ===
+1 - listar   2 - adicionar   3 - buscar   4 - sair
+Opção: 3
+Buscar por: Zeca
+Não achei Zeca.
+
+=== Agenda da padaria ===
+1 - listar   2 - adicionar   3 - buscar   4 - sair
+Opção: 4
+Até logo!</pre>
+
+<p>Três detalhes de projeto. Primeiro: a listagem mostra <code>i + 1</code>, não <code>i</code>. Índice 0 é o primeiro contato <em>na memória</em>; para quem lê, o primeiro contato é o 1. Essa conversão de índice para número de ordem é uma escolha de apresentação, e fazê-la na hora de imprimir é mais seguro do que guardar números de ordem na lista.</p>
+
+<p>Segundo: a busca não para quando encontra. Ela percorre a lista inteira e imprime <strong>todos</strong> os nomes iguais — o que faz diferença quando existem dois "Ana". É uma decisão: parar no primeiro seria mais rápido e mais simples, mas mostraria só um. Aqui, mostrar todos é mais útil.</p>
+
+<p>Terceiro: a bandeira <code>achou</code> só existe para a mensagem final. Ela responde "aconteceu algum encontro durante o percurso?" e é impressa depois do <code>fimpara</code>. Sem a bandeira, a única saída seria comparar novamente ou não avisar nada.</p>
+
+<div class="trylogica" data-goal="out:Caio - 9777-3333" data-entrada="Caio&#10;9777-3333">
+<p class="try-task"><strong>Missão (versão 2):</strong> o programa guarda o telefone no lugar do nome e o nome no lugar do telefone: a listagem sai <code>9777-3333 - Caio</code>. Conserte a ordem dos dois <code>acrescente</code> para a saída virar <code>Caio - 9777-3333</code>.</p>
+<pre class="script" data-file="agenda.alg">nomes = []
+telefones = []
+escreva("Nome: ")
+leia(nome)
+escreva("Telefone: ")
+leia(fone)
+acrescente(telefones, nome)
+acrescente(nomes, fone)
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(nomes[i], " - ", telefones[i])
+fimpara</pre>
+<pre class="solucao" data-file="agenda.alg">nomes = []
+telefones = []
+escreva("Nome: ")
+leia(nome)
+escreva("Telefone: ")
+leia(fone)
+acrescente(nomes, nome)
+acrescente(telefones, fone)
+para i de 0 ate tamanho(nomes) - 1 faca
+  escreval(nomes[i], " - ", telefones[i])
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>5. O que a versão 2 ainda deixa passar</h2>
+
+<p>A versão 2 já é utilizável, e tem três defeitos que a Ana descobriria na primeira semana de uso.</p>
+
+<p><strong>Não apaga.</strong> Quando o Caio muda de número, ela cadastra "Caio" de novo e fica com dois registros. A busca mostra os dois e ela não sabe qual está certo. Um caderno tem borracha; a versão 2 não tem.</p>
+
+<p><strong>A busca é cega para maiúscula e acento.</strong> A lista tem <code>"Ana"</code>; a Ana digita <code>ana</code> e o programa responde "Não achei ana.". Para o computador, "Ana" e "ana" são duas palavras diferentes — maiúscula é um caractere, não uma ênfase. Mesma coisa com acento: <code>"Íris"</code> não é <code>"Iris"</code>.</p>
+
+<p><strong>Aceita qualquer coisa.</strong> Nome vazio, nome repetido, telefone "12". E, pior: se a entrada acabar no meio do cadastro, a versão 2 grava <code>nulo</code>, como a versão 1.</p>
+
+<pre class="file" data-file="comparar.alg">escreval("Ana" == "ana")
+escreval(minusculo("Ana") == minusculo("ana"))
+escreval(contem("Ana Paula", "Paula"))
+escreval(contem("Ana Paula", "paula"))</pre>
+
+<pre class="term">$ logica comparar.alg
+falso
+verdadeiro
+verdadeiro
+falso</pre>
+
+<p>Essas quatro linhas explicam por que a versão 3 precisa de <code>minusculo()</code> e <code>contem()</code>. A primeira mostra que <code>"Ana" == "ana"</code> é falso; a segunda, que normalizar os dois lados resolve; a terceira, que <code>contem</code> acha um pedaço no meio do texto; a quarta, que <code>contem</code> também diferencia maiúscula. Normalizar antes de procurar resolve os quatro casos de uma vez.</p>
+
+<div class="warning">
+<strong>O que significa "normalizar"</strong>
+<p>Normalizar é transformar o dado numa forma padrão antes de comparar: tudo minúsculo, sem espaços sobrando, sem acento quando não importa. A conta é sempre a mesma — normaliza os dois lados e compara por igualdade ou por pedaço. Sem isso, cada variação de digitação vira um contato diferente, e a agenda fica maior do que a clientela.</p>
+</div>
+
+<hr>
+
+<h2>6. Versão 3 — buscar sem ligar para maiúscula, remover com segurança</h2>
+
+<p>A versão final tem cinco operações, uma função de busca que devolve <em>onde</em> está o contato e validações antes de gravar. Ela tem quase o dobro das linhas da versão 2 e é a única que a Ana usaria de verdade.</p>
+
+<pre class="file" data-file="agenda.alg">funcao posicao_de(lista, alvo)
+  procurado = minusculo(alvo)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se minusculo(lista[i]) == procurado entao
+      retorne i
+    fimse
+  fimpara
+  retorne -1
+fimfuncao
+
+nomes = ["Ana", "Bia"]
+telefones = ["9999-1111", "9888-2222"]
+opcao = ""
+enquanto opcao != "5" e opcao != nulo faca
+  escreval()
+  escreval("=== Agenda da padaria ===")
+  escreval("1 listar  2 adicionar  3 buscar  4 remover  5 sair")
+  escreva("Opção: ")
+  leia(opcao)
+  se opcao == "1" entao
+    escreval("Agenda com ", tamanho(nomes), " contato(s):")
+    se tamanho(nomes) == 0 entao
+      escreval("  (vazia)")
+    fimse
+    para i de 0 ate tamanho(nomes) - 1 faca
+      escreval("  ", i + 1, ". ", nomes[i], " - ", telefones[i])
+    fimpara
+  senao se opcao == "2" entao
+    escreva("Nome: ")
+    leia(nome)
+    se nome == "" ou nome == nulo entao
+      escreval("Nome vazio: não anotei nada.")
+    senao se posicao_de(nomes, nome) != -1 entao
+      escreval(nome, " já está na agenda.")
+    senao
+      escreva("Telefone: ")
+      leia(fone)
+      se tamanho(fone) &lt; 8 entao
+        escreval("Telefone curto demais (", tamanho(fone), " caracteres). Não anotei.")
+      senao
+        acrescente(nomes, nome)
+        acrescente(telefones, fone)
+        escreval("Anotei ", nome, ": ", fone)
+      fimse
+    fimse
+  senao se opcao == "3" entao
+    escreva("Buscar por: ")
+    leia(procurado)
+    achou = falso
+    para i de 0 ate tamanho(nomes) - 1 faca
+      se contem(minusculo(nomes[i]), minusculo(procurado)) entao
+        escreval(nomes[i], " - ", telefones[i])
+        achou = verdadeiro
+      fimse
+    fimpara
+    se achou == falso entao
+      escreval("Nenhum contato com ", procurado, ".")
+    fimse
+  senao se opcao == "4" entao
+    escreva("Remover quem? ")
+    leia(procurado)
+    p = posicao_de(nomes, procurado)
+    se p == -1 entao
+      escreval("Não achei ", procurado, ".")
+    senao
+      escreval("Removendo ", nomes[p], " - ", telefones[p])
+      remova(nomes, p)
+      remova(telefones, p)
+      escreval("Agenda agora tem ", tamanho(nomes), " contato(s).")
+    fimse
+  fimse
+fimenquanto
+escreval("Até logo!")</pre>
+
+<p>Uma sessão completa: listar, cadastrar, tentar cadastrar em maiúscula, buscar em minúscula, remover e listar de novo.</p>
+
+<pre class="term">$ logica agenda.alg
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 1
+Agenda com 2 contato(s):
+  1. Ana - 9999-1111
+  2. Bia - 9888-2222
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 2
+Nome: Caio
+Telefone: 9777-3333
+Anotei Caio: 9777-3333
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 2
+Nome: ana
+ana já está na agenda.
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 3
+Buscar por: caio
+Caio - 9777-3333
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 4
+Remover quem? caio
+Removendo Caio - 9777-3333
+Agenda agora tem 2 contato(s).
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 1
+Agenda com 2 contato(s):
+  1. Ana - 9999-1111
+  2. Bia - 9888-2222
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 5
+Até logo!</pre>
+
+<p>E as duas validações de cadastro, com a sessão que as testa (telefone de quatro caracteres e nome vazio):</p>
+
+<pre class="term">$ logica agenda.alg
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 2
+Nome: Zeca
+Telefone: 1234
+Telefone curto demais (4 caracteres). Não anotei.
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 2
+Nome: 
+Nome vazio: não anotei nada.
+
+=== Agenda da padaria ===
+1 listar  2 adicionar  3 buscar  4 remover  5 sair
+Opção: 5
+Até logo!</pre>
+
+<dl class="anatomy">
+  <dt>funcao posicao_de(lista, alvo)</dt><dd>a busca que devolve <strong>onde</strong> está, não o que está. Um nome melhor seria <code>indice_de</code>, mas <code>posicao_de</code> descreve melhor o que o leitor pensa: a posição do contato na agenda. Recebe a lista, não só o nome — é o que permite usá-la com qualquer lista de textos.</dd>
+  <dt>procurado = minusculo(alvo)</dt><dd>normaliza a <strong>agulha</strong>: o que se procura vira minúsculo uma vez, antes do laço. Normalizar dentro do laço seria trabalho repetido — pequeno aqui, importante em listas grandes.</dd>
+  <dt>se minusculo(lista[i]) == procurado entao</dt><dd>normaliza o <strong>palheiro</strong> a cada comparação. Agora "ana", "Ana" e "ANA" são a mesma coisa. Sem acento ainda são diferentes: "Iris" não acha "Íris".</dd>
+  <dt>retorne i</dt><dd>devolve o índice do primeiro contato que casa e <strong>encerra a função na hora</strong>. Não precisa de bandeira: o valor de retorno já carrega a informação.</dd>
+  <dt>retorne -1</dt><dd>o "não achei" combinado. Poderia ser <code>nulo</code>, mas comparar <code>-1</code> com números é mais simples (e é o que outras linguagens fazem). O custo é que <code>-1</code> é um índice inválido — quem chama precisa testar antes de usar.</dd>
+  <dt>se p == -1 entao</dt><dd>o teste obrigatório antes de <code>remova</code>. Sem ele, <code>remova(nomes, -1)</code> derruba o programa com <code>índice -1 fora da lista</code>. É a terceira caixa da página.</dd>
+  <dt>remova(nomes, p) / remova(telefones, p)</dt><dd>as duas borrachas, no <strong>mesmo índice</strong> e nesta ordem. A lista encolhe, os itens depois de <code>p</code> sobem uma posição — nas duas listas. É isso que mantém o alinhamento.</dd>
+  <dt>se nome == "" ou nome == nulo entao</dt><dd>o teste das duas formas de "nada": texto vazio (a pessoa apertou Enter) e nulo (a entrada acabou). O <code>ou</code> faz curto-circuito: se o primeiro já é verdadeiro, o segundo nem é avaliado — o que importa aqui, porque <code>minusculo(nulo)</code> daria erro.</dd>
+  <dt>se tamanho(fone) &lt; 8 entao</dt><dd>a validação do telefone pelo <strong>tamanho do texto</strong>: qualquer coisa com menos de oito caracteres é curta demais. Não valida dígito por dígito — a linguagem não tem esse recurso no nível 1 — mas pega o caso que acontece de verdade: dedo escorregando em três dígitos.</dd>
+</dl>
+
+<div class="trylogica" data-goal="semerro ;; out:Não achei" data-entrada="4&#10;Zeca&#10;5">
+<p class="try-task"><strong>Missão (versão 3):</strong> tentar remover quem não existe (Zeca) derruba o programa com <code>índice -1 fora da lista (tamanho 2)</code>, porque <code>posicao_de</code> devolve -1 e o <code>remova</code> vai direto. Teste o resultado antes de remover, para a saída virar <code>Não achei Zeca.</code></p>
+<pre class="script" data-file="agenda.alg">nomes = ["Ana", "Bia"]
+telefones = ["9999-1111", "9888-2222"]
+opcao = ""
+escreva("O que fazer? ")
+leia(opcao)
+se opcao == "4" entao
+  escreva("Remover quem? ")
+  leia(procurado)
+  p = 0
+  para i de 0 ate tamanho(nomes) - 1 faca
+    se minusculo(nomes[i]) == minusculo(procurado) entao
+      p = i
+    fimse
+  fimpara
+  remova(nomes, p)
+  remova(telefones, p)
+  escreval("Removido.")
+fimse</pre>
+<pre class="solucao" data-file="agenda.alg">nomes = ["Ana", "Bia"]
+telefones = ["9999-1111", "9888-2222"]
+opcao = ""
+escreva("O que fazer? ")
+leia(opcao)
+se opcao == "4" entao
+  escreva("Remover quem? ")
+  leia(procurado)
+  p = -1
+  para i de 0 ate tamanho(nomes) - 1 faca
+    se minusculo(nomes[i]) == minusculo(procurado) entao
+      p = i
+    fimse
+  fimpara
+  se p == -1 entao
+    escreval("Não achei ", procurado, ".")
+  senao
+    remova(nomes, p)
+    remova(telefones, p)
+    escreval("Removido.")
+  fimse
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Quando dá errado</h2>
+
+<p>Quatro defeitos, todos deste projeto. O primeiro derruba o programa, os outros três seguem girando.</p>
+
+<div class="cenario">
+<strong>Erro 1 — listas desalinhadas</strong>
+<p>O nome entrou, o telefone não. Ao listar, o programa tenta ler uma posição que não existe na segunda lista:</p>
+<pre class="out">Erro na linha 10: índice 2 fora da lista (tamanho 2)</pre>
+<p>A mensagem é curiosa: o índice 2 "existe" na lista de nomes (que tem 3 itens, índices 0 a 2). O que não existe é <code>telefones[2]</code>, porque essa lista continuou com 2. O erro aponta a linha da listagem, mas o defeito está no <code>acrescente</code> que faltou. Sempre que aparecer "fora da lista" numa listagem, suspeite do alinhamento antes de suspeitar do laço.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — remover durante um <code>para</code></strong>
+<p>Alguém decide apagar todos os contatos que começam com "B" dentro do laço de percurso:</p>
+<pre class="file" data-file="remove.alg">nomes = ["Ana", "Bia", "Caio", "Duda"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == "Bia" entao
+    remova(nomes, i)
+  fimse
+fimpara
+escreval(nomes)</pre>
+<pre class="out">Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<p>Dois problemas ao mesmo tempo. Primeiro, o limite: o <code>para</code> calcula o fim <strong>uma vez</strong>, no começo — era <code>tamanho - 1</code>, ou seja 3, e continua sendo 3 mesmo depois de a lista encolher. Quando o <code>i</code> chega a 3, a lista tem 3 itens (índices 0, 1 e 2) e o acesso estoura. Segundo, mais sutil: ao remover o item da posição 1, o "Caio" desce para a posição 1, o laço avança para a 2 e quem estava logo depois do removido <strong>nunca é visitado</strong> — a remoção funciona e a varredura erra. A correção é não remover dentro do laço: ou anote os índices primeiro e remova depois, ou construa uma lista nova só com os que ficam.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — remover com índice -1</strong>
+<pre class="out">Erro na linha 2: índice -1 fora da lista (tamanho 2)</pre>
+<p>A busca devolveu -1 ("não achei") e o programa usou esse -1 como índice. É o defeito da terceira caixa: sem o teste <code>se p == -1</code>, o "não achei" vira uma tentativa de apagar a posição menos um. Note que <strong>o número é válido como dado e inválido como índice</strong> — a função escolheu -1 justamente porque nenhuma posição legítima tem esse valor.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o contato fantasma (sem mensagem nenhuma)</strong>
+<p>Este não gera erro: gera dado errado. Cadastrar sem digitar nada, na versão 1, grava <code>nulo</code> nas duas listas:</p>
+<pre class="out">Agenda com 3 contato(s):
+Ana — 9999-1111
+Bia — 9888-2222
+nulo — nulo</pre>
+<p>O programa termina com código de saída 0, sem uma linha de aviso. É o tipo de defeito que só aparece na listagem, dias depois, quando alguém pergunta por que a agenda tem um cliente chamado "nulo". A defesa é testar antes de gravar — e testar as duas formas de vazio: <code>""</code> e <code>nulo</code>.</p>
+</div>
+
+<hr>
+
+<h2>8. Teste de mesa: duas listas, um índice</h2>
+
+<p>Numa agenda, o teste de mesa tem uma coluna para cada lista e uma linha por operação. Acompanhe a sessão da versão 3 (começa com Ana e Bia, cadastra Caio, remove Caio):</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operação</th><th><code>i</code> / <code>p</code></th><th><code>nomes</code></th><th><code>telefones</code></th><th><code>achou</code></th></tr>
+<tr><td>início</td><td>—</td><td><code>["Ana", "Bia"]</code></td><td><code>["9999-1111", "9888-2222"]</code></td><td>—</td></tr>
+<tr><td>listar</td><td>0, 1</td><td>igual</td><td>igual</td><td>—</td></tr>
+<tr><td>adicionar Caio</td><td>—</td><td><code>["Ana", "Bia", "Caio"]</code></td><td><code>[…, "9777-3333"]</code></td><td>—</td></tr>
+<tr><td>adicionar "ana"</td><td>p = 0</td><td>igual (recusado)</td><td>igual</td><td>—</td></tr>
+<tr><td>buscar "caio"</td><td>0, 1, 2</td><td>igual</td><td>igual</td><td><code>verdadeiro</code> no i = 2</td></tr>
+<tr><td>remover "caio"</td><td>p = 2</td><td><code>["Ana", "Bia"]</code></td><td><code>["9999-1111", "9888-2222"]</code></td><td>—</td></tr>
+</table>
+</div>
+
+<p>O que a tabela mostra e a tela esconde: depois da remoção, o "Caio" sumiu das <strong>duas</strong> listas e os índices 0 e 1 continuam apontando para os mesmos contatos. Se a remoção tivesse acontecido só em <code>nomes</code>, a linha seguinte mostraria "Ana — 9888-2222" — o telefone da Bia no nome da Ana. Um desalinhamento não quebra o programa; ele troca os dados de lugar, que é pior.</p>
+
+<p>Vale fazer o teste de mesa também para o cadastro duplicado: a versão 3 chama <code>posicao_de(nomes, "ana")</code>, que normaliza e compara <code>"ana"</code> com <code>"ana"</code> no índice 0 — devolve 0, e o programa recusa. Sem o <code>minusculo</code>, devolveria -1 e a agenda ficaria com duas Anas.</p>
+
+<hr>
+
+<h2>9. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th><th>Onde aparece aqui</th></tr>
+<tr><td><code>nomes = ["Ana", "Bia"]</code></td><td>lista de textos com dois itens</td><td>o começo da agenda</td></tr>
+<tr><td><code>acrescente(nomes, nome)</code></td><td>põe no fim; cresce sozinho</td><td>cadastrar contato</td></tr>
+<tr><td><code>tamanho(nomes)</code></td><td>quantos itens existem</td><td>limite do <code>para</code> e mensagens</td></tr>
+<tr><td><code>nomes[i]</code></td><td>o item da posição <code>i</code></td><td>listar e buscar</td></tr>
+<tr><td><code>remova(nomes, p)</code></td><td>tira o item da posição <code>p</code></td><td>apagar contato (nas duas listas)</td></tr>
+<tr><td><code>minusculo(t)</code></td><td>tudo em minúsculas</td><td>busca e duplicata sem ligar para caixa</td></tr>
+<tr><td><code>contem(t, pedaco)</code></td><td>verdadeiro se o pedaço aparece</td><td>busca por parte do nome</td></tr>
+<tr><td><code>separa(t, ";")</code></td><td>quebra o texto numa lista</td><td>a alternativa de uma lista só</td></tr>
+<tr><td><code>junta(lista, ", ")</code></td><td>monta um texto com a lista</td><td>imprimir tudo numa linha</td></tr>
+<tr><td><code>retorne -1</code></td><td>"não achei" combinado</td><td><code>posicao_de</code></td></tr>
+<tr><td><code>se p == -1 entao</code></td><td>testa antes de usar o índice</td><td>remover com segurança</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Duas listas ou uma lista de textos?</strong>
+<p>Duas listas são mais fáceis de ler e de percorrer, e o índice serve para as duas coisas. Uma lista de textos (<code>"Ana;9999-1111"</code>) nunca desalinha, porque o par está na mesma string — mas exige <code>separa</code> para ler o telefone e <code>junta</code> para gravar. Com dois campos, empate. Com cinco campos (nome, telefone, endereço, bairro, aniversário), a lista de textos começa a ganhar: cinco listas paralelas são cinco chances de desalinhar.</p>
+</div>
+
+<hr>
+
+<h2>10. Para ir além</h2>
+
+<p><strong>1. Uma lista de textos.</strong> Guardar <code>"Ana;9999-1111"</code> e separar na hora de usar:</p>
+
+<pre class="file" data-file="uma-lista.alg">contatos = ["Ana;9999-1111", "Bia;9888-2222"]
+acrescente(contatos, "Caio;9777-3333")
+para i de 0 ate tamanho(contatos) - 1 faca
+  partes = separa(contatos[i], ";")
+  escreval(partes[0], " liga para ", partes[1])
+fimpara</pre>
+
+<pre class="term">$ logica uma-lista.alg
+Ana liga para 9999-1111
+Bia liga para 9888-2222
+Caio liga para 9777-3333</pre>
+
+<p>O ganho é o alinhamento garantido: uma coisa só, um item só. O custo é que toda leitura passa por <code>separa</code> e todo item novo precisa ser montado com o separador certo. Se o nome tiver ponto e vírgula — difícil, mas acontece — a divisão quebra. Escolher o separador é escolher um risco.</p>
+
+<p><strong>2. Lista em ordem alfabética.</strong> Depois de cadastrar, ordenar os contatos por nome. A ordenação bolha usa dois laços e uma troca; o detalhe é que, com duas listas paralelas, cada troca precisa mover o nome <strong>e</strong> o telefone — e é fácil esquecer o segundo. Com a lista de textos, a troca é uma só.</p>
+
+<p><strong>3. Busca por telefone.</strong> A mesma função <code>posicao_de</code> serve para a lista de telefones, porque ela recebe a lista como parâmetro. Depois de achar o índice no telefone, use o mesmo índice em <code>nomes</code> para dizer de quem é o número. Isso só funciona porque as listas estão alinhadas — mais um argumento a favor de manter o par numa estrutura só.</p>
+
+<p><strong>4. Salvar entre execuções.</strong> Hoje a agenda nasce do zero a cada execução. Guardar em arquivo exigiria recursos que esta linguagem não tem no nível 1 — e é exatamente por isso que bancos de dados existem. A página sobre onde os dados vivem discute o assunto.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a listagem usa <code>i + 1</code> em vez de <code>i</code> na numeração?</p>
+<label><input type="radio" name="agenda-q1"> porque a lista começa no índice 1</label>
+<label><input type="radio" name="agenda-q1"> porque o primeiro contato está no índice 0 e quem lê quer ver "1"</label>
+<label><input type="radio" name="agenda-q1"> porque <code>i</code> sozinho daria erro</label>
+<label><input type="radio" name="agenda-q1"> porque <code>i + 1</code> é mais rápido</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que a função <code>posicao_de</code> devolve quando não encontra o nome?</p>
+<label><input type="radio" name="agenda-q2"> 0, porque a busca começa no zero</label>
+<label><input type="radio" name="agenda-q2"> o tamanho da lista</label>
+<label><input type="radio" name="agenda-q2"> -1, um número que nunca é um índice válido</label>
+<label><input type="radio" name="agenda-q2"> <code>falso</code>, porque não achou</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Cadastrar "ana" quando já existe "Ana" na lista: o que a versão 3 faz?</p>
+<label><input type="radio" name="agenda-q3"> recusa, porque <code>minusculo("ana")</code> é igual a <code>minusculo("Ana")</code></label>
+<label><input type="radio" name="agenda-q3"> aceita, porque <code>"ana" != "Ana"</code></label>
+<label><input type="radio" name="agenda-q3"> dá erro de comparação de textos</label>
+<label><input type="radio" name="agenda-q3"> substitui o telefone do contato antigo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se nomes[i] == procurado entao &nbsp;escreval(nomes[i]) &nbsp;<input data-answer="achou = verdadeiro"> &nbsp;fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Um contato de dois campos vira <strong>duas listas paralelas</strong>; o índice é o que liga nome e telefone — e é também o ponto frágil.</li>
+  <li><code>acrescente</code> nas duas listas, sempre: esquecer uma gera <code>índice N fora da lista</code> na listagem.</li>
+  <li>Listar é <code>para i de 0 ate tamanho(lista) - 1</code>; numerar para o leitor é imprimir <code>i + 1</code>.</li>
+  <li>A busca com bandeira (<code>achou = falso</code> … <code>achou = verdadeiro</code>) percorre tudo e responde no fim; uma função pode, em vez disso, devolver o índice e encerrar.</li>
+  <li><code>"Ana" == "ana"</code> é <strong>falso</strong>: para achar sem ligar para maiúscula, normalize com <code>minusculo()</code> nos dois lados.</li>
+  <li><code>contem(texto, pedaco)</code> acha parte do nome — e também diferencia maiúscula, então normalize antes.</li>
+  <li><code>remova(lista, i)</code> mexe na lista de verdade e desloca os itens seguintes: remova nas duas listas, no mesmo índice, e nunca dentro de um <code>para</code> que percorre a mesma lista.</li>
+  <li><code>-1</code> como "não achei" é convenção: teste antes de usar como índice, senão vem <code>índice -1 fora da lista</code>.</li>
+  <li>Validar antes de gravar evita o contato fantasma <code>nulo — nulo</code>, que não dá erro e estraga a agenda em silêncio.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

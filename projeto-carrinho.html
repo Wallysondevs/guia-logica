@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrinho de Compras — projeto com listas e desconto | Guia Lógica</title>
+<meta name="description" content="Projeto Carrinho de Compras em pseudocódigo: duas listas em paralelo, acumulador de total, laço que lê até fim, menu com enquanto, desconto de 10% e troco. Saída real.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Carrinho de Compras</span></h1>
+
+<p class="intro">A <strong>Ana</strong> começou a fazer entrega na padaria e anota os pedidos num papel de pão: item, preço, total. Na correria ela erra a soma — e no balcão, na hora de dar o troco, sempre falta ou sobra dinheiro. O último projeto do guia é o carrinho de compras: guardar itens e preços, somar, aplicar desconto, calcular troco. Nas três versões você vai atravessar os assuntos todos do guia — lista, laço, acumulador, função, menu — e terminar com o programa mais parecido com um sistema de verdade.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Guardar item e preço em <strong>duas listas paralelas</strong> e somar tudo com um acumulador.</li>
+  <li>Por que <code>total = total + preco</code> é a linha mais importante de todo caixa.</li>
+  <li>Ler itens até a pessoa escrever <code>fim</code>, com <code>enquanto</code> e uma leitura extra fora do laço.</li>
+  <li>Programar o ponto decimal: <code>7.5</code> e não <code>7,5</code>.</li>
+  <li>Recusar preço zero ou negativo antes de somar.</li>
+  <li>Aplicar desconto de 10% só acima de um valor mínimo.</li>
+  <li>Arredondar dinheiro para dois decimais com <code>arredonde(x * 100) / 100</code>.</li>
+  <li>Calcular o troco e recusar pagamento insuficiente.</li>
+  <li>Devolver o total de uma lista com uma função (<code>total_de</code>).</li>
+  <li>Conferir o programa: somar de volta e comparar com o papel.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta página rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana (<code>ana@notebook</code>), os arquivos são <code>.alg</code> e o comando é <code>logica</code>. Nas sessões de terminal, o que a Ana digitou aparece depois dos dois-pontos; o resto é saída do programa, copiada da execução de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: um carrinho é duas listas e uma soma</h2>
+
+<p>Um carrinho de compras é a coisa mais próxima de um problema real que existe numa padaria: cada item tem nome e preço, os itens são muitos, o total muda a cada item e no fim aparece a parte chata — desconto e troco. Nada aqui é abstrato: é a mesma conta que a Ana faz no papel de pão, com duas diferenças. Primeiro, o computador não cansa e não erra a soma. Segundo, ele precisa que você diga <strong>exatamente</strong> a regra do desconto e a do troco — e é aí que programa de verdade começa.</p>
+
+<p>A estrutura de dados é a mesma da agenda: duas listas paralelas. <code>itens</code> guarda os nomes, <code>precos</code> guarda os valores, e o índice liga os dois. O total não precisa de lista nenhuma: é um acumulador que cresce a cada item. Guardar o total numa variável e os itens em listas é uma decisão importante — você não <em>precisa</em> das listas para o total, mas precisa delas para mostrar o recibo item por item e para remover algo que o cliente desistiu.</p>
+
+<p>As três perguntas de sempre:</p>
+
+<ol class="passo">
+  <li><strong>O que entra?</strong> O nome do item e o preço, repetidamente, até a palavra <code>fim</code>. Na versão 3, também a opção do menu e o valor pago.</li>
+  <li><strong>O que sai?</strong> O recibo numerado, o subtotal, o desconto (quando houver), o total e o troco.</li>
+  <li><strong>O que pode dar errado?</strong> Preço com vírgula; preço em letras; preço negativo; carrinho vazio na hora de fechar; pagamento menor que o total; listas desalinhadas depois de uma remoção.</li>
+</ol>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No papel de pão</th><th>No programa</th></tr>
+<tr><td>"pão 7,50"</td><td><code>itens[0] = "pão"</code>, <code>precos[0] = 7.5</code></td></tr>
+<tr><td>Somar na calculadora a cada linha</td><td><code>total = total + preco</code></td></tr>
+<tr><td>"Deu R$ 127,50"</td><td><code>escreval("Total: R$ ", total)</code></td></tr>
+<tr><td>"Acima de 100 tem 10% de desconto"</td><td><code>se subtotal &gt;= 100 entao</code></td></tr>
+<tr><td>Cliente pagou 130, troco 15,25</td><td><code>troco = pago - total</code></td></tr>
+<tr><td>Riscar um item que o cliente desistiu</td><td><code>remova(itens, p)</code> e <code>remova(precos, p)</code></td></tr>
+<tr><td>Conferir a conta duas vezes</td><td>somar de volta e comparar com o teste de mesa</td></tr>
+</table>
+</div>
+
+<p>A última linha da tabela não é brincadeira. Dinheiro é o tipo de dado em que "quase certo" é errado: um centavo a menos no troco vira cliente irritado, e um centavo a mais vira prejuízo repetido cem vezes por dia. É por isso que este projeto insiste tanto em <strong>arredondar na hora de mostrar</strong> e em <strong>conferir somando de volta</strong>.</p>
+
+<hr>
+
+<h2>2. O ponto decimal e o preço que o cliente fala</h2>
+
+<p>Antes de qualquer programa, um aviso que vale ouro: no código, o separador decimal é o <strong>ponto</strong>. <code>7.5</code> é sete e meio; <code>7,5</code> não é um número — é a sequência "7", vírgula, "5", e o motor recusa a conversão. Quem digita preço no teclado brasileiro tende a apertar a vírgula, e o programa precisa lidar com isso — ou pelo menos avisar direito.</p>
+
+<pre class="term">$ logica -e 'escreval(numero("7.5"))'
+7.5
+$ logica -e 'escreval(numero("7,5"))'
+Erro na linha 1: "7,5" não é um número</pre>
+
+<p>Repare que a mensagem mostra o texto <strong>entre aspas</strong> e diz que ele não é número. É a pista de que o problema é o formato, não o valor. A correção, para quem digita, é trocar a vírgula pelo ponto; para quem programa, é escolher onde tratar isso — e o guia não ensina a trocar caractere por caractere no nível 1, então a decisão honesta é <strong>avisar</strong> em vez de fingir que entendeu.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que a pessoa digita</th><th>O que o motor entende</th><th>Resultado</th></tr>
+<tr><td><code>7.5</code></td><td>número sete e meio</td><td>aceito</td></tr>
+<tr><td><code>7,5</code></td><td>texto com vírgula</td><td><code>"7,5" não é um número</code></td></tr>
+<tr><td><code>7.50</code></td><td>sete e meio (o zero não muda o valor)</td><td>mostra <code>7.5</code></td></tr>
+<tr><td><code>R$ 7.50</code></td><td>texto com letras e símbolo</td><td><code>"R$ 7.50" não é um número</code></td></tr>
+<tr><td><code>0.1 + 0.2</code></td><td>soma de reais com casas</td><td>mostra <code>0.3</code>, mas não é igual a 0.3</td></tr>
+</table>
+</div>
+
+<p>A última linha é a mesma armadilha da página da Calculadora: o interpretador <strong>mostra</strong> arredondado para quinze algarismos, mas guarda o valor binário. Para um carrinho, isso quer dizer que comparar totais com <code>==</code> é uma ideia ruim. Se você precisa saber "o total passou de 100?", use <code>&gt;=</code> com um valor redondo — a comparação de grandeza sobrevive; a de igualdade, não.</p>
+
+<div class="warning">
+<strong>Dinheiro em centavos: a solução profissional</strong>
+<p>Quem faz sistema de caixa de verdade não guarda <code>7.5</code>: guarda <code>750</code> centavos e divide por 100 na hora de mostrar. Toda a conta vira soma de inteiros, e inteiros não têm o problema do binário. O custo é converter na entrada e na saída, e lembrar de dividir em <em>toda</em> impressão. Neste projeto os valores são simples e o arredondamento dá conta; mas guarde a ideia para quando o dinheiro for sério.</p>
+</div>
+
+<hr>
+
+<h2>3. Versão 1 — listas fixas e o acumulador</h2>
+
+<p>A versão 1 tem um carrinho já montado no código e um laço que mostra item por item, somando. É o esqueleto de todo caixa: para cada item, mostrar e acumular.</p>
+
+<pre class="file" data-file="carrinho.alg">itens = ["pão francês", "leite", "café"]
+precos = [7.5, 4.5, 18.5]
+total = 0
+escreval("=== Carrinho da padaria ===")
+para i de 0 ate tamanho(itens) - 1 faca
+  escreval(itens[i], ": R$ ", precos[i])
+  total = total + precos[i]
+fimpara
+escreval("-----------------------")
+escreval("Total: R$ ", total)</pre>
+
+<pre class="term">$ logica carrinho.alg
+=== Carrinho da padaria ===
+pão francês: R$ 7.5
+leite: R$ 4.5
+café: R$ 18.5
+-----------------------
+Total: R$ 30.5</pre>
+
+<p>A linha que faz o trabalho é <code>total = total + precos[i]</code>. Ela aparece <strong>dentro</strong> do laço, e é isso que a torna um acumulador: a cada volta, o total antigo é lido, somado ao preço daquela posição e guardado de novo. Se ela estivesse fora do laço, somaria só o último preço. Se estivesse escrita <code>total = precos[i]</code>, o total seria sempre o último preço — o defeito da primeira caixa da página.</p>
+
+<p>Repare também no que a versão 1 <em>não</em> faz: ela não arredonda. Com esses três preços a soma dá exata, mas experimente um carrinho com <code>0.1</code>, <code>0.2</code> e <code>0.05</code> e o total pode sair com uma casa escondida na décima quinta posição. Para mostrar dinheiro, arredonde sempre:</p>
+
+<pre class="file" data-file="arredonda.alg">escreval(arredonde(30.505 * 100) / 100)
+escreval(arredonde(30.5 * 100) / 100)</pre>
+
+<pre class="term">$ logica arredonda.alg
+30.51
+30.5</pre>
+
+<dl class="anatomy">
+  <dt>itens = ["pão francês", "leite", "café"]</dt><dd>a lista dos <strong>nomes</strong>. Textos entre aspas, separados por vírgula. O primeiro mora no índice 0.</dd>
+  <dt>precos = [7.5, 4.5, 18.5]</dt><dd>a lista dos <strong>valores</strong>, na mesma ordem. Note o ponto decimal e a ausência de "R$": o símbolo é enfeite de tela, não faz parte do número. Guardar o símbolo junto com o valor é o caminho mais curto para <code>"R$ 7.50" não é um número</code>.</dd>
+  <dt>total = 0</dt><dd>o <strong>acumulador</strong>, criado antes do laço. Precisa existir antes da primeira soma; sem esta linha, <code>total + precos[0]</code> pararia com <code>a variável "total" não existe</code>.</dd>
+  <dt>para i de 0 ate tamanho(itens) - 1 faca</dt><dd>o <strong>percurso</strong> das duas listas ao mesmo tempo, do índice 0 até o último. O <code>tamanho</code> é a garantia de não passar do fim.</dd>
+  <dt>escreval(itens[i], ": R$ ", precos[i])</dt><dd>a linha do recibo: nome, dois-pontos, símbolo, valor. Três pedaços mostrados em sequência, sem separador automático — os espaços estão dentro dos textos.</dd>
+  <dt>total = total + precos[i]</dt><dd>o <strong>acúmulo</strong>. Calcula a direita com o total antigo e guarda na esquerda. É a diferença entre um programa que lista e um programa que cobra.</dd>
+  <dt>fimpara</dt><dd>fim do bloco repetido. Só depois dele o total está completo — se você imprimisse o total dentro do laço, veria a soma parcial a cada linha.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:Total: R$ 30.5">
+<p class="try-task"><strong>Missão (versão 1):</strong> o carrinho mostra os três itens e depois anuncia <code>Total: R$ 18.5</code> — o preço do último item. O acumulador está sobrescrevendo em vez de somar. Conserte para o total virar <code>30.5</code>.</p>
+<pre class="script" data-file="carrinho.alg">itens = ["pão francês", "leite", "café"]
+precos = [7.5, 4.5, 18.5]
+total = 0
+para i de 0 ate tamanho(itens) - 1 faca
+  escreval(itens[i], ": R$ ", precos[i])
+  total = precos[i]
+fimpara
+escreval("Total: R$ ", total)</pre>
+<pre class="solucao" data-file="carrinho.alg">itens = ["pão francês", "leite", "café"]
+precos = [7.5, 4.5, 18.5]
+total = 0
+para i de 0 ate tamanho(itens) - 1 faca
+  escreval(itens[i], ": R$ ", precos[i])
+  total = total + precos[i]
+fimpara
+escreval("Total: R$ ", total)</pre>
+</div>
+
+<hr>
+
+<h2>4. O que a versão 1 não resolve</h2>
+
+<p>A versão 1 cobra um carrinho que já estava pronto. Falta o essencial de um caixa:</p>
+
+<ul>
+  <li><strong>Nada é digitado.</strong> Os itens estão no código; a Ana não pode vender outra coisa.</li>
+  <li><strong>Não tem fim.</strong> Uma compra tem um número variável de itens; o programa precisa de um jeito de saber quando parar.</li>
+  <li><strong>Sem desconto.</strong> A promoção "acima de 100, 10% off" não existe.</li>
+  <li><strong>Sem troco.</strong> O programa diz quanto custa, não quanto voltar.</li>
+  <li><strong>Sem remoção.</strong> Se o cliente desiste de um item, não há como tirar.</li>
+</ul>
+
+<p>O item mais interessante é o segundo, porque ele muda a forma do programa. Na agenda, o fim era uma opção do menu; aqui pode ser uma palavra digitada no lugar do item — <code>fim</code> — e a condição do laço passa a ser <code>enquanto item != "fim"</code>. O detalhe que derruba muita gente: a variável <code>item</code> precisa existir <strong>antes</strong> do laço para a primeira avaliação da condição, exatamente como o <code>palpite</code> do jogo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Falta</th><th>Como se percebe</th><th>Peça que resolve</th></tr>
+<tr><td>Digitar os itens</td><td>o carrinho é fixo no código</td><td><code>leia(item)</code> e <code>acrescente</code></td></tr>
+<tr><td>Saber quando parar</td><td>não há fim de compra</td><td><code>enquanto item != "fim"</code></td></tr>
+<tr><td>Desconto</td><td>o total é sempre preço cheio</td><td><code>se subtotal &gt;= 100 entao</code> + porcentagem</td></tr>
+<tr><td>Troco</td><td>o programa não pergunta quanto foi pago</td><td><code>troco = pago - total</code></td></tr>
+<tr><td>Remover item</td><td>cliente desistiu e não há o que fazer</td><td><code>remova</code> nas duas listas</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. Versão 2 — digitar os itens até "fim"</h2>
+
+<p>A versão 2 abre o carrinho vazio e recebe item e preço até a palavra <code>fim</code>. Depois mostra o resumo numerado e o total.</p>
+
+<pre class="file" data-file="carrinho.alg">itens = []
+precos = []
+total = 0
+escreval("=== Carrinho da padaria ===")
+escreval("Digite o item e o preço. Escreva fim no item para fechar.")
+item = ""
+enquanto item != "fim" faca
+  escreva("Item: ")
+  leia(item)
+  se item != "fim" entao
+    escreva("Preço de ", item, ": ")
+    leia(leitura)
+    preco = numero(leitura)
+    acrescente(itens, item)
+    acrescente(precos, preco)
+    total = total + preco
+  fimse
+fimenquanto
+escreval()
+escreval("=== Resumo ===")
+para i de 0 ate tamanho(itens) - 1 faca
+  escreval("  ", i + 1, ". ", itens[i], " - R$ ", precos[i])
+fimpara
+escreval("Itens: ", tamanho(itens))
+escreval("Total: R$ ", total)</pre>
+
+<p>Uma compra de três itens e um carrinho fechado sem item nenhum:</p>
+
+<pre class="term">$ logica carrinho.alg
+=== Carrinho da padaria ===
+Digite o item e o preço. Escreva fim no item para fechar.
+Item: pão
+Preço de pão: 7.5
+Item: leite
+Preço de leite: 4.5
+Item: café
+Preço de café: 18.5
+Item: fim
+
+=== Resumo ===
+  1. pão - R$ 7.5
+  2. leite - R$ 4.5
+  3. café - R$ 18.5
+Itens: 3
+Total: R$ 30.5
+$ logica carrinho.alg
+=== Carrinho da padaria ===
+Digite o item e o preço. Escreva fim no item para fechar.
+Item: fim
+
+=== Resumo ===
+Itens: 0
+Total: R$ 0</pre>
+
+<p>Repare na estrutura que se repete: a leitura do item aparece <strong>duas vezes</strong> — uma antes do laço, para a condição ter o que avaliar, e outra dentro dele, para a próxima volta. Não dá para fugir disso sem uma construção de linguagem que este guia não tem (o "faça enquanto", que testa a condição no fim). O custo é uma linha repetida; o benefício é que a condição fica num lugar só, no topo do laço.</p>
+
+<p>O segundo ponto é o <code>se item != "fim" entao</code> dentro do laço. Quando a pessoa digita <code>fim</code>, o laço ainda executa aquela volta inteira — inclusive perguntaria o preço de "fim" se não houvesse o teste. O <code>se</code> protege a pergunta. Quem esquece disso vê o programa pedir "Preço de fim:" e depois somar nada; pior, se a entrada acabou, a conversão de <code>nulo</code> derruba tudo.</p>
+
+<p>E o carrinho vazio funciona: <code>tamanho(itens)</code> é 0, o laço de resumo não roda nenhuma vez, e o total fica 0. Zero itens é um resultado legítimo — um carrinho vazio não é erro.</p>
+
+<div class="trylogica" data-goal="out:Total: R$ 7.5" data-entrada="pão&#10;7.5&#10;fim">
+<p class="try-task"><strong>Missão (versão 2):</strong> a Ana digita pão, 7.5 e fim. O total sai <code>07.5</code>, porque o preço entrou como texto e o <code>+</code> juntou em vez de somar. Converta com <code>numero()</code> para a saída virar <code>Total: R$ 7.5</code>.</p>
+<pre class="script" data-file="carrinho.alg">itens = []
+precos = []
+total = 0
+item = ""
+enquanto item != "fim" faca
+  escreva("Item: ")
+  leia(item)
+  se item != "fim" entao
+    escreva("Preço: ")
+    leia(leitura)
+    preco = leitura
+    acrescente(itens, item)
+    acrescente(precos, preco)
+    total = total + preco
+  fimse
+fimenquanto
+escreval("Total: R$ ", total)</pre>
+<pre class="solucao" data-file="carrinho.alg">itens = []
+precos = []
+total = 0
+item = ""
+enquanto item != "fim" faca
+  escreva("Item: ")
+  leia(item)
+  se item != "fim" entao
+    escreva("Preço: ")
+    leia(leitura)
+    preco = numero(leitura)
+    acrescente(itens, item)
+    acrescente(precos, preco)
+    total = total + preco
+  fimse
+fimenquanto
+escreval("Total: R$ ", total)</pre>
+</div>
+
+<hr>
+
+<h2>6. O que a versão 2 ainda deixa passar</h2>
+
+<p>A versão 2 já é um caixa de padaria: recebe item, recebe preço, soma e fecha. O que falta é o que dá dinheiro — e o que evita prejuízo:</p>
+
+<p><strong>Desconto.</strong> A promoção da casa é "acima de R$ 100, 10% de desconto". Sem ela, o programa cobra mais do que a placa promete — ou a Ana faz a conta de cabeça, que é onde ela errava.</p>
+
+<p><strong>Troco.</strong> O programa diz "Total: R$ 30.5" e espera. Quem está no balcão precisa fazer a subtração de cabeça. Um carrinho que não calcula troco é meio caixa.</p>
+
+<p><strong>Remoção.</strong> Cliente desiste do café no meio do pedido: não há como tirar. A lista cresce e o total fica errado a menos que a Ana comece de novo.</p>
+
+<p><strong>Validação de preço.</strong> Nada impede digitar <code>-20</code> ou <code>0</code>. Preço negativo <em>diminui</em> o total e o programa não reclama:</p>
+
+<pre class="file" data-file="negativo.alg">itens = ["pão"]
+precos = [7.5]
+acrescente(itens, "desconto")
+acrescente(precos, -20)
+soma = 0
+para i de 0 ate tamanho(precos) - 1 faca
+  soma = soma + precos[i]
+fimpara
+escreval("Total: R$ ", soma)</pre>
+
+<pre class="term">$ logica negativo.alg
+Total: R$ -12.5</pre>
+
+<p>Um carrinho com total negativo é o tipo de coisa que só se descobre no fechamento do mês. A validação é uma linha: <code>se preco &lt;= 0 entao</code>, recusar. Custa pouco e evita um buraco.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Entrada</th><th>O que a versão 2 faz</th><th>O que deveria fazer</th></tr>
+<tr><td><code>café</code> e <code>-20</code></td><td>total diminui 20</td><td>recusar preço não positivo</td></tr>
+<tr><td><code>pão</code> e <code>7,5</code></td><td>para com <code>"7,5" não é um número</code></td><td>o mesmo: o erro é melhor que a soma errada</td></tr>
+<tr><td>nada (entrada vazia)</td><td>para no <code>numero(nulo)</code></td><td>tratar o fim como se fosse <code>fim</code></td></tr>
+<tr><td>total acima de 100</td><td>cobra cheio</td><td>aplicar os 10%</td></tr>
+<tr><td>pagamento menor que o total</td><td>nem pergunta</td><td>recusar e cobrar de novo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Versão 3 — menu, desconto e troco</h2>
+
+<p>A versão final junta tudo o que o guia ensinou: menu com laço, função que devolve o total, validações, desconto, troco e remoção com busca. São noventa e três linhas — o maior programa do guia — e nenhuma delas é novidade; é a combinação que impressiona.</p>
+
+<pre class="file" data-file="carrinho.alg">funcao total_de(precos)
+  soma = 0
+  para i de 0 ate tamanho(precos) - 1 faca
+    soma = soma + precos[i]
+  fimpara
+  retorne soma
+fimfuncao
+
+itens = []
+precos = []
+opcao = ""
+enquanto opcao != "5" e opcao != nulo faca
+  escreval()
+  escreval("=== Carrinho da padaria ===")
+  escreval("1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair")
+  escreva("Opção: ")
+  leia(opcao)
+  se opcao == "1" entao
+    escreva("Item: ")
+    leia(nome)
+    se nome == "" ou nome == nulo entao
+      escreval("Item vazio: não acrescentei nada.")
+    senao
+      escreva("Preço de ", nome, ": ")
+      leia(leitura)
+      preco = numero(leitura)
+      se preco &lt;= 0 entao
+        escreval("Preço precisa ser maior que zero.")
+      senao
+        acrescente(itens, nome)
+        acrescente(precos, preco)
+        escreval("No carrinho: ", nome, " - R$ ", preco)
+      fimse
+    fimse
+  senao se opcao == "2" entao
+    se tamanho(itens) == 0 entao
+      escreval("O carrinho está vazio.")
+    senao
+      escreva("Remover qual item? ")
+      leia(nome)
+      p = -1
+      para i de 0 ate tamanho(itens) - 1 faca
+        se minusculo(itens[i]) == minusculo(nome) entao
+          p = i
+        fimse
+      fimpara
+      se p == -1 entao
+        escreval("Não achei ", nome, " no carrinho.")
+      senao
+        escreval("Removendo ", itens[p], " - R$ ", precos[p])
+        remova(itens, p)
+        remova(precos, p)
+      fimse
+    fimse
+  senao se opcao == "3" entao
+    escreval("--- Carrinho com ", tamanho(itens), " item(ns) ---")
+    se tamanho(itens) == 0 entao
+      escreval("  (vazio)")
+    fimse
+    para i de 0 ate tamanho(itens) - 1 faca
+      escreval("  ", i + 1, ". ", itens[i], " - R$ ", precos[i])
+    fimpara
+    escreval("Subtotal: R$ ", arredonde(total_de(precos) * 100) / 100)
+  senao se opcao == "4" entao
+    se tamanho(itens) == 0 entao
+      escreval("Não dá para fechar: o carrinho está vazio.")
+    senao
+      subtotal = arredonde(total_de(precos) * 100) / 100
+      desconto = 0
+      se subtotal &gt;= 100 entao
+        desconto = arredonde(subtotal * 10) / 100
+      fimse
+      total = arredonde((subtotal - desconto) * 100) / 100
+      escreval("Subtotal: R$ ", subtotal)
+      se desconto &gt; 0 entao
+        escreval("Desconto de 10%: R$ ", desconto)
+      fimse
+      escreval("Total: R$ ", total)
+      escreva("Quanto o cliente pagou? ")
+      leia(leitura)
+      pago = numero(leitura)
+      se pago &lt; total entao
+        escreval("Faltam R$ ", arredonde((total - pago) * 100) / 100)
+      senao
+        escreval("Troco: R$ ", arredonde((pago - total) * 100) / 100)
+        itens = []
+        precos = []
+        escreval("Compra fechada. Carrinho vazio.")
+      fimse
+    fimse
+  fimse
+fimenquanto
+escreval("Até logo!")</pre>
+
+<p>Uma compra completa: dois itens, conferência, fechamento com desconto e troco, e o carrinho de volta ao zero.</p>
+
+<pre class="term">$ logica carrinho.alg
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 1
+Item: pão
+Preço de pão: 7.5
+No carrinho: pão - R$ 7.5
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 1
+Item: cesta
+Preço de cesta: 120
+No carrinho: cesta - R$ 120
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 3
+--- Carrinho com 2 item(ns) ---
+  1. pão - R$ 7.5
+  2. cesta - R$ 120
+Subtotal: R$ 127.5
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 4
+Subtotal: R$ 127.5
+Desconto de 10%: R$ 12.75
+Total: R$ 114.75
+Quanto o cliente pagou? 130
+Troco: R$ 15.25
+Compra fechada. Carrinho vazio.
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 3
+--- Carrinho com 0 item(ns) ---
+  (vazio)
+Subtotal: R$ 0
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 5
+Até logo!</pre>
+
+<p>Agora as recusas, uma por vez: remover com o carrinho vazio, preço zero, item que não existe e fechar sem item nenhum.</p>
+
+<pre class="term">$ logica carrinho.alg
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 2
+O carrinho está vazio.
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 1
+Item: farinha
+Preço de farinha: 0
+Preço precisa ser maior que zero.
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 1
+Item: farinha
+Preço de farinha: 12
+No carrinho: farinha - R$ 12
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 2
+Remover qual item? açúcar
+Não achei açúcar no carrinho.
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 2
+Remover qual item? farinha
+Removendo farinha - R$ 12
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 4
+Não dá para fechar: o carrinho está vazio.
+
+=== Carrinho da padaria ===
+1 adicionar  2 remover  3 ver carrinho  4 fechar compra  5 sair
+Opção: 5
+Até logo!</pre>
+
+<dl class="anatomy">
+  <dt>funcao total_de(precos)</dt><dd>o acumulador virou <strong>função</strong>: recebe a lista de preços e devolve a soma. É chamada em três lugares (ver carrinho, fechar compra, e a mensagem de erro) — três chamadas justificam a função. O nome do parâmetro é <code>precos</code>, e dentro dela não existe a variável <code>total</code> do programa principal: escopos separados.</dd>
+  <dt>subtotal = arredonde(total_de(precos) * 100) / 100</dt><dd>o total <strong>arredondado para centavos</strong> antes de qualquer desconto. Arredondar no fim, depois de multiplicar por 10, é o caminho para centavo perdido: arredonde uma vez, cedo.</dd>
+  <dt>se subtotal &gt;= 100 entao</dt><dd>a <strong>regra do desconto</strong>, com "ou igual": exatamente 100 ganha 10%, total 90. Trocar por <code>&gt;</code> faria o cliente de R$ 100 pagar cheio — e é o tipo de detalhe que a placa da loja não explica.</dd>
+  <dt>desconto = arredonde(subtotal * 10) / 100</dt><dd>os 10% calculados para cair em centavos inteiros: multiplica por 10, arredonda e divide por 100. Para 127.5: 127.5 × 10 = 1275, arredonda (já é inteiro) e divide por 100 = 12.75. Sem o arredondamento no meio, valores com três casas sairiam com sobra binária.</dd>
+  <dt>total = arredonde((subtotal - desconto) * 100) / 100</dt><dd>o <strong>total a pagar</strong>, arredondado de novo. Duas contas com casa decimal pedem arredondamento nas duas pontas; é barato e evita <code>114.74999999999999</code> na tela.</dd>
+  <dt>se pago &lt; total entao</dt><dd>o teste do <strong>pagamento insuficiente</strong>, antes de calcular troco. Sem ele, o troco sairia negativo — e um troco negativo é uma dívida disfarçada de resposta.</dd>
+  <dt>troco = arredonde((pago - total) * 100) / 100</dt><dd>o troco com dois decimais. A ordem é <code>pago - total</code>; inverter dá o mesmo número com sinal trocado — o defeito da terceira caixa.</dd>
+  <dt>itens = [] / precos = []</dt><dd>o <strong>carrinho zerado</strong> depois da compra. Atribuir uma lista vazia <em>substitui</em> a lista antiga; as variáveis continuam existindo, agora sem itens. A próxima venda começa limpa.</dd>
+  <dt>se tamanho(itens) == 0 entao</dt><dd>a <strong>guarda do carrinho vazio</strong>, em dois lugares: antes de remover (não há o que remover) e antes de fechar (não há o que cobrar). Sem ela, o fechamento mostraria "Subtotal: R$ 0" e pediria pagamento de zero.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:Troco: R$ 5" data-entrada="50">
+<p class="try-task"><strong>Missão (versão 3):</strong> o total é R$ 45 e o cliente paga R$ 50, mas o programa anuncia <code>Troco: R$ -5</code> — a subtração está invertida. Troque a ordem para a saída virar <code>Troco: R$ 5</code>.</p>
+<pre class="script" data-file="troco.alg">total = 45
+escreva("Quanto o cliente pagou? ")
+leia(leitura)
+pago = numero(leitura)
+troco = total - pago
+escreval("Troco: R$ ", troco)</pre>
+<pre class="solucao" data-file="troco.alg">total = 45
+escreva("Quanto o cliente pagou? ")
+leia(leitura)
+pago = numero(leitura)
+troco = pago - total
+escreval("Troco: R$ ", troco)</pre>
+</div>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Quatro defeitos reais de carrinho. Dois o motor acusa; dois passam em silêncio — e os silenciosos são os que custam dinheiro.</p>
+
+<div class="cenario">
+<strong>Erro 1 — preço com vírgula</strong>
+<p>A Ana digita <code>4,50</code> como faz no papel. O motor não converte:</p>
+<pre class="out">Erro na linha 1: "4,50" não é um número</pre>
+<p>A mensagem mostra o texto entre aspas: é a pista de que o problema é o formato. No código, o separador decimal é o ponto. Este erro é bom: ele <strong>para</strong> o programa em vez de cobrar errado. Programa que para no caixa é ruim; programa que cobra a mais é pior.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — preço somado como texto</strong>
+<p>Falta o <code>numero()</code>. O total não soma: ele concatena, e o resultado parece um número com defeito:</p>
+<pre class="out">Total: R$ 07.54.5</pre>
+<p>Nenhuma mensagem, nenhum aviso, código de saída 0. O <code>+</code> com texto junta: <code>0 + "7.5"</code> vira <code>"07.5"</code>, e depois <code>"07.5" + "4.5"</code> vira <code>"07.54.5"</code>. Quando um total sair com dois pontos decimais — ou com um zero na frente —, o defeito é sempre o mesmo: um valor que devia ser número entrou como texto.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — listas desalinhadas na listagem</strong>
+<p>Um item foi acrescentado só numa das listas, e a impressão tenta ler o preço que não existe:</p>
+<pre class="out">Erro na linha 3: índice 1 fora da lista (tamanho 1)</pre>
+<p>Duas listas com tamanhos diferentes são a assinatura do desalinhamento. O erro aparece na listagem, mas o defeito está no <code>acrescente</code> ou no <code>remova</code> que faltou — sempre nos dois juntos.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — preço negativo aceito</strong>
+<p>Este não quebra nada: ele diminui o total.</p>
+<pre class="out">Total: R$ -12.5</pre>
+<p>Um carrinho com total negativo sai do programa com código de saída 0, pronto para ser impresso e entregue. A defesa é uma linha antes do <code>acrescente</code>: <code>se preco &lt;= 0 entao</code> recusar. Toda entrada de dinheiro precisa de um teste de sanidade — zero e negativo não são preços.</p>
+</div>
+
+<hr>
+
+<h2>9. Teste de mesa: o total ao longo da compra</h2>
+
+<p>Num carrinho, o teste de mesa tem três colunas que mudam juntas: as listas, o total e o preço que acabou de entrar. Acompanhe a compra da versão 3 — pão 7.5, cesta 120:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Momento</th><th><code>itens</code></th><th><code>precos</code></th><th><code>total</code></th><th>O que a tela mostrou</th></tr>
+<tr><td>início</td><td><code>[]</code></td><td><code>[]</code></td><td>—</td><td>o menu</td></tr>
+<tr><td>adicionar pão</td><td><code>["pão"]</code></td><td><code>[7.5]</code></td><td>—</td><td><code>No carrinho: pão - R$ 7.5</code></td></tr>
+<tr><td>adicionar cesta</td><td><code>["pão","cesta"]</code></td><td><code>[7.5, 120]</code></td><td>—</td><td><code>No carrinho: cesta - R$ 120</code></td></tr>
+<tr><td>ver carrinho</td><td>igual</td><td>igual</td><td>127.5 (calculado)</td><td><code>Subtotal: R$ 127.5</code></td></tr>
+<tr><td>fechar compra</td><td>igual</td><td>igual</td><td>127.5 → desconto 12.75 → 114.75</td><td><code>Total: R$ 114.75</code></td></tr>
+<tr><td>pago 130</td><td>igual</td><td>igual</td><td>114.75</td><td><code>Troco: R$ 15.25</code></td></tr>
+<tr><td>fim da compra</td><td><code>[]</code></td><td><code>[]</code></td><td>—</td><td><code>Compra fechada. Carrinho vazio.</code></td></tr>
+</table>
+</div>
+
+<p>Duas coisas que a tabela mostra e a tela esconde. Primeira: <code>total</code> não é uma variável do programa principal na versão 3 — ela nasce dentro do ramo do fechamento, e o valor que o programa usa vem de <code>total_de(precos)</code>, uma função. A coluna "total" da tabela é o resultado da conta, não uma variável que sobrevive. Segunda: depois do fechamento as duas listas são substituídas por vazias; os itens antigos não ficam guardados em lugar nenhum. Se a Ana quiser o histórico das vendas, precisa de uma terceira lista — e é a próxima melhoria.</p>
+
+<p>Faça o teste com o desconto valendo e com o desconto não valendo (uma compra de 90) e compare. O ramo do <code>se subtotal &gt;= 100</code> muda o total, mas não muda as listas — e é por isso que a conferência do fim é sempre "listas × total".</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th><th>Onde aparece aqui</th></tr>
+<tr><td><code>total = total + preco</code></td><td>acumula dentro do laço</td><td>o coração do caixa</td></tr>
+<tr><td><code>preco = numero(leitura)</code></td><td>texto vira número</td><td>a leitura do preço</td></tr>
+<tr><td><code>arredonde(x * 100) / 100</code></td><td>dinheiro com dois decimais</td><td>subtotal, desconto, troco</td></tr>
+<tr><td><code>arredonde(x * 10) / 100</code></td><td>10% do valor</td><td>o desconto da promoção</td></tr>
+<tr><td><code>se subtotal &gt;= 100 entao</code></td><td>a regra do desconto</td><td>fechar compra</td></tr>
+<tr><td><code>se pago &lt; total entao</code></td><td>pagamento insuficiente</td><td>antes de calcular troco</td></tr>
+<tr><td><code>troco = pago - total</code></td><td>a ordem certa da subtração</td><td>o troco</td></tr>
+<tr><td><code>se tamanho(itens) == 0 entao</code></td><td>carrinho vazio</td><td>antes de remover e de fechar</td></tr>
+<tr><td><code>remova(itens, p)</code> + <code>remova(precos, p)</code></td><td>tira o par inteiro</td><td>cliente desistiu</td></tr>
+<tr><td><code>itens = []</code></td><td>zera a lista</td><td>depois de fechar a compra</td></tr>
+<tr><td><code>funcao total_de(precos)</code></td><td>soma a lista e devolve</td><td>usada em três lugares</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Como conferir uma conta de dinheiro</strong>
+<p>Três conferências rápidas: (1) some os itens na mão e compare com o subtotal; (2) calcule o desconto de cabeça — 10% de 127,50 é 12,75, fácil de estimar como 12 ou 13; (3) some total + troco e veja se dá o valor pago: <code>114.75 + 15.25 = 130</code>. Se a terceira conta não fechar, o erro está no troco ou no total. É o teste que o caixa faz sozinho e que salva o expediente.</p>
+</div>
+
+<hr>
+
+<h2>11. Para ir além</h2>
+
+<p><strong>1. Quantidade.</strong> Duas unidades de pão não deveriam virar duas linhas. Guarde uma terceira lista, <code>quantidades</code>, e calcule <code>preco * quantidade</code> no total. O custo é mais uma lista para manter alinhada e mais um campo para digitar; o benefício é um recibo de verdade. Com três listas paralelas, o risco de desalinhamento triplica — é o momento de pensar na alternativa.</p>
+
+<p><strong>2. Uma lista de textos.</strong> Guardar <code>"pão;7.5;2"</code> e separar na hora de usar:</p>
+
+<pre class="file" data-file="uma-lista.alg">carrinho = ["pão;7.5;2", "café;18.5;1"]
+total = 0
+para i de 0 ate tamanho(carrinho) - 1 faca
+  partes = separa(carrinho[i], ";")
+  linha = numero(partes[1]) * numero(partes[2])
+  escreval(partes[2], "x ", partes[0], " = R$ ", linha)
+  total = total + linha
+fimpara
+escreval("Total: R$ ", total)</pre>
+
+<pre class="term">$ logica uma-lista.alg
+2x pão = R$ 15
+1x café = R$ 18.5
+Total: R$ 33.5</pre>
+
+<p>O ganho é que o par (ou o trio) nunca desalinha. O custo é converter de texto para número a cada leitura, e escolher um separador que não apareça nos dados. Com três campos, essa opção começa a valer a pena.</p>
+
+<p><strong>3. Histórico de vendas.</strong> Guardar cada total fechado numa lista <code>vendas</code> antes de zerar o carrinho, e no menu ter uma opção "fechamento do dia" que soma tudo. O detalhe é que o total da venda precisa ser guardado <em>antes</em> de <code>itens = []</code> — depois, a informação já era.</p>
+
+<p><strong>4. Dinheiro em centavos.</strong> Trocar todos os valores por inteiros (750 em vez de 7.5) e dividir por 100 só na hora de imprimir. O custo é converter na entrada e lembrar de dividir em cada saída; o benefício é que a conta fecha no centavo, sem depender de arredondamento. É o que sistemas de caixa de verdade fazem.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Onde a linha <code>total = total + precos[i]</code> deve ficar?</p>
+<label><input type="radio" name="carrinho-q1"> antes do <code>para</code>, uma vez só</label>
+<label><input type="radio" name="carrinho-q1"> depois do <code>fimpara</code></label>
+<label><input type="radio" name="carrinho-q1"> dentro do <code>para</code>, para somar cada preço</label>
+<label><input type="radio" name="carrinho-q1"> dentro do <code>se</code> do desconto</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Por que <code>7,5</code> não funciona como preço?</p>
+<label><input type="radio" name="carrinho-q2"> porque no código o separador decimal é o ponto, e a vírgula quebra o número</label>
+<label><input type="radio" name="carrinho-q2"> porque o motor só aceita números inteiros</label>
+<label><input type="radio" name="carrinho-q2"> porque falta o símbolo R$</label>
+<label><input type="radio" name="carrinho-q2"> porque <code>7,5</code> é maior que 7</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O subtotal é 127.5. Qual é o desconto de 10%?</p>
+<label><input type="radio" name="carrinho-q3"> 1.275</label>
+<label><input type="radio" name="carrinho-q3"> 127</label>
+<label><input type="radio" name="carrinho-q3"> 11</label>
+<label><input type="radio" name="carrinho-q3"> 12.75</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">troco = <input data-answer="pago - total|(pago - total)"> &nbsp;escreval("Troco: R$ ", troco)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Um carrinho é <strong>duas listas paralelas</strong> (itens e preços) mais um acumulador; o índice liga nome e valor.</li>
+  <li><code>total = total + preco</code> dentro do laço é o que cobra; fora do laço ou sem o <code>total</code> dos dois lados, cobra errado e não avisa.</li>
+  <li>Separador decimal é <strong>ponto</strong>: <code>7.5</code>. Vírgula dá <code>"7,5" não é um número</code> — e esse erro é melhor do que a soma errada.</li>
+  <li>Ler até <code>fim</code> exige a variável criada antes do laço e uma <code>leia</code> repetida dentro dele; o <code>se item != "fim"</code> protege a pergunta do preço.</li>
+  <li>Dinheiro se arredonda na hora de mostrar: <code>arredonde(x * 100) / 100</code>; 10% é <code>arredonde(x * 10) / 100</code>.</li>
+  <li>Desconto é regra de negócio: <code>se subtotal &gt;= 100</code> — o "ou igual" muda quem ganha.</li>
+  <li>Troco é <code>pago - total</code>, e sempre depois de testar <code>se pago &lt; total</code>.</li>
+  <li>Carrinho vazio não é erro: é <code>tamanho(itens) == 0</code>, com uma mensagem própria.</li>
+  <li>Função <code>total_de(precos)</code> evita repetir o laço de soma em três lugares.</li>
+  <li>Conferir é somar de volta: itens = subtotal, total + troco = pago.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
