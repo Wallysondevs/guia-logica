@@ -447,8 +447,8 @@ escreval("total: ", t)</pre>
 funcao relatar(a, b)
   escreval((a + b) / 2)
 fimfuncao</pre>
-<pre class="out">Erro na linha 2: a função "relatar" não existe (a função precisa ser escrita antes de ser usada)</pre>
-<p>A mensagem aponta a linha 2, mas o problema está na ordem do arquivo: a chamada vem antes da definição. Em várias linguagens isso é permitido; aqui não, e o guia explica o motivo desde o início — o interpretador lê de cima para baixo. A regra prática: <strong>funções em cima, programa embaixo</strong>.</p>
+<pre class="out">Erro na linha 1: a função "relatar" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>A mensagem aponta a linha 1, mas o problema está na ordem do arquivo: a chamada vem antes da definição. Em várias linguagens isso é permitido; aqui não, e o guia explica o motivo desde o início — o interpretador lê de cima para baixo. A regra prática: <strong>funções em cima, programa embaixo</strong>.</p>
 </div>
 
 <hr>

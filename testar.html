@@ -96,7 +96,7 @@ escreval(media(7, 9))
 escreval(media(4, 6))
 escreval(media(10, 5))</pre>
 
-<pre class="term">$ logica media.alg
+<pre class="term">$ logica media-funcao.alg
 8
 5
 7.5</pre>
@@ -368,17 +368,18 @@ fimse</pre>
 <div class="cenario">
 <strong>O teste escrito antes da função existir</strong>
 <p>Parece bobeira, mas acontece toda hora: você escreve o teste no topo do arquivo e a função embaixo, "para ficar bonito".</p>
-<pre class="file" data-file="ordem.alg">escreval(confere("duas notas", media(7, 9), 8))
+<pre class="file" data-file="ordem.alg">nota = 8
+escreval(confere(nota, 8))
 
-funcao confere(nome, resultado, esperado)
-  retorne 0
-fimfuncao
-
-funcao media(a, b)
-  retorne (a + b) / 2
+funcao confere(resultado, esperado)
+  se resultado == esperado entao
+    retorne "passou"
+  fimse
+  retorne "FALHA: esperava " + texto(esperado)
 fimfuncao</pre>
-<pre class="out">Erro na linha 1: a função "confere" não existe (a função precisa ser escrita antes de ser usada)</pre>
-<p>O interpretador lê de cima para baixo e só conhece o que já passou. A mensagem diz exatamente isso, com o nome da função. O conserto é mover as duas funções para cima do teste — e a ordem passa a ser: peças primeiro, teste no fim.</p>
+<pre class="out">Erro na linha 2: a função "confere" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>O interpretador lê de cima para baixo e só conhece o que já passou. Na linha 2 ele ainda não viu a linha 4, então <code>confere</code> não existe <em>naquele momento</em> — e o programa nem chega a rodar. A mensagem diz exatamente isso, com o nome da função e a linha da chamada. O conserto é mover a função para cima do teste; a ordem passa a ser: peças primeiro, teste no fim.</p>
+<p>Detalhe que engana: se a chamada de dentro também estiver indefinida, a mensagem fala da função <strong>mais interna</strong>. Num arquivo com <code>confere(media(7, 9), 8)</code> e as duas funções embaixo, o erro reclamou de <code>media</code>, não de <code>confere</code> — porque os argumentos são calculados antes da chamada. Quando a mensagem parecer apontar para o lugar errado, desconfie da ordem do arquivo, não da linha citada.</p>
 </div>
 
 <p>Esse detalhe de ordem é uma regra da linguagem, não um capricho: a leitura é sequencial. Em muitas linguagens de verdade acontece o mesmo, e a mensagem de erro é parecida. Acostume-se a escrever as funções no topo e o teste embaixo.</p>

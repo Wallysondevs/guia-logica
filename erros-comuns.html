@@ -144,6 +144,15 @@ escreval("aprovados: ", aprovados)</pre>
 
 <p>Este é irmão do anterior e merece seção própria porque acontece sozinho: você acerta o começo em 0 e esquece o <code>- 1</code> no fim.</p>
 
+<pre class="file" data-file="sem.alg">notas = [7, 4, 9, 6]
+aprovados = 0
+para i de 0 ate tamanho(notas) faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+
 <pre class="term">$ logica sem.alg
 Erro na linha 4: índice 4 fora da lista (tamanho 4)</pre>
 

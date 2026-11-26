@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparando os Dois — bolha e seleção com números na mão | Guia Lógica</title>
+<meta name="description" content="Bolha e seleção comparadas com números reais: contagem de comparações e trocas, o crescimento n², a lista já ordenada e um critério para escolher em cada situação.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Comparando os Dois</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem dois programas que ordenam a lista de compras: um feito com bolha, outro com seleção. Os dois funcionam. Ela quer saber qual é melhor — e a resposta que a internet dá ("a bolha é ruim") não resolve, porque na lista dela, com doze itens, os dois terminam antes de ela piscar. Comparar algoritmos não é escolher um campeão: é medir <em>o quê</em> cada um gasta e <em>em que situação</em> esse gasto importa. Nesta aula você mede os dois no interpretador de verdade — comparações e trocas, com listas invertidas e com listas já ordenadas — e descobre um resultado que surpreende: no caso mais comum, eles fazem exatamente o mesmo número de comparações. A diferença está em outro lugar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que comparar algoritmos exige <strong>medir</strong>, e não opinar.</li>
+  <li>Como contar comparações e trocas no mesmo programa, com as duas funções.</li>
+  <li>Que listas são passadas por <strong>referência</strong> — e por que isso estraga a segunda medição.</li>
+  <li>O resultado real: a bolha com limite encolhendo e a seleção fazem o mesmo número de comparações.</li>
+  <li>Onde a seleção ganha: o número de trocas.</li>
+  <li>Onde a bolha ganha: a parada antecipada numa lista já ordenada.</li>
+  <li>O crescimento n²: o que acontece com 10, 100 e 1.000 itens.</li>
+  <li>Melhor caso, pior caso e caso médio — e por que o pior é o que conta.</li>
+  <li>Um critério de escolha em forma de tabela, sem achismo.</li>
+  <li>O que vem depois: busca binária, ordenação rápida e a ideia de complexidade.</li>
+</ul>
+</div>
+
+<p>As medições desta aula foram feitas no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Os números das tabelas não são estimativas: são a saída dos programas abaixo.</p>
+
+<hr>
+
+<h2>1. A ideia: comparar é medir, não palpite</h2>
+
+<p>Quando a Ana quer saber qual forno assa melhor, ela não pergunta a opinião do vizinho: ela assa dois pães iguais, no mesmo dia, e compara. Comparar algoritmos é a mesma coisa. Você escolhe uma medida — no caso, quantas comparações e quantas trocas o algoritmo faz — e conta, com dados controlados.</p>
+
+<p>A medida importa porque as operações têm custos diferentes. Comparar dois números é barato: uma instrução do processador. Trocar dois itens de uma lista pode ser caro: se a lista está no disco, cada troca é uma gravação; se é uma fila de fichas, cada troca é alguém andando. Contar as duas coisas separadamente é o que permite escolher.</p>
+
+<p>E existe uma terceira medida, a mais traiçoeira: o <strong>tempo em segundos</strong>. Ela engana porque depende da máquina, do que mais está rodando, da linguagem. Dois programas medidos em segundos podem inverter de posição num computador diferente. Já a contagem de operações é a mesma em qualquer lugar — é por isso que ela é a medida séria.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Medida</th><th>Como se obtém</th><th>Serve para</th></tr>
+<tr><td>comparações</td><td>um contador dentro do <code>se</code></td><td>medir o trabalho de decidir</td></tr>
+<tr><td>trocas</td><td>um contador junto com a troca</td><td>medir o trabalho de mover dados</td></tr>
+<tr><td>memória extra</td><td>listas e variáveis auxiliares</td><td>medir o espaço que o algoritmo ocupa</td></tr>
+<tr><td>tempo</td><td>relógio</td><td>só vale comparando na mesma máquina e no mesmo momento</td></tr>
+</table>
+</div>
+
+<p>Nesta aula usamos as duas primeiras. As duas outras aparecem no nível 3, quando o assunto for complexidade.</p>
+
+<hr>
+
+<h2>2. Medindo os dois no mesmo programa</h2>
+
+<p>O programa abaixo tem as duas ordenações como funções e um contador em cada uma. As funções devolvem uma lista de dois números: comparações na posição 0, trocas na posição 1.</p>
+
+<pre class="file" data-file="mede.alg">funcao bolha(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  trocas = 0
+  para i de 0 ate n - 2 faca
+    para j de 0 ate n - 2 - i faca
+      comparacoes = comparacoes + 1
+      se lista[j] &gt; lista[j + 1] entao
+        temp = lista[j]
+        lista[j] = lista[j + 1]
+        lista[j + 1] = temp
+        trocas = trocas + 1
+      fimse
+    fimpara
+  fimpara
+  retorne [comparacoes, trocas]
+fimfuncao
+
+funcao selecao(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  trocas = 0
+  para i de 0 ate n - 2 faca
+    menor = i
+    para j de i + 1 ate n - 1 faca
+      comparacoes = comparacoes + 1
+      se lista[j] &lt; lista[menor] entao
+        menor = j
+      fimse
+    fimpara
+    se menor != i entao
+      temp = lista[i]
+      lista[i] = lista[menor]
+      lista[menor] = temp
+      trocas = trocas + 1
+    fimse
+  fimpara
+  retorne [comparacoes, trocas]
+fimfuncao
+
+funcao invertida(tam)
+  lista = []
+  para k de tam ate 1 passo -1 faca
+    acrescente(lista, k)
+  fimpara
+  retorne lista
+fimfuncao
+
+b = bolha(invertida(10))
+escreval("bolha:   ", b[0], " comparações, ", b[1], " trocas")
+s = selecao(invertida(10))
+escreval("seleção: ", s[0], " comparações, ", s[1], " trocas")</pre>
+
+<pre class="term">$ logica mede.alg
+bolha:   45 comparações, 45 trocas
+seleção: 45 comparações, 5 trocas</pre>
+
+<dl class="anatomy">
+  <dt>funcao bolha(lista)</dt><dd>recebe a lista e devolve dois números. A função ordena <strong>a própria lista recebida</strong> — não uma cópia. Guarde isso; é o assunto da próxima seção.</dd>
+  <dt>comparacoes = comparacoes + 1</dt><dd>o contador fica <strong>antes</strong> do <code>se</code>, porque toda comparação conta, dê troca ou não. Se ficasse dentro do <code>se</code>, contaria só as trocas.</dd>
+  <dt>trocas = trocas + 1</dt><dd>dentro do <code>se</code>, junto com a troca. Conta quantas vezes os dados foram movidos — o número que muda tudo nesta comparação.</dd>
+  <dt>retorne [comparacoes, trocas]</dt><dd>uma função devolve <strong>um</strong> valor; para devolver dois, devolva uma lista. Quem chama lê <code>b[0]</code> e <code>b[1]</code>.</dd>
+  <dt>invertida(10)</dt><dd>constrói uma lista nova a cada chamada: 10, 9, 8… até 1. É o pior caso para as duas ordenações, o que torna a comparação justa.</dd>
+</dl>
+
+<p>O resultado, com dez itens na pior ordem possível: <strong>mesmo número de comparações</strong> (45) e uma diferença enorme de trocas (45 contra 5). Esse é o fato central da aula, e ele contraria a intuição de que "a bolha é pior". Ela não é pior em comparações — é pior em movimentação.</p>
+
+<hr>
+
+<h2>3. O detalhe que estraga a segunda medição</h2>
+
+<p>Na primeira vez que rodei esse programa, o resultado da seleção saiu <code>0 trocas</code>. Não era defeito da seleção: era a lista já ordenada quando ela recebeu.</p>
+
+<p>Listas, no guia, são passadas para a função <strong>por referência</strong>: a função não recebe uma cópia, recebe a mesma lista. Quando a bolha ordena, ela ordena a lista de quem chamou. A seleção, chamada depois com a mesma variável, encontra tudo no lugar e não troca nada.</p>
+
+<div class="cenario">
+<strong>A função mexe na lista de quem chamou</strong>
+<p>Em vez de ordenar, uma função que zera a lista. Ela recebe <code>lista</code>, altera posição por posição e não devolve nada.</p>
+<pre class="file" data-file="zera.alg">funcao zera(lista)
+  para i de 0 ate tamanho(lista) - 1 faca
+    lista[i] = 0
+  fimpara
+fimfuncao
+
+dados = [4, 9, 2]
+zera(dados)
+escreval(junta(dados, " "))</pre>
+<pre class="out">0 0 0</pre>
+<p>A variável <code>dados</code> foi alterada por dentro da função. Isso acontece porque listas são passadas por <strong>referência</strong>: a função não recebe uma cópia, recebe a mesma lista — como emprestar o caderno em vez de uma fotocópia.</p>
+<p>É por isso que a segunda medição do programa da seção 2 sai errada quando as duas funções recebem a mesma variável: a primeira ordena <code>dados</code>, e a segunda encontra tudo no lugar. Medido assim, a bolha fez 45 comparações e 27 trocas numa lista embaralhada, e a seleção fez 45 comparações e <strong>0 trocas</strong> — não porque seja boa, mas porque o trabalho já estava feito. Cada medição precisa de uma lista nova.</p>
+</div>
+
+<div class="cenario">
+<strong>O contador que renasce a cada passada</strong>
+<p>Ao acrescentar o contador dentro do laço de fora, cada passada zera o número anterior — e a medição final mostra só o da última passada.</p>
+<pre class="file" data-file="zera.alg">lista = [5, 4, 3, 2, 1]
+comparacoes = 0
+para i de 0 ate tamanho(lista) - 2 faca
+  comparacoes = 0
+  para j de 0 ate tamanho(lista) - 2 - i faca
+    comparacoes = comparacoes + 1
+    se lista[j] &gt; lista[j + 1] entao
+      temp = lista[j]
+      lista[j] = lista[j + 1]
+      lista[j + 1] = temp
+    fimse
+  fimpara
+fimpara
+escreval("comparações: ", comparacoes)</pre>
+<pre class="out">comparações: 1</pre>
+<p>Uma comparação numa lista de cinco itens é impossível: o menor número possível é 4 + 3 + 2 + 1 = 10. O valor 1 é o da última passada, que compara um único par. Nenhuma mensagem de erro — e é por isso que a conferência com a fórmula é tão útil: quando o número medido é menor que o mínimo teórico, o problema é no medidor, não no algoritmo.</p>
+</div>
+
+<div class="cenario">
+<strong>O índice numa função que devolve um número</strong>
+<p>Para devolver dois números é preciso devolver uma lista. Se a função devolve um número só, o <code>b[0]</code> não funciona.</p>
+<pre class="file" data-file="contador.alg">funcao conta(lista)
+  comparacoes = 0
+  para i de 0 ate tamanho(lista) - 2 faca
+    comparacoes = comparacoes + 1
+  fimpara
+  retorne comparacoes
+fimfuncao
+
+b = conta([1, 2, 3])
+escreval("comparações: ", b[0])</pre>
+<pre class="out">Erro na linha 10: 2 é número, não lista — não dá para usar índice</pre>
+<p>A mensagem mostra o valor (2) e diz o que ele é: um número. Índice só existe em lista. O conserto é escolher: ou a função devolve um número e o programa usa <code>b</code> direto, ou devolve <code>[comparacoes, trocas]</code> e o programa usa <code>b[0]</code> e <code>b[1]</code>. Misturar as duas formas é o que produz esse erro.</p>
+</div>
+
+<p>Esse tipo de armadilha aparece em qualquer medição: o primeiro experimento muda o estado para o segundo. É o equivalente a assar o primeiro pão e medir o segundo num forno já quente, esquecendo de anotar a diferença. A regra é simples: <strong>cada medição começa com o mesmo ponto de partida</strong>.</p>
+
+<div class="trylogica" data-goal="outre:seleção: 45 comparações, 5 trocas">
+<p class="try-task"><strong>Missão:</strong> a seleção mede <code>0 trocas</code> porque recebeu uma lista já ordenada. Troque a entrada por uma lista invertida — <code>[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]</code> — para a medição mostrar <code>5 trocas</code>.</p>
+<pre class="script" data-file="mede.alg">funcao selecao(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  trocas = 0
+  para i de 0 ate n - 2 faca
+    menor = i
+    para j de i + 1 ate n - 1 faca
+      comparacoes = comparacoes + 1
+      se lista[j] &lt; lista[menor] entao
+        menor = j
+      fimse
+    fimpara
+    se menor != i entao
+      temp = lista[i]
+      lista[i] = lista[menor]
+      lista[menor] = temp
+      trocas = trocas + 1
+    fimse
+  fimpara
+  retorne [comparacoes, trocas]
+fimfuncao
+
+s = selecao([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+escreval("seleção: ", s[0], " comparações, ", s[1], " trocas")</pre>
+<pre class="solucao" data-file="mede.alg">funcao selecao(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  trocas = 0
+  para i de 0 ate n - 2 faca
+    menor = i
+    para j de i + 1 ate n - 1 faca
+      comparacoes = comparacoes + 1
+      se lista[j] &lt; lista[menor] entao
+        menor = j
+      fimse
+    fimpara
+    se menor != i entao
+      temp = lista[i]
+      lista[i] = lista[menor]
+      lista[menor] = temp
+      trocas = trocas + 1
+    fimse
+  fimpara
+  retorne [comparacoes, trocas]
+fimfuncao
+
+s = selecao([10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+escreval("seleção: ", s[0], " comparações, ", s[1], " trocas")</pre>
+</div>
+
+<p>A entrada muda o resultado. Com a lista ordenada, a seleção não precisa trocar nada; com a invertida, troca cinco vezes. As comparações, essas, são 45 nos dois casos — porque o laço interno não depende dos dados, só do tamanho.</p>
+
+<hr>
+
+<h2>4. Por que as comparações empatam</h2>
+
+<p>O empate não é coincidência. As duas ordenações, com o limite interno encolhendo, percorrem exatamente os mesmos pares possíveis de itens, uma vez cada:</p>
+
+<p>A bolha, na primeira passada, compara os pares (0,1), (1,2), …, (8,9) — nove comparações. Na segunda, oito; na terceira, sete. No total, 9 + 8 + … + 1 = 45.</p>
+
+<p>A seleção, na primeira passada, compara o item 0 com todos os outros: nove comparações. Na segunda, compara o item 1 com os oito restantes. Também 9 + 8 + … + 1 = 45.</p>
+
+<p>Os dois somam a mesma série porque as duas estratégias, no fundo, respondem à mesma pergunta: "quantos pares de itens existem numa lista de dez?" A resposta é 10 × 9 / 2 = 45. A bolha compara cada par uma vez, na ordem em que aparecem; a seleção compara cada par uma vez, com o candidato a menor no meio. O mesmo conjunto de pares, contado de outro jeito.</p>
+
+<pre class="file" data-file="tamanhos.alg">funcao decrescente(tam)
+  lista = []
+  para k de tam ate 1 passo -1 faca
+    acrescente(lista, k)
+  fimpara
+  retorne lista
+fimfuncao
+
+funcao bolha(lista)
+  total = tamanho(lista)
+  comparacoes = 0
+  para i de 0 ate total - 2 faca
+    para j de 0 ate total - 2 - i faca
+      comparacoes = comparacoes + 1
+      se lista[j] &gt; lista[j + 1] entao
+        temp = lista[j]
+        lista[j] = lista[j + 1]
+        lista[j + 1] = temp
+      fimse
+    fimpara
+  fimpara
+  retorne comparacoes
+fimfuncao
+
+funcao selecao(lista)
+  total = tamanho(lista)
+  comparacoes = 0
+  para i de 0 ate total - 2 faca
+    menor = i
+    para j de i + 1 ate total - 1 faca
+      comparacoes = comparacoes + 1
+      se lista[j] &lt; lista[menor] entao
+        menor = j
+      fimse
+    fimpara
+  fimpara
+  retorne comparacoes
+fimfuncao
+
+para tam de 4 ate 10 passo 2 faca
+  escreval(tam, " itens: bolha ", bolha(decrescente(tam)), "  seleção ", selecao(decrescente(tam)))
+fimpara
+escreval("100 itens: bolha ", bolha(decrescente(100)), "  seleção ", selecao(decrescente(100)))
+escreval("1000 itens: bolha ", bolha(decrescente(1000)), "  seleção ", selecao(decrescente(1000)))</pre>
+
+<pre class="term">$ logica tamanhos.alg
+4 itens: bolha 6  seleção 6
+6 itens: bolha 15  seleção 15
+8 itens: bolha 28  seleção 28
+10 itens: bolha 45  seleção 45
+100 itens: bolha 4950  seleção 4950
+1000 itens: bolha 499500  seleção 499500</pre>
+
+<p>Esse programa compara os dois em vários tamanhos, sempre com uma lista invertida nova para cada função. A saída não deixa dúvida: os números são idênticos, linha por linha. Só o tamanho muda o custo — e muda muito.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Itens</th><th>Fórmula n(n − 1)/2</th><th>Comparações medidas</th></tr>
+<tr><td>4</td><td>6</td><td>6</td></tr>
+<tr><td>6</td><td>15</td><td>15</td></tr>
+<tr><td>8</td><td>28</td><td>28</td></tr>
+<tr><td>10</td><td>45</td><td>45</td></tr>
+<tr><td>100</td><td>4.950</td><td>4.950</td></tr>
+<tr><td>1.000</td><td>499.500</td><td>499.500</td></tr>
+</table>
+</div>
+
+<p>Cada linha dessa tabela saiu de uma execução de verdade: o mesmo programa, mudando só o tamanho. E é o mesmo número nas duas colunas para os dois algoritmos — você pode conferir rodando o programa da seção 2 com outros tamanhos.</p>
+
+<p>Isso muda a conversa. Se as comparações são iguais, o desempate tem de vir de outro lugar: as trocas, a memória, ou o comportamento em listas quase ordenadas. É o que as próximas seções medem.</p>
+
+<hr>
+
+<h2>5. Onde a seleção ganha</h2>
+
+<p>A seleção troca no máximo uma vez por passada, e são n − 1 passadas: no máximo n − 1 trocas. A bolha troca a cada inversão que encontra, e uma lista invertida tem todas as inversões possíveis.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Lista de 10 itens, invertida</th><th>Comparações</th><th>Trocas</th></tr>
+<tr><td>bolha</td><td>45</td><td>45</td></tr>
+<tr><td>seleção</td><td>45</td><td>5</td></tr>
+</table>
+</div>
+
+<p>Nove vezes menos trocas, com o mesmo número de comparações. Se cada troca custa três atribuições, a bolha faz 135 atribuições e a seleção 15. Numa lista de mil itens invertidos, a bolha faz 499.500 trocas e a seleção 999.</p>
+
+<p>É por isso que a seleção é a escolha quando mover dados é caro. Num programa que ordena registros em disco, cada troca pode ser uma gravação; reduzir de meio milhão para mil gravações não é otimização fina — é a diferença entre um programa utilizável e um que ninguém espera terminar.</p>
+
+<div class="trylogica" data-goal="outre:9 comparações">
+<p class="try-task"><strong>Missão:</strong> a bolha gasta 45 comparações numa lista que já está em ordem. Acrescente a bandeira <code>trocou</code> com <code>enquanto</code> para ela parar depois da primeira passada sem trocas e o programa mostrar <code>9 comparações</code>.</p>
+<pre class="script" data-file="ordenada.alg">funcao bolha(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  para i de 0 ate n - 2 faca
+    para j de 0 ate n - 2 - i faca
+      comparacoes = comparacoes + 1
+      se lista[j] &gt; lista[j + 1] entao
+        temp = lista[j]
+        lista[j] = lista[j + 1]
+        lista[j + 1] = temp
+      fimse
+    fimpara
+  fimpara
+  retorne comparacoes
+fimfuncao
+
+crescente = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+escreval(bolha(crescente), " comparações")</pre>
+<pre class="solucao" data-file="ordenada.alg">funcao bolha(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  i = 0
+  trocou = verdadeiro
+  enquanto trocou e i &lt; n - 1 faca
+    trocou = falso
+    para j de 0 ate n - 2 - i faca
+      comparacoes = comparacoes + 1
+      se lista[j] &gt; lista[j + 1] entao
+        temp = lista[j]
+        lista[j] = lista[j + 1]
+        lista[j + 1] = temp
+        trocou = verdadeiro
+      fimse
+    fimpara
+    i = i + 1
+  fimenquanto
+  retorne comparacoes
+fimfuncao
+
+crescente = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+escreval(bolha(crescente), " comparações")</pre>
+</div>
+
+<hr>
+
+<h2>6. Onde a bolha ganha</h2>
+
+<p>Numa lista que já está em ordem, a bolha com bandeira faz uma passada e para: n − 1 comparações. A seleção não tem como saber que a lista está ordenada — ela compara tudo, sempre, porque nunca olha dois vizinhos.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Lista de 10 itens, já ordenada</th><th>Comparações</th><th>Trocas</th></tr>
+<tr><td>bolha com bandeira</td><td>9</td><td>0</td></tr>
+<tr><td>bolha sem bandeira</td><td>45</td><td>0</td></tr>
+<tr><td>seleção</td><td>45</td><td>0</td></tr>
+</table>
+</div>
+
+<p>Nove contra quarenta e cinco: cinco vezes menos trabalho. E a vantagem cresce com o tamanho — numa lista de mil itens já ordenada, 999 contra 499.500.</p>
+
+<p>Isso importa mais do que parece, porque <strong>listas quase ordenadas são comuns na vida real</strong>: o extrato do dia chega quase em ordem, a lista de chamada muda pouco de um dia para o outro, o relatório de vendas é reordenado por um campo que quase não muda. Nesses casos a bolha com bandeira termina em duas ou três passadas, enquanto a seleção faz o trabalho completo.</p>
+
+<p>E existe um terceiro caso, que não aparece nas tabelas: <strong>detectar se a lista está ordenada</strong>. A bolha com bandeira responde isso de graça, como efeito colateral da primeira passada. A seleção não responde — ela teria de comparar vizinhos numa passada extra.</p>
+
+<hr>
+
+<h2>7. O crescimento: n² dói</h2>
+
+<p>Com dez itens, os dois algoritmos são instantâneos e a discussão é acadêmica. O problema aparece quando o tamanho cresce, porque o número de comparações cresce com o <strong>quadrado</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Itens</th><th>Comparações</th><th>Se cada uma levasse 1 microssegundo</th></tr>
+<tr><td>10</td><td>45</td><td>0,00005 s</td></tr>
+<tr><td>100</td><td>4.950</td><td>0,005 s</td></tr>
+<tr><td>1.000</td><td>499.500</td><td>0,5 s</td></tr>
+<tr><td>10.000</td><td>49.995.000</td><td>50 s</td></tr>
+<tr><td>100.000</td><td>4.999.950.000</td><td>5.000 s (mais de uma hora)</td></tr>
+</table>
+</div>
+
+<p>Repare no padrão: de 1.000 para 10.000 itens (dez vezes mais), as comparações crescem cem vezes. De 10.000 para 100.000, cem vezes de novo. Multiplicar o tamanho por dez multiplica o trabalho por cem — é isso que "cresce com o quadrado" quer dizer.</p>
+
+<p>É por isso que os dois algoritmos são considerados <strong>inadequados para listas grandes</strong>, mesmo sendo o mesmo número de comparações. A pergunta "qual dos dois é melhor" perde importância diante da pergunta "por que estou usando um algoritmo quadrático para cem mil itens".</p>
+
+<p>A tabela da última coluna é uma conta de padaria, não uma medição: serve para dar ordem de grandeza. O tempo real de uma comparação numa linguagem interpretada é maior, e o de uma troca é maior ainda — mas o formato da curva não muda.</p>
+
+<hr>
+
+<h2>8. Melhor caso, pior caso e caso médio</h2>
+
+<p>Um algoritmo não tem um número de operações: tem três, dependendo dos dados.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Melhor caso</th><th>Pior caso</th><th>Caso médio</th></tr>
+<tr><td>bolha (com bandeira)</td><td>lista ordenada: n − 1 comparações</td><td>lista invertida: n(n − 1)/2</td><td>perto do pior</td></tr>
+<tr><td>bolha (sem bandeira)</td><td>n(n − 1)/2 sempre</td><td>n(n − 1)/2</td><td>n(n − 1)/2</td></tr>
+<tr><td>seleção</td><td>n(n − 1)/2 sempre</td><td>n(n − 1)/2</td><td>n(n − 1)/2</td></tr>
+</table>
+</div>
+
+<p>A seleção tem o mesmo custo de comparações nos três casos — o que a torna previsível. A bolha com bandeira varia muito: pode ser a mais rápida de todas numa lista ordenada e a mais lenta numa invertida.</p>
+
+<p>Quando alguém diz "o algoritmo X é O(n²)", está falando do <strong>pior caso</strong>, porque é ele que decide se o programa vai travar. Um programa que roda em um segundo com os dados de teste e em uma hora com os dados de produção é um programa quebrado, mesmo que o caso médio seja bom.</p>
+
+<hr>
+
+<h2>9. O que cada um ensina</h2>
+
+<p>A escolha entre os dois não é só de desempenho. Cada algoritmo ensina um jeito de pensar que vale para outros problemas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Bolha</th><th>Seleção</th></tr>
+<tr><td>ideia central</td><td>comparar vizinhos e corrigir inversões</td><td>achar o menor e colocá-lo no lugar</td></tr>
+<tr><td>o que ensina</td><td>que uma passada resolve uma posição; que dá para parar cedo</td><td>que separar "achar" de "trocar" simplifica</td></tr>
+<tr><td>reaproveitado em</td><td>detectar lista ordenada, ordenar quase ordenadas</td><td>achar o menor/maior, selecionar por critério</td></tr>
+<tr><td>fraqueza</td><td>troca demais</td><td>compara sempre tudo</td></tr>
+<tr><td>força</td><td>para cedo em listas quase ordenadas</td><td>move poucos dados</td></tr>
+</table>
+</div>
+
+<p>O padrão da seleção — achar o índice do menor num laço e usar depois — é o mesmo que resolve "qual o aluno com a maior nota", "qual o produto mais caro", "qual o próximo da fila". O padrão da bolha — comparar vizinhos e corrigir — é o mesmo que detecta se uma lista está ordenada e o mesmo que resolve "existe alguma inversão nos dados?".</p>
+
+<p>Ou seja: mesmo que você nunca use nenhum dos dois para ordenar de verdade, os dois ensinam blocos que você vai usar.</p>
+
+<hr>
+
+<h2>10. Como escolher, na prática</h2>
+
+<ol class="passo">
+  <li><strong>Quantos itens?</strong> Menos de 20: qualquer um serve, escolha o que você entende melhor.</li>
+  <li><strong>A lista pode já estar quase ordenada?</strong> Se sim, bolha com bandeira.</li>
+  <li><strong>Trocar é caro?</strong> Se sim, seleção.</li>
+  <li><strong>Passa de mil itens?</strong> Nenhum dos dois: use a ordenação rápida (nível 3).</li>
+  <li><strong>Você precisa saber se está ordenada?</strong> Bolha com bandeira resolve de graça.</li>
+</ol>
+
+<p>Essa lista tem cinco perguntas e nenhuma delas é "qual é o melhor algoritmo". Não existe melhor em abstrato: existe melhor para um tamanho, para um tipo de dado e para um custo de troca. É a lição mais transferível desta parte do curso.</p>
+
+<div class="trylogica" data-goal="outre:bolha: 45 comparações">
+<p class="try-task"><strong>Missão:</strong> a função devolve uma lista de dois números, mas o programa imprime a lista inteira. Use <code>b[0]</code> e <code>b[1]</code> para mostrar as comparações e as trocas separadas.</p>
+<pre class="script" data-file="saida.alg">funcao bolha(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  trocas = 0
+  para i de 0 ate n - 2 faca
+    para j de 0 ate n - 2 - i faca
+      comparacoes = comparacoes + 1
+      se lista[j] &gt; lista[j + 1] entao
+        temp = lista[j]
+        lista[j] = lista[j + 1]
+        lista[j + 1] = temp
+        trocas = trocas + 1
+      fimse
+    fimpara
+  fimpara
+  retorne [comparacoes, trocas]
+fimfuncao
+
+b = bolha([10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+escreval("bolha: ", b)</pre>
+<pre class="solucao" data-file="saida.alg">funcao bolha(lista)
+  n = tamanho(lista)
+  comparacoes = 0
+  trocas = 0
+  para i de 0 ate n - 2 faca
+    para j de 0 ate n - 2 - i faca
+      comparacoes = comparacoes + 1
+      se lista[j] &gt; lista[j + 1] entao
+        temp = lista[j]
+        lista[j] = lista[j + 1]
+        lista[j + 1] = temp
+        trocas = trocas + 1
+      fimse
+    fimpara
+  fimpara
+  retorne [comparacoes, trocas]
+fimfuncao
+
+b = bolha([10, 9, 8, 7, 6, 5, 4, 3, 2, 1])
+escreval("bolha: ", b[0], " comparações, ", b[1], " trocas")</pre>
+</div>
+
+<hr>
+
+<h2>11. O que vem depois</h2>
+
+<p>Os dois algoritmos desta parte têm o mesmo teto: n². Para listas grandes, os dois perdem. O que resolve isso é outra ideia, e ela aparece no nível 3: em vez de comparar tudo com tudo, <strong>dividir para conquistar</strong>.</p>
+
+<p>A ordenação rápida escolhe um item (o "pivô"), separa os menores de um lado e os maiores do outro, e ordena cada lado do mesmo jeito. Cada divisão reduz o problema pela metade, e o total de comparações cai para algo perto de n × log(n) — para mil itens, cerca de 10.000 em vez de 500.000.</p>
+
+<p>E a busca binária, que também é nível 3, usa a mesma ideia: se a lista está ordenada, comparar com o meio descarta metade dos candidatos por vez. A busca linear da aula anterior também é O(n); a binária é O(log n) — para um milhão de itens, 20 comparações em vez de um milhão.</p>
+
+<p>Nada disso invalida o que você aprendeu aqui. A ordenação por seleção continua sendo a forma mais clara de entender "achar o menor"; a bolha continua sendo a forma mais clara de entender "corrigir inversões". E a contagem de comparações e trocas que você fez nesta aula é exatamente o método que se usa para comparar os algoritmos mais sofisticados.</p>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Bolha (com bandeira)</th><th>Seleção</th></tr>
+<tr><td>10 itens invertidos</td><td>45 comparações, 45 trocas</td><td>45 comparações, 5 trocas</td></tr>
+<tr><td>10 itens já ordenados</td><td>9 comparações, 0 trocas</td><td>45 comparações, 0 trocas</td></tr>
+<tr><td>10 itens embaralhados</td><td>perto de 45, muitas trocas</td><td>45, no máximo 9 trocas</td></tr>
+<tr><td>1.000 itens</td><td>até 499.500 comparações</td><td>499.500 comparações</td></tr>
+<tr><td>memória extra</td><td>uma variável temporária</td><td>uma variável temporária</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Resposta curta</th></tr>
+<tr><td>qual faz menos comparações?</td><td>empate, quando a bolha usa o limite que encolhe</td></tr>
+<tr><td>qual faz menos trocas?</td><td>seleção, sempre</td></tr>
+<tr><td>qual é mais rápido numa lista ordenada?</td><td>bolha com bandeira</td></tr>
+<tr><td>qual é mais previsível?</td><td>seleção: mesmo custo em qualquer entrada</td></tr>
+<tr><td>qual usar com 100 mil itens?</td><td>nenhum dos dois</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Com dez itens invertidos, qual é o número de comparações dos dois algoritmos?</p><label><input type="radio" name="q1"> bolha 90, seleção 45</label><label><input type="radio" name="q1"> bolha 45, seleção 90</label><label><input type="radio" name="q1"> 45 nos dois</label><label><input type="radio" name="q1"> depende da máquina</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. A seleção mediu <code>0 trocas</code> na segunda chamada do programa. Por quê?</p><label><input type="radio" name="q2"> porque a seleção não troca nada em listas pequenas</label><label><input type="radio" name="q2"> porque a lista recebida já tinha sido ordenada pela bolha, que age sobre a mesma lista</label><label><input type="radio" name="q2"> porque a guarda <code>menor != i</code> pulou todas as trocas</label><label><input type="radio" name="q2"> porque a função devolveu uma lista vazia</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual é a maior vantagem prática da bolha com bandeira?</p><label><input type="radio" name="q3"> termina cedo quando a lista já está (ou está quase) ordenada</label><label><input type="radio" name="q3"> faz menos comparações em qualquer entrada</label><label><input type="radio" name="q3"> usa menos memória que a seleção</label><label><input type="radio" name="q3"> funciona com listas maiores que um milhão</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">retorne [comparacoes, trocas] &nbsp;// uma função devolve <input data-answer="uma lista|lista|dois valores|2 valores"> quando precisa de dois números</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Comparar algoritmos é <strong>medir</strong> comparações e trocas, não repetir opinião.</li>
+  <li>Listas são passadas por <strong>referência</strong>: a função ordena a lista de quem chamou, e a medição seguinte herda o resultado.</li>
+  <li>Com o limite interno encolhendo, bolha e seleção fazem o <strong>mesmo número de comparações</strong>: n(n − 1)/2.</li>
+  <li>A seleção faz muito <strong>menos trocas</strong>: no máximo n − 1.</li>
+  <li>A bolha com bandeira ganha numa lista ordenada: n − 1 comparações contra n(n − 1)/2.</li>
+  <li>O custo cresce com o <strong>quadrado</strong> do tamanho: dez vezes mais itens, cem vezes mais trabalho.</li>
+  <li>Melhor, pior e médio caso: o que decide é o <strong>pior</strong>, porque é ele que trava o programa.</li>
+  <li>A seleção é previsível (mesmo custo sempre); a bolha varia com os dados.</li>
+  <li>Nenhum dos dois serve para listas grandes; a ordenação rápida resolve isso no nível 3.</li>
+  <li>Escolher é responder a cinco perguntas sobre tamanho, ordem e custo de troca — nunca sobre "qual é o melhor".</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

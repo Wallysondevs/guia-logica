@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordenação por Seleção — achando o menor e trocando de lugar | Guia Lógica</title>
+<meta name="description" content="Ordenação por seleção em pseudocódigo: achar o índice do menor, trocar com a posição da vez, o laço duplo com i+1, contagem de comparações e trocas e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Ordenação por Seleção</span></h1>
+
+<p class="intro">A <strong>Ana</strong> organiza as fichas dos clientes em ordem alfabética e trabalha de outro jeito: em vez de comparar vizinhos, ela olha a pilha inteira, aponta a ficha que vem primeiro na ordem, e a coloca na posição 1. Depois olha o que sobrou, aponta a primeira do resto e põe na posição 2. Repete até acabar. Esse método tem um nome — <strong>ordenação por seleção</strong> — e uma vantagem concreta sobre a bolha: ela troca de lugar muito menos vezes. Se cada troca é cara (mover uma ficha física, reescrever um cadastro), isso faz diferença. Nesta aula você aprende a achar o índice do menor, a trocá-lo com a posição da vez e a medir as duas coisas: quantas comparações e quantas trocas o algoritmo gasta.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é "selecionar": achar o <strong>índice</strong> do menor antes de trocar.</li>
+  <li>Por que se guarda o índice, e não o valor.</li>
+  <li>A troca do menor com a posição da vez, e a guarda que evita troca inútil.</li>
+  <li>O laço duplo: <code>i</code> marca a posição da vez, <code>j</code> procura o menor no resto.</li>
+  <li>Por que o laço interno começa em <code>i + 1</code>.</li>
+  <li>Comparações e trocas: o que a seleção gasta em cada uma.</li>
+  <li>Comparar com a bolha usando os dois números, e não o "parece mais rápido".</li>
+  <li>Ordenar ao contrário (achando o maior) e ordenar textos.</li>
+  <li>O erro de fixar <code>menor = 0</code>: a lista sai errada sem nenhuma mensagem.</li>
+  <li>Quando a seleção é a escolha certa.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As saídas de terminal são cópias da execução.</p>
+
+<hr>
+
+<h2>1. A ideia: escolher o menor e colocá-lo no lugar</h2>
+
+<p>A bolha empurra o maior para o fim, aos poucos, comparando vizinhos. A seleção faz o contrário: procura o <strong>menor de todos</strong> e o coloca na primeira posição de uma vez. Depois, procura o menor do que sobrou e o coloca na segunda. E assim por diante.</p>
+
+<p>É o método de quem organiza cartas na mão: você olha todas, pega a menor, põe à esquerda; olha as que restaram, pega a menor, põe ao lado; e continua. Ninguém compara vizinhos — todos são comparados com o candidato atual a menor.</p>
+
+<p>A diferença prática em relação à bolha está no número de trocas. A seleção faz no máximo uma troca por passada, e são n − 1 passadas: no máximo n − 1 trocas. A bolha pode fazer muito mais, porque troca a cada inversão que encontra. Se trocar for caro, a seleção ganha — mesmo fazendo o mesmo número de comparações.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nas fichas</th><th>No programa</th></tr>
+<tr><td>Olhar a pilha e apontar a primeira da ordem</td><td><code>menor = i</code> e o laço de busca</td></tr>
+<tr><td>Guardar o lugar da ficha apontada</td><td><code>menor = j</code> (o índice)</td></tr>
+<tr><td>Tirar a ficha apontada e pôr na posição da vez</td><td>a troca com <code>temp</code></td></tr>
+<tr><td>Repetir com o que sobrou</td><td><code>i</code> de 0 até n − 2</td></tr>
+<tr><td>Não trocar quando já está no lugar</td><td><code>se menor != i entao</code></td></tr>
+</table>
+</div>
+
+<p>O custo é o mesmo formato da bolha — n² — porque o número de comparações não muda. O que muda é a distribuição: muitas comparações, poucas trocas. Guarde essa frase; ela é a chave da aula de comparação dos dois algoritmos.</p>
+
+<hr>
+
+<h2>2. Achar o índice do menor</h2>
+
+<p>Antes de trocar, é preciso saber <em>onde</em> está o menor. E aí vem a decisão mais importante do algoritmo: guardar o <strong>índice</strong>, não o valor.</p>
+
+<pre class="file" data-file="menor.alg">lista = [9, 4, 7, 2]
+menor = 0
+para j de 1 ate tamanho(lista) - 1 faca
+  se lista[j] &lt; lista[menor] entao
+    menor = j
+  fimse
+fimpara
+escreval("o menor é ", lista[menor], " e está na posição ", menor)</pre>
+
+<pre class="term">$ logica menor.alg
+o menor é 2 e está na posição 3</pre>
+
+<p>Se em vez do índice você guardasse o valor, saberia que o menor é 2 — mas não onde ele está, e sem essa informação não há como trocá-lo de lugar. O índice é a informação completa: com ele você chega ao valor (<code>lista[menor]</code>) e à posição.</p>
+
+<p>Repare no começo: <code>menor = 0</code>, e não um número enorme. O primeiro item é o candidato inicial, e todos os outros são comparados com ele. Assim não é preciso inventar um "valor infinito" para começar — truque que outras linguagens usam e que aqui só complicaria.</p>
+
+<p>O laço começa em <code>j = 1</code> porque comparar o item 0 com ele mesmo é perda de tempo. É uma economia de uma comparação por passada, e vale a pena pela clareza: o candidato já é o item 0.</p>
+
+<hr>
+
+<h2>3. Trocar o menor com a posição da vez</h2>
+
+<p>Agora o algoritmo completo. Para cada posição <code>i</code>, ele acha o menor no resto da lista e troca.</p>
+
+<pre class="file" data-file="selecao.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  se menor != i entao
+    temp = lista[i]
+    lista[i] = lista[menor]
+    lista[menor] = temp
+  fimse
+  escreval("passada ", i + 1, ": ", junta(lista, " "))
+fimpara
+escreval("ordenada: ", junta(lista, " "))</pre>
+
+<pre class="term">$ logica selecao.alg
+passada 1: 2 4 7 9
+passada 2: 2 4 7 9
+passada 3: 2 4 7 9
+ordenada: 2 4 7 9</pre>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate n - 2</dt><dd>a <strong>posição da vez</strong>. A cada passada, a posição <code>i</code> recebe o menor do que sobrou. Vai até n − 2 porque, quando sobra um item só, ele já está no lugar.</dd>
+  <dt>menor = i</dt><dd>o candidato começa sendo o próprio item da posição da vez. A busca pelo menor acontece <strong>só no resto</strong> da lista, a partir de <code>i + 1</code>.</dd>
+  <dt>para j de i + 1 ate n - 1</dt><dd>o laço que procura. Começa depois de <code>i</code> — o que já foi resolvido nas passadas anteriores fica de fora. É essa escolha que faz a seleção fazer n(n − 1)/2 comparações, e não n².</dd>
+  <dt>se lista[j] &lt; lista[menor]</dt><dd>a comparação. Note que o lado direito é <code>lista[menor]</code>, que muda conforme um novo menor é encontrado. É por isso que <code>menor</code> precisa ser o índice.</dd>
+  <dt>se menor != i entao</dt><dd>a guarda: só troca se o menor <strong>não</strong> já estiver na posição da vez. Sem ela, o programa trocaria um item com ele mesmo em várias passadas — inofensivo, mas trabalho jogado fora.</dd>
+</dl>
+
+<p>A saída mostra que, depois da primeira passada, a lista já ficou ordenada — mas o algoritmo não sabe disso e continua. As passadas 2 e 3 não trocam nada (o menor de cada resto já está no lugar), graças à guarda. Sem ela, essas passadas fariam trocas inúteis de um item com ele mesmo.</p>
+
+<p>Esse comportamento é uma diferença de filosofia em relação à bolha: a seleção <strong>não tem como saber</strong> que a lista já está ordenada, porque ela nunca compara vizinhos. Para descobrir isso, ela teria de fazer uma passada extra de verificação — e aí o ganho desaparece. Por isso a seleção não tem uma "parada antecipada" tão simples quanto a bandeira <code>trocou</code>.</p>
+
+<hr>
+
+<h2>4. O laço interno começa em <code>i + 1</code></h2>
+
+<p>Essa é a linha que separa a seleção de uma bagunça. O laço de dentro olha apenas o que ainda não foi resolvido: de <code>i + 1</code> até o fim. Tudo o que está antes de <code>i</code> já está ordenado e não deve ser tocado.</p>
+
+<pre class="file" data-file="malha.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de 0 ate n - 1 faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  temp = lista[i]
+  lista[i] = lista[menor]
+  lista[menor] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+
+<pre class="term">$ logica malha.alg
+4 7 2 9</pre>
+
+<p>Esse programa <strong>não ordena</strong> — e não avisa. A lista sai <code>4 7 2 9</code>, com o 2 no meio e o 4 na frente, e não há mensagem de erro. O motivo: ele procura o menor <strong>na lista inteira</strong>, inclusive na parte que já foi resolvida. Na segunda passada, o menor de todos pode estar na posição 0 — que já está certa — e o programa troca o item da posição 1 com ele, desfazendo a passada anterior.</p>
+
+<p>O raciocínio que fica: <strong>o laço interno precisa começar depois da parte resolvida</strong>. Se começa em 0, o algoritmo pode mexer no que já estava certo. É um defeito que não gera mensagem e que, em algumas listas, até dá a impressão de funcionar — o pior tipo.</p>
+
+<p>E tem o custo: começando em 0, são n comparações por passada, ou seja, (n − 1) × n. Começando em <code>i + 1</code>, são n(n − 1)/2 — a metade. A diferença cresce com o quadrado do tamanho.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Laço interno</th><th>Comparações (n = 10)</th><th>Risco</th></tr>
+<tr><td><code>de i + 1 ate n - 1</code></td><td>45</td><td>nenhum: olha só o que falta</td></tr>
+<tr><td><code>de i ate n - 1</code></td><td>55</td><td>compara o item com ele mesmo uma vez por passada</td></tr>
+<tr><td><code>de 0 ate n - 1</code></td><td>90</td><td>pode desfazer o que já estava ordenado</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:ordenada: 2 4 7 9">
+<p class="try-task"><strong>Missão:</strong> o laço interno vai até <code>n</code> e o programa para com índice fora da lista. Corrija o limite para <code>n - 1</code> e a lista sair ordenada.</p>
+<pre class="script" data-file="selecao.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de i + 1 ate n faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  se menor != i entao
+    temp = lista[i]
+    lista[i] = lista[menor]
+    lista[menor] = temp
+  fimse
+fimpara
+escreval("ordenada: ", junta(lista, " "))</pre>
+<pre class="solucao" data-file="selecao.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  se menor != i entao
+    temp = lista[i]
+    lista[i] = lista[menor]
+    lista[menor] = temp
+  fimse
+fimpara
+escreval("ordenada: ", junta(lista, " "))</pre>
+</div>
+
+<hr>
+
+<h2>5. Quantas comparações e quantas trocas</h2>
+
+<p>Medir é a única forma de comparar algoritmos sem achismo. O programa abaixo conta as duas operações.</p>
+
+<pre class="file" data-file="custo.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+comparacoes = 0
+trocas = 0
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de i + 1 ate n - 1 faca
+    comparacoes = comparacoes + 1
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  se menor != i entao
+    temp = lista[i]
+    lista[i] = lista[menor]
+    lista[menor] = temp
+    trocas = trocas + 1
+  fimse
+fimpara
+escreval("ordenada: ", junta(lista, " "))
+escreval("comparações: ", comparacoes, "  trocas: ", trocas)</pre>
+
+<pre class="term">$ logica custo.alg
+ordenada: 2 4 7 9
+comparações: 6  trocas: 1</pre>
+
+<p>Seis comparações e uma troca para quatro itens. A bolha, com a mesma lista, fez nove comparações e cinco trocas. A seleção economizou três comparações e quatro trocas.</p>
+
+<p>O número de comparações da seleção <strong>não depende dos dados</strong>: são sempre n(n − 1)/2, porque o laço interno nunca muda de formato. Uma lista já ordenada faz as mesmas seis comparações de uma lista embaralhada. Já as trocas variam: zero numa lista ordenada, no máximo n − 1 nas outras.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Lista de 4 itens</th><th>Bolha: comparações / trocas</th><th>Seleção: comparações / trocas</th></tr>
+<tr><td><code>[9, 4, 7, 2]</code></td><td>9 / 5</td><td>6 / 1</td></tr>
+<tr><td>já ordenada</td><td>9 (6 com bandeira) / 0</td><td>6 / 0</td></tr>
+<tr><td>invertida</td><td>9 / 6</td><td>6 / 2</td></tr>
+</table>
+</div>
+
+<p>Nessa tabela aparecem as duas vantagens da seleção: menos comparações (porque o laço interno encurta) e muito menos trocas. E aparece também a desvantagem: ela não tem parada antecipada. Numa lista já ordenada, a bolha com bandeira gasta 6 comparações e para; a seleção gasta 6 e vai até o fim do mesmo jeito — empate técnico nesse tamanho, derrota em listas grandes.</p>
+
+<hr>
+
+<h2>6. Ordenar ao contrário e ordenar textos</h2>
+
+<p>Para ordem decrescente, troque a busca do menor pela busca do maior: a variável vira <code>maior</code> e a comparação usa <code>&gt;</code>.</p>
+
+<pre class="file" data-file="nomes.alg">nomes = ["Carlos", "Ana", "Bia"]
+n = tamanho(nomes)
+para i de 0 ate n - 2 faca
+  maior = i
+  para j de i + 1 ate n - 1 faca
+    se nomes[j] &gt; nomes[maior] entao
+      maior = j
+    fimse
+  fimpara
+  temp = nomes[i]
+  nomes[i] = nomes[maior]
+  nomes[maior] = temp
+fimpara
+escreval(junta(nomes, ", "))</pre>
+
+<pre class="term">$ logica nomes.alg
+Carlos, Bia, Ana</pre>
+
+<div class="trylogica" data-goal="outre:9 7 4 2">
+<p class="try-task"><strong>Missão:</strong> a variável se chama <code>maior</code>, mas a comparação ainda procura o menor — e a lista sai crescente. Troque o sinal para a saída ficar <code>9 7 4 2</code>.</p>
+<pre class="script" data-file="decrescente.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  maior = i
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &lt; lista[maior] entao
+      maior = j
+    fimse
+  fimpara
+  temp = lista[i]
+  lista[i] = lista[maior]
+  lista[maior] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+<pre class="solucao" data-file="decrescente.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  maior = i
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &gt; lista[maior] entao
+      maior = j
+    fimse
+  fimpara
+  temp = lista[i]
+  lista[i] = lista[maior]
+  lista[maior] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+</div>
+
+<p>Aqui a versão sem guarda também está correta, porque ela troca sempre — inclusive quando o maior já está na posição. É uma troca inútil, não um erro. Com a guarda, economiza-se a atribuição; sem ela, o código fica duas linhas menor. Em listas pequenas, tanto faz.</p>
+
+<p>Com textos, a comparação é a mesma da bolha: ordem de código de caractere, com maiúsculas antes de minúsculas e acentos depois das letras sem acento. Se a ordem alfabética de verdade importa, converta os dois lados com <code>minusculo()</code> na comparação — e aceite que os acentos continuam fora do lugar.</p>
+
+<hr>
+
+<h2>7. O erro de fixar <code>menor = 0</code></h2>
+
+<p>Este é o defeito clássico da seleção, e é silencioso: o programa termina, mostra uma lista, e a lista não está ordenada.</p>
+
+<div class="cenario">
+<strong>O menor sempre procurado a partir da posição 0</strong>
+<p>Em vez de <code>menor = i</code>, o programa começa a busca do começo — inclusive da parte já ordenada.</p>
+<pre class="file" data-file="bug.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = 0
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  temp = lista[i]
+  lista[i] = lista[menor]
+  lista[menor] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+<pre class="out">7 2 4 9</pre>
+<p>A saída não está ordenada, e não há mensagem de erro. O problema: na segunda passada, <code>menor</code> começa em 0, que guarda o 2 — o menor de todos, já colocado no lugar. O programa então troca o 2 com o item da posição 1, desfazendo a primeira passada. O conserto é uma palavra: <code>menor = i</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>O laço interno indo até <code>n</code></strong>
+<p>A última posição válida é <code>n - 1</code>. Ir até <code>n</code> pede um item que não existe.</p>
+<pre class="file" data-file="fora.alg">lista = [9, 4, 7]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de i + 1 ate n faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+fimpara</pre>
+<pre class="out">Erro na linha 6: índice 3 fora da lista (tamanho 3)</pre>
+<p>A mensagem aponta a linha da comparação, mas o defeito está no cabeçalho do laço de dentro. É o mesmo erro da bolha, com outra roupa: quando o corpo acessa <code>lista[j]</code>, o limite é sempre <code>n - 1</code> — nunca <code>n</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>A guarda que impede a primeira troca</strong>
+<p>A guarda existe para evitar troca inútil. Escrita como "só troca se <code>i</code> não for 0", ela pula a primeira passada — e a posição 0 nunca recebe o menor.</p>
+<pre class="file" data-file="guarda.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  se i &gt; 0 entao
+    temp = lista[i]
+    lista[i] = lista[menor]
+    lista[menor] = temp
+  fimse
+fimpara
+escreval(junta(lista, " "))</pre>
+<pre class="out">9 2 4 7</pre>
+<p>O 9 continua na frente porque a primeira troca — justamente a que o colocaria no fim — foi pulada. As passadas seguintes ordenaram o resto, e o resultado ficou quase certo: só o primeiro item fora do lugar. Nenhum erro, nenhuma pista. A guarda correta é <code>se menor != i entao</code>, que compara o índice do menor com a posição da vez.</p>
+</div>
+
+<div class="trylogica" data-goal="outre:2 4 7 9">
+<p class="try-task"><strong>Missão:</strong> o programa procura o menor sempre a partir da posição 0 e desfaz o que já ordenou. Troque o início da busca do menor para a posição da vez: <code>menor = i</code>.</p>
+<pre class="script" data-file="bug.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = 0
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  temp = lista[i]
+  lista[i] = lista[menor]
+  lista[menor] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+<pre class="solucao" data-file="bug.alg">lista = [9, 4, 7, 2]
+n = tamanho(lista)
+para i de 0 ate n - 2 faca
+  menor = i
+  para j de i + 1 ate n - 1 faca
+    se lista[j] &lt; lista[menor] entao
+      menor = j
+    fimse
+  fimpara
+  temp = lista[i]
+  lista[i] = lista[menor]
+  lista[menor] = temp
+fimpara
+escreval(junta(lista, " "))</pre>
+</div>
+
+<hr>
+
+<h2>8. Quando a seleção é a escolha certa</h2>
+
+<p>A seleção é o algoritmo de quem se importa com o número de trocas. Se mover um item é caro — gravar num arquivo, mover uma ficha física, reescrever uma linha de banco de dados —, fazer poucas trocas compensa muitas comparações, porque comparar é barato.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Escolha</th><th>Por quê</th></tr>
+<tr><td>trocar é caro, comparar é barato</td><td>seleção</td><td>no máximo n − 1 trocas</td></tr>
+<tr><td>a lista pode já estar quase ordenada</td><td>bolha com bandeira</td><td>para na primeira passada sem trocas</td></tr>
+<tr><td>lista pequena, tanto faz</td><td>a mais fácil de ler</td><td>a diferença é imperceptível</td></tr>
+<tr><td>lista enorme</td><td>nenhuma das duas</td><td>as duas são n²; use um algoritmo melhor</td></tr>
+<tr><td>você quer o menor <em>e</em> o maior ao mesmo tempo</td><td>uma passada com dois candidatos</td><td>economiza metade das comparações</td></tr>
+</table>
+</div>
+
+<p>Essa última linha é um truque útil e pouco conhecido: para achar o menor e o maior de uma lista, não é preciso duas passadas — dá para manter os dois candidatos no mesmo laço. É a mesma ideia da aula de soma e média, quando somamos, achamos o maior e o menor na mesma passada.</p>
+
+<hr>
+
+<h2>9. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Código</th><th>Para que serve</th></tr>
+<tr><td>posição da vez</td><td><code>para i de 0 ate n - 2</code></td><td>onde o menor do resto vai ser colocado</td></tr>
+<tr><td>candidato</td><td><code>menor = i</code></td><td>o menor começa sendo o item da vez</td></tr>
+<tr><td>busca</td><td><code>para j de i + 1 ate n - 1</code></td><td>procura só no que falta ordenar</td></tr>
+<tr><td>comparação</td><td><code>se lista[j] &lt; lista[menor]</code></td><td>crescente; use <code>&gt;</code> para decrescente</td></tr>
+<tr><td>troca</td><td>três linhas com <code>temp</code></td><td>coloca o menor na posição da vez</td></tr>
+<tr><td>guarda</td><td><code>se menor != i entao</code></td><td>evita trocar o item com ele mesmo</td></tr>
+<tr><td>mostrar</td><td><code>junta(lista, " ")</code></td><td>ver a lista numa linha</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th></tr>
+<tr><td>a lista sai fora de ordem, sem erro</td><td><code>menor = 0</code> em vez de <code>menor = i</code></td></tr>
+<tr><td><code>índice N fora da lista</code></td><td>laço interno até <code>n</code> em vez de <code>n - 1</code></td></tr>
+<tr><td>a primeira posição é sobrescrita várias vezes</td><td>laço interno começando em 0</td></tr>
+<tr><td>ordem invertida</td><td>comparação e nome da variável trocados (<code>menor</code> × <code>maior</code>)</td></tr>
+<tr><td>trocas a mais</td><td>faltou a guarda <code>se menor != i entao</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a seleção guarda o <strong>índice</strong> do menor, e não o valor?</p><label><input type="radio" name="q1"> porque o índice ocupa menos memória</label><label><input type="radio" name="q1"> porque é com o índice que se chega ao valor e à posição para trocar</label><label><input type="radio" name="q1"> porque a linguagem não aceita guardar valores de lista</label><label><input type="radio" name="q1"> porque o valor pode se repetir</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que o laço interno começa em <code>i + 1</code>?</p><label><input type="radio" name="q2"> porque o item <code>i</code> já é o menor de todos</label><label><input type="radio" name="q2"> porque <code>i</code> não pode ser usado duas vezes</label><label><input type="radio" name="q2"> porque a parte antes de <code>i</code> já está ordenada e não deve ser mexida</label><label><input type="radio" name="q2"> porque <code>lista[i]</code> ainda não existe</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual é a vantagem da seleção sobre a bolha?</p><label><input type="radio" name="q3"> faz muito menos trocas, embora compare parecido</label><label><input type="radio" name="q3"> faz menos comparações e tem parada antecipada</label><label><input type="radio" name="q3"> funciona com listas maiores que mil itens</label><label><input type="radio" name="q3"> não precisa de variável temporária</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 0 ate n - 2 faca<br>&nbsp;&nbsp;menor = <input data-answer="i"> &nbsp;// candidato da vez</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A seleção procura o <strong>menor do resto</strong> e o coloca na posição da vez.</li>
+  <li>Guarda-se o <strong>índice</strong> (<code>menor = j</code>), porque é ele que permite a troca.</li>
+  <li>O candidato começa em <code>menor = i</code>; começar em 0 desfaz o que já foi ordenado.</li>
+  <li>O laço interno vai de <code>i + 1</code> até <code>n - 1</code>: só o que falta ordenar.</li>
+  <li>A guarda <code>se menor != i entao</code> evita trocar o item com ele mesmo.</li>
+  <li>São sempre n(n − 1)/2 comparações — o número não depende dos dados.</li>
+  <li>As trocas são no máximo n − 1: é a grande vantagem sobre a bolha.</li>
+  <li>Não tem parada antecipada: numa lista já ordenada, trabalha igual.</li>
+  <li>Para ordem decrescente, procure o maior (<code>&gt;</code>) em vez do menor.</li>
+  <li><code>índice N fora da lista</code> no laço interno significa limite <code>n</code> em vez de <code>n - 1</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
