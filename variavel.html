@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variáveis — uma caixa com etiqueta para guardar valores | Guia Lógica</title>
+<meta name="description" content="Variáveis na lógica de programação para quem nunca programou: o que é uma caixa com etiqueta, como guardar texto e número, por que o nome importa e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Variáveis</span></h1>
+
+<p class="intro">A <strong>Ana</strong> trabalha na padaria do bairro e anota tudo num papel: quantos pães saíram, quanto entrou de dinheiro, quanto voltou de troco. O problema é que papel não calcula — quando o dia acaba, ela refaz as contas de cabeça e erra. Um programa resolve isso de um jeito muito simples: dá um <strong>nome</strong> para cada número e deixa o computador guardar. Nesta aula você aprende a criar essas caixinhas com nome — as <strong>variáveis</strong> —, a guardar texto e número nelas e a ver o que acontece quando o nome não existe.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>variável</strong> e por que ela precisa de um nome.</li>
+  <li>Como criar uma variável com o sinal <code>=</code> e o que esse sinal faz de verdade.</li>
+  <li>Guardar <strong>texto</strong> (entre aspas) e <strong>número</strong> (sem aspas) — e por que a diferença importa.</li>
+  <li>Usar a variável dentro de <code>escreval()</code> para mostrar o valor guardado.</li>
+  <li>Trocar o valor de uma variável depois de criada, inclusive usando ela mesma na conta.</li>
+  <li>Que <code>saldo</code> e <code>Saldo</code> são <strong>duas variáveis diferentes</strong>.</li>
+  <li>Juntar texto com número e o que o programa faz nesse caso.</li>
+  <li>Os três erros reais desta aula: variável que não existe, aspas que não fecham e o <code>print</code> que não existe aqui.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas com extensão <code>.alg</code>, rodando com o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: uma caixa com etiqueta</h2>
+
+<p>Imagine a prateleira da padaria. Cada pote tem uma <strong>etiqueta</strong> colada: "açúcar", "farinha", "café". Quando a Ana quer o açúcar, ela não procura pela forma do pote nem pela cor — ela lê a etiqueta. E dentro do pote pode estar uma quantidade diferente a cada dia: ontem tinha 2 quilos, hoje tem 1,5.</p>
+
+<p>Uma variável é exatamente isso: um pote com etiqueta. A <strong>etiqueta</strong> é o nome que você escolhe (<code>saldo</code>, <code>nome</code>, <code>total</code>). O <strong>conteúdo</strong> é o valor guardado, e ele pode mudar a qualquer momento — por isso se chama "variável": o que varia é o conteúdo, não a etiqueta.</p>
+
+<p>E tem uma coisa que a analogia do pote explica bem: se você mandar "pegue o pote de <em>saldo</em>" e não existir pote com essa etiqueta, a resposta não é "zero" — é "não tem esse pote aqui". O computador faz igual: usa um nome que não existe e o programa para com erro. Você vai ver isso na seção 7.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>A etiqueta colada no pote</td><td>O nome da variável: <code>saldo</code></td></tr>
+<tr><td>O que está dentro do pote</td><td>O valor guardado: <code>100</code></td></tr>
+<tr><td>Colocar 1,5 kg de farinha num pote vazio</td><td><code>farinha = 1.5</code></td></tr>
+<tr><td>Trocar o conteúdo do pote</td><td><code>saldo = saldo - 30</code></td></tr>
+<tr><td>Pegar um pote que não existe</td><td>Erro: a variável não existe</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A primeira variável</h2>
+
+<p>Criar uma variável é escrever o nome, o sinal de igual e o valor. Só isso — sem palavra especial, sem declarar antes.</p>
+
+<pre class="file" data-file="ola.alg">nome = "Ana"
+escreval("Olá, ", nome)</pre>
+
+<dl class="anatomy">
+  <dt>nome</dt><dd>a <strong>etiqueta</strong>. É o nome que você inventou para guardar o valor; daqui para frente o programa inteiro se refere a ele por esse nome. Tem de começar com letra e não pode ter espaço nem acento.</dd>
+  <dt>=</dt><dd>a <strong>atribuição</strong>: "guarde o que está à direita dentro da caixa da esquerda". Não é "é igual a" da matemática — é uma ordem, e a direita é calculada primeiro.</dd>
+  <dt>"Ana"</dt><dd>o <strong>valor</strong>. Entre aspas, é texto. As aspas não aparecem na tela: elas só marcam onde o texto começa e termina.</dd>
+  <dt>escreval(</dt><dd>o comando que <strong>mostra</strong> na tela. A vírgula separa o que vai ser mostrado, e o <code>escreval</code> pula uma linha no fim.</dd>
+  <dt>nome</dt><dd>aqui, <strong>sem aspas</strong>, não é a palavra "nome": é o conteúdo da caixa. O programa troca o nome pelo que está guardado — no caso, <code>Ana</code>.</dd>
+</dl>
+
+<pre class="term">$ logica ola.alg
+Olá, Ana</pre>
+
+<p>Repare em duas coisas. Primeiro: a saída juntou <code>"Olá, "</code> (texto, com espaço no fim de propósito) com o conteúdo de <code>nome</code>, e o resultado ficou certo. Segundo: a palavra <code>nome</code> apareceu <strong>duas</strong> vezes no programa com significados diferentes — à esquerda do <code>=</code> ela é a caixa que está sendo criada, à direita é o valor que está dentro. É o mesmo sinal, posições diferentes.</p>
+
+<div class="trylogica" data-goal="out:Olá, Ana">
+<p class="try-task"><strong>Missão:</strong> o programa abaixo cumprimenta o mundo. Troque o valor para que ele cumprimente a <strong>Ana</strong> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nome = "mundo"
+escreval("Olá, ", nome)</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana"
+escreval("Olá, ", nome)</pre>
+</div>
+
+<hr>
+
+<h2>3. Número também é valor — mas sem aspas</h2>
+
+<p>Texto vai entre aspas; número vai sem aspas. E o computador trata os dois de formas bem diferentes, mesmo quando parecem iguais na tela.</p>
+
+<pre class="file" data-file="contas.alg">idade = 28
+preco = 49.90
+escreval("idade: ", idade)
+escreval("preço: ", preco)
+escreval("dobro: ", preco * 2)</pre>
+
+<pre class="term">$ logica contas.alg
+idade: 28
+preço: 49.9
+dobro: 99.8</pre>
+
+<p>O preço foi escrito <code>49.90</code> e apareceu <code>49.9</code>: o zero à direita não muda o número, então o programa não guarda enfeite. E o <strong>ponto</strong> é o separador decimal — no código não existe vírgula decimal, porque a vírgula separa argumentos. Se você escrever <code>49,90</code>, o programa entende que 49 e 90 são duas coisas.</p>
+
+<pre class="file" data-file="tipos.alg">nome = "Ana"          // texto
+idade = 28            // número inteiro
+salario = 1250.50     // número real (com casas)
+vip = verdadeiro      // lógico: verdadeiro ou falso</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tipo</th><th>Como se escreve</th><th>Serve para</th><th>Nesta aula</th></tr>
+<tr><td>texto</td><td>entre <code>"aspas"</code></td><td>nomes, endereços, mensagens</td><td><code>"Ana"</code></td></tr>
+<tr><td>número inteiro</td><td><code>28</code>, sem aspas</td><td>contar coisas</td><td><code>28</code></td></tr>
+<tr><td>número real</td><td><code>49.90</code>, com ponto</td><td>dinheiro, medidas</td><td><code>49.9</code></td></tr>
+<tr><td>lógico</td><td><code>verdadeiro</code> / <code>falso</code></td><td>guardar sim ou não</td><td><code>vip</code></td></tr>
+</table>
+</div>
+
+<p>Por que separar? Porque as operações mudam. Com número, <code>+</code> soma; com texto, <code>+</code> junta. Guarde isso, porque é a origem de metade dos erros de quem começa (e da caixa abaixo).</p>
+
+<div class="trylogica" data-goal="out:30">
+<p class="try-task"><strong>Missão:</strong> o programa deveria mostrar <code>30</code>, mas mostra outra coisa — porque <code>"28"</code> entre aspas é texto. Tire as aspas do 28 e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = "28"
+escreval(idade + 2)</pre>
+<pre class="solucao" data-file="programa.alg">idade = 28
+escreval(idade + 2)</pre>
+</div>
+
+<hr>
+
+<h2>4. O nome importa — e maiúscula é outra caixa</h2>
+
+<p>Para o programa, <code>saldo</code> e <code>Saldo</code> são duas etiquetas diferentes, como "saldo" e "Saldo" colados em potes distintos. Não é preciosismo: é a regra, e ela vale em quase toda linguagem de programação.</p>
+
+<pre class="file" data-file="maiuscula.alg">saldo = 100
+Saldo = 50
+escreval(saldo)
+escreval(Saldo)</pre>
+
+<pre class="term">$ logica maiuscula.alg
+100
+50</pre>
+
+<p>Duas caixas, dois conteúdos, nenhum aviso. É por isso que o guia adota uma convenção desde o começo: <strong>nomes em minúsculas</strong>, e quando precisar de duas palavras, junte com sublinhado — <code>preco_total</code>, <code>nome_do_cliente</code>. A aula <a href="nomes-de-variaveis.html">Nomes de Variáveis</a> explica as regras inteiras.</p>
+
+<div class="tip">
+<strong>Um nome bom vale mais que um comentário</strong>
+<p><code>x</code> e <code>y</code> funcionam, mas não dizem nada. <code>total_da_compra</code> diz tudo sozinho. Você vai reler esse programa semana que vem — facilite a sua vida.</p>
+</div>
+
+<hr>
+
+<h2>5. Trocar o que está dentro da caixa</h2>
+
+<p>Uma variável não é uma constante: o conteúdo pode mudar. E a forma mais comum de mudar é usar o próprio valor antigo na conta.</p>
+
+<pre class="file" data-file="saldo.alg">saldo = 100
+escreval("antes: ", saldo)
+saldo = saldo - 30
+escreval("depois: ", saldo)</pre>
+
+<pre class="term">$ logica saldo.alg
+antes: 100
+depois: 70</pre>
+
+<p>A linha <code>saldo = saldo - 30</code> parece matemática impossível, mas não é: o programa <strong>primeiro</strong> calcula a direita (o conteúdo atual, 100, menos 30 = 70) e <strong>depois</strong> guarda o resultado na caixa da esquerda. A caixa antiga é substituída. Essa ordem — calcula a direita, guarda na esquerda — vale para toda atribuição, inclusive quando você usa a variável dos dois lados.</p>
+
+<div class="trylogica" data-goal="out:70">
+<p class="try-task"><strong>Missão:</strong> a Ana tinha 100 e gastou 30. Acrescente a linha que faz a conta (antes do último <code>escreval</code>) para o programa mostrar <code>70</code>.</p>
+<pre class="script" data-file="programa.alg">saldo = 100
+escreval(saldo)</pre>
+<pre class="solucao" data-file="programa.alg">saldo = 100
+saldo = saldo - 30
+escreval(saldo)</pre>
+</div>
+
+<hr>
+
+<h2>6. Texto com número: o programa junta</h2>
+
+<p>Quando um dos lados do <code>+</code> é texto, o programa <strong>junta</strong> em vez de somar. O número vira texto e entra na fila.</p>
+
+<pre class="file" data-file="juntar.alg">total = 5
+escreval("Total: " + total)
+escreval("Total: ", total)
+escreval("Dobro: " + texto(total * 2))</pre>
+
+<pre class="term">$ logica juntar.alg
+Total: 5
+Total: 5
+Dobro: 10</pre>
+
+<p>As duas primeiras linhas mostram a mesma coisa por caminhos diferentes: com <code>+</code> você está montando <strong>um</strong> texto, e aí o programa precisa converter o número (por isso o <code>texto()</code> na terceira); com vírgula, você entrega <strong>vários</strong> pedaços e o <code>escreval</code> mostra um atrás do outro. As duas formas funcionam — a vírgula costuma ser mais legível.</p>
+
+<p>O perigo mora na conta. Se um dos valores for texto por acidente, o <code>+</code> concatena em silêncio:</p>
+
+<pre class="file" data-file="acidente.alg">x = "Ana"
+y = x + 5
+escreval(y)</pre>
+
+<pre class="term">$ logica acidente.alg
+Ana5</pre>
+
+<p>Nenhum erro, nenhum aviso: só um resultado sem sentido. É o tipo de defeito que não quebra o programa e por isso é mais difícil de achar do que o erro que para tudo.</p>
+
+<hr>
+
+<h2>7. Teste de mesa: acompanhar a caixa linha por linha</h2>
+
+<p>Existe uma técnica que parece boba e resolve a maior parte dos problemas de quem está começando: o <strong>teste de mesa</strong>. Você desenha uma coluna para cada variável do programa e vai anotando o conteúdo depois de cada linha, com lápis e papel. Se o programa fizer algo diferente do que está no papel, o defeito está na linha onde os dois se separaram.</p>
+
+<p>Veja o programa abaixo, que calcula quanto sobrou do dinheiro da padaria depois de comprar farinha:</p>
+
+<pre class="file" data-file="padaria.alg">caixa = 200
+farinha = 45.5
+caixa = caixa - farinha
+caixa = caixa + 80
+escreval("sobrou: ", caixa)</pre>
+
+<p>Acompanhe com a tabela, uma linha por vez. Repare que a terceira linha usa o valor que a primeira deixou, e a quarta usa o que a terceira deixou — é sempre o <strong>último</strong> conteúdo que vale:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>caixa</code></th><th><code>farinha</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>caixa = 200</code></td><td>200</td><td>—</td><td>a caixa nasceu com 200</td></tr>
+<tr><td><code>farinha = 45.5</code></td><td>200</td><td>45.5</td><td>a farinha guardou o preço</td></tr>
+<tr><td><code>caixa = caixa - farinha</code></td><td>154.5</td><td>45.5</td><td>200 − 45,5 = 154,5</td></tr>
+<tr><td><code>caixa = caixa + 80</code></td><td>234.5</td><td>45.5</td><td>154,5 + 80 = 234,5</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica padaria.alg
+sobrou: 234.5</pre>
+
+<p>Se a saída fosse outra, a comparação diria na hora onde o raciocínio saiu do trilho. E tem um detalhe de vocabulário que a tabela deixa claro: dizer "a caixa <strong>é</strong> 200" é errado; o certo é "a caixa <strong>está</strong> com 200 neste momento". Uma variável muda de conteúdo várias vezes durante o programa, e o valor válido é sempre o da última atribuição executada.</p>
+
+<div class="tip">
+<strong>Faça isso antes de rodar</strong>
+<p>O teste de mesa vale mais quando você faz <em>antes</em> de executar. Você prevê o que vai sair; se sair outra coisa, ou o programa está errado ou o seu entendimento está — nos dois casos, você aprendeu alguma coisa. Rodar sem prever só confirma o que apareceu.</p>
+</div>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>As três mensagens abaixo são as que você mais vai encontrar no começo. Todas foram copiadas do interpretador, com o número da linha.</p>
+
+<div class="cenario">
+<strong>Erro 1 — usar uma variável que não existe</strong>
+<p>Quase sempre é um nome digitado diferente do que foi criado.</p>
+<pre class="file" data-file="errado.alg">escreval(total)</pre>
+<pre class="out">Erro na linha 1: a variável "total" não existe</pre>
+<p>A mensagem diz o nome exato que o programa procurou. Confira letra por letra: <code>total</code> e <code>totall</code> são caixas diferentes. E o erro acontece <strong>antes</strong> de qualquer coisa aparecer na tela, porque o programa lê e confere linha por linha antes de executar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — aspas que não fecham</strong>
+<p>O texto começa com aspas e termina sem elas. O programa não tem como saber onde o texto acaba.</p>
+<pre class="file" data-file="aspas.alg">nome = "Ana
+escreval(nome)</pre>
+<pre class="out">Erro de sintaxe na linha 1: faltou fechar as aspas</pre>
+<p>Repare no "de sintaxe": é um erro de <strong>forma</strong>, não de lógica. O programa nem chegou a tentar executar. A correção é fechar: <code>nome = "Ana"</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — usar o comando de outra linguagem</strong>
+<p>Quem já viu um tutorial de Python ou JavaScript tenta <code>print</code>. Aqui a palavra é portuguesa.</p>
+<pre class="file" data-file="print.alg">print("oi")</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</pre>
+<p>A mensagem já entrega a solução. Isso é de propósito: em vez de "token inesperado", o interpretador diz o que fazer. Use isso a seu favor — leia a mensagem inteira antes de mexer no código.</p>
+</div>
+
+<hr>
+
+<h2>9. Três jeitos de mostrar o mesmo valor</h2>
+
+<pre class="file" data-file="formas.alg">produto = "café"
+preco = 18.5
+
+// 1) vírgula: vários pedaços, um atrás do outro
+escreval(produto, " custa ", preco)
+
+// 2) concatenação: um texto só
+escreval(produto + " custa " + texto(preco))
+
+// 3) escreva (sem o "l"): não pula a linha no fim
+escreva(produto)
+escreval(" custa ", preco)</pre>
+
+<pre class="term">$ logica formas.alg
+café custa 18.5
+café custa 18.5
+café custa 18.5</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Quando usar</th></tr>
+<tr><td><code>escreval(a, b, c)</code></td><td>o caso normal — mais legível, sem conversão</td></tr>
+<tr><td><code>escreval(a + texto(b))</code></td><td>quando você precisa montar um texto maior para guardar numa variável</td></tr>
+<tr><td><code>escreva()</code> no meio</td><td>quando quer continuar na mesma linha (tabelas, barras de progresso)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>nome = "Ana"</code></td><td>cria (ou substitui) a variável com texto</td></tr>
+<tr><td><code>idade = 28</code></td><td>cria com número inteiro</td></tr>
+<tr><td><code>preco = 49.90</code></td><td>cria com número real (ponto, não vírgula)</td></tr>
+<tr><td><code>vip = verdadeiro</code></td><td>cria com lógico</td></tr>
+<tr><td><code>saldo = saldo - 30</code></td><td>calcula a direita e guarda na esquerda</td></tr>
+<tr><td><code>escreval(valor)</code></td><td>mostra o conteúdo e pula linha</td></tr>
+<tr><td><code>escreval("Total: ", valor)</code></td><td>mostra vários pedaços, sem conversão</td></tr>
+<tr><td><code>texto(valor)</code></td><td>converte número em texto</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que a linha <code>idade = 28</code> faz?</p><label><input type="radio" name="q1"> pergunta se a idade é igual a 28</label><label><input type="radio" name="q1"> guarda o número 28 numa variável chamada idade</label><label><input type="radio" name="q1"> mostra 28 na tela</label><label><input type="radio" name="q1"> cria uma variável vazia</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é a diferença entre <code>28</code> e <code>"28"</code>?</p><label><input type="radio" name="q2"> nenhuma, os dois são iguais</label><label><input type="radio" name="q2"> o primeiro é texto e o segundo é número</label><label><input type="radio" name="q2"> o primeiro é número e o segundo é texto</label><label><input type="radio" name="q2"> o segundo dá erro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Depois de <code>saldo = 100</code>, o que <code>saldo = saldo - 30</code> deixa guardado?</p><label><input type="radio" name="q3"> 70</label><label><input type="radio" name="q3"> 100</label><label><input type="radio" name="q3"> 30</label><label><input type="radio" name="q3"> dá erro, porque a variável é usada dos dois lados</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nome = <input data-answer="&quot;Ana&quot;"> &nbsp;// guarde o texto Ana</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Variável é uma <strong>caixa com etiqueta</strong>: o nome fica, o conteúdo muda.</li>
+  <li><code>=</code> é <strong>atribuição</strong>, não comparação: calcula a direita e guarda na esquerda.</li>
+  <li>Texto entre <code>"aspas"</code>; número sem aspas, com <strong>ponto</strong> decimal.</li>
+  <li><code>nome</code> e <code>Nome</code> são variáveis diferentes — use nomes em minúsculas e descritivos.</li>
+  <li><code>escreval(a, b)</code> mostra vários pedaços; <code>escreval("Total: " + texto(x))</code> monta um texto só.</li>
+  <li>Número com <code>+</code> <strong>soma</strong>; texto com <code>+</code> <strong>junta</strong> — e quando você mistura sem querer, o resultado sai errado sem avisar.</li>
+  <li>Usar variável que não existe para o programa com a mensagem <code>a variável "x" não existe</code>.</li>
+  <li>Leia a mensagem de erro inteira: ela diz a linha e, muitas vezes, o que fazer.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

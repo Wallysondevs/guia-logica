@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial Lógica de Programação — do zero, sem instalar nada | Guia Lógica</title>
+<meta name="description" content="Curso de lógica de programação em português para quem nunca programou: variáveis, decisões, repetições e listas, com o programa rodando na própria página e erros explicados.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="hero">
+<h1>Tutorial Lógica de Programação</h1>
+<p>Aprenda a <strong>pensar como um programador</strong> do zero: o que é uma variável, como tomar decisões, como repetir uma tarefa sem enlouquecer. Os programas são escritos em <strong>português</strong> — <code>se</code>, <code>enquanto</code>, <code>escreval</code> — e rodam <strong>aqui mesmo na página</strong>, no interpretador do guia. Não precisa instalar nada, e não precisa saber nenhuma linguagem de programação antes.</p>
+<a class="btn btn-lg" href="o-que-e-programar.html">Comece pelo Nível 1 &#10095;</a>
+</div>
+
+<div class="pager"></div>
+
+<h2>Experimente agora</h2>
+
+<p>A caixa abaixo é o editor <strong>Experimente</strong> do guia. Em cima fica o programa; clique em <strong>▶ Rodar</strong> e o que ele escreve aparece embaixo. Pode mexer à vontade: nada que você fizer aqui estraga o guia.</p>
+
+<div class="trylogica" data-goal="out:Total: 7">
+<p class="try-task"><strong>Missão:</strong> o programa soma 2 + 3. Troque os números para que ele mostre <code>Total: 7</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">pares = 2
+impares = 3
+escreval("Total: ", pares + impares)</pre>
+<pre class="solucao" data-file="programa.alg">pares = 4
+impares = 3
+escreval("Total: ", pares + impares)</pre>
+</div>
+
+<h2>O que é programar, em uma frase</h2>
+
+<p>Programar é <strong>escrever a receita</strong> de uma tarefa numa ordem que o computador consiga seguir. O computador não é esperto: ele faz exatamente o que está escrito, na ordem em que está escrito, sem pular etapa e sem adivinhar. Toda a dificuldade — e toda a diversão — está em aprender a escrever essa receita sem deixar nada implícito.</p>
+
+<dl class="anatomy">
+  <dt>variavel</dt><dd>uma <strong>caixa com etiqueta</strong> onde o programa guarda um valor. A etiqueta é o nome; o conteúdo pode mudar.</dd>
+  <dt>escreval(</dt><dd>o comando que <strong>mostra na tela</strong> o que está entre parênteses, e pula uma linha no fim.</dd>
+  <dt>se … entao</dt><dd>uma <strong>decisão</strong>: o programa faz um bloco só quando a condição é verdadeira.</dd>
+  <dt>enquanto … faca</dt><dd>uma <strong>repetição</strong>: repete o bloco enquanto a condição continuar verdadeira.</dd>
+</dl>
+
+<pre class="term">$ logica padaria.alg
+Digite quantos pães: 6
+Digite o preço: 0.5
+Total: 3</pre>
+
+<p>Esse programa tem quatro ideias que você vai aprender no Nível 1: guardar valores (<code>quantidade</code>, <code>preco</code>), pedir informação ao usuário (<code>leia</code>), fazer uma conta e mostrar o resultado. Não tem nada além disso — o resto é combinação.</p>
+
+<h2>A história da Ana</h2>
+
+<p>A <strong>Ana</strong> cuida da padaria do bairro. Ela faz as contas num caderno: soma as vendas do dia, desconta o que gastou com farinha, confere o troco. Funciona até o movimento crescer — aí ela passa a errar a soma, esquece de anotar uma venda, refaz a conta três vezes e chega em três resultados diferentes.</p>
+
+<p>O problema da Ana não é matemática: é <strong>processo</strong>. Ela sabe <em>o que</em> fazer, mas faz de um jeito diferente a cada dia, e por isso erra. Programar é justamente escrever o processo uma vez, do jeito certo, e deixar a máquina repetir — igual todas as vezes. É esse caminho que o guia percorre com você, do primeiro <code>escreval</code> até um programa com listas, funções e menus.</p>
+
+<pre class="term">$ logica caixa.alg
+Vendas do dia: 480
+Gastos: 215.5
+Sobrou: 264.5</pre>
+
+<h2>Como este guia funciona</h2>
+
+<p>São <strong>144 aulas</strong>, em cinco partes. Cada aula ensina <strong>um assunto só</strong>. Toda aula tem a mesma estrutura:</p>
+
+<ul>
+  <li><strong>a ideia antes do código</strong>, com uma comparação do dia a dia;</li>
+  <li><strong>a anatomia</strong> do comando, pedaço por pedaço;</li>
+  <li><strong>a saída real</strong>, do interpretador do guia — a mesma que você vai ver na tela;</li>
+  <li><strong>o que dá errado</strong>, com a mensagem exata e a explicação em português;</li>
+  <li><strong>as caixas Experimente</strong>, onde você edita e roda;</li>
+  <li><strong>exercícios</strong> e <strong>um resumo</strong> para revisar.</li>
+</ul>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Parte</th><th>Aulas</th><th>O que você sai sabendo</th></tr>
+<tr><td>Nível 1 · Iniciante</td><td>52</td><td>guardar valores, pedir dados, decidir e repetir — a base de tudo</td></tr>
+<tr><td>Nível 2 · Intermediário</td><td>40</td><td>listas, matrizes, funções, textos e os algoritmos clássicos</td></tr>
+<tr><td>Nível 3 · Avançado</td><td>30</td><td>pilha, fila, complexidade, boas práticas e o que estudar depois</td></tr>
+<tr><td>Projetos</td><td>12</td><td>programas completos, do primeiro rascunho à versão final</td></tr>
+<tr><td>Referência</td><td>10</td><td>consulta rápida: sintaxe, operadores, funções, erros</td></tr>
+</table>
+</div>
+
+<h2>A linguagem do guia</h2>
+
+<p>Os programas são escritos num <strong>pseudocódigo em português</strong>: as palavras são as da nossa língua (<code>se</code>, <code>senao</code>, <code>enquanto</code>, <code>para</code>, <code>funcao</code>) e não há símbolos misteriosos. A ideia é que você aprenda a <em>lógica</em> sem tropeçar na sintaxe de uma linguagem específica — depois, migrar para Python ou JavaScript é traduzir palavra por palavra (aula <a href="python.html">Do Pseudocódigo para Python</a>).</p>
+
+<pre class="file" data-file="exemplo.alg">// quanto a Ana faturou, e quanto sobrou
+vendas = 480
+gastos = 215.5
+
+sobrou = vendas - gastos
+
+se sobrou &gt; 0 entao
+  escreval("Sobrou: ", sobrou)
+senao
+  escreval("Ficou no prejuízo")
+fimse</pre>
+
+<div class="note">
+<strong>O interpretador é de verdade</strong>
+<p>Aqui não existe simulação: o mesmo motor que gera as saídas de terminal deste guia é o que roda quando você clica em <strong>▶ Rodar</strong>. Se o programa tem erro, ele para e diz a linha; se roda, a saída é exatamente a que apareceria no seu computador. A aula <a href="o-editor.html">O Editor do Guia</a> explica os botões e os limites.</p>
+</div>
+
+<div class="trylogica" data-goal="cmd:se out:Sobrou: 264.5">
+<p class="try-task"><strong>Missão:</strong> o programa já mostra quanto sobrou, mas não decide nada. Acrescente a decisão (<code>se sobrou &gt; 0 entao</code> … <code>senao</code> … <code>fimse</code>) para ele avisar quando o resultado for negativo — e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">vendas = 480
+gastos = 215.5
+sobral = vendas - gastos
+escreval("Sobrou: ", sobral)</pre>
+<pre class="solucao" data-file="programa.alg">vendas = 480
+gastos = 215.5
+sobral = vendas - gastos
+
+se sobral &gt; 0 entao
+  escreval("Sobrou: ", sobral)
+senao
+  escreval("Ficou no prejuízo")
+fimse</pre>
+</div>
+
+<h2>Por onde começar</h2>
+
+<p>Se você nunca escreveu uma linha de código, siga na ordem: <a href="o-que-e-programar.html">O que é Programar</a>, <a href="algoritmo.html">O que é um Algoritmo</a>, <a href="primeiro-programa.html">Seu Primeiro Programa</a> e <a href="variavel.html">Variáveis</a>. A partir daí as aulas se encaixam: cada uma usa o que a anterior ensinou.</p>
+
+<p>Se você já programa em outra linguagem e quer só entender a sintaxe daqui, vá direto para <a href="ref-sintaxe.html">A Sintaxe da Linguagem</a>.</p>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
