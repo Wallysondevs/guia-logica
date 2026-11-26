@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estruturas de Dados — lista, pilha, fila e dicionário | Guia Lógica</title>
+<meta name="description" content="Estruturas de dados na prática: lista, pilha (desfazer), fila (atendimento), conjunto sem repetição e dicionário por nome, com programas rodados e os erros reais de índice.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Estruturas de Dados</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem quatro jeitos de guardar coisas na padaria. A <strong>prateleira</strong> é uma lista: cada pote tem sua posição. A <strong>pilha de pratos</strong> só deixa pegar o de cima. A <strong>fila do caixa</strong> atende por ordem de chegada. E a <strong>agenda</strong> é organizada por nome, não por posição — ela procura "Dona Inês", não "a terceira cliente". Quatro formas de guardar, quatro problemas diferentes. Nesta aula você aprende as estruturas de dados que resolvem cada um, usando a lista que você já conhece, e vê o custo de escolher a errada.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma estrutura de dados e por que a escolha muda o programa.</li>
+  <li>A <strong>lista</strong>: a estrutura que você já usa, com índice começando em 0.</li>
+  <li>A <strong>pilha</strong>: o último que entra é o primeiro que sai — o "desfazer".</li>
+  <li>A <strong>fila</strong>: o primeiro que entra é o primeiro que sai — o atendimento.</li>
+  <li>O custo escondido de remover do começo da lista.</li>
+  <li>O <strong>conjunto</strong>: guardar sem repetir, e como simular isso com lista.</li>
+  <li>O <strong>dicionário</strong>: procurar por nome em vez de posição.</li>
+  <li>Como comparar duas listas paralelas e escolher a estrutura certa.</li>
+  <li>Os erros reais: remover de lista vazia, índice fora e busca que devolve −1.</li>
+  <li>Que a lista muda quando passa por uma função — e por que isso surpreende.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula rodou no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: quatro jeitos de guardar a mesma coisa</h2>
+
+<p>Estrutura de dados é o formato em que a informação fica guardada. O mesmo conjunto de dados — os pedidos do dia, por exemplo — se comporta de formas diferentes conforme o formato. Numa lista, você escolhe qual pegar. Numa pilha, só pode pegar o último. Numa fila, só pode pegar o primeiro. Num dicionário, você pega pelo nome.</p>
+
+<p>A escolha não é estética: ela decide quais operações são fáceis e quais são trabalhosas. Se o programa precisa "desfazer a última ação", a pilha resolve em uma linha. Se precisa "atender quem chegou primeiro", a fila resolve em uma linha. Se você guardar tudo numa lista e não pensar nisso, o programa funciona — só que com mais código e mais chance de erro.</p>
+
+<p>Comece pela estrutura que você já conhece, porque todas as outras são construídas com ela. Uma pilha é uma lista com uma regra: só mexa no fim. Uma fila é uma lista com outra regra: só mexa nas pontas. Um conjunto é uma lista com a regra "não repita".</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>Estrutura</th><th>Regra</th></tr>
+<tr><td>prateleira de potes</td><td>lista</td><td>cada item tem posição</td></tr>
+<tr><td>pilha de pratos</td><td>pilha</td><td>o último que entra é o primeiro que sai</td></tr>
+<tr><td>fila do caixa</td><td>fila</td><td>o primeiro que entra é o primeiro que sai</td></tr>
+<tr><td>agenda de contatos</td><td>dicionário</td><td>busca pelo nome, não pela posição</td></tr>
+<tr><td>lista de ingredientes sem repetir</td><td>conjunto</td><td>cada valor aparece uma vez só</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A lista: posição, tamanho e o índice zero</h2>
+
+<p>A lista já apareceu em várias aulas, mas vale relembrar as três operações que bastam para quase tudo: acessar por índice, perguntar o tamanho e acrescentar no fim.</p>
+
+<pre class="file" data-file="lista.alg">notas = [7, 9, 10]
+escreval("primeira: ", notas[0])
+escreval("última: ", notas[tamanho(notas) - 1])
+escreval("quantas: ", tamanho(notas))
+
+acrescente(notas, 8)
+escreval("depois de acrescentar: ", notas)
+escreval("nova última: ", notas[tamanho(notas) - 1])</pre>
+
+<pre class="term">$ logica lista.alg
+primeira: 7
+última: 10
+quantas: 3
+depois de acrescentar: [7, 9, 10, 8]
+nova última: 8</pre>
+
+<p>Duas coisas para guardar. Primeira: o índice começa em 0, então <code>notas[0]</code> é a primeira e <code>notas[tamanho(notas) - 1]</code> é a última. Segunda: <code>acrescente</code> muda a lista no lugar — o tamanho passa de 3 para 4 sem que ninguém crie uma lista nova.</p>
+
+<dl class="anatomy">
+  <dt>notas[0]</dt><dd>o primeiro item. O número entre colchetes é a <strong>posição</strong>, e a contagem começa em zero.</dd>
+  <dt>tamanho(notas)</dt><dd>a quantidade de itens. Para uma lista de três itens, vale 3.</dd>
+  <dt>tamanho(notas) - 1</dt><dd>o índice do último item. É a conta mais repetida de todas — e a mais fácil de errar.</dd>
+  <dt>acrescente(notas, 8)</dt><dd>põe o valor no fim. A lista cresce; o tamanho muda.</dd>
+  <dt>[...]</dt><dd>ao mostrar a lista inteira, o programa usa colchetes e vírgula. É a mesma notação com que você a escreve.</dd>
+</dl>
+
+<hr>
+
+<h2>3. Pilha: o último que entra é o primeiro que sai</h2>
+
+<p>Pilha é a estrutura do "desfazer". Pense nos pratos da pia: você empilha um sobre o outro e só consegue pegar o de cima. O último prato lavado é o primeiro a ser guardado. Em programação, isso aparece no histórico de ações, no botão "voltar" do navegador e no controle de versão.</p>
+
+<pre class="file" data-file="pilha.alg">historico = []
+acrescente(historico, "abrir o caixa")
+acrescente(historico, "registrar venda")
+acrescente(historico, "imprimir recibo")
+
+escreval("topo: ", historico[tamanho(historico) - 1])
+
+ultima = historico[tamanho(historico) - 1]
+remova(historico, tamanho(historico) - 1)
+
+escreval("desfez: ", ultima)
+escreval("agora o topo é: ", historico[tamanho(historico) - 1])</pre>
+
+<pre class="term">$ logica pilha.alg
+topo: imprimir recibo
+desfez: imprimir recibo
+agora o topo é: registrar venda</pre>
+
+<p>Toda a pilha está em duas contas: para ver o topo, <code>tamanho - 1</code>; para desempilhar, <code>remova</code> no mesmo índice. Não há como "furar" a pilha sem quebrar a regra — e é essa limitação que a torna útil: o programa nunca desfaz uma ação antiga sem desfazer as que vieram depois.</p>
+
+<p>O custo escondido: remover o último item de uma lista é barato. O programa não precisa mexer nos outros itens. É por isso que a pilha é a estrutura preferida para histórico — ela é simples e rápida nas duas pontas que importam.</p>
+
+<div class="trylogica" data-goal="out:agora o topo é: registrar venda">
+<p class="try-task"><strong>Missão:</strong> o programa empilhou três ações mas não desempilhou nada: o topo continua sendo o recibo. Desempilhe a última ação para a saída terminar em <code>agora o topo é: registrar venda</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">historico = []
+acrescente(historico, "abrir o caixa")
+acrescente(historico, "registrar venda")
+acrescente(historico, "imprimir recibo")
+
+escreval("topo: ", historico[tamanho(historico) - 1])
+escreval("agora o topo é: ", historico[tamanho(historico) - 1])</pre>
+<pre class="solucao" data-file="programa.alg">historico = []
+acrescente(historico, "abrir o caixa")
+acrescente(historico, "registrar venda")
+acrescente(historico, "imprimir recibo")
+
+escreval("topo: ", historico[tamanho(historico) - 1])
+
+remova(historico, tamanho(historico) - 1)
+
+escreval("agora o topo é: ", historico[tamanho(historico) - 1])</pre>
+</div>
+
+<hr>
+
+<h2>4. Fila: o primeiro que entra é o primeiro que sai</h2>
+
+<p>Fila é a estrutura do atendimento. Quem chegou primeiro é atendido primeiro — e isso é uma regra de justiça, não um detalhe técnico. No banco, na padaria, na impressora: a fila garante que ninguém fica para sempre no fim.</p>
+
+<pre class="file" data-file="fila.alg">fila = []
+acrescente(fila, "Dona Inês")
+acrescente(fila, "Seu Carlos")
+acrescente(fila, "Ana")
+
+enquanto tamanho(fila) &gt; 0 faca
+  escreval("atendendo: ", fila[0])
+  remova(fila, 0)
+fimenquanto
+
+escreval("fila vazia")</pre>
+
+<pre class="term">$ logica fila.alg
+atendendo: Dona Inês
+atendendo: Seu Carlos
+atendendo: Ana
+fila vazia</pre>
+
+<p>A fila usa as duas pontas da lista: entra no fim (<code>acrescente</code>) e sai do começo (<code>remova</code> no índice 0). Repare na condição do <code>enquanto</code>: o laço continua enquanto houver alguém. Quando a fila esvazia, o laço termina — e o programa não tenta acessar <code>fila[0]</code> de uma lista vazia, o que seria erro.</p>
+
+<p>Aqui mora o custo escondido da fila. Remover o primeiro item de uma lista obriga o computador a <strong>deslocar todos os outros</strong> uma posição para a esquerda. Com três pessoas, nada; com trinta mil, começa a pesar. Em linguagem de verdade existe uma estrutura própria para fila que evita esse deslocamento — mas o conceito é o mesmo: entra no fim, sai do começo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operação</th><th>Pilha</th><th>Fila</th></tr>
+<tr><td>colocar item</td><td><code>acrescente(l, x)</code> (fim)</td><td><code>acrescente(l, x)</code> (fim)</td></tr>
+<tr><td>tirar item</td><td><code>remova(l, tamanho(l) - 1)</code></td><td><code>remova(l, 0)</code></td></tr>
+<tr><td>ver o próximo</td><td><code>l[tamanho(l) - 1]</code></td><td><code>l[0]</code></td></tr>
+<tr><td>uso típico</td><td>desfazer, voltar, histórico</td><td>atendimento, impressão, pedidos</td></tr>
+<tr><td>custo de tirar</td><td>barato</td><td>desloca todos os itens</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^atendendo: Dona Inês[\s\S]*atendendo: Ana">
+<p class="try-task"><strong>Missão:</strong> a fila está atendendo na ordem errada: o programa remove o último em vez do primeiro, e a Dona Inês — que chegou primeiro — fica para o fim. Conserte para a primeira linha da saída ser <code>atendendo: Dona Inês</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">fila = []
+acrescente(fila, "Dona Inês")
+acrescente(fila, "Seu Carlos")
+acrescente(fila, "Ana")
+
+enquanto tamanho(fila) &gt; 0 faca
+  escreval("atendendo: ", fila[0])
+  remova(fila, tamanho(fila) - 1)
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">fila = []
+acrescente(fila, "Dona Inês")
+acrescente(fila, "Seu Carlos")
+acrescente(fila, "Ana")
+
+enquanto tamanho(fila) &gt; 0 faca
+  escreval("atendendo: ", fila[0])
+  remova(fila, 0)
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>5. Conjunto: guardar sem repetir</h2>
+
+<p>Conjunto é a estrutura que responde "isto já está aqui?". Na lista de compras da Ana, "pão" não deveria aparecer três vezes. Numa lista comum, aparece. Para virar conjunto, é preciso conferir antes de acrescentar.</p>
+
+<pre class="file" data-file="conjunto.alg">funcao contem(lista, valor)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == valor entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao adicionar_sem_repetir(lista, valor)
+  se contem(lista, valor) entao
+    retorne lista
+  fimse
+  acrescente(lista, valor)
+  retorne lista
+fimfuncao
+
+compras = []
+adicionar_sem_repetir(compras, "pão")
+adicionar_sem_repetir(compras, "leite")
+adicionar_sem_repetir(compras, "pão")
+escreval(compras)</pre>
+
+<pre class="term">$ logica conjunto.alg
+["pão", "leite"]</pre>
+
+<p>O terceiro "pão" foi recusado, e a lista ficou com dois itens. Essa conferência custa tempo: para cada item novo, o programa percorre a lista inteira. Com dez itens, dez comparações; com mil, até mil. É o preço de garantir a unicidade com uma estrutura simples.</p>
+
+<p>Linguagens de verdade têm conjunto pronto, com busca rápida. O guia não tem — e isso é até útil: escrever a conferência à mão mostra o que a estrutura pronta faz por dentro. Quando você usar a versão pronta, vai saber que existe um laço escondido ali.</p>
+
+<hr>
+
+<h2>6. Dicionário: procurar pelo nome</h2>
+
+<p>Dicionário é a estrutura da agenda: você procura por uma <strong>chave</strong> (o nome) e recebe um <strong>valor</strong> (o telefone). Sem dicionário pronto, o jeito é manter duas listas paralelas — uma de nomes e outra de telefones, com a mesma posição significando o mesmo contato.</p>
+
+<pre class="file" data-file="agenda.alg">nomes = ["Ana", "Bruno", "Carla"]
+telefones = ["1234-0001", "1234-0002", "1234-0003"]
+
+procurado = "Bruno"
+achado = -1
+
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    achado = i
+  fimse
+fimpara
+
+se achado &gt;= 0 entao
+  escreval(procurado, ": ", telefones[achado])
+senao
+  escreval("não achei ", procurado)
+fimse</pre>
+
+<pre class="term">$ logica agenda.alg
+Bruno: 1234-0002</pre>
+
+<p>Funciona, e mostra duas ideias que valem para sempre. Primeira: a busca percorre a lista comparando item por item, e para isso precisa de um lugar para guardar "onde achei" — o <code>achado</code>, que começa em −1 para significar "ainda não achei". Segunda: o resultado da busca é um <strong>índice</strong>, e é com ele que se chega ao valor na outra lista.</p>
+
+<p>A fragilidade está na ligação entre as listas. Elas só fazem sentido juntas, na mesma ordem: se alguém acrescentar um nome no fim de <code>nomes</code> e esquecer o telefone em <code>telefones</code>, a agenda fica torta e o programa passa a mostrar o telefone errado. Um dicionário de verdade evita isso porque guarda chave e valor no mesmo lugar.</p>
+
+<pre class="file" data-file="cadastro.alg">cadastro = [["Ana", "1234-0001"], ["Bruno", "1234-0002"]]
+
+escreval("nome: ", cadastro[1][0])
+escreval("telefone: ", cadastro[0][1])
+escreval("contatos: ", tamanho(cadastro))</pre>
+
+<pre class="term">$ logica cadastro.alg
+nome: Bruno
+telefone: 1234-0001
+contatos: 2</pre>
+
+<p>A lista de listas mantém o par junto: cada contato é uma lista de dois itens, e <code>cadastro[1][0]</code> lê "no segundo contato, o nome". É a estrutura que o guia usa para simular tabela — e o assunto da próxima aula, quando os dados saem da memória.</p>
+
+<dl class="anatomy">
+  <dt>cadastro</dt><dd>uma lista cujos itens também são listas. A estrutura tem dois níveis.</dd>
+  <dt>[1]</dt><dd>o segundo contato (lembre: índice começa em 0).</dd>
+  <dt>[0]</dt><dd>o primeiro campo desse contato: o nome.</dd>
+  <dt>tamanho(cadastro)</dt><dd>conta os contatos, não os campos. Dois contatos, quatro valores no total.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:Carla: 1234-0003">
+<p class="try-task"><strong>Missão:</strong> a busca está fixa no Bruno. Troque o nome procurado para <code>Carla</code> e a saída precisa ser <code>Carla: 1234-0003</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla"]
+telefones = ["1234-0001", "1234-0002", "1234-0003"]
+
+procurado = "Bruno"
+achado = -1
+
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    achado = i
+  fimse
+fimpara
+
+se achado &gt;= 0 entao
+  escreval(procurado, ": ", telefones[achado])
+senao
+  escreval("não achei ", procurado)
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla"]
+telefones = ["1234-0001", "1234-0002", "1234-0003"]
+
+procurado = "Carla"
+achado = -1
+
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    achado = i
+  fimse
+fimpara
+
+se achado &gt;= 0 entao
+  escreval(procurado, ": ", telefones[achado])
+senao
+  escreval("não achei ", procurado)
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Qual usar</h2>
+
+<p>A pergunta que decide é sempre a mesma: <strong>como o programa vai procurar o dado?</strong> Se a resposta é "pela posição", lista. Se é "sempre o último", pilha. Se é "sempre o mais antigo", fila. Se é "pelo nome", dicionário. Se é "isto já existe?", conjunto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Estrutura</th><th>Pergunta que ela responde bem</th><th>Pergunta que ela responde mal</th></tr>
+<tr><td>lista</td><td>qual é o item da posição 3?</td><td>o nome "Ana" está aqui?</td></tr>
+<tr><td>pilha</td><td>qual foi a última ação?</td><td>qual foi a primeira?</td></tr>
+<tr><td>fila</td><td>quem chegou primeiro?</td><td>quem é o mais recente?</td></tr>
+<tr><td>conjunto</td><td>este valor já está aqui?</td><td>qual é o terceiro item?</td></tr>
+<tr><td>dicionário</td><td>qual o telefone da Ana?</td><td>qual é o quinto contato?</td></tr>
+</table>
+</div>
+
+<p>Uma observação sobre custo: a lista responde "item da posição 3" em tempo constante — o computador vai direto ao endereço. Já "o nome Ana está aqui?" obriga a percorrer. Com dez itens, ninguém nota; com um milhão, é a diferença entre instantâneo e espera. O dicionário e o conjunto existem justamente para transformar a segunda pergunta em tempo constante.</p>
+
+<hr>
+
+<h2>8. O perigo da lista compartilhada</h2>
+
+<p>Existe uma armadilha que pega quase todo mundo: a lista passada para uma função <strong>não é copiada</strong>. A função recebe a mesma lista, e o que ela fizer acontece na original.</p>
+
+<pre class="file" data-file="mutacao.alg">funcao registrar(lista)
+  acrescente(lista, "pão")
+  retorne tamanho(lista)
+fimfuncao
+
+compras = ["leite"]
+escreval("voltou: ", registrar(compras))
+escreval("lista do chamador: ", compras)</pre>
+
+<pre class="term">$ logica mutacao.alg
+voltou: 2
+lista do chamador: ["leite", "pão"]</pre>
+
+<p>O programa só chamou a função, mas a lista de quem chamou ganhou um item. Não é defeito: é assim que a linguagem funciona, e é assim na maioria das linguagens de verdade. A consequência prática é que "efeito colateral" — mexer em algo de fora — precisa ser uma decisão consciente, não um acidente.</p>
+
+<p>Como lidar. Se a função deve apenas <strong>consultar</strong>, ela não mexe na lista. Se deve <strong>alterar</strong>, o nome dela diz isso (<code>registrar</code>, <code>acrescentar_item</code>). E se o chamador precisa manter a original intacta, ele copia antes — o que, nesta linguagem, exige montar uma lista nova item por item. O hábito mais barato é a disciplina de nomes.</p>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — remover de uma lista vazia</strong>
+<p>A fila acabou e o programa ainda tenta atender. Faltou a conferência de tamanho na condição.</p>
+<pre class="file" data-file="vazia.alg">fila = []
+escreval("atendendo: ", fila[0])
+remova(fila, 0)</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>A mensagem diz os dois números que interessam: o índice pedido (0) e o tamanho (0). Com a lista vazia, não existe nem o primeiro item. A correção é a condição <code>enquanto tamanho(fila) &gt; 0</code> antes de acessar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o índice da busca esquecido</strong>
+<p>A busca não achou nada e devolveu −1. O programa usa o resultado como índice, sem conferir.</p>
+<pre class="file" data-file="busca.alg">nomes = ["Ana", "Bruno"]
+achado = -1
+escreval(nomes[achado])</pre>
+<pre class="out">Erro na linha 3: índice -1 fora da lista (tamanho 2)</pre>
+<p>Índice negativo é sempre sinal de "não achei" usado como se fosse posição. A conferência é <code>se achado &gt;= 0 entao</code>, como na agenda da seção 6. O −1 foi escolhido justamente para ser impossível de confundir com uma posição válida.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a segunda dimensão errada</strong>
+<p>Na lista de listas, o primeiro índice escolhe a linha e o segundo, o campo. Trocar os dois dá um índice que não existe.</p>
+<pre class="file" data-file="duas-dimensoes.alg">tabela = [[1, 2], [3, 4]]
+escreval(tabela[0][5])</pre>
+<pre class="out">Erro na linha 2: índice 5 fora da lista (tamanho 2)</pre>
+<p>Repare que a mensagem fala do tamanho 2 — o da <em>linha</em>, não o da tabela. É a dica de que o problema está no segundo colchete. Ler a mensagem com calma economiza a caçada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a lista que mudou sem avisar</strong>
+<p>Este não gera mensagem, e é o mais enganoso: a função altera a lista de quem chamou e o programa segue com dado a mais.</p>
+<pre class="file" data-file="efeito.alg">funcao contar(lista)
+  acrescente(lista, "contado")
+  retorne tamanho(lista)
+fimfuncao
+
+pedidos = ["pão"]
+escreval(contar(pedidos))
+escreval(pedidos)</pre>
+<pre class="out">2
+["pão", "contado"]</pre>
+<p>Uma função chamada <code>contar</code> não deveria acrescentar nada. Se a intenção era só contar, o certo é <code>retorne tamanho(lista)</code> sozinho. Efeito colateral com nome errado é a receita de um defeito difícil de achar.</p>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Como se escreve</th></tr>
+<tr><td>criar lista vazia</td><td><code>l = []</code></td></tr>
+<tr><td>criar com itens</td><td><code>l = [7, 9, 10]</code></td></tr>
+<tr><td>acessar a posição i</td><td><code>l[i]</code> (começa em 0)</td></tr>
+<tr><td>último item</td><td><code>l[tamanho(l) - 1]</code></td></tr>
+<tr><td>quantidade</td><td><code>tamanho(l)</code></td></tr>
+<tr><td>acrescentar no fim</td><td><code>acrescente(l, x)</code></td></tr>
+<tr><td>remover da posição i</td><td><code>remova(l, i)</code></td></tr>
+<tr><td>desempilhar (pilha)</td><td><code>remova(l, tamanho(l) - 1)</code></td></tr>
+<tr><td>desenfileirar (fila)</td><td><code>remova(l, 0)</code></td></tr>
+<tr><td>lista de listas</td><td><code>t[linha][coluna]</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Estrutura envolvida</th><th>O que conferir</th></tr>
+<tr><td><code>índice 0 fora da lista (tamanho 0)</code></td><td>fila ou pilha vazia</td><td>condição de tamanho antes de acessar</td></tr>
+<tr><td><code>índice -1 fora da lista</code></td><td>busca que não achou</td><td><code>se achado &gt;= 0 entao</code></td></tr>
+<tr><td><code>índice N fora da lista (tamanho N)</code></td><td>laço sem o "-1"</td><td><code>tamanho(l) - 1</code></td></tr>
+<tr><td>lista com item a mais</td><td>efeito colateral em função</td><td>quem chama <code>acrescente</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual estrutura atende primeiro quem chegou primeiro?</p><label><input type="radio" name="q1"> pilha</label><label><input type="radio" name="q1"> fila</label><label><input type="radio" name="q1"> dicionário</label><label><input type="radio" name="q1"> conjunto</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. O botão "desfazer" de um programa usa qual estrutura?</p><label><input type="radio" name="q2"> fila, porque a primeira ação é a primeira a ser desfeita</label><label><input type="radio" name="q2"> conjunto, porque não repete ação</label><label><input type="radio" name="q2"> dicionário, porque busca pelo nome da ação</label><label><input type="radio" name="q2"> pilha, porque a última ação é a primeira a ser desfeita</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que acontece com a lista passada para uma função que usa <code>acrescente</code> nela?</p><label><input type="radio" name="q3"> a lista original ganha o item, porque a função recebe a mesma lista</label><label><input type="radio" name="q3"> a lista original fica intacta e a função trabalha numa cópia</label><label><input type="radio" name="q3"> o programa dá erro de permissão</label><label><input type="radio" name="q3"> a lista é apagada no fim da função</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">// desempilhar: tirar o último item<br>remova(historico, <input data-answer="tamanho(historico) - 1">)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Estrutura de dados é o formato em que a informação fica guardada — e ele decide quais operações são fáceis.</li>
+  <li>Lista: acesso por posição, índice começando em 0, último item em <code>tamanho - 1</code>.</li>
+  <li>Pilha: entra no fim, sai do fim. É a estrutura do desfazer e do histórico.</li>
+  <li>Fila: entra no fim, sai do começo. É a estrutura do atendimento por ordem de chegada.</li>
+  <li>Conjunto: confere antes de acrescentar; o custo é percorrer a lista a cada item novo.</li>
+  <li>Dicionário: busca pela chave, não pela posição — duas listas paralelas simulam, mas ficam frágeis.</li>
+  <li>Lista de listas mantém o par junto: <code>cadastro[1][0]</code> é o nome do segundo contato.</li>
+  <li>Remover do começo desloca todos os itens; remover do fim é barato.</li>
+  <li>Lista passada para função não é copiada: o que a função fizer acontece na original.</li>
+  <li>Índice −1 é "não achei": confira com <code>&gt;= 0</code> antes de usar como posição.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
