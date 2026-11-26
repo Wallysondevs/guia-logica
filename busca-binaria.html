@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busca Binária — cortar a lista no meio até achar | Guia Lógica</title>
+<meta name="description" content="Busca binária explicada para quem nunca programou: por que a lista precisa estar em ordem, como cortar no meio a cada passo e a diferença medida entre 1.000 e 10 comparações.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Busca Binária</span></h1>
+
+<p class="intro">A <strong>Ana</strong> precisa achar o telefone da dona Zilda na lista da padaria, que tem oitocentos nomes em ordem alfabética. Ela não começa pela letra A e vai descendo: abre no meio, olha a letra, decide se a Zilda está antes ou depois, e joga fora a metade que não serve. Em oito ou nove olhadas ela chega lá — enquanto procurar um por um levaria, na média, quatrocentas. Essa é a <strong>busca binária</strong>: a mesma ideia que você usa no dicionário, escrita em programa. Nesta aula você vai ver o algoritmo funcionando de verdade, contar as comparações e descobrir por que ele só funciona com a lista em ordem — com o caso errado rodando na sua frente para não sobrar dúvida.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que cortar a lista no meio acha tão mais rápido do que olhar um por um.</li>
+  <li>O pré-requisito que não dá para pular: a lista precisa estar <strong>em ordem</strong>.</li>
+  <li>A busca linear, para ter com o que comparar.</li>
+  <li>As três variáveis da busca binária: <code>inicio</code>, <code>fim</code> e <code>meio</code>.</li>
+  <li>Por que o meio é <code>inteiro((inicio + fim) / 2)</code> e não uma divisão comum.</li>
+  <li>O que fazer quando o valor <strong>não está</strong> na lista.</li>
+  <li>Quantas comparações cada busca faz com 10, 100, 1.000 e 100.000 itens.</li>
+  <li>O custo medido no interpretador: 3.005 linhas contra 55 para a mesma tarefa.</li>
+  <li>Buscar texto (nomes) e não só número.</li>
+  <li>Os erros reais: índice fracionário, lista fora de ordem e laço que não termina.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>). O número de linhas executadas vem do comando <code>--json</code>, que é o contador do próprio motor. Antes desta aula, vale ler <a href="fila.html">Fila</a> e <a href="pilha.html">Pilha</a>; a busca binária usa os mesmos índices e a mesma lista.</p>
+
+<hr>
+
+<h2>1. A ideia: procurar no dicionário</h2>
+
+<p>Ninguém procura a palavra "zebra" num dicionário abrindo a primeira página. Você abre mais ou menos no meio, olha a letra, e pensa: "zebra vem depois de M, então a metade da esquerda não me interessa". Abre no meio da metade da direita, repete. Em poucos segundos, achou.</p>
+
+<p>A busca binária é exatamente isso, com uma diferença: o computador não "abre mais ou menos" — ele calcula o meio exato e descarta metade a cada passo. Com 1.000 itens, dez passos bastam. Com 1.000.000, vinte.</p>
+
+<p>O truque está numa pergunta que você faz a cada olhada: <strong>o valor que eu quero é maior ou menor que este do meio?</strong> Se for maior, tudo à esquerda é menor ainda (porque a lista está em ordem) e pode ser jogado fora de uma vez. É esse "jogar fora metade" que muda o jogo: uma busca que olha um por um faz 1.000 comparações; a que corta faz 10.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No dicionário</th><th>No programa</th></tr>
+<tr><td>Onde você abriu o livro</td><td>o índice <code>meio</code></td></tr>
+<tr><td>"zebra vem depois de M"</td><td><code>numeros[meio] &lt; alvo</code></td></tr>
+<tr><td>Jogar fora a metade da esquerda</td><td><code>inicio = meio + 1</code></td></tr>
+<tr><td>Jogar fora a metade da direita</td><td><code>fim = meio - 1</code></td></tr>
+<tr><td>O trecho que ainda pode conter a palavra</td><td>de <code>inicio</code> até <code>fim</code></td></tr>
+<tr><td>O livro acabou sem a palavra</td><td><code>inicio &gt; fim</code>: não está</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O pré-requisito: a lista tem de estar em ordem</h2>
+
+<p>Antes de qualquer código, o aviso que separa quem entendeu de quem decorou: a busca binária <strong>só funciona em lista ordenada</strong>. Ela decide descartar uma metade inteira confiando na ordem. Se a lista está bagunçada, o descarte joga fora o valor procurado — e o programa responde "não achei" com toda a confiança do mundo.</p>
+
+<p>Veja acontecer. A lista abaixo tem os números certos, mas fora de ordem, e o alvo existe nela:</p>
+
+<pre class="file" data-file="fora-de-ordem.alg">numeros = [40, 10, 80, 20, 60]
+alvo = 10
+
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos)</pre>
+
+<pre class="term">$ logica fora-de-ordem.alg
+posição: -1</pre>
+
+<p>O 10 está no índice 1 e o programa diz que não está na lista. Não há erro, não há aviso: a busca olhou o meio (80), concluiu que 10 era menor e descartou a metade da direita — mas o 10 estava justamente à esquerda de um 80 solto no meio de uma lista desordenada. <strong>A ordem é a hipótese de trabalho do algoritmo</strong>, e violá-la produz resposta errada em silêncio.</p>
+
+<div class="tip">
+<strong>Duas opções, e só duas</strong>
+<p>Se a lista não está em ordem, você tem duas saídas honestas: ordenar antes de buscar (aula <a href="ordenacao-rapida.html">Ordenação Rápida</a>) ou usar a busca linear. O que não existe é busca binária em lista bagunçada — nem aqui, nem em biblioteca pronta, nem em entrevista de emprego.</p>
+</div>
+
+<hr>
+
+<h2>3. A busca linear, para comparar</h2>
+
+<p>A busca linear é a que você já sabe fazer: olhe o primeiro, depois o segundo, até achar. É a única possível numa lista desordenada, e é o parâmetro para medir a binária.</p>
+
+<pre class="file" data-file="linear.alg">numeros = [4, 8, 15, 16, 23, 42, 51, 60, 71, 82, 90, 101, 115, 130, 148, 160]
+alvo = 130
+
+comparacoes = 0
+pos = -1
+i = 0
+enquanto i &lt; tamanho(numeros) e pos == -1 faca
+  comparacoes = comparacoes + 1
+  se numeros[i] == alvo entao
+    pos = i
+  senao
+    i = i + 1
+  fimse
+fimenquanto
+escreval("linear: posição ", pos, " com ", comparacoes, " comparações")</pre>
+
+<pre class="term">$ logica linear.alg
+linear: posição 13 com 14 comparações</pre>
+
+<p>O 130 está na posição 13, então foram 14 comparações — uma por item, do começo até lá. Se o alvo fosse o último (160), seriam 16. Se o valor não existisse, seriam 16 também. Na busca linear, o trabalho cresce <strong>junto com o tamanho da lista</strong>: o dobro de itens, o dobro de comparações.</p>
+
+<hr>
+
+<h2>4. A busca binária, passo a passo</h2>
+
+<p>Mesma lista, mesmo alvo. Agora com dois dedos — um no começo do trecho que ainda interessa, outro no fim — e um olho no meio:</p>
+
+<pre class="file" data-file="binaria.alg">numeros = [4, 8, 15, 16, 23, 42, 51, 60, 71, 82, 90, 101, 115, 130, 148, 160]
+alvo = 130
+
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+passos = 0
+
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  passos = passos + 1
+  escreval("  olhei a posição ", meio, " (valor ", numeros[meio], ")")
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+
+escreval("binária: posição ", pos, " com ", passos, " comparações")</pre>
+
+<dl class="anatomy">
+  <dt>inicio = 0 / fim = tamanho(numeros) - 1</dt><dd>o trecho que ainda pode conter o alvo começa sendo a lista inteira. <code>fim</code> é o índice do último, não o tamanho.</dd>
+  <dt>enquanto inicio &lt;= fim e pos == -1</dt><dd>duas condições: ainda existe trecho (<code>inicio &lt;= fim</code>) e ainda não achei. Quando o trecho fica vazio, o valor não está na lista.</dd>
+  <dt>meio = inteiro((inicio + fim) / 2)</dt><dd>o ponto do meio. A divisão do guia é real (daria 7.5), e o <code>inteiro</code> corta a parte decimal para virar um índice válido.</dd>
+  <dt>se numeros[meio] == alvo</dt><dd>achou: guarda a posição. A condição do laço (<code>pos == -1</code>) encerra na próxima volta.</dd>
+  <dt>senao se numeros[meio] &lt; alvo</dt><dd>o meio é pequeno demais, então o alvo está à direita: joga a metade esquerda fora, movendo <code>inicio</code> para depois do meio.</dd>
+  <dt>senao</dt><dd>o meio é grande demais: o alvo está à esquerda. <code>fim = meio - 1</code> joga a metade direita fora.</dd>
+  <dt>passos = passos + 1</dt><dd>o contador de comparações. Não muda o resultado — é o instrumento de medida, e é ele que permite comparar as duas buscas com honestidade.</dd>
+</dl>
+
+<pre class="term">$ logica binaria.alg
+  olhei a posição 7 (valor 60)
+  olhei a posição 11 (valor 101)
+  olhei a posição 13 (valor 130)
+binária: posição 13 com 3 comparações</pre>
+
+<p>Três olhadas contra as catorze da busca linear, na mesma lista, com o mesmo resultado. E repare na primeira linha: o primeiro palpite foi a posição 7, com o valor 60 — bem no meio de dezesseis itens. O algoritmo não tem sorte; ele tem método.</p>
+
+<div class="trylogica" data-goal="out:posição: 5">
+<p class="try-task"><strong>Missão:</strong> a busca está indo para o lado errado: quando o meio é menor que o alvo, ela descarta a metade que contém a resposta. Conserte as duas atribuições e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">numeros = [4, 8, 15, 16, 23, 42]
+alvo = 42
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    fim = meio - 1
+  senao
+    inicio = meio + 1
+  fimse
+fimenquanto
+escreval("posição: ", pos)</pre>
+<pre class="solucao" data-file="programa.alg">numeros = [4, 8, 15, 16, 23, 42]
+alvo = 42
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos)</pre>
+</div>
+
+<p>Essa troca é o erro número um da busca binária, e ele é traiçoeiro porque a lógica "parece" certa: se o meio é menor, você quer ir para a direita, e a variável que representa a direita é... <code>inicio</code>. Dizer em voz alta ajuda: <em>meio menor, procuro mais à direita, então espremo o começo para cima</em>.</p>
+
+<hr>
+
+<h2>5. O teste de mesa da busca binária</h2>
+
+<p>Aqui o teste de mesa não é opcional: são três variáveis mudando a cada volta. A tabela abaixo acompanha o programa da seção 4, com alvo 130 na lista de 16 números.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>inicio</code></th><th><code>fim</code></th><th><code>meio</code></th><th><code>numeros[meio]</code></th><th>Decisão</th></tr>
+<tr><td>1ª</td><td>0</td><td>15</td><td>7</td><td>60</td><td>60 &lt; 130: <code>inicio = 8</code></td></tr>
+<tr><td>2ª</td><td>8</td><td>15</td><td>11</td><td>101</td><td>101 &lt; 130: <code>inicio = 12</code></td></tr>
+<tr><td>3ª</td><td>12</td><td>15</td><td>13</td><td>130</td><td>achou: <code>pos = 13</code></td></tr>
+<tr><td>4ª</td><td>12</td><td>15</td><td>—</td><td>—</td><td><code>pos != -1</code>: o laço para</td></tr>
+</table>
+</div>
+
+<p>Duas coisas para observar. Primeira: o trecho não diminui pela metade "no olho" — ele vai de 16 para 8, depois para 4, depois para 2 itens, e para no terceiro passo. Segunda: <code>inicio</code> pulou de 0 para 8, e não para 7. O <code>+ 1</code> e o <code>- 1</code> nas atribuições existem para <strong>não reexaminar</strong> o item que acabou de ser comparado. Sem eles, o laço pode ficar preso no mesmo meio para sempre.</p>
+
+<div class="tip">
+<strong>Se você errar o sinal, o teste de mesa mostra na hora</strong>
+<p>Com a lógica invertida, a primeira linha da tabela já ficaria estranha: <code>fim</code> iria para 6 e o trecho passaria a ser 0..6, que não contém o índice 13. Uma linha de tabela resolve o que meia hora de "olhar o código" não resolve.</p>
+</div>
+
+<hr>
+
+<h2>6. Quando o número não está na lista</h2>
+
+<p>O caso de "não achei" é onde a busca binária costuma dar errado no começo, porque o trecho pode ficar vazio de um jeito que não é óbvio. Veja com um alvo que não existe:</p>
+
+<pre class="file" data-file="nao-achei.alg">numeros = [4, 8, 15, 16, 23, 42, 51, 60]
+alvo = 50
+
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+passos = 0
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  passos = passos + 1
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+se pos == -1 entao
+  escreval("não está na lista (", passos, " comparações)")
+senao
+  escreval("posição ", pos)
+fimse</pre>
+
+<pre class="term">$ logica nao-achei.alg
+não está na lista (3 comparações)</pre>
+
+<p>O trecho passa por 0..7, depois 4..7, depois 6..7, e por fim vira 6..5 — e aí <code>inicio</code> (6) é maior que <code>fim</code> (5), o laço termina e <code>pos</code> continua -1. Esse "<code>inicio</code> passou de <code>fim</code>" é a definição de trecho vazio, e é a razão de a condição ser <code>&lt;=</code> e não <code>&lt;</code>: com <code>&lt;</code>, o último item nunca seria examinado.</p>
+
+<p>Três comparações para concluir que 50 não está entre oito números. A busca linear levaria oito. A vantagem não está só em achar rápido: está em <strong>concluir rápido que não há</strong> — que é o caso mais comum num sistema de verdade.</p>
+
+<hr>
+
+<h2>7. Quantas comparações, afinal?</h2>
+
+<p>Aqui está o coração da aula, com números medidos. O programa abaixo monta uma lista de <code>n</code> números em ordem, procura o último com as duas buscas e imprime a contagem de cada uma. Rodei com quatro valores de <code>n</code>:</p>
+
+<pre class="file" data-file="conta.alg">n = 1000
+numeros = []
+i = 1
+enquanto i &lt;= n faca
+  acrescente(numeros, i * 2)
+  i = i + 1
+fimenquanto
+alvo = n * 2
+
+// busca linear
+comparacoes = 0
+pos = -1
+i = 0
+enquanto i &lt; tamanho(numeros) e pos == -1 faca
+  comparacoes = comparacoes + 1
+  se numeros[i] == alvo entao
+    pos = i
+  senao
+    i = i + 1
+  fimse
+fimenquanto
+
+// busca binária
+inicio = 0
+fim = tamanho(numeros) - 1
+pos2 = -1
+passos = 0
+enquanto inicio &lt;= fim e pos2 == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  passos = passos + 1
+  se numeros[meio] == alvo entao
+    pos2 = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+
+escreval("n=", n, " linear=", comparacoes, " binária=", passos)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Itens na lista</th><th>Busca linear</th><th>Busca binária</th><th>Quantas vezes mais rápida</th></tr>
+<tr><td>10</td><td>10 comparações</td><td>4 comparações</td><td>2,5×</td></tr>
+<tr><td>100</td><td>100 comparações</td><td>7 comparações</td><td>14×</td></tr>
+<tr><td>1.000</td><td>1.000 comparações</td><td>10 comparações</td><td>100×</td></tr>
+<tr><td>100.000</td><td>100.000 comparações</td><td>17 comparações</td><td>5.882×</td></tr>
+</table>
+</div>
+
+<p>Olhe a coluna do meio: de 1.000 para 100.000 itens, a busca binária passou de 10 para 17 comparações. A lista cresceu <strong>cem vezes</strong> e o trabalho cresceu menos de duas. A linear, na mesma comparação, foi de 1.000 para 100.000 — cem vezes mais trabalho.</p>
+
+<p>Esse é o significado prático da aula <a href="complexidade.html">Complexidade (O(n))</a>, que vem depois: existem curvas de custo diferentes, e a diferença entre elas não é de 10%, é de milhares de vezes quando a lista é grande. Você não precisa da notação para entender a tabela acima; a notação só dá nome ao que ela mostra.</p>
+
+<div class="trylogica" data-goal="out:comparações: 3">
+<p class="try-task"><strong>Missão:</strong> a busca acha o 51 na posição 6, mas o contador nunca conta. Faça o programa mostrar <code>comparações: 3</code>, somando 1 a cada olhada no meio.</p>
+<pre class="script" data-file="programa.alg">numeros = [4, 8, 15, 16, 23, 42, 51, 60]
+alvo = 51
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+comparacoes = 0
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " comparações: ", comparacoes)</pre>
+<pre class="solucao" data-file="programa.alg">numeros = [4, 8, 15, 16, 23, 42, 51, 60]
+alvo = 51
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+comparacoes = 0
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  comparacoes = comparacoes + 1
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " comparações: ", comparacoes)</pre>
+</div>
+
+<p>O contador é o que transforma "acho que é mais rápido" em "é três contra oito". Toda conversa sobre desempenho deveria começar com um número desses — e é o que o resto deste nível faz.</p>
+
+<hr>
+
+<h2>8. O custo medido no motor</h2>
+
+<p>Comparações contadas à mão são a medida certa para comparar algoritmos. Mas o interpretador também tem um contador próprio, e ele mostra o programa inteiro: o comando <code>--json</code> devolve quantas linhas foram executadas.</p>
+
+<pre class="term">$ logica monta.alg --json
+{"ok":true,"saida":"1000\n","erro":"","linhasExecutadas":2005,"linha":null,"versao":"1.0.0"}
+
+$ logica monta-e-linear.alg --json
+{"ok":true,"saida":"1000\n","erro":"","linhasExecutadas":5010,"linha":null,"versao":"1.0.0"}
+
+$ logica monta-e-binaria.alg --json
+{"ok":true,"saida":"10\n","erro":"","linhasExecutadas":2060,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Os três programas começam igual: montam a lista de 1.000 números, o que custa 2.005 linhas. A diferença está no que vem depois:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Programa</th><th>Linhas no total</th><th>Linhas só da busca</th></tr>
+<tr><td>só monta a lista</td><td>2.005</td><td>—</td></tr>
+<tr><td>monta e busca linear</td><td>5.010</td><td>5.010 − 2.005 = <strong>3.005</strong></td></tr>
+<tr><td>monta e busca binária</td><td>2.060</td><td>2.060 − 2.005 = <strong>55</strong></td></tr>
+</table>
+</div>
+
+<p>A subtração é legítima porque os três programas fazem <em>exatamente</em> o mesmo trabalho antes da busca. Subtrair a parte comum é a forma honesta de isolar o custo daquilo que você quer comparar — e é um hábito que vale para qualquer medição: compare programas que só diferem naquilo que você está medindo.</p>
+
+<p>55 linhas contra 3.005. Cinquenta e cinco vezes menos trabalho para a mesma resposta, com a mesma lista, no mesmo interpretador. E o mais importante: se a lista dobra, a busca binária acrescenta <strong>uma</strong> comparação; a linear acrescenta mil linhas.</p>
+
+<hr>
+
+<h2>9. Buscar texto também funciona</h2>
+
+<p>A busca binária não é privilégio de número. Em texto, o "menor que" vira ordem alfabética, e o algoritmo é idêntico — só muda o tipo do alvo. A lista telefônica da Ana, com cinco nomes em ordem:</p>
+
+<pre class="file" data-file="nomes.alg">nomes = ["Ana", "Bruno", "Carla", "dona Zilda", "seu José"]
+alvo = "dona Zilda"
+
+inicio = 0
+fim = tamanho(nomes) - 1
+pos = -1
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se nomes[meio] == alvo entao
+    pos = meio
+  senao se nomes[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " de ", tamanho(nomes))</pre>
+
+<pre class="term">$ logica nomes.alg
+posição: 3 de 5</pre>
+
+<p>Duas armadilhas aparecem quando o assunto é texto. A primeira: a comparação é <strong>sensível a maiúsculas</strong> — "ana" e "Ana" são palavras diferentes, e a ordem alfabética do programa coloca maiúsculas antes de minúsculas. Para uma lista telefônica de verdade, normalize tudo com <code>minusculo()</code> antes de guardar e antes de buscar.</p>
+
+<p>A segunda: a ordem tem de ser a <em>mesma</em> nos dois momentos. Se você guardou a lista em ordem alfabética e depois inseriu "Zilda" no fim, a lista deixou de estar ordenada — e a busca binária passa a mentir sem avisar, como na seção 2.</p>
+
+<div class="trylogica" data-goal="out:posição: 3 de 5">
+<p class="try-task"><strong>Missão:</strong> o programa usa a busca binária, mas está com a comparação invertida e devolve -1 para um nome que existe. Faça achar <code>dona Zilda</code> na posição 3.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla", "dona Zilda", "seu José"]
+alvo = "dona Zilda"
+inicio = 0
+fim = tamanho(nomes) - 1
+pos = -1
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se nomes[meio] == alvo entao
+    pos = meio
+  senao se nomes[meio] &lt; alvo entao
+    fim = meio - 1
+  senao
+    inicio = meio + 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " de ", tamanho(nomes))</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla", "dona Zilda", "seu José"]
+alvo = "dona Zilda"
+inicio = 0
+fim = tamanho(nomes) - 1
+pos = -1
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se nomes[meio] == alvo entao
+    pos = meio
+  senao se nomes[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos, " de ", tamanho(nomes))</pre>
+</div>
+
+<hr>
+
+<h2>10. Ordenar antes de buscar: quando vale a pena</h2>
+
+<p>Ordenar custa caro. Se você busca uma vez só numa lista de mil itens, ordenar antes é perder tempo: a busca linear acha em 1.000 comparações, e ordenar levaria muito mais. A busca binária só compensa quando você busca <strong>muitas vezes</strong> na mesma lista.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que fazer</th><th>Por quê</th></tr>
+<tr><td>uma busca só, lista bagunçada</td><td>busca linear</td><td>ordenar custa mais que procurar</td></tr>
+<tr><td>muitas buscas, lista bagunçada</td><td>ordenar uma vez, buscar binário sempre</td><td>o custo da ordenação se paga na terceira busca</td></tr>
+<tr><td>lista já vem em ordem (agenda, dicionário, CPF)</td><td>busca binária</td><td>o trabalho de ordenar já foi feito</td></tr>
+<tr><td>lista muda a cada minuto</td><td>busca linear (ou outra estrutura)</td><td>cada inserção desmancha a ordem</td></tr>
+</table>
+</div>
+
+<p>A Ana usa os dois lados: a lista de preços é pequena e ela olha com os olhos (linear); o cadastro de clientes tem oito mil nomes e ela consulta o dia inteiro (binária, porque o cadastro já está em ordem alfabética). Escolher estrutura é escolher qual operação vai ser feita mil vezes por dia — e a busca binária só entra quando a lista é grande e a ordem já existe.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — índice fracionário</strong>
+<p>Esquecer o <code>inteiro()</code> faz a divisão devolver meio índice.</p>
+<pre class="file" data-file="fracao.alg">numeros = [10, 20, 30, 40]
+meio = (0 + 3) / 2
+escreval(numeros[meio])</pre>
+<pre class="out">Erro na linha 3: o índice precisa ser um número inteiro, e veio 1.5</pre>
+<p>A mensagem diz o valor exato que tentou virar índice. A correção é <code>inteiro((inicio + fim) / 2)</code>. Repare que a divisão do guia é sempre real: <code>7 / 2</code> vale <code>3.5</code>, nunca <code>3</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a lista que não está em ordem</strong>
+<p>O pior dos erros, porque não gera mensagem nenhuma.</p>
+<pre class="file" data-file="bagunca.alg">numeros = [40, 10, 80, 20, 60]
+alvo = 10
+inicio = 0
+fim = tamanho(numeros) - 1
+pos = -1
+enquanto inicio &lt;= fim e pos == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  se numeros[meio] == alvo entao
+    pos = meio
+  senao se numeros[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("posição: ", pos)</pre>
+<pre class="out">posição: -1</pre>
+<p>O 10 está na lista e o programa responde que não. A saída parece uma resposta legítima — e é isso que a torna perigosa. A defesa é uma só: garantir a ordem na hora de guardar, e nunca inserir item novo no fim de uma lista ordenada sem reposicionar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o meio que não anda</strong>
+<p>Se as atribuições usarem <code>inicio = meio</code> em vez de <code>inicio = meio + 1</code>, o trecho pode não diminuir e o laço nunca termina.</p>
+<pre class="file" data-file="travado.alg">numeros = [10, 20, 30, 40]
+alvo = 99
+inicio = 0
+fim = tamanho(numeros) - 1
+enquanto inicio &lt;= fim faca
+  meio = inteiro((inicio + fim) / 2)
+  se numeros[meio] &lt; alvo entao
+    inicio = meio
+  senao
+    fim = meio
+  fimse
+fimenquanto</pre>
+<pre class="out">Erro na linha 5: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>O interpretador do guia tem um teto de voltas para não travar a sua página, e a mensagem diz o que aconteceu. Em linguagem de verdade, o programa ficaria rodando até alguém matá-lo. O <code>+ 1</code> e o <code>- 1</code> não são preciosismo: são o que garante que o trecho <strong>diminui</strong> a cada volta.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>inicio = 0</code> / <code>fim = tamanho(lista) - 1</code></td><td>o trecho começa sendo a lista inteira</td></tr>
+<tr><td><code>enquanto inicio &lt;= fim e pos == -1</code></td><td>continua enquanto houver trecho e não achou</td></tr>
+<tr><td><code>meio = inteiro((inicio + fim) / 2)</code></td><td>o ponto do meio, sempre inteiro</td></tr>
+<tr><td><code>se lista[meio] == alvo</code></td><td>achou</td></tr>
+<tr><td><code>inicio = meio + 1</code></td><td>o alvo é maior: descarta a esquerda</td></tr>
+<tr><td><code>fim = meio - 1</code></td><td>o alvo é menor: descarta a direita</td></tr>
+<tr><td><code>pos == -1</code> no fim</td><td>o valor não está na lista</td></tr>
+<tr><td><code>minusculo(texto)</code></td><td>normaliza nomes antes de comparar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é o pré-requisito da busca binária?</p><label><input type="radio" name="q1"> a lista ter menos de mil itens</label><label><input type="radio" name="q1"> a lista ter números, não textos</label><label><input type="radio" name="q1"> a lista estar em ordem</label><label><input type="radio" name="q1"> o alvo existir na lista</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Numa lista ordenada de 1.000 itens, quantas comparações a busca binária faz, no máximo?</p><label><input type="radio" name="q2"> 1.000</label><label><input type="radio" name="q2"> cerca de 10</label><label><input type="radio" name="q2"> 500</label><label><input type="radio" name="q2"> 100</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que significa <code>pos == -1</code> no fim da busca?</p><label><input type="radio" name="q3"> que o valor não está na lista</label><label><input type="radio" name="q3"> que o valor está no índice 0</label><label><input type="radio" name="q3"> que o laço não rodou</label><label><input type="radio" name="q3"> que a lista está vazia</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">meio = <input data-answer="inteiro((inicio + fim) / 2)"> &nbsp;// o ponto do meio, inteiro</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Busca binária é procurar no dicionário: olha o meio, descarta metade, repete.</li>
+  <li>Só funciona em lista <strong>ordenada</strong>; fora de ordem ela responde "-1" sem nenhum aviso de erro.</li>
+  <li>As três variáveis são <code>inicio</code>, <code>fim</code> e <code>meio</code>; o trecho que ainda interessa vai de <code>inicio</code> até <code>fim</code>.</li>
+  <li>O meio é <code>inteiro((inicio + fim) / 2)</code> — a divisão do guia é real, e índice não aceita fração.</li>
+  <li><code>inicio = meio + 1</code> quando o alvo é maior; <code>fim = meio - 1</code> quando é menor. O <code>+ 1</code> e o <code>- 1</code> garantem que o trecho diminui.</li>
+  <li>Medido: 1.000 itens custam 1.000 comparações na busca linear e 10 na binária; 100.000 custam 100.000 e 17.</li>
+  <li>No contador do motor, a mesma busca em 1.000 itens gastou 3.005 linhas (linear) contra 55 (binária).</li>
+  <li>Funciona com texto também, desde que a lista esteja na mesma ordem usada na busca; normalizar com <code>minusculo()</code> evita surpresa com maiúsculas.</li>
+  <li>Ordenar antes só compensa quando você busca muitas vezes na mesma lista.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

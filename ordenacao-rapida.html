@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordenação Rápida — separar pelo pivô e juntar ordenado | Guia Lógica</title>
+<meta name="description" content="Ordenação rápida (quicksort) para quem nunca programou: escolher um pivô, separar menores e maiores, juntar com recursão e comparar com a bolha em número de comparações medidos.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Ordenação Rápida</span></h1>
+
+<p class="intro">A <strong>Ana</strong> precisa colocar as dez fichas de preço em ordem crescente, e faz o que qualquer pessoa faz com um maço de cartas: separa por um valor de referência. "Tudo que é menor que sete vai para a esquerda, tudo que é maior vai para a direita." Pronto: a ficha do sete já está no lugar certo, e sobraram dois montes menores para repetir a mesma ideia. Essa é a <strong>ordenação rápida</strong> — um dos algoritmos mais usados do mundo, e o que faz o "ordenar" de uma planilha parecer instantâneo. Nesta aula você vai montá-la em pseudocódigo, ver a partição acontecer de verdade, contar as comparações contra a bolha e descobrir o caso em que ela fica tão lenta quanto a bolha.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A ideia do <strong>pivô</strong>: um valor de referência que já fica no lugar certo.</li>
+  <li>A <strong>partição</strong>: separar a lista em menores, iguais e maiores.</li>
+  <li>Como a <strong>recursão</strong> ordena cada monte repetindo o mesmo processo.</li>
+  <li>Por que a condição de parada (<code>tamanho &lt;= 1</code>) é o que impede o programa de explodir.</li>
+  <li>A juntar as partes na ordem certa — e o que acontece quando o pivô é esquecido.</li>
+  <li>O número de comparações medido: 19 contra 45 numa lista de dez notas.</li>
+  <li>O <strong>pior caso</strong>: lista já ordenada com pivô no primeiro item dá 45 comparações em vez de 19.</li>
+  <li>O custo escondido: as listas auxiliares copiam 63 itens, contra 20 trocas da bolha.</li>
+  <li>Como escolher o pivô na prática, e os erros reais do interpretador.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>). A aula usa a <a href="busca-binaria.html">Busca Binária</a> como vizinha (as duas cortam o problema pela metade) e a <a href="pilha.html">Pilha</a> como base: a recursão desta aula é uma pilha de chamadas.</p>
+
+<hr>
+
+<h2>1. A ideia: separar o maço de cartas</h2>
+
+<p>Você tem dez cartas na mão, fora de ordem, e quer ordená-las. Um jeito bom: pegue uma carta qualquer — digamos, o sete — e coloque todas as menores à esquerda dela e todas as maiores à direita. Ao terminar, o sete está na posição definitiva: nada à esquerda é maior que ele, nada à direita é menor. Depois, repita o processo nos dois montes que sobraram. Quando um monte tem uma carta só, ele já está ordenado.</p>
+
+<p>Essa é a ordenação rápida em três frases. O valor de referência se chama <strong>pivô</strong> (do inglês <em>pivot</em>, "eixo": a peça em torno da qual as outras giram). O passo de separar se chama <strong>partição</strong>. E repetir o processo nos montes é <strong>recursão</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No maço de cartas</th><th>No programa</th></tr>
+<tr><td>A carta de referência</td><td><code>pivo = lista[0]</code></td></tr>
+<tr><td>O monte da esquerda</td><td>a lista <code>menores</code></td></tr>
+<tr><td>O monte da direita</td><td>a lista <code>maiores</code></td></tr>
+<tr><td>Separar as cartas</td><td>o <code>para</code> que compara cada item com o pivô</td></tr>
+<tr><td>Montar o maço de novo</td><td><code>concatena(menores, pivô, maiores)</code></td></tr>
+<tr><td>"Um monte de uma carta já está ordenado"</td><td><code>se tamanho(lista) &lt;= 1 entao retorne</code></td></tr>
+</table>
+</div>
+
+<p>Note que a ordenação rápida não compara todos com todos. A bolha da aula anterior faz duas comparações para cada par; aqui, cada item é comparado com o pivô <strong>uma vez por nível</strong>, e o número de níveis cresce devagar. É essa economia que faz a diferença em listas grandes.</p>
+
+<hr>
+
+<h2>2. A bolha, para ter com o que comparar</h2>
+
+<p>A ordenação bolha é a que você já conhece: compare vizinhos, troque se estiverem fora de ordem, repita até nada mudar. Ela é fácil de entender e cara de rodar — e serve de régua.</p>
+
+<pre class="file" data-file="bolha.alg">notas = [7, 3, 9, 1, 5, 8, 2, 6, 4, 10]
+comparacoes = 0
+
+para i de 0 ate tamanho(notas) - 2 faca
+  para j de 0 ate tamanho(notas) - 2 - i faca
+    comparacoes = comparacoes + 1
+    se notas[j] &gt; notas[j + 1] entao
+      guarda = notas[j]
+      notas[j] = notas[j + 1]
+      notas[j + 1] = guarda
+    fimse
+  fimpara
+fimpara
+
+escreval("ordenado: ", notas)
+escreval("comparações: ", comparacoes)</pre>
+
+<pre class="term">$ logica bolha.alg
+ordenado: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+comparações: 45</pre>
+
+<p>Quarenta e cinco comparações para dez itens. A conta é fácil de prever: nove comparações na primeira passada, oito na segunda, e assim por diante, até uma — a soma 9 + 8 + … + 1 = 45. Com vinte itens seriam 190; com cem, 4.950. O trabalho cresce com o <strong>quadrado</strong> do tamanho.</p>
+
+<p>Guarde o 45. Ele vai ser o número de comparação da aula inteira.</p>
+
+<hr>
+
+<h2>3. O pivô e a partição</h2>
+
+<p>Antes de ordenar, é preciso saber separar. O programa abaixo faz <strong>uma partição</strong> e mostra os dois montes, sem recursão nenhuma. É o coração do algoritmo, isolado para você ver:</p>
+
+<pre class="file" data-file="particao.alg">notas = [7, 3, 9, 1, 5]
+pivo = notas[0]
+menores = []
+maiores = []
+
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &lt; pivo entao
+    acrescente(menores, notas[i])
+  senao
+    acrescente(maiores, notas[i])
+  fimse
+fimpara
+
+escreval("pivô: ", pivo)
+escreval("menores: ", menores)
+escreval("maiores: ", maiores)</pre>
+
+<dl class="anatomy">
+  <dt>pivo = notas[0]</dt><dd>a carta de referência. Aqui é sempre a primeira; a seção 8 mostra que essa escolha tem consequências.</dd>
+  <dt>menores = [] / maiores = []</dt><dd>os dois montes, criados vazios. São listas novas: os itens vão ser <strong>copiados</strong> para elas, não movidos.</dd>
+  <dt>para i de 1 ate tamanho(notas) - 1</dt><dd>começa em 1, e não em 0, porque o item 0 é o próprio pivô — não faz sentido comparar o pivô com ele mesmo.</dd>
+  <dt>se notas[i] &lt; pivo entao</dt><dd>o teste da partição. Menor vai para a esquerda; qualquer outro (maior ou igual) vai para a direita.</dd>
+  <dt>acrescente(menores, notas[i])</dt><dd>a cópia. Repare que o item continua na lista original: nada é removido.</dd>
+  <dt>escreval("pivô: ", pivo)</dt><dd>mostra a referência junto com os montes, para você conferir a partição no olho.</dd>
+</dl>
+
+<pre class="term">$ logica particao.alg
+pivô: 7
+menores: [3, 1, 5]
+maiores: [9]</pre>
+
+<p>Confira: os menores que 7 são 3, 1 e 5; o único maior é 9. Na ordem em que o pivô for colocado entre os dois montes, ele já está no lugar definitivo — depois dele só virão valores maiores, antes dele só menores.</p>
+
+<div class="trylogica" data-goal="out:menores: [3, 1, 5]">
+<p class="try-task"><strong>Missão:</strong> a partição está invertida: o monte "menores" ficou com o 9. Faça <code>menores</code> receber os três valores menores que 7 — na ordem em que aparecem na lista — e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 3, 9, 1, 5]
+pivo = notas[0]
+menores = []
+maiores = []
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &gt; pivo entao
+    acrescente(menores, notas[i])
+  senao
+    acrescente(maiores, notas[i])
+  fimse
+fimpara
+escreval("menores: ", menores)
+escreval("maiores: ", maiores)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 3, 9, 1, 5]
+pivo = notas[0]
+menores = []
+maiores = []
+para i de 1 ate tamanho(notas) - 1 faca
+  se notas[i] &lt; pivo entao
+    acrescente(menores, notas[i])
+  senao
+    acrescente(maiores, notas[i])
+  fimse
+fimpara
+escreval("menores: ", menores)
+escreval("maiores: ", maiores)</pre>
+</div>
+
+<p>Um sinal trocado (<code>&gt;</code> no lugar de <code>&lt;</code>) não gera erro: gera uma lista ordenada ao contrário. É o tipo de defeito que passa em qualquer teste que só verifique "a lista tem os mesmos itens" — e falha no único teste que importa: a ordem.</p>
+
+<hr>
+
+<h2>4. Juntar as partes com recursão</h2>
+
+<p>Com a partição pronta, o resto é repetir. A função <code>rapida</code> recebe uma lista, separa em torno do pivô e chama a si mesma nos dois montes. Como a linguagem não tem operador para juntar listas, duas funções auxiliares resolvem: <code>copia</code> e <code>concatena</code>.</p>
+
+<pre class="file" data-file="rapida.alg">funcao copia(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+funcao concatena(a, b)
+  r = copia(a)
+  para i de 0 ate tamanho(b) - 1 faca
+    acrescente(r, b[i])
+  fimpara
+  retorne r
+fimfuncao
+
+funcao rapida(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  pivo = lista[0]
+  menores = []
+  maiores = []
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &lt; pivo entao
+      acrescente(menores, lista[i])
+    senao
+      acrescente(maiores, lista[i])
+    fimse
+  fimpara
+  retorne concatena(concatena(rapida(menores), [pivo]), rapida(maiores))
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>se tamanho(lista) &lt;= 1 entao</dt><dd>a <strong>condição de parada</strong>. Lista vazia ou de um item já está ordenada. Sem essa linha, a função chamaria a si mesma para sempre.</dd>
+  <dt>retorne copia(lista)</dt><dd>devolve uma <strong>cópia</strong>, não a lista recebida. Isso evita que o resultado compartilhe memória com a entrada — um cuidado que evita surpresas quando o programa cresce.</dd>
+  <dt>rapida(menores)</dt><dd>a chamada recursiva no monte da esquerda. Ela devolve uma lista ordenada, não mexe na original.</dd>
+  <dt>concatena(a, b)</dt><dd>junta duas listas numa nova. Como não existe <code>+</code> entre listas, essa função é o "operador de colar" da aula.</dd>
+  <dt>concatena(concatena(rapida(menores), [pivo]), rapida(maiores))</dt><dd>a montagem final, de dentro para fora: primeiro os menores ordenados com o pivô, depois os maiores ordenados. <code>[pivo]</code> é uma lista de um item só, para poder ser colada.</dd>
+  <dt>funcao copia / funcao concatena antes de rapida</dt><dd>a ordem importa: a função precisa existir antes de ser usada. É a mesma regra da aula de funções, e o interpretador reclama se você inverter.</dd>
+</dl>
+
+<p>O uso, com as dez notas da Ana:</p>
+
+<pre class="file" data-file="rapida.alg">notas = [7, 3, 9, 1, 5, 8, 2, 6, 4, 10]
+escreval("ordenado: ", rapida(notas))
+escreval("original: ", notas)</pre>
+
+<pre class="term">$ logica rapida.alg
+ordenado: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+original: [7, 3, 9, 1, 5, 8, 2, 6, 4, 10]</pre>
+
+<p>Duas coisas importantes nessa saída. Primeira: a lista ordenada saiu certa. Segunda: a <strong>original continua bagunçada</strong>. Isso não é defeito: <code>rapida</code> devolve uma lista nova em vez de alterar a que recebeu. Um programa que precisa ordenar "no lugar" teria de trocar itens dentro da própria lista, e essa é uma versão mais difícil — a que os editores de planilha usam quando você manda ordenar uma coluna.</p>
+
+<div class="tip">
+<strong>Ordem alfabética também funciona</strong>
+<p>Nada aqui é específico de número. Troque as notas por <code>["pão", "café", "leite", "arroz"]</code> e a mesma função devolve a lista em ordem alfabética: a comparação <code>&lt;</code> entre textos já é alfabética. O algoritmo não sabe o que está ordenando — ele só sabe comparar.</p>
+</div>
+
+<hr>
+
+<h2>5. O teste de mesa de uma partição</h2>
+
+<p>Acompanhe a partição da seção 3 linha por linha. A coluna <code>notas[i]</code> é o valor examinado, e as duas últimas colunas mostram os montes crescendo:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>i</code></th><th><code>notas[i]</code></th><th>Comparação com 7</th><th><code>menores</code></th><th><code>maiores</code></th></tr>
+<tr><td>antes</td><td>—</td><td>—</td><td>—</td><td><code>[]</code></td><td><code>[]</code></td></tr>
+<tr><td>1ª</td><td>1</td><td>3</td><td>3 &lt; 7</td><td><code>[3]</code></td><td><code>[]</code></td></tr>
+<tr><td>2ª</td><td>2</td><td>9</td><td>9 &lt; 7 é falso</td><td><code>[3]</code></td><td><code>[9]</code></td></tr>
+<tr><td>3ª</td><td>3</td><td>1</td><td>1 &lt; 7</td><td><code>[3, 1]</code></td><td><code>[9]</code></td></tr>
+<tr><td>4ª</td><td>4</td><td>5</td><td>5 &lt; 7</td><td><code>[3, 1, 5]</code></td><td><code>[9]</code></td></tr>
+</table>
+</div>
+
+<p>Quatro comparações para cinco itens: <code>n - 1</code>, exatamente uma por item (o pivô não é comparado consigo mesmo). Isso vale para qualquer partição — o trabalho de separar é sempre proporcional ao tamanho do monte. O que muda de uma partição para outra é <strong>o tamanho dos montes que sobram</strong>, e é aí que mora a diferença entre o caso bom e o caso ruim.</p>
+
+<hr>
+
+<h2>6. Quantas comparações, afinal?</h2>
+
+<p>Mesma lista, os dois algoritmos, contando as comparações. O programa compara a bolha e a rápida nas dez notas:</p>
+
+<pre class="file" data-file="compara.alg">notas = [7, 3, 9, 1, 5, 8, 2, 6, 4, 10]
+comparacoes = 0
+
+// ... as funcoes copia, concatena e rapida da secao 4 ...
+
+r = rapida(notas)
+escreval("rápida: ", r, " com ", comparacoes, " comparações")
+
+comparacoes = 0
+v = copia(notas)
+para i de 0 ate tamanho(v) - 2 faca
+  para j de 0 ate tamanho(v) - 2 - i faca
+    comparacoes = comparacoes + 1
+    se v[j] &gt; v[j + 1] entao
+      guarda = v[j]
+      v[j] = v[j + 1]
+      v[j + 1] = guarda
+    fimse
+  fimpara
+fimpara
+escreval("bolha:  ", v, " com ", comparacoes, " comparações")</pre>
+
+<pre class="term">$ logica compara.alg
+rápida: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] com 19 comparações
+bolha:  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] com 45 comparações</pre>
+
+<p>As duas chegam à mesma lista, e a rápida fez <strong>menos da metade</strong> das comparações. O contador é reiniciado entre os dois testes — sem isso, os números se somariam e a comparação seria falsa. Detalhe de método que vale para qualquer medição: uma variável de contagem por medição.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Itens</th><th>Bolha</th><th>Rápida (caso bom)</th><th>Diferença</th></tr>
+<tr><td>10</td><td>45</td><td>19</td><td>2,4× menos</td></tr>
+<tr><td>100</td><td>4.950</td><td>cerca de 600</td><td>8× menos</td></tr>
+<tr><td>1.000</td><td>499.500</td><td>cerca de 9.000</td><td>55× menos</td></tr>
+</table>
+</div>
+
+<p>Os valores das linhas 100 e 1.000 são estimativas pela fórmula (a bolha é <code>n × (n-1) / 2</code>; a rápida, no caso bom, fica perto de <code>n</code> vezes o número de níveis). Só a primeira linha foi <strong>medida</strong> aqui, e é a única que você deve citar como medida. A diferença cresce, mas prefira sempre o número que você rodou ao número que você deduziu.</p>
+
+<hr>
+
+<h2>7. O pior caso: a lista já ordenada</h2>
+
+<p>Agora a parte que quase nenhum tutorial conta. A ordenação rápida é rápida <em>na média</em>. Com o pivô sempre no primeiro item e a lista já ordenada, cada partição é a pior possível: o pivô é o menor de todos, o monte da esquerda fica vazio e o da direita fica com todo o resto. Em vez de dividir por dois, o algoritmo tira <strong>um</strong> item por vez — e fica tão lento quanto a bolha.</p>
+
+<pre class="file" data-file="pior.alg">// ... as funcoes copia, concatena e rapida, com comparacoes global ...
+
+ordenada = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+r = rapida(ordenada)
+escreval("ordenada: ", r)
+escreval("comparações: ", comparacoes)
+
+comparacoes = 0
+embaralhada = [7, 3, 9, 1, 5, 8, 2, 6, 4, 10]
+r2 = rapida(embaralhada)
+escreval("embaralhada: ", r2)
+escreval("comparações: ", comparacoes)</pre>
+
+<pre class="term">$ logica pior.alg
+ordenada: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+comparações: 45
+embaralhada: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+comparações: 19</pre>
+
+<p>A lista <strong>já ordenada</strong> custou 45 comparações — o mesmo que a bolha. A embaralhada custou 19. O absurdo tem explicação: 45 é a soma 9 + 8 + … + 1, e é o que acontece quando cada partição tira só um item. A lista que já estava pronta é o pior presente que você pode dar a este algoritmo.</p>
+
+<p>A correção é escolher melhor o pivô. Em vez de sempre o primeiro, pegue o do <strong>meio</strong>:</p>
+
+<pre class="file" data-file="meio.alg">pos = inteiro(tamanho(lista) / 2)
+pivo = lista[pos]</pre>
+
+<p>e ajuste a partição para pular a posição do pivô (<code>se i != pos entao</code> antes de comparar). Com essa troca, a mesma lista ordenada de oito itens cai de <strong>28</strong> para <strong>13</strong> comparações:</p>
+
+<pre class="term">$ logica pivo-primeiro.alg
+ordenado: [1, 2, 3, 4, 5, 6, 7, 8]
+comparações: 28
+
+$ logica pivo-meio.alg
+ordenado: [1, 2, 3, 4, 5, 6, 7, 8]
+comparações: 13</pre>
+
+<div class="trylogica" data-goal="out:comparações: 13">
+<p class="try-task"><strong>Missão:</strong> esta versão usa sempre o primeiro item como pivô, então a lista já ordenada custa 28 comparações. Escolha o pivô do <strong>meio</strong> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">comparacoes = 0
+
+funcao copia(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+funcao concatena(a, b)
+  r = copia(a)
+  para i de 0 ate tamanho(b) - 1 faca
+    acrescente(r, b[i])
+  fimpara
+  retorne r
+fimfuncao
+
+funcao rapida(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  pos = 0
+  pivo = lista[pos]
+  menores = []
+  maiores = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    se i != pos entao
+      comparacoes = comparacoes + 1
+      se lista[i] &lt; pivo entao
+        acrescente(menores, lista[i])
+      senao
+        acrescente(maiores, lista[i])
+      fimse
+    fimse
+  fimpara
+  retorne concatena(concatena(rapida(menores), [pivo]), rapida(maiores))
+fimfuncao
+
+escreval("ordenado: ", rapida([1, 2, 3, 4, 5, 6, 7, 8]))
+escreval("comparações: ", comparacoes)</pre>
+<pre class="solucao" data-file="programa.alg">comparacoes = 0
+
+funcao copia(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+funcao concatena(a, b)
+  r = copia(a)
+  para i de 0 ate tamanho(b) - 1 faca
+    acrescente(r, b[i])
+  fimpara
+  retorne r
+fimfuncao
+
+funcao rapida(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  pos = inteiro(tamanho(lista) / 2)
+  pivo = lista[pos]
+  menores = []
+  maiores = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    se i != pos entao
+      comparacoes = comparacoes + 1
+      se lista[i] &lt; pivo entao
+        acrescente(menores, lista[i])
+      senao
+        acrescente(maiores, lista[i])
+      fimse
+    fimse
+  fimpara
+  retorne concatena(concatena(rapida(menores), [pivo]), rapida(maiores))
+fimfuncao
+
+escreval("ordenado: ", rapida([1, 2, 3, 4, 5, 6, 7, 8]))
+escreval("comparações: ", comparacoes)</pre>
+</div>
+
+<hr>
+
+<h2>8. O custo escondido: as listas auxiliares</h2>
+
+<p>A ordenação rápida ganha em comparações e paga em memória. Cada partição cria duas listas novas e <strong>copia</strong> os itens para elas. O programa abaixo conta as cópias da rápida e as trocas da bolha, na mesma lista de dez notas:</p>
+
+<pre class="file" data-file="memoria.alg">copias = 0
+trocas = 0
+
+// ... copia e concatena somam 1 em "copias" a cada acrescente ...
+// ... a particao tambem ...
+
+embaralhada = [7, 3, 9, 1, 5, 8, 2, 6, 4, 10]
+r = rapida(embaralhada)
+escreval("rápida: ", r)
+escreval("itens copiados: ", copias)
+
+v = copia(embaralhada)
+// ... o laco da bolha, somando 1 em "trocas" a cada troca ...
+escreval("bolha:  ", v)
+escreval("trocas: ", trocas)</pre>
+
+<pre class="term">$ logica memoria.alg
+rápida: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+itens copiados: 63
+bolha:  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+trocas: 20</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Bolha</th><th>Rápida (com listas auxiliares)</th></tr>
+<tr><td>comparações (10 itens)</td><td>45</td><td>19</td></tr>
+<tr><td>movimentações</td><td>20 trocas na própria lista</td><td>63 cópias para listas novas</td></tr>
+<tr><td>memória extra</td><td>nenhuma</td><td>uma lista por monte, em cada nível</td></tr>
+<tr><td>altera a lista original?</td><td>sim</td><td>não (devolve uma nova)</td></tr>
+</table>
+</div>
+
+<p>Uma armadilha de memória aparece exatamente aqui, e vale conhecer antes de escrever <code>copia</code> por conta própria: em pseudocódigo, <code>r = a</code> <strong>não cria uma lista nova</strong>. As duas variáveis passam a apontar para a mesma lista, e mexer numa mexe na outra. É por isso que <code>concatena</code> começa com <code>r = copia(a)</code>, e não com <code>r = a</code>.</p>
+
+<div class="trylogica" data-goal="out:a ficou: [1, 5]">
+<p class="try-task"><strong>Missão:</strong> o programa devia juntar <code>a</code> e <code>b</code> numa lista nova, mas acabou alterando <code>a</code>. Faça <code>a</code> continuar <code>[1, 5]</code> depois da junção e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">a = [1, 5]
+b = [3, 9]
+r = a
+para i de 0 ate tamanho(b) - 1 faca
+  acrescente(r, b[i])
+fimpara
+escreval("junto: ", r)
+escreval("a ficou: ", a)</pre>
+<pre class="solucao" data-file="programa.alg">funcao copia(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+a = [1, 5]
+b = [3, 9]
+r = copia(a)
+para i de 0 ate tamanho(b) - 1 faca
+  acrescente(r, b[i])
+fimpara
+escreval("junto: ", r)
+escreval("a ficou: ", a)</pre>
+</div>
+
+<p>Não existe almoço grátis: a rápida troca memória por velocidade. Em linguagens de verdade, a versão usada na prática ordena <strong>dentro da própria lista</strong>, trocando itens de lugar, e por isso não paga as 63 cópias — mas paga com um código de partição bem mais difícil de escrever. Aqui, a versão com listas auxiliares é a que se entende; e entender vem antes de otimizar.</p>
+
+<hr>
+
+<h2>9. Escolhendo o pivô na prática</h2>
+
+<p>A escolha do pivô decide se a rápida vai ser rápida. As opções comuns, com o efeito de cada uma:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pivô</th><th>Vantagem</th><th>Problema</th></tr>
+<tr><td>o primeiro item</td><td>simples de escrever</td><td>desanda em lista já ordenada (45 comparações em vez de 19)</td></tr>
+<tr><td>o do meio</td><td>resolve o caso da lista ordenada</td><td>ainda pode haver entrada ruim</td></tr>
+<tr><td>sorteado</td><td>não existe entrada "má de propósito"</td><td>resultado varia entre execuções (difícil testar)</td></tr>
+<tr><td>mediana de três</td><td>boa escolha com pouco trabalho</td><td>mais código para uma melhoria pequena</td></tr>
+</table>
+</div>
+
+<p>A "mediana de três" é o padrão de muitas bibliotecas: olhe o primeiro, o do meio e o último, e use o valor do meio dos três como pivô. Custa duas comparações e evita os piores casos mais comuns. Para o tamanho de lista que a Ana ordena — dez, vinte fichas —, qualquer escolha serve; para um milhão de linhas, a diferença aparece.</p>
+
+<hr>
+
+<h2>10. Juntando tudo: o programa completo</h2>
+
+<p>Aqui está a versão final, com o pivô no meio, contagem de comparações e as duas funções auxiliares. É o programa que você deve conseguir reescrever de memória depois desta aula:</p>
+
+<pre class="file" data-file="ordenar.alg">funcao copia(lista)
+  nova = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    acrescente(nova, lista[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+funcao concatena(a, b)
+  r = copia(a)
+  para i de 0 ate tamanho(b) - 1 faca
+    acrescente(r, b[i])
+  fimpara
+  retorne r
+fimfuncao
+
+funcao rapida(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  pos = inteiro(tamanho(lista) / 2)
+  pivo = lista[pos]
+  menores = []
+  maiores = []
+  para i de 0 ate tamanho(lista) - 1 faca
+    se i != pos entao
+      se lista[i] &lt; pivo entao
+        acrescente(menores, lista[i])
+      senao
+        acrescente(maiores, lista[i])
+      fimse
+    fimse
+  fimpara
+  retorne concatena(concatena(rapida(menores), [pivo]), rapida(maiores))
+fimfuncao
+
+fichas = [12.5, 4, 8.9, 1, 20, 3.5]
+escreval("antes:  ", fichas)
+escreval("depois: ", rapida(fichas))</pre>
+
+<pre class="term">$ logica ordenar.alg
+antes:  [12.5, 4, 8.9, 1, 20, 3.5]
+depois: [1, 3.5, 4, 8.9, 12.5, 20]</pre>
+
+<p>Funciona com número real também — o preço da ficha, com centavos, entra na comparação normalmente. E note a última linha da saída: <code>20</code> aparece sem o <code>.0</code>, porque o programa não guarda enfeite.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a condição de parada com o sinal errado</strong>
+<p>Com <code>se tamanho(lista) == 1</code>, a lista vazia não é tratada e a função tenta ler o item 0 de uma lista sem itens.</p>
+<pre class="file" data-file="vazia.alg">funcao rapida(lista)
+  se tamanho(lista) == 1 entao
+    retorne copia(lista)
+  fimse
+  pivo = lista[0]
+  // ...
+fimfuncao</pre>
+<pre class="out">Erro na linha 5: índice 0 fora da lista (tamanho 0)</pre>
+<p>A partição sempre cria um monte que pode ficar vazio — quando o pivô é o menor de todos, <code>menores</code> nasce vazio. Por isso a parada é <code>&lt;= 1</code>, não <code>== 1</code>. Um caso a mais que parece não existir derruba o programa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — recursão funda demais</strong>
+<p>Com pivô sempre no primeiro e uma lista longa já ordenada, cada chamada tira só um item e a pilha de chamadas cresce até o teto.</p>
+<pre class="file" data-file="fundo.alg">// ... rapida com pivo = lista[0] ...
+lista = []
+para i de 1 ate 1000 faca
+  acrescente(lista, i)
+fimpara
+escreval(tamanho(rapida(lista)))</pre>
+<pre class="out">Erro na linha 19: chamadas demais (mais de 1.000)</pre>
+<p>O interpretador do guia limita a 1.000 chamadas aninhadas e avisa com clareza. É o mesmo problema que estourar a memória numa linguagem de verdade — a diferença é que aqui a mensagem é didática. Pivô no meio resolve este caso específico.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — esquecer o pivô na hora de juntar</strong>
+<p>Nenhuma mensagem: o programa devolve uma lista <strong>menor</strong> que a original, com itens faltando.</p>
+<pre class="file" data-file="sem-pivo.alg">// dentro de rapida, no lugar da linha final:
+  retorne concatena(rapida(menores), rapida(maiores))</pre>
+<pre class="out">ordenado: [1, 5, 9]</pre>
+<p>Ordenar <code>[7, 3, 9, 1, 5]</code> devolveu três itens: os dois pivôs (7 e 3) desapareceram. Eles foram separados da lista e nunca recolocados. É o defeito clássico de quem monta a partição e esquece que o pivô também é um item — e o teste que pega é comparar o tamanho antes e depois: 5 virou 3.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>pivo = lista[0]</code></td><td>escolhe a referência (a primeira, neste exemplo)</td></tr>
+<tr><td><code>pos = inteiro(tamanho(lista) / 2)</code></td><td>escolhe o pivô do meio</td></tr>
+<tr><td><code>se lista[i] &lt; pivo entao</code></td><td>manda para <code>menores</code>; o resto vai para <code>maiores</code></td></tr>
+<tr><td><code>se tamanho(lista) &lt;= 1 entao</code></td><td>condição de parada da recursão</td></tr>
+<tr><td><code>concatena(a, b)</code></td><td>cola duas listas numa nova</td></tr>
+<tr><td><code>concatena(concatena(rapida(menores), [pivo]), rapida(maiores))</code></td><td>monta o resultado na ordem certa</td></tr>
+<tr><td><code>copia(lista)</code></td><td>devolve uma lista nova com os mesmos itens</td></tr>
+<tr><td><code>tamanho(rapida(x))</code></td><td>conferência rápida: tem de ser igual ao tamanho de <code>x</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que o pivô garante depois de uma partição?</p><label><input type="radio" name="q1"> que a lista está ordenada</label><label><input type="radio" name="q1"> que ele está na posição definitiva: nada à esquerda é maior, nada à direita é menor</label><label><input type="radio" name="q1"> que os montes têm o mesmo tamanho</label><label><input type="radio" name="q1"> que não há itens repetidos</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que a condição de parada é <code>tamanho(lista) &lt;= 1</code> e não <code>== 1</code>?</p><label><input type="radio" name="q2"> porque é mais curto de escrever</label><label><input type="radio" name="q2"> porque listas de um item dão erro</label><label><input type="radio" name="q2"> porque a partição pode gerar uma lista vazia, que também já está ordenada</label><label><input type="radio" name="q2"> porque <code>==</code> não funciona com números</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual é o pior caso para o pivô no primeiro item?</p><label><input type="radio" name="q3"> a lista já ordenada, em que cada partição tira só um item</label><label><input type="radio" name="q3"> a lista embaralhada</label><label><input type="radio" name="q3"> a lista com um item só</label><label><input type="radio" name="q3"> a lista com números repetidos</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">se tamanho(lista) <input data-answer="&lt;="> 1 entao
+  retorne copia(lista)
+fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Ordenação rápida é separar por um <strong>pivô</strong> e repetir nos dois montes que sobram.</li>
+  <li>A <strong>partição</strong> compara cada item com o pivô uma vez: <code>n - 1</code> comparações por nível.</li>
+  <li>A <strong>condição de parada</strong> é <code>tamanho(lista) &lt;= 1</code>; lista vazia também já está ordenada.</li>
+  <li>O resultado se monta com <code>concatena(concatena(rapida(menores), [pivo]), rapida(maiores))</code> — esquecer o pivô devolve uma lista menor.</li>
+  <li>Medido: 19 comparações contra 45 da bolha, nas mesmas dez notas.</li>
+  <li>O pior caso é a lista já ordenada com pivô no primeiro item: 45 comparações, empatando com a bolha. Pivô no meio derruba para 13 no exemplo de oito itens.</li>
+  <li>A versão com listas auxiliares copia 63 itens e não altera a original; a bolha faz 20 trocas e altera.</li>
+  <li>Escolher pivô é escolher o risco: primeiro é simples, meio resolve o caso ordenado, sorteado evita entradas maldosas.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

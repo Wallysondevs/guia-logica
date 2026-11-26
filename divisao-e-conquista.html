@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisão e Conquista — partir o problema e juntar as respostas | Guia Lógica</title>
+<meta name="description" content="Divisão e conquista para quem nunca programou: dividir, resolver e juntar, aplicado a soma, maior, busca binária, ordenação por intercalação e Torre de Hanói, com números medidos.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Divisão e Conquista</span></h1>
+
+<p class="intro">A <strong>Ana</strong> precisa conferir o estoque de mil itens da padaria antes do inventário. Sozinha, leva a manhã inteira. Com três ajudantes, divide prateleira por prateleira: cada pessoa conta um pedaço, e no fim a Ana soma os quatro totais. O trabalho continua existindo, mas ninguém fica esperando — e é essa ideia, tão óbvia no balcão, que sustenta alguns dos algoritmos mais rápidos que existem. Chama-se <strong>divisão e conquista</strong>: partir o problema em problemas menores, resolver cada um, juntar as respostas. Nesta aula você vai ver a receita aplicada a cinco problemas diferentes, com o custo de cada uma medido no interpretador — e vai descobrir quando a técnica <em>não</em> vale a pena.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Os três passos que definem divisão e conquista: <strong>dividir</strong>, <strong>resolver</strong>, <strong>juntar</strong>.</li>
+  <li>Como somar e achar o maior de uma lista dividindo ao meio.</li>
+  <li>Que a busca binária é um caso de divisão e conquista — e como escrevê-la com recursão.</li>
+  <li>A <strong>ordenação por intercalação</strong> (merge sort): dividir até um item e juntar ordenando.</li>
+  <li>Por que a intercalação precisa de três laços e o que acontece quando falta o terceiro.</li>
+  <li>O custo medido: 25 comparações da intercalação contra 19 da rápida e 45 da bolha.</li>
+  <li>A Torre de Hanói e o custo que dobra a cada disco: 1, 3, 7, 15, 31… até 1.023.</li>
+  <li>Quando dividir <strong>não</strong> compensa: somar uma lista com recursão gasta três vezes mais linhas que o laço.</li>
+  <li>Os erros reais: base faltando, índice fracionário e nome de parâmetro reservado.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>), e o número de linhas executadas vem do <code>--json</code>. Esta aula fecha o trio de algoritmos: leia antes <a href="busca-binaria.html">Busca Binária</a> e <a href="ordenacao-rapida.html">Ordenação Rápida</a>. E prepare-se: recursão é o assunto da aula <a href="recursao-avancada.html">Recursão Avançada</a>, que vem logo depois.</p>
+
+<hr>
+
+<h2>1. A ideia: quatro pessoas e mil prateleiras</h2>
+
+<p>Mil itens, quatro pessoas. O jeito ingênuo é uma pessoa contar tudo; o jeito esperto é dividir: 250 para cada, cada um soma o seu, e no fim três somas juntam os quatro totais. Ninguém fez menos trabalho — o total de itens contados é o mesmo mil —, mas o trabalho <strong>coube em paralelo</strong>, e o resultado final se monta com três adições.</p>
+
+<p>Num programa, as "quatro pessoas" são chamadas de função que acontecem em momentos diferentes, não em paralelo de verdade. Então por que dividir? Porque muitas vezes a divisão <strong>reduz o número de operações</strong>, e não só o tempo de espera. Ordenar mil itens de uma vez, comparando todos com todos, é caro; dividir até pares e juntar ordenando é barato. É esse ganho que a aula mede.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No inventário</th><th>No programa</th></tr>
+<tr><td>Repartir as prateleiras</td><td>dividir a lista em duas metades</td></tr>
+<tr><td>Cada pessoa conta o seu pedaço</td><td>chamar a função para cada metade</td></tr>
+<tr><td>Um pedaço de um item só: já está contado</td><td>o caso base da recursão</td></tr>
+<tr><td>Somar os quatro totais</td><td>combinar as respostas (<code>+</code>, <code>max</code>, <code>intercala</code>)</td></tr>
+<tr><td>Ninguém conta o mesmo item duas vezes</td><td>as metades não se sobrepõem</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Os três passos</h2>
+
+<p>Toda solução de divisão e conquista responde a três perguntas, sempre nesta ordem. Se uma delas ficar sem resposta clara, o programa não fecha.</p>
+
+<p><strong>1. Como dividir?</strong> Lista pela metade, intervalo pela metade, número pela metade — alguma divisão que faça cada parte <em>menor</em> que o todo e que, juntas, cubram o todo sem sobra nem repetição.</p>
+
+<p><strong>2. Quando parar?</strong> O caso base: a menor parte possível, resolvida sem dividir mais. Um item, um intervalo de um índice, zero discos. Sem essa resposta, a função chama a si mesma para sempre — e o interpretador avisa.</p>
+
+<p><strong>3. Como juntar?</strong> A operação que transforma as respostas das partes na resposta do todo. Para somar, é <code>+</code>. Para o maior, é <code>max</code>. Para ordenar, é a intercalação — a parte mais delicada de todas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Problema</th><th>Dividir</th><th>Parar quando</th><th>Juntar com</th></tr>
+<tr><td>somar a lista</td><td>ao meio</td><td>um item</td><td><code>+</code></td></tr>
+<tr><td>achar o maior</td><td>ao meio</td><td>um item</td><td><code>max(a, b)</code></td></tr>
+<tr><td>buscar um valor</td><td>ao meio, descartando um lado</td><td>achou ou intervalo vazio</td><td>nada: a resposta sobe pronta</td></tr>
+<tr><td>ordenar</td><td>ao meio</td><td>um item</td><td><code>intercala</code></td></tr>
+<tr><td>Torre de Hanói</td><td>n - 1 discos</td><td>zero discos</td><td>somar movimentos</td></tr>
+</table>
+</div>
+
+<p>Repare na terceira linha: na busca binária não há nada para juntar. A resposta encontrada sobe pela pilha de chamadas sem transformação. Isso mostra que "juntar" pode ser "não fazer nada" — o que a divisão economizou foi o trabalho de olhar o lado descartado.</p>
+
+<hr>
+
+<h2>3. Exemplo 1: somar uma lista dividindo</h2>
+
+<p>O primeiro exemplo é o mais simples possível e serve para ver a mecânica. Em vez de percorrer do começo ao fim, a função soma a metade esquerda, soma a metade direita e soma os dois resultados.</p>
+
+<pre class="file" data-file="soma.alg">funcao soma(lista, inicio, fim)
+  se inicio == fim entao
+    retorne lista[inicio]
+  fimse
+  meio = inteiro((inicio + fim) / 2)
+  retorne soma(lista, inicio, meio) + soma(lista, meio + 1, fim)
+fimfuncao
+
+numeros = [4, 8, 15, 16, 23, 42]
+escreval("soma: ", soma(numeros, 0, tamanho(numeros) - 1))</pre>
+
+<dl class="anatomy">
+  <dt>funcao soma(lista, inicio, fim)</dt><dd>a função recebe o <strong>intervalo</strong> que vai somar, não a lista inteira. É isso que permite chamá-la para pedaços diferentes da mesma lista.</dd>
+  <dt>se inicio == fim entao</dt><dd>o <strong>caso base</strong>: o intervalo tem um item só. A resposta é o próprio item, e não há mais nada para dividir.</dd>
+  <dt>meio = inteiro((inicio + fim) / 2)</dt><dd>o ponto de corte. Com <code>inicio = 0</code> e <code>fim = 5</code>, o meio é 2.</dd>
+  <dt>soma(lista, inicio, meio)</dt><dd>a metade <strong>esquerda</strong>: de <code>inicio</code> até <code>meio</code>, incluindo o meio.</dd>
+  <dt>soma(lista, meio + 1, fim)</dt><dd>a metade <strong>direita</strong>: começa em <code>meio + 1</code>. É esse <code>+ 1</code> que garante que as metades não se sobreponham — sem ele, o item do meio seria somado duas vezes.</dd>
+  <dt>+</dt><dd>o "juntar" deste problema. Duas respostas viram uma.</dd>
+</dl>
+
+<pre class="term">$ logica soma.alg
+soma: 108</pre>
+
+<p>A soma está certa (4 + 8 + 15 + 16 + 23 + 42 = 108). O que aconteceu por dentro foi uma árvore de chamadas: 0..5 virou 0..2 e 3..5; 0..2 virou 0..1 e 2..2; 0..1 virou 0..0 e 1..1. Cada folha devolveu um item, e as somas foram subindo. Cinco adições no total, uma a menos que a quantidade de itens — exatamente o mesmo trabalho do laço.</p>
+
+<div class="trylogica" data-goal="out:soma: 108">
+<p class="try-task"><strong>Missão:</strong> a soma saiu 0 porque o caso base devolve zero em vez do item. Faça o programa somar os seis números e mostrar <code>soma: 108</code>.</p>
+<pre class="script" data-file="programa.alg">funcao soma(lista, inicio, fim)
+  se inicio == fim entao
+    retorne 0
+  fimse
+  meio = inteiro((inicio + fim) / 2)
+  retorne soma(lista, inicio, meio) + soma(lista, meio + 1, fim)
+fimfuncao
+numeros = [4, 8, 15, 16, 23, 42]
+escreval("soma: ", soma(numeros, 0, tamanho(numeros) - 1))</pre>
+<pre class="solucao" data-file="programa.alg">funcao soma(lista, inicio, fim)
+  se inicio == fim entao
+    retorne lista[inicio]
+  fimse
+  meio = inteiro((inicio + fim) / 2)
+  retorne soma(lista, inicio, meio) + soma(lista, meio + 1, fim)
+fimfuncao
+numeros = [4, 8, 15, 16, 23, 42]
+escreval("soma: ", soma(numeros, 0, tamanho(numeros) - 1))</pre>
+</div>
+
+<hr>
+
+<h2>4. O que a recursão custa</h2>
+
+<p>Aqui vale uma pausa honesta. Dividir e conquistar é elegante, mas não é de graça: cada chamada de função tem um preço. O contador do motor mostra quanto:</p>
+
+<pre class="term">$ logica soma-recursiva.alg --json
+{"ok":true,"saida":"soma: 108\n","erro":"","linhasExecutadas":30,"linha":null,"versao":"1.0.0"}
+
+$ logica soma-com-laco.alg --json
+{"ok":true,"saida":"soma: 108\n","erro":"","linhasExecutadas":10,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Trinta linhas contra dez, para o mesmo resultado. Cada chamada executa a linha do <code>se</code>, a do <code>meio</code> e a do <code>retorne</code> — três linhas por nó da árvore, e a árvore tem onze nós para seis itens. O laço tem uma linha por item e mais duas.</p>
+
+<p>Conclusão que muita gente não quer ouvir: <strong>para somar, o laço é melhor</strong>. Divisão e conquista brilha quando a etapa de juntar é mais esperta que a força bruta — ordenar, por exemplo. Usar recursão só porque parece bonito é trocar eficiência por estilo, e o estilo custa três vezes mais aqui.</p>
+
+<div class="tip">
+<strong>Meça antes de escolher</strong>
+<p>A pergunta certa não é "qual é mais elegante?", é "qual faz menos trabalho no meu caso?". O <code>--json</code> responde isso em um segundo. Guarde o número: 30 contra 10 é uma resposta, e não uma opinião.</p>
+</div>
+
+<hr>
+
+<h2>5. Exemplo 2: o maior da lista</h2>
+
+<p>A mesma receita, trocando só o "juntar". Em vez de somar as duas metades, ficamos com a maior delas:</p>
+
+<pre class="file" data-file="maior.alg">funcao maior(lista, inicio, fim)
+  se inicio == fim entao
+    retorne lista[inicio]
+  fimse
+  meio = inteiro((inicio + fim) / 2)
+  a = maior(lista, inicio, meio)
+  b = maior(lista, meio + 1, fim)
+  retorne max(a, b)
+fimfuncao
+
+escreval("maior: ", maior([4, 8, 15, 16, 23, 42], 0, 5))</pre>
+
+<pre class="term">$ logica maior.alg
+maior: 42</pre>
+
+<p>A diferença em relação à soma é o papel do <code>max(a, b)</code>: ele escolhe entre as respostas das duas metades, em vez de combiná-las. E repare nas duas variáveis <code>a</code> e <code>b</code>: são necessárias porque a linguagem executa os argumentos na ordem, mas guardar o resultado parcial em variável deixa o código legível e o teste de mesa possível. Uma linha poderia fazer tudo, mas duas variáveis contam a história.</p>
+
+<p>Esse mesmo desenho resolve "o menor", "o mais caro", "o mais recente": qualquer pergunta cuja resposta de duas partes se combine com uma escolha. É a versão recursiva do que a aula de listas ensina com um laço — e, como a soma, também custa mais linhas que o laço. A diferença é que aqui a ideia de "juntar escolhendo" vai ser reaproveitada na ordenação.</p>
+
+<hr>
+
+<h2>6. Exemplo 3: busca binária, agora recursiva</h2>
+
+<p>A busca binária da aula anterior era um laço com dois índices. Ela também é divisão e conquista: a cada passo, resolve-se <strong>uma</strong> metade e a outra é descartada. Na versão recursiva, o descarte acontece simplesmente por não chamar a função para o lado que não interessa.</p>
+
+<pre class="file" data-file="busca.alg">funcao busca(lista, alvo, inicio, fim)
+  se inicio &gt; fim entao
+    retorne -1
+  fimse
+  meio = inteiro((inicio + fim) / 2)
+  se lista[meio] == alvo entao
+    retorne meio
+  fimse
+  se lista[meio] &lt; alvo entao
+    retorne busca(lista, alvo, meio + 1, fim)
+  fimse
+  retorne busca(lista, alvo, inicio, meio - 1)
+fimfuncao
+
+numeros = [4, 8, 15, 16, 23, 42, 51, 60]
+escreval("posição de 42: ", busca(numeros, 42, 0, 7))
+escreval("posição de 50: ", busca(numeros, 50, 0, 7))</pre>
+
+<dl class="anatomy">
+  <dt>se inicio &gt; fim entao retorne -1</dt><dd>o caso base do "não achei": o intervalo ficou vazio. É a condição que a versão com laço testava em <code>enquanto inicio &lt;= fim</code>.</dd>
+  <dt>se lista[meio] == alvo entao retorne meio</dt><dd>o caso base do "achei". Não há divisão a fazer: a resposta sobe direto.</dd>
+  <dt>retorne busca(…, meio + 1, fim)</dt><dd>a chamada para a <strong>direita</strong>. O lado esquerdo simplesmente não é chamado — é assim que a recursão "descarta" metade.</dd>
+  <dt>retorne busca(…, inicio, meio - 1)</dt><dd>a chamada para a <strong>esquerda</strong>. As duas chamadas nunca acontecem na mesma execução: só uma delas roda, e por isso a busca é rápida.</dd>
+</dl>
+
+<pre class="term">$ logica busca.alg
+posição de 42: 5
+posição de 50: -1</pre>
+
+<p>Compare com a versão da aula anterior: o mesmo número de comparações, o mesmo resultado, e uma diferença de estilo. A recursiva gasta mais memória (cada chamada aninhada guarda seu estado) e a com laço usa duas variáveis. Para busca binária, a versão com laço costuma ser preferida na prática; a recursiva é mais fácil de ler quando você já pensa em "dividir e conquistar".</p>
+
+<div class="trylogica" data-goal="out:posição de 4: 0">
+<p class="try-task"><strong>Missão:</strong> a busca acha o 42, mas devolve -1 para o 4, que é o primeiro item. A condição de parada está errada: o intervalo de um item ainda precisa ser examinado. Conserte e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao busca(lista, alvo, inicio, fim)
+  se inicio == fim entao
+    retorne -1
+  fimse
+  meio = inteiro((inicio + fim) / 2)
+  se lista[meio] == alvo entao
+    retorne meio
+  fimse
+  se lista[meio] &lt; alvo entao
+    retorne busca(lista, alvo, meio + 1, fim)
+  fimse
+  retorne busca(lista, alvo, inicio, meio - 1)
+fimfuncao
+numeros = [4, 8, 15, 16, 23, 42, 51, 60]
+escreval("posição de 42: ", busca(numeros, 42, 0, 7))
+escreval("posição de 4: ", busca(numeros, 4, 0, 7))</pre>
+<pre class="solucao" data-file="programa.alg">funcao busca(lista, alvo, inicio, fim)
+  se inicio &gt; fim entao
+    retorne -1
+  fimse
+  meio = inteiro((inicio + fim) / 2)
+  se lista[meio] == alvo entao
+    retorne meio
+  fimse
+  se lista[meio] &lt; alvo entao
+    retorne busca(lista, alvo, meio + 1, fim)
+  fimse
+  retorne busca(lista, alvo, inicio, meio - 1)
+fimfuncao
+numeros = [4, 8, 15, 16, 23, 42, 51, 60]
+escreval("posição de 42: ", busca(numeros, 42, 0, 7))
+escreval("posição de 4: ", busca(numeros, 4, 0, 7))</pre>
+</div>
+
+<p>A diferença entre <code>inicio &gt; fim</code> e <code>inicio == fim</code> parece mínima e é decisiva: com a segunda, a função desiste quando sobra <strong>um</strong> candidato — justamente o caso do primeiro item. O erro é silencioso porque a busca por 42 continua funcionando.</p>
+
+<hr>
+
+<h2>7. Exemplo 4: ordenar por intercalação</h2>
+
+<p>Agora o caso em que divisão e conquista <strong>ganha de verdade</strong>. A ordenação por intercalação (merge sort) faz: divide a lista ao meio, ordena cada metade recursivamente, e junta as duas metades ordenadas num só percurso. A junção tem nome próprio: <strong>intercalar</strong>.</p>
+
+<p>A ideia da intercalação é a de quem junta dois maços de cartas já ordenados: olhe o topo dos dois, pegue o menor, repita. Quando um maço acaba, o resto do outro entra inteiro.</p>
+
+<pre class="file" data-file="intercala.alg">funcao intercala(a, b)
+  r = []
+  i = 0
+  j = 0
+  enquanto i &lt; tamanho(a) e j &lt; tamanho(b) faca
+    se a[i] &lt;= b[j] entao
+      acrescente(r, a[i])
+      i = i + 1
+    senao
+      acrescente(r, b[j])
+      j = j + 1
+    fimse
+  fimenquanto
+  enquanto i &lt; tamanho(a) faca
+    acrescente(r, a[i])
+    i = i + 1
+  fimenquanto
+  enquanto j &lt; tamanho(b) faca
+    acrescente(r, b[j])
+    j = j + 1
+  fimenquanto
+  retorne r
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>i = 0 / j = 0</dt><dd>um dedo em cada maço. <code>i</code> percorre <code>a</code>, <code>j</code> percorre <code>b</code>.</dd>
+  <dt>enquanto i &lt; tamanho(a) e j &lt; tamanho(b)</dt><dd>enquanto os <strong>dois</strong> maços tiverem cartas, dá para comparar. Quando um acaba, a comparação perde o sentido.</dd>
+  <dt>se a[i] &lt;= b[j] entao</dt><dd>o menor dos dois topos vai para o resultado. O <code>&lt;=</code> (e não <code>&lt;</code>) preserva a ordem original dos iguais — detalhe que importa quando você ordena por uma coluna e quer manter a ordem da outra.</dd>
+  <dt>enquanto i &lt; tamanho(a)</dt><dd>o <strong>segundo</strong> laço: despeja o que sobrou de <code>a</code>. Sem ele, os itens do maço que não acabou primeiro seriam perdidos.</dd>
+  <dt>enquanto j &lt; tamanho(b)</dt><dd>o <strong>terceiro</strong>: o mesmo para <code>b</code>. Só um dos dois laços roda em cada chamada.</dd>
+</dl>
+
+<p>Com a intercalação pronta, a ordenação é curta:</p>
+
+<pre class="file" data-file="ordena.alg">funcao ordena(lista)
+  se tamanho(lista) &lt;= 1 entao
+    retorne copia(lista)
+  fimse
+  meio = inteiro(tamanho(lista) / 2)
+  esquerda = []
+  direita = []
+  para i de 0 ate meio - 1 faca
+    acrescente(esquerda, lista[i])
+  fimpara
+  para i de meio ate tamanho(lista) - 1 faca
+    acrescente(direita, lista[i])
+  fimpara
+  retorne intercala(ordena(esquerda), ordena(direita))
+fimfuncao</pre>
+
+<pre class="term">$ logica ordena.alg
+ordenado: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+comparações: 25</pre>
+
+<p>Vinte e cinco comparações para dez notas. A ordenação rápida da aula anterior fez 19 e a bolha fez 45. Ou seja: a intercalação ficou no meio. Não existe "o mais rápido" universal — existe o mais rápido <em>para o seu caso</em>, e a diferença entre 19 e 25 é bem menor que a diferença entre 25 e 45.</p>
+
+<div class="trylogica" data-goal="out:junto: [1, 2, 3, 5, 9]">
+<p class="try-task"><strong>Missão:</strong> a intercalação devolveu só três itens — quando o maço <code>b</code> acabou, o resto de <code>a</code> foi esquecido. Faça sair os cinco números em ordem e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao intercala(a, b)
+  r = []
+  i = 0
+  j = 0
+  enquanto i &lt; tamanho(a) e j &lt; tamanho(b) faca
+    se a[i] &lt;= b[j] entao
+      acrescente(r, a[i])
+      i = i + 1
+    senao
+      acrescente(r, b[j])
+      j = j + 1
+    fimse
+  fimenquanto
+  retorne r
+fimfuncao
+escreval("junto: ", intercala([1, 5, 9], [2, 3]))</pre>
+<pre class="solucao" data-file="programa.alg">funcao intercala(a, b)
+  r = []
+  i = 0
+  j = 0
+  enquanto i &lt; tamanho(a) e j &lt; tamanho(b) faca
+    se a[i] &lt;= b[j] entao
+      acrescente(r, a[i])
+      i = i + 1
+    senao
+      acrescente(r, b[j])
+      j = j + 1
+    fimse
+  fimenquanto
+  enquanto i &lt; tamanho(a) faca
+    acrescente(r, a[i])
+    i = i + 1
+  fimenquanto
+  enquanto j &lt; tamanho(b) faca
+    acrescente(r, b[j])
+    j = j + 1
+  fimenquanto
+  retorne r
+fimfuncao
+escreval("junto: ", intercala([1, 5, 9], [2, 3]))</pre>
+</div>
+
+<hr>
+
+<h2>8. A intercalação passo a passo</h2>
+
+<p>Juntar <code>[1, 5, 9]</code> com <code>[2, 3]</code> deveria dar <code>[1, 2, 3, 5, 9]</code>. Acompanhe dedo por dedo:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>a[i]</code></th><th><code>b[j]</code></th><th>Escolhe</th><th><code>r</code> depois</th><th>Dedos</th></tr>
+<tr><td>1ª</td><td>1</td><td>2</td><td>a (1 &lt;= 2)</td><td><code>[1]</code></td><td>i = 1, j = 0</td></tr>
+<tr><td>2ª</td><td>5</td><td>2</td><td>b (2 &lt; 5)</td><td><code>[1, 2]</code></td><td>i = 1, j = 1</td></tr>
+<tr><td>3ª</td><td>5</td><td>3</td><td>b (3 &lt; 5)</td><td><code>[1, 2, 3]</code></td><td>i = 1, j = 2</td></tr>
+<tr><td>fim do 1º laço</td><td>—</td><td>—</td><td><code>j</code> chegou ao fim de <code>b</code></td><td><code>[1, 2, 3]</code></td><td>i = 1, j = 2</td></tr>
+<tr><td>2º laço</td><td>5, 9</td><td>—</td><td>despeja o resto de <code>a</code></td><td><code>[1, 2, 3, 5, 9]</code></td><td>i = 3</td></tr>
+</table>
+</div>
+
+<p>Sem o segundo laço, o resultado seria <code>[1, 2, 3]</code> — e é exatamente o que a caixa acima mostra. Esse é o defeito mais comum de quem escreve intercalação pela primeira vez: o laço principal termina quando <strong>um</strong> dos maços acaba, e o outro fica com sobra. Os dois laços de despejo não são opcionais.</p>
+
+<hr>
+
+<h2>9. Exemplo 5: Torre de Hanói</h2>
+
+<p>O problema clássico de divisão e conquista, e o único desta aula em que a recursão é o jeito <em>natural</em>: mover n discos de um pino para outro, um de cada vez, sem nunca colocar um disco maior sobre um menor.</p>
+
+<p>A solução é de uma simplicidade desconcertante: para mover n discos de A para C, mova n−1 discos de A para B (usando C como apoio), mova o disco n de A para C, e mova os n−1 discos de B para C.</p>
+
+<pre class="file" data-file="hanoi.alg">funcao hanoi(n, origem, destino, apoio)
+  se n == 0 entao
+    retorne 0
+  fimse
+  movimentos = hanoi(n - 1, origem, apoio, destino)
+  escreval("disco ", n, ": ", origem, " -&gt; ", destino)
+  movimentos = movimentos + 1
+  retorne movimentos + hanoi(n - 1, apoio, destino, origem)
+fimfuncao
+
+escreval("total: ", hanoi(3, "A", "C", "B"))</pre>
+
+<pre class="term">$ logica hanoi.alg
+disco 1: A -&gt; C
+disco 2: A -&gt; B
+disco 1: C -&gt; B
+disco 3: A -&gt; C
+disco 1: B -&gt; A
+disco 2: B -&gt; C
+disco 1: A -&gt; C
+total: 7</pre>
+
+<p>Sete movimentos para três discos. Para quatro, quinze; para cinco, trinta e um. A função que só conta confirma o padrão:</p>
+
+<pre class="file" data-file="conta.alg">funcao hanoi(n)
+  se n == 0 entao
+    retorne 0
+  fimse
+  retorne hanoi(n - 1) + 1 + hanoi(n - 1)
+fimfuncao
+para d de 1 ate 10 faca
+  escreval(d, " discos: ", hanoi(d), " movimentos")
+fimpara</pre>
+
+<pre class="term">$ logica conta.alg
+1 discos: 1 movimentos
+2 discos: 3 movimentos
+3 discos: 7 movimentos
+4 discos: 15 movimentos
+5 discos: 31 movimentos
+6 discos: 63 movimentos
+7 discos: 127 movimentos
+8 discos: 255 movimentos
+9 discos: 511 movimentos
+10 discos: 1023 movimentos</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Discos</th><th>Movimentos</th><th>Comparado com o anterior</th></tr>
+<tr><td>3</td><td>7</td><td>—</td></tr>
+<tr><td>4</td><td>15</td><td>mais 8</td></tr>
+<tr><td>5</td><td>31</td><td>mais 16</td></tr>
+<tr><td>10</td><td>1.023</td><td>—</td></tr>
+<tr><td>20</td><td>1.048.575</td><td><strong>mil vezes</strong> mais que 10 discos</td></tr>
+</table>
+</div>
+
+<p>Cada disco novo <strong>dobra</strong> o trabalho (e soma um). Isso não é um defeito do algoritmo: é o mínimo possível para esse problema — está provado que não existe jeito mais rápido. O que a aula ensina é a reconhecer o formato da curva: quando cada item novo multiplica o trabalho por dois, o programa quebra rápido. Vinte discos já são um milhão de movimentos.</p>
+
+<div class="tip">
+<strong>Reconhecer a curva antes de rodar</strong>
+<p>Se a sua função se chama duas vezes e cada chamada diminui o problema em um, o custo dobra a cada item. Isso é aceitável para 10 e impossível para 100. A aula <a href="complexidade.html">Complexidade (O(n))</a> dá nome a essas curvas; aqui basta o número: 1.023 para 10 discos.</p>
+</div>
+
+<hr>
+
+<h2>10. Quando dividir não vale a pena</h2>
+
+<p>Divisão e conquista não é resposta para tudo. A tabela abaixo resume os casos desta aula, com o número que cada um custou:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tarefa</th><th>Laço simples</th><th>Divisão e conquista</th><th>Vale a pena?</th></tr>
+<tr><td>somar 6 números</td><td>10 linhas</td><td>30 linhas</td><td>não</td></tr>
+<tr><td>achar o maior</td><td>poucas linhas, um passo por item</td><td>mais chamadas, mesmo trabalho</td><td>não</td></tr>
+<tr><td>buscar em lista ordenada</td><td>1.000 comparações</td><td>10 comparações</td><td><strong>sim</strong></td></tr>
+<tr><td>ordenar 10 itens</td><td>45 (bolha)</td><td>25 (intercalação)</td><td>sim, mas a rápida faz 19</td></tr>
+<tr><td>Torre de Hanói</td><td>não existe solução simples</td><td>7 movimentos para 3 discos</td><td><strong>sim</strong></td></tr>
+</table>
+</div>
+
+<p>A regra prática: dividir compensa quando a etapa de <strong>juntar é mais barata que refazer</strong>. Na soma, juntar custa uma adição por nó — o mesmo que o laço faria, mais o custo das chamadas. Na busca, juntar não custa nada, e a divisão descarta metade do trabalho. Na ordenação, juntar (intercalar) é linear e a divisão evita o pior.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a função sem caso base</strong>
+<p>Sem a linha do <code>se inicio == fim</code>, a divisão nunca termina.</p>
+<pre class="file" data-file="sem-base.alg">funcao soma(lista, inicio, fim)
+  meio = inteiro((inicio + fim) / 2)
+  retorne soma(lista, inicio, meio) + soma(lista, meio + 1, fim)
+fimfuncao
+escreval(soma([4, 8, 15], 0, 2))</pre>
+<pre class="out">Erro na linha 5: o programa ficou fundo demais (contas ou chamadas em excesso)</pre>
+<p>O interpretador do guia interrompe quando a pilha de chamadas fica profunda demais — em linguagem de verdade, o programa travaria ou estouraria a memória. Repare que o erro aponta a linha da <em>chamada inicial</em>, não a linha recursiva: a mensagem quer dizer "essa chamada aqui abriu uma profundidade impossível".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o meio fracionário usado como índice</strong>
+<p>Esquecer o <code>inteiro()</code> na divisão.</p>
+<pre class="file" data-file="fracao.alg">lista = [7, 3, 9, 1, 5]
+meio = tamanho(lista) / 2
+escreval(lista[meio])</pre>
+<pre class="out">Erro na linha 3: o índice precisa ser um número inteiro, e veio 2.5</pre>
+<p>A mensagem diz o valor exato (2.5) e o que ele deveria ser. A correção é <code>inteiro(tamanho(lista) / 2)</code> — e vale a pena arredondar para baixo de propósito, porque é isso que garante que a metade esquerda seja menor que a lista inteira.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — nome de parâmetro que a linguagem reserva</strong>
+<p>Ao escrever a Torre de Hanói, é natural chamar o primeiro pino de <code>de</code>. O interpretador entende que começou um <code>para … de … ate</code>.</p>
+<pre class="file" data-file="reservado.alg">funcao hanoi(n, de, para, via)
+  retorne n
+fimfuncao</pre>
+<pre class="out">Erro de sintaxe na linha 1: os valores da função "hanoi" precisam de nome: funcao hanoi(a, b)</pre>
+<p><code>de</code>, <code>para</code> e <code>ate</code> são palavras da linguagem. A correção é usar <code>origem</code>, <code>destino</code> e <code>apoio</code> — nomes melhores, aliás. O erro é de <strong>forma</strong>: o programa nem chegou a executar.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>se inicio == fim entao</code></td><td>caso base de um intervalo de um item</td></tr>
+<tr><td><code>se inicio &gt; fim entao</code></td><td>caso base do intervalo vazio</td></tr>
+<tr><td><code>meio = inteiro((inicio + fim) / 2)</code></td><td>o ponto de corte</td></tr>
+<tr><td><code>soma(lista, inicio, meio)</code></td><td>resolve a metade esquerda</td></tr>
+<tr><td><code>soma(lista, meio + 1, fim)</code></td><td>resolve a metade direita (sem repetir o meio)</td></tr>
+<tr><td><code>max(a, b)</code></td><td>juntar escolhendo o maior</td></tr>
+<tr><td><code>intercala(a, b)</code></td><td>juntar duas listas ordenadas</td></tr>
+<tr><td><code>hanoi(n - 1, …) + 1 + hanoi(n - 1, …)</code></td><td>o custo que dobra a cada disco</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Quais são os três passos de divisão e conquista?</p><label><input type="radio" name="q1"> copiar, colar, executar</label><label><input type="radio" name="q1"> ler, calcular, mostrar</label><label><input type="radio" name="q1"> dividir, resolver, juntar</label><label><input type="radio" name="q1"> abrir, fechar, salvar</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que a soma recursiva gasta mais linhas que o laço?</p><label><input type="radio" name="q2"> porque a recursão é sempre mais lenta</label><label><input type="radio" name="q2"> porque cada chamada executa as linhas do caso base, do meio e do retorno</label><label><input type="radio" name="q2"> porque o interpretador tem um defeito</label><label><input type="radio" name="q2"> porque a lista é pequena</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Na Torre de Hanói com 4 discos, quantos movimentos são necessários?</p><label><input type="radio" name="q3"> 15</label><label><input type="radio" name="q3"> 7</label><label><input type="radio" name="q3"> 8</label><label><input type="radio" name="q3"> 31</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao soma(lista, inicio, fim)
+  se inicio == fim entao
+    retorne <input data-answer="lista[inicio]">
+  fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Divisão e conquista tem três passos: <strong>dividir</strong> o problema, <strong>resolver</strong> as partes e <strong>juntar</strong> as respostas.</li>
+  <li>Todo algoritmo recursivo precisa de um <strong>caso base</strong> claro: um item, intervalo vazio, zero discos.</li>
+  <li>Somar e achar o maior dividindo funcionam, mas gastam mais do que o laço (30 linhas contra 10, medido) — a técnica não é gratuita.</li>
+  <li>A busca binária é divisão e conquista: resolve uma metade e descarta a outra, o que economiza de verdade.</li>
+  <li>A ordenação por intercalação divide até um item e junta com <code>intercala</code>, que precisa de <strong>três laços</strong> (o principal e os dois de despejo).</li>
+  <li>Medido em dez notas: bolha 45 comparações, intercalação 25, rápida 19.</li>
+  <li>A Torre de Hanói dobra o trabalho a cada disco: 7, 15, 31, … 1.023 para dez discos.</li>
+  <li>Os erros reais: base faltando (<em>o programa ficou fundo demais</em>), meio fracionário e nome de parâmetro reservado (<code>de</code>).</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
