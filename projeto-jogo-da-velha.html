@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo da Velha — tabuleiro, vitória e duas pessoas jogando | Guia Lógica</title>
+<meta name="description" content="Projeto de jogo da velha em pseudocódigo: tabuleiro numa lista de nove casas, as oito linhas de vitória, funções que devolvem verdadeiro e jogada validada.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Jogo da Velha</span></h1>
+
+<p class="intro">O jogo da velha é o programa mais fácil de explicar e o mais difícil de acertar. A <strong>Ana</strong> desenha o tabuleiro num guardanapo enquanto espera o pão crescer: três linhas, três colunas, nove casas. As regras cabem numa frase — cada um põe X ou O, quem fizer três seguidas ganha. O problema aparece quando ela tenta escrever isso num programa: como guardar nove casas? Como saber, sem olhar com os olhos, que a diagonal está completa? Como impedir alguém de jogar numa casa ocupada? Nesta página você resolve os três em três versões, todas rodando de verdade.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Guardar um tabuleiro de 3 × 3 numa <strong>lista de nove casas</strong> — e por que não dá para usar dois índices.</li>
+  <li>Transformar linha e coluna em índice com <code>l * 3 + c</code>.</li>
+  <li>Desenhar o tabuleiro com dois laços lógicos dentro de um só.</li>
+  <li>Representar as <strong>oito linhas de vitória</strong> como lista de listas.</li>
+  <li>Escrever uma função que devolve <code>verdadeiro</code> ou <code>falso</code> e usar isso num <code>se</code>.</li>
+  <li>Combinar condições com <code>e</code> e <code>ou</code> — e a diferença de força entre eles.</li>
+  <li>Validar jogada: posição fora do tabuleiro e casa já ocupada.</li>
+  <li>Trocar de jogador a cada rodada com uma variável de texto.</li>
+  <li>Perceber que função que recebe lista mexe na lista original.</li>
+  <li>Os erros reais: índice 9, dois colchetes, <code>=</code> no lugar de <code>==</code> e laço sem fechamento.</li>
+</ul>
+</div>
+
+<p>Tudo foi rodado no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>, arquivos em <code>/home/ana</code>). As saídas dos quadros de terminal são cópias da tela — inclusive as linhas em branco, que no jogo separam uma jogada da outra.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: o guardanapo e as nove casas</h2>
+
+<p>No papel, o tabuleiro é uma grade. No programa, ele é uma <strong>fila de nove valores</strong>, lida da esquerda para a direita e de cima para baixo. A casa de cima à esquerda é a posição 0; a de baixo à direita é a posição 8. Quem olha a tela vê uma grade; quem olha o código vê uma lista.</p>
+
+<p>Essa diferença é a chave do projeto. Se você pensa em "linha 2, coluna 1", precisa converter para índice antes de acessar: <code>l * 3 + c</code>. Com <code>l = 1</code> e <code>c = 0</code>, dá 3 — a primeira casa da segunda linha. É a mesma conta que a tabuada de 3 faz, e é por isso que o tabuleiro tem exatamente três colunas.</p>
+
+<p>Por que não uma lista de listas, com dois índices? Porque a linguagem do guia aceita <code>tab[1][2]</code> para <strong>ler</strong>, mas não aceita para <strong>guardar</strong> — você vai ver a mensagem exata na seção 8. Uma lista de nove resolve tudo e ainda obriga a treinar a conta do índice, que aparece em qualquer programa com grade: mapa, planilha, imagem, tabuleiro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No guardanapo</th><th>No programa</th></tr>
+<tr><td>A casa de cima à esquerda</td><td><code>tab[0]</code></td></tr>
+<tr><td>A casa do meio</td><td><code>tab[4]</code></td></tr>
+<tr><td>Linha 2, coluna 1</td><td><code>tab[1 * 3 + 0]</code>, ou <code>tab[3]</code></td></tr>
+<tr><td>Tabuleiro ainda vazio</td><td><code>tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]</code></td></tr>
+<tr><td>Casa marcada com X</td><td><code>tab[4] = "X"</code></td></tr>
+<tr><td>"Essa casa está livre?"</td><td><code>tab[i] != "X" e tab[i] != "O"</code></td></tr>
+</table>
+</div>
+
+<p>Repare que o tabuleiro começa com números de 1 a 9, e não com espaços. Isso é de propósito: o número na casa é a <strong>dica de posição</strong> que o jogador lê na tela. Quando a casa é ocupada, o número é trocado por <code>"X"</code> ou <code>"O"</code>. A mesma lista serve para desenhar e para guardar o estado do jogo.</p>
+
+<hr>
+
+<h2>2. O que o jogo precisa fazer</h2>
+
+<ol>
+  <li>Desenhar o tabuleiro com as nove casas, mostrando o número de quem ainda está livre.</li>
+  <li>Perguntar a jogada de quem é a vez.</li>
+  <li>Recusar posição que não existe (0, 10, −3) e casa já ocupada.</li>
+  <li>Verificar, depois de cada jogada, se alguém fez três seguidas.</li>
+  <li>Verificar se o tabuleiro encheu sem ninguém ganhar — a velha.</li>
+  <li>Trocar de jogador quando a jogada é válida e o jogo continua.</li>
+</ol>
+
+<p>As decisões de projeto:</p>
+
+<p><strong>Quem ganha é verificado quando?</strong> Depois de cada jogada. Verificar no fim, com o tabuleiro cheio, é mais fácil de escrever e erra o jogo: duas pessoas podem completar linhas, e aí não se sabe quem ganhou primeiro. Verificar a cada jogada é mais trabalho e é a única resposta certa.</p>
+
+<p><strong>Como saber que alguém fez três seguidas?</strong> Listando as oito combinações possíveis e testando uma por uma. São três linhas, três colunas e duas diagonais. Preguiça aqui custa caro: quem testa só as linhas não vê a diagonal — e a diagonal é justamente a jogada que todo mundo tenta.</p>
+
+<p><strong>O que fazer com jogada inválida?</strong> Recusar e perguntar de novo, sem trocar de jogador. Se o programa troca a vez depois de uma jogada inválida, o outro jogador ganha uma vantagem que não existe no papel.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Decisão</th><th>Escolha</th><th>O que se ganha</th><th>O que se paga</th></tr>
+<tr><td>Como guardar o tabuleiro</td><td>lista de 9</td><td>acesso direto e desenho simples</td><td>converter linha e coluna na mão</td></tr>
+<tr><td>Quando verificar vitória</td><td>depois de cada jogada</td><td>o vencedor é sempre o primeiro</td><td>oito testes por jogada</td></tr>
+<tr><td>Como verificar</td><td>lista das 8 linhas</td><td>uma função curta para todos os casos</td><td>uma lista de listas para entender</td></tr>
+<tr><td>Jogada inválida</td><td>recusa e repete</td><td>o jogo continua justo</td><td>mais um nível de <code>se</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. v1 — o tabuleiro e duas jogadas</h2>
+
+<pre class="file" data-file="velha.alg">// velha.alg — versão 1: o tabuleiro e duas jogadas
+tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+funcao mostra(t)
+  para l de 0 ate 2 faca
+    escreval(" ", t[l * 3], " | ", t[l * 3 + 1], " | ", t[l * 3 + 2])
+    se l &lt; 2 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+escreval("JOGO DA VELHA")
+mostra(tab)
+tab[4] = "X"
+tab[0] = "O"
+escreval("")
+mostra(tab)</pre>
+
+<dl class="anatomy">
+  <dt>funcao mostra(t)</dt><dd>o desenho virou <strong>função com um parâmetro</strong>: o tabuleiro. Assim a mesma função desenha o tabuleiro vazio, o do meio do jogo e o final — sem copiar as linhas de desenho três vezes.</dd>
+  <dt>para l de 0 ate 2 faca</dt><dd>três voltas, uma por linha do tabuleiro. A variável <code>l</code> é a linha, não a casa. Dentro de cada volta, o programa desenha <strong>três casas</strong> — é um laço de fora e três acessos dentro.</dd>
+  <dt>t[l * 3]</dt><dd>a conversão de linha para índice. Para <code>l = 0</code>, casas 0, 1 e 2; para <code>l = 1</code>, casas 3, 4 e 5; para <code>l = 2</code>, 6, 7 e 8. O <code>* 3</code> é o número de colunas: mudar para <code>* 4</code> desenharia uma grade de quatro colunas.</dd>
+  <dt>se l &lt; 2 entao</dt><dd>a linha separadora só aparece <strong>entre</strong> as linhas. Sem esse teste, sairia um <code>---+---+---</code> sobrando embaixo do tabuleiro. É o mesmo cuidado que se tem com a última vírgula de uma lista.</dd>
+  <dt>tab[4] = "X"</dt><dd>marca a casa do meio. O 4 é o índice, não a posição que o jogador digita: a posição 5 do tabuleiro é o índice 4. Essa confusão de um é a origem de metade dos defeitos deste projeto.</dd>
+</dl>
+
+<pre class="term">$ logica velha.alg
+JOGO DA VELHA
+ 1 | 2 | 3
+---+---+---
+ 4 | 5 | 6
+---+---+---
+ 7 | 8 | 9
+
+ O | 2 | 3
+---+---+---
+ 4 | X | 6
+---+---+---
+ 7 | 8 | 9</pre>
+
+<p>Compare os dois tabuleiros: o primeiro é o estado inicial, o segundo depois de O na casa 1 e X na casa 5. Nada foi redesenhado à mão — a função <code>mostra()</code> leu a lista e desenhou o que estava lá. É por isso que o desenho tem de virar função: ele precisa ser chamado de novo a cada jogada, sempre igual.</p>
+
+<div class="trylogica" data-goal="out:4 | X | 6">
+<p class="try-task"><strong>Missão:</strong> o jogador pediu a casa 5, mas o X apareceu na casa 6. A posição que a pessoa digita não é o índice da lista. Conserte e clique em Rodar, até o meio do tabuleiro mostrar <code>X</code>.</p>
+<pre class="script" data-file="programa.alg">tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+posicao = 5
+tab[posicao] = "X"
+para l de 0 ate 2 faca
+  escreval(" ", tab[l * 3], " | ", tab[l * 3 + 1], " | ", tab[l * 3 + 2])
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+posicao = 5
+tab[posicao - 1] = "X"
+para l de 0 ate 2 faca
+  escreval(" ", tab[l * 3], " | ", tab[l * 3 + 1], " | ", tab[l * 3 + 2])
+fimpara</pre>
+</div>
+
+<p>A missão parece boba e é o defeito mais comum do projeto inteiro. O jogador pensa em posições de 1 a 9; a lista pensa em índices de 0 a 8. O <code>- 1</code> é a ponte. Se você esquecer, o programa não dá erro: ele marca a casa vizinha com toda a educação. Defeito silencioso é sempre o mais caro.</p>
+
+<hr>
+
+<h2>4. As oito linhas que decidem o jogo</h2>
+
+<p>Ganhar é completar uma das oito sequências. Três linhas horizontais, três verticais e duas diagonais. No programa, cada sequência é uma lista de três índices:</p>
+
+<pre class="file" data-file="linhas.alg">linhas = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]</pre>
+
+<p>É uma <strong>lista de listas</strong>: oito itens, cada um com três números. A leitura <code>linhas[3]</code> devolve a quarta linha, que é <code>[0, 3, 6]</code> — a coluna da esquerda. E <code>linhas[3][1]</code> devolve o segundo número dela, <code>3</code>, que é a casa do meio da coluna esquerda. Ler funciona; guardar com dois colchetes, não (seção 8).</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th>Posições (o que o jogador vê)</th><th>Índices (o que o programa usa)</th></tr>
+<tr><td>topo</td><td>1, 2, 3</td><td>0, 1, 2</td></tr>
+<tr><td>meio</td><td>4, 5, 6</td><td>3, 4, 5</td></tr>
+<tr><td>baixo</td><td>7, 8, 9</td><td>6, 7, 8</td></tr>
+<tr><td>coluna esquerda</td><td>1, 4, 7</td><td>0, 3, 6</td></tr>
+<tr><td>coluna do meio</td><td>2, 5, 8</td><td>1, 4, 7</td></tr>
+<tr><td>coluna direita</td><td>3, 6, 9</td><td>2, 5, 8</td></tr>
+<tr><td>diagonal principal</td><td>1, 5, 9</td><td>0, 4, 8</td></tr>
+<tr><td>diagonal secundária</td><td>3, 5, 7</td><td>2, 4, 6</td></tr>
+</table>
+</div>
+
+<p>Conte: são oito. Se a sua lista tiver sete, falta uma linha e existe uma vitória que o programa não reconhece. É o tipo de defeito que só aparece na partida em que alguém ganha daquele jeito — ou seja, no dia da apresentação.</p>
+
+<hr>
+
+<h2>5. v2 — quem ganhou?</h2>
+
+<p>A segunda versão completa o jogo com a verificação. Três funções: desenhar, verificar vitória e verificar se o tabuleiro está cheio. Depois, uma partida de exemplo com jogadas fixas.</p>
+
+<pre class="file" data-file="velha.alg">// velha.alg — versão 2: quem ganhou?
+tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+linhas = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+
+funcao mostra(t)
+  para l de 0 ate 2 faca
+    escreval(" ", t[l * 3], " | ", t[l * 3 + 1], " | ", t[l * 3 + 2])
+    se l &lt; 2 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+funcao ganhou(t, j)
+  para k de 0 ate tamanho(linhas) - 1 faca
+    l = linhas[k]
+    se t[l[0]] == j e t[l[1]] == j e t[l[2]] == j entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao cheio(t)
+  para i de 0 ate tamanho(t) - 1 faca
+    se t[i] != "X" e t[i] != "O" entao
+      retorne falso
+    fimse
+  fimpara
+  retorne verdadeiro
+fimfuncao
+
+// uma partida de exemplo: X joga em 5, O em 1, X em 3, O em 9, X em 7
+tab[4] = "X"
+tab[0] = "O"
+tab[2] = "X"
+tab[8] = "O"
+tab[6] = "X"
+
+mostra(tab)
+escreval("")
+se ganhou(tab, "X") entao
+  escreval("X ganhou!")
+senao se ganhou(tab, "O") entao
+  escreval("O ganhou!")
+senao se cheio(tab) entao
+  escreval("Deu velha!")
+senao
+  escreval("O jogo continua")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>funcao ganhou(t, j)</dt><dd>recebe o tabuleiro e <strong>quem</strong> está sendo testado. Sem o <code>j</code>, a função precisaria saber de quem é a vez por uma variável global — e não serviria para testar os dois jogadores com o mesmo código.</dd>
+  <dt>l = linhas[k]</dt><dd>guarda a linha atual numa variável para não escrever <code>linhas[k][0]</code> três vezes. Ganha legibilidade e perde nada: <code>l</code> é uma referência à mesma lista de três números.</dd>
+  <dt>t[l[0]] == j e t[l[1]] == j e t[l[2]] == j</dt><dd>as três casas da linha comparadas com o mesmo jogador. O <code>e</code> exige as três verdadeiras. Note o <code>==</code> (comparação), não <code>=</code> (atribuição): trocar um pelo outro é erro de sintaxe, e o interpretador avisa.</dd>
+  <dt>retorne verdadeiro</dt><dd>sai da função <strong>na hora</strong> com a resposta. Não precisa testar as outras linhas: uma já basta. É por isso que o <code>retorne</code> fica dentro do <code>se</code>.</dd>
+  <dt>retorne falso</dt><dd>fora do laço, no fim. Se o laço terminou sem achar nenhuma linha completa, a resposta é falsa. Esse par "retorne dentro do se, retorne no fim" é o esqueleto de toda função de busca.</dd>
+</dl>
+
+<pre class="term">$ logica velha.alg
+ O | 2 | X
+---+---+---
+ 4 | X | 6
+---+---+---
+ X | 8 | O
+
+X ganhou!</pre>
+
+<p>O tabuleiro mostra X nas casas 3, 5 e 7 — a diagonal secundária, índices 2, 4 e 6. A função percorreu as oito linhas, achou <code>[2, 4, 6]</code> e devolveu <code>verdadeiro</code>. O programa testou <code>ganhou(tab, "X")</code> primeiro e nem chegou a testar o O.</p>
+
+<div class="trylogica" data-goal="out:X ganhou">
+<p class="try-task"><strong>Missão:</strong> o X completou a diagonal, mas a função só confere as linhas horizontais. Acrescente a verificação da diagonal e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">tab = ["O", 2, "X", 4, "X", 6, "X", 8, "O"]
+funcao ganhou(t, j)
+  se t[0] == j e t[1] == j e t[2] == j entao
+    retorne verdadeiro
+  senao se t[3] == j e t[4] == j e t[5] == j entao
+    retorne verdadeiro
+  fimse
+  retorne falso
+fimfuncao
+se ganhou(tab, "X") entao
+  escreval("X ganhou")
+senao
+  escreval("Ninguém ganhou")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">tab = ["O", 2, "X", 4, "X", 6, "X", 8, "O"]
+funcao ganhou(t, j)
+  se t[0] == j e t[1] == j e t[2] == j entao
+    retorne verdadeiro
+  senao se t[3] == j e t[4] == j e t[5] == j entao
+    retorne verdadeiro
+  senao se t[2] == j e t[4] == j e t[6] == j entao
+    retorne verdadeiro
+  fimse
+  retorne falso
+fimfuncao
+se ganhou(tab, "X") entao
+  escreval("X ganhou")
+senao
+  escreval("Ninguém ganhou")
+fimse</pre>
+</div>
+
+<p>A solução tem uma escada de três <code>se</code> e uma lista de oito. As duas funcionam. A escada é mais fácil de ler quando são três linhas; a lista é a única que não esquece nenhuma quando são oito. Para oito, use a lista.</p>
+
+<hr>
+
+<h2>6. v3 — duas pessoas jogando de verdade</h2>
+
+<p>A versão final junta tudo: desenho, verificação de vitória, validação de jogada, troca de jogador e fim de jogo. É o programa que a Ana pode dar para os clientes usarem enquanto o pão assa.</p>
+
+<pre class="file" data-file="velha.alg">// velha.alg — versão 3: duas pessoas jogando de verdade
+tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+linhas = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+
+funcao mostra(t)
+  para l de 0 ate 2 faca
+    escreval(" ", t[l * 3], " | ", t[l * 3 + 1], " | ", t[l * 3 + 2])
+    se l &lt; 2 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+funcao ganhou(t, j)
+  para k de 0 ate tamanho(linhas) - 1 faca
+    l = linhas[k]
+    se t[l[0]] == j e t[l[1]] == j e t[l[2]] == j entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao cheio(t)
+  para i de 0 ate tamanho(t) - 1 faca
+    se t[i] != "X" e t[i] != "O" entao
+      retorne falso
+    fimse
+  fimpara
+  retorne verdadeiro
+fimfuncao
+
+escreval("JOGO DA VELHA")
+mostra(tab)
+
+jogador = "X"
+jogadas = 0
+terminou = falso
+enquanto terminou == falso faca
+  escreval("")
+  escreval("Vez de ", jogador)
+  posicao = 0
+  escreva("Posição (1 a 9): ")
+  leia(posicao)
+  escreval(posicao)
+  se posicao == nulo entao
+    terminou = verdadeiro
+    escreval("Fim da entrada — jogo encerrado.")
+  senao
+    indice = posicao - 1
+    se indice &lt; 0 ou indice &gt; 8 entao
+      escreval("Posição ", posicao, " não existe. Use 1 a 9.")
+    senao se tab[indice] == "X" ou tab[indice] == "O" entao
+      escreval("A casa ", posicao, " já está ocupada. Escolha outra.")
+    senao
+      tab[indice] = jogador
+      jogadas = jogadas + 1
+      escreval("")
+      mostra(tab)
+      se ganhou(tab, jogador) entao
+        escreval("")
+        escreval(jogador, " ganhou em ", jogadas, " jogadas!")
+        terminou = verdadeiro
+      senao se cheio(tab) entao
+        escreval("")
+        escreval("Deu velha! Ninguém ganhou.")
+        terminou = verdadeiro
+      senao
+        se jogador == "X" entao
+          jogador = "O"
+        senao
+          jogador = "X"
+        fimse
+      fimse
+    fimse
+  fimse
+fimenquanto
+escreval("Fim de jogo.")</pre>
+
+<dl class="anatomy">
+  <dt>posicao = 0</dt><dd>a caixa nasce numérica, e por isso <code>leia(posicao)</code> converte o que foi digitado em número. Se você a inicializasse com <code>""</code>, a comparação <code>posicao - 1</code> somaria texto e daria erro.</dd>
+  <dt>se posicao == nulo entao</dt><dd>o fim da entrada. Quando não há mais linha para ler, <code>leia()</code> devolve <code>nulo</code>; comparar com <code>nulo</code> é a forma de encerrar o jogo sem travar. Sem essa proteção, a conta <code>posicao - 1</code> estouraria.</dd>
+  <dt>se indice &lt; 0 ou indice &gt; 8 entao</dt><dd>o <strong>teste de limites</strong>. O tabuleiro vai de 0 a 8. Repare que aqui é <code>&gt;</code> e não <code>&gt;=</code>: como o 8 é válido, o teste tem de ser "maior que 8". Errar isso recusa a última casa do tabuleiro.</dd>
+  <dt>senao se tab[indice] == "X" ou tab[indice] == "O" entao</dt><dd>a casa está ocupada se tem X <strong>ou</strong> O. Note que o teste de ocupação vem <em>depois</em> do teste de limites: a ordem importa, porque <code>tab[indice]</code> com índice inválido quebraria o programa antes de qualquer aviso.</dd>
+  <dt>se jogador == "X" entao jogador = "O" senao jogador = "X"</dt><dd>a troca de vez. Só acontece no caminho em que a jogada foi válida e o jogo continua. Jogada inválida não troca de jogador — é isso que mantém o jogo justo.</dd>
+</dl>
+
+<pre class="term">$ logica velha.alg --digitar "5\n5\n1\n3\n9\n7"
+JOGO DA VELHA
+ 1 | 2 | 3
+---+---+---
+ 4 | 5 | 6
+---+---+---
+ 7 | 8 | 9
+
+Vez de X
+Posição (1 a 9): 5
+
+ 1 | 2 | 3
+---+---+---
+ 4 | X | 6
+---+---+---
+ 7 | 8 | 9
+
+Vez de O
+Posição (1 a 9): 5
+A casa 5 já está ocupada. Escolha outra.
+
+Vez de O
+Posição (1 a 9): 1
+
+ O | 2 | 3
+---+---+---
+ 4 | X | 6
+---+---+---
+ 7 | 8 | 9
+
+Vez de X
+Posição (1 a 9): 3
+
+ O | 2 | X
+---+---+---
+ 4 | X | 6
+---+---+---
+ 7 | 8 | 9
+
+Vez de O
+Posição (1 a 9): 9
+
+ O | 2 | X
+---+---+---
+ 4 | X | 6
+---+---+---
+ 7 | 8 | O
+
+Vez de X
+Posição (1 a 9): 7
+
+ O | 2 | X
+---+---+---
+ 4 | X | 6
+---+---+---
+ X | 8 | O
+
+X ganhou em 5 jogadas!
+Fim de jogo.</pre>
+
+<p>A sessão mostra o jogo inteiro. O O tentou a casa 5, que já era do X, e o programa recusou <strong>sem trocar a vez</strong>: a mensagem diz "Escolha outra" e continua sendo a vez do O. Depois jogou 1, e o jogo seguiu. No fim, X completou a diagonal e o programa contou cinco jogadas — não nove, porque só conta as jogadas válidas.</p>
+
+<div class="trylogica" data-goal="out:já está ocupada">
+<p class="try-task"><strong>Missão:</strong> o O jogou na casa 1, onde já tem um X, e o programa apagou o X sem avisar. Faça o programa recusar a casa ocupada — a saída precisa ter <code>já está ocupada</code>.</p>
+<pre class="script" data-file="programa.alg">tab = ["X", 2, 3, 4, 5, 6, 7, 8, 9]
+posicao = 1
+indice = posicao - 1
+tab[indice] = "O"
+escreval("A casa ", posicao, " agora é ", tab[indice])</pre>
+<pre class="solucao" data-file="programa.alg">tab = ["X", 2, 3, 4, 5, 6, 7, 8, 9]
+posicao = 1
+indice = posicao - 1
+se tab[indice] == "X" ou tab[indice] == "O" entao
+  escreval("A casa ", posicao, " já está ocupada")
+senao
+  tab[indice] = "O"
+  escreval("A casa ", posicao, " agora é ", tab[indice])
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Teste de mesa: a diagonal do X</h2>
+
+<p>Acompanhe a partida da sessão, na ordem em que as jogadas acontecem. A coluna do tabuleiro mostra o estado depois da jogada. As jogadas do O em 5 e a inválida nem entram na contagem de <code>jogadas</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Jogada</th><th>Jogador</th><th>Posição</th><th>Índice</th><th><code>jogadas</code></th><th>Tabuleiro (índices marcados)</th></tr>
+<tr><td>1ª</td><td>X</td><td>5</td><td>4</td><td>1</td><td>4 = X</td></tr>
+<tr><td>recusada</td><td>O</td><td>5</td><td>4</td><td>1</td><td>nada muda</td></tr>
+<tr><td>2ª</td><td>O</td><td>1</td><td>0</td><td>2</td><td>0 = O, 4 = X</td></tr>
+<tr><td>3ª</td><td>X</td><td>3</td><td>2</td><td>3</td><td>0 = O, 2 = X, 4 = X</td></tr>
+<tr><td>4ª</td><td>O</td><td>9</td><td>8</td><td>4</td><td>0 = O, 2 = X, 4 = X, 8 = O</td></tr>
+<tr><td>5ª</td><td>X</td><td>7</td><td>6</td><td>5</td><td>2, 4, 6 = X — linha completa</td></tr>
+</table>
+</div>
+
+<p>Na quinta jogada, a função <code>ganhou(tab, "X")</code> percorre as oito linhas. As duas primeiras falham; a sétima, <code>[2, 4, 6]</code>, encontra X nas três casas e devolve <code>verdadeiro</code>. O programa escreve a mensagem, marca <code>terminou = verdadeiro</code> e o <code>enquanto</code> acaba.</p>
+
+<p>Se a partida continuasse e o tabuleiro enchesse sem ninguém completar linha, a função <code>cheio()</code> devolveria <code>verdadeiro</code> e a mensagem seria "Deu velha! Ninguém ganhou." — o empate tem nome próprio neste jogo, e o programa precisa dele para não ficar pedindo jogada numa grade cheia.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a casa 9 não existe como índice</strong>
+<p>Nove casas vão do índice 0 ao 8. Quem escreve <code>tab[9]</code> está pedindo a décima.</p>
+<pre class="file" data-file="erro.alg">tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tab[9] = "X"</pre>
+<pre class="out">Erro na linha 2: índice 9 fora da lista (tamanho 9)</pre>
+<p>Se o número vem do jogador, o teste de limites tem de vir antes. E lembre: a posição 9 que o jogador digita é o índice 8, porque a lista começa em 0.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — dois colchetes para guardar</strong>
+<p>Ler <code>tab[1][2]</code> funciona quando <code>tab</code> é lista de listas. <strong>Guardar</strong> com dois colchetes não existe na linguagem.</p>
+<pre class="file" data-file="erro.alg">tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+tab[1][2] = "X"</pre>
+<pre class="out">Erro de sintaxe na linha 2: depois de "tab[...]" falta o "=" para guardar o valor</pre>
+<p>A mensagem fala do <code>=</code>, mas o problema é o segundo par de colchetes. A correção é calcular um índice só: <code>tab[1 * 3 + 2] = "X"</code>, que dá <code>tab[5]</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — um sinal de igual dentro do <code>se</code></strong>
+<p><code>=</code> guarda; <code>==</code> compara. Dentro de um <code>se</code>, só o segundo faz sentido.</p>
+<pre class="file" data-file="erro.alg">tab = ["X", 2]
+se tab[0] = "X" entao
+  escreval("oi")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "= "X" entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem não diz "você trocou o sinal", mas o trecho citado mostra o <code>=</code> solto. Quando o erro apontar uma expressão que parece certa, conte os sinais de igual.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — laço sem fechamento</strong>
+<p>O jogo tem um <code>enquanto</code> grande, com vários <code>se</code> dentro. Esquecer o <code>fimenquanto</code> é fácil e a mensagem é direta.</p>
+<pre class="file" data-file="erro.alg">n = 0
+enquanto n &lt; 2 faca
+  escreval(n)
+  n = n + 1</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "fimenquanto" para fechar o "enquanto"</pre>
+<p>Em troca, o interpretador diz exatamente o que faltou. A dica de sempre: escreva o <code>enquanto</code> e o <code>fimenquanto</code> juntos, e preencha o meio depois.</p>
+</div>
+
+<hr>
+
+<h2>9. Função mexe na lista de verdade</h2>
+
+<p>Uma surpresa que vale conhecer agora: quando você passa uma lista para uma função, a função recebe <strong>a lista original</strong>, não uma cópia. Se ela alterar uma casa, a alteração aparece fora.</p>
+
+<pre class="file" data-file="marca.alg">funcao marca(t, i, j)
+  t[i] = j
+fimfuncao
+
+tab = [1, 2, 3]
+marca(tab, 1, "X")
+escreval(tab)</pre>
+
+<pre class="term">$ logica marca.alg
+[1, "X", 3]</pre>
+
+<p>Isso é útil (a função pode marcar a jogada) e perigoso (uma função pode estragar o tabuleiro sem avisar). A regra prática do guia: <strong>função que só lê não altera nada</strong>; se ela altera, o nome deve dizer isso — <code>marca()</code>, <code>acrescenta()</code>, <code>limpa()</code>. Quem lê o programa depois de você agradece.</p>
+
+<p>Junto com isso, duas manias de condição que aparecem neste projeto:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Verdadeiro quando</th><th>Cuidado</th></tr>
+<tr><td><code>t[i] != "X" e t[i] != "O"</code></td><td>a casa está livre</td><td>as duas condições precisam ser verdadeiras</td></tr>
+<tr><td><code>t[i] == "X" ou t[i] == "O"</code></td><td>a casa está ocupada</td><td>basta uma; é o contrário da de cima</td></tr>
+<tr><td><code>verdadeiro ou falso e falso</code></td><td><code>verdadeiro</code></td><td><code>e</code> é mais forte que <code>ou</code>, como <code>*</code> é mais forte que <code>+</code></td></tr>
+<tr><td><code>nao terminou</code></td><td>o jogo continua</td><td>equivale a <code>terminou == falso</code></td></tr>
+</table>
+</div>
+
+<p>A precedência entre <code>e</code> e <code>ou</code> é a mesma da matemática: primeiro o <code>e</code>, depois o <code>ou</code>. Quando tiver dúvida, use parênteses. Parêntese não custa nada e evita uma tarde de depuração.</p>
+
+<hr>
+
+<h2>10. As três versões lado a lado</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão</th><th>O que faz</th><th>O que melhora</th><th>O que ainda falta</th></tr>
+<tr><td>v1</td><td>desenha o tabuleiro e faz duas jogadas fixas</td><td>mostra a lista de 9 e a conta do índice</td><td>ninguém joga; ninguém ganha</td></tr>
+<tr><td>v2</td><td>verifica vitória e empate numa partida fixa</td><td>as oito linhas e as funções com <code>retorne</code></td><td>jogadas escritas no código</td></tr>
+<tr><td>v3</td><td>duas pessoas, validação, troca de vez, fim de jogo</td><td>o jogo funciona de verdade</td><td>não tem adversário de máquina</td></tr>
+</table>
+</div>
+
+<p>O que falta é o passo seguinte de qualquer jogo: <strong>o computador jogar</strong>. A primeira versão disso é escolher uma casa livre ao acaso com <code>sorteie(1, 9)</code> e repetir até achar uma vazia. A versão boa é escolher a casa que completa uma linha — e isso exige testar as oito linhas antes de jogar, exatamente o que <code>ganhou()</code> já faz. O programa aprendeu a olhar o tabuleiro; falta ensinar a decidir.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]</code></td><td>as nove casas, da esquerda para a direita e de cima para baixo</td></tr>
+<tr><td><code>tab[l * 3 + c]</code></td><td>a casa da linha <code>l</code> com a coluna <code>c</code></td></tr>
+<tr><td><code>tab[posicao - 1]</code></td><td>converte a posição que o jogador digita (1 a 9) no índice</td></tr>
+<tr><td><code>linhas[k]</code></td><td>uma das oito linhas de vitória, como lista de três índices</td></tr>
+<tr><td><code>t[l[0]] == j e t[l[1]] == j e t[l[2]] == j</code></td><td>as três casas iguais: alguém completou a linha</td></tr>
+<tr><td><code>retorne verdadeiro</code> dentro do laço</td><td>sai da função assim que encontra</td></tr>
+<tr><td><code>t[i] != "X" e t[i] != "O"</code></td><td>a casa está livre</td></tr>
+<tr><td><code>se indice &lt; 0 ou indice &gt; 8 entao</code></td><td>teste de limites da grade de 3 × 3</td></tr>
+<tr><td><code>se posicao == nulo entao</code></td><td>a entrada acabou; encerra o jogo sem travar</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Desenhe antes de programar</strong>
+<p>Antes de mexer no código, desenhe o tabuleiro no papel e escreva os índices dentro de cada casa. O erro de um (posição 5 → índice 4) desaparece quando você vê os dois números lado a lado. Cinco minutos de papel economizam uma hora de procura.</p>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é o índice da casa do meio do tabuleiro?</p><label><input type="radio" name="v1"> 5</label><label><input type="radio" name="v1"> 4</label><label><input type="radio" name="v1"> 3</label><label><input type="radio" name="v1"> 6</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. A casa da linha 2 com a coluna 3 (posição 6) corresponde a qual índice?</p><label><input type="radio" name="v2"> 2 * 2 + 3</label><label><input type="radio" name="v2"> 2 + 3</label><label><input type="radio" name="v2"> 1 * 3 + 2</label><label><input type="radio" name="v2"> 3 * 3 + 1</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Como saber se a casa de índice <code>i</code> está livre?</p><label><input type="radio" name="v3"> <code>tab[i] != "X" e tab[i] != "O"</code></label><label><input type="radio" name="v3"> <code>tab[i] == "X" ou tab[i] == "O"</code></label><label><input type="radio" name="v3"> <code>tab[i] == nulo</code></label><label><input type="radio" name="v3"> <code>tamanho(tab) == 9</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">tab = [1, 2, 3, 4, 5, 6, 7, 8, 9]<br>tab[<input data-answer="4">] = "X" &nbsp;// marque o centro do tabuleiro</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O tabuleiro é <strong>uma lista de nove casas</strong>, lida da esquerda para a direita e de cima para baixo.</li>
+  <li>Linha e coluna viram índice com <code>l * 3 + c</code>; o jogador pensa em 1 a 9, a lista em 0 a 8.</li>
+  <li>Desenhar é função: <code>mostra(tab)</code> serve para o começo, o meio e o fim da partida.</li>
+  <li>As vitórias são <strong>oito linhas</strong>: três horizontais, três verticais e duas diagonais.</li>
+  <li>Função de busca devolve <code>verdadeiro</code> dentro do <code>se</code> e <code>falso</code> no fim.</li>
+  <li><code>e</code> é mais forte que <code>ou</code>; use parênteses quando a condição crescer.</li>
+  <li>Verifique a vitória <strong>depois de cada jogada</strong> — no fim, o vencedor pode não ser o primeiro.</li>
+  <li>Jogada inválida não troca a vez; casa ocupada não apaga o que está lá.</li>
+  <li>Função que recebe lista mexe na lista original: dê nome que avise.</li>
+  <li><code>tab[i][j] = valor</code> não existe aqui; calcule um índice só.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

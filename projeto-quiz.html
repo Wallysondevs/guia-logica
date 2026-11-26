@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — perguntas, respostas e pontos em três versões | Guia Lógica</title>
+<meta name="description" content="Projeto de quiz em pseudocódigo: pergunta com alternativas, comparação de texto sem diferenciar maiúscula, listas de gabarito, função que devolve pontos e rodadas.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Quiz</span></h1>
+
+<p class="intro">A <strong>Ana</strong> quer uma promoção na padaria: quem acertar duas das três perguntas do quiz ganha 10% de desconto. Ela pensou em fazer no papel, mas o papel não conta pontos, não soma acertos e não impede o cliente de responder "b" numa pergunta cuja resposta é "a" — e sair achando que ganhou. Um quiz é o projeto perfeito para aprender a comparar texto: o programa pergunta, o cliente responde com uma letra, e o programa precisa decidir se aquilo está certo. Nesta página você constrói o quiz em três versões, todas rodando de verdade.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Guardar perguntas, alternativas e gabarito em <strong>listas paralelas</strong>.</li>
+  <li>Comparar texto com <code>==</code> e entender por que "B" não é "b".</li>
+  <li>Usar <code>minusculo()</code> para o cliente poder digitar de qualquer jeito.</li>
+  <li>Somar pontos com um contador e calcular <strong>aproveitamento</strong> em porcentagem.</li>
+  <li>Escrever uma função que faz uma rodada inteira e devolve os pontos.</li>
+  <li>Chamar essa função várias vezes e guardar o <strong>melhor resultado</strong>.</li>
+  <li>Repetir rodadas com <code>enquanto</code> e uma pergunta de "jogar de novo".</li>
+  <li>Tratar o caso em que a entrada acaba e <code>leia()</code> devolve <code>nulo</code>.</li>
+  <li>Os erros reais: índice fora do gabarito, função usada antes de existir e texto onde se esperava letra.</li>
+  <li>O limite honesto da linguagem: não existe função para tirar espaço do começo da resposta.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no interpretador do guia. A Ana usa <code>ana@notebook</code>, os arquivos ficam em <code>/home/ana</code> e terminam em <code>.alg</code>. As saídas dos quadros de terminal são cópias da tela, com os acentos e os espaços do jeito que saíram.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: bilhete, cartão, correção</h2>
+
+<p>Um quiz de papel tem três pedaços: o <strong>bilhete</strong> com a pergunta, o <strong>cartão</strong> onde o cliente marca a letra, e a <strong>folha de correção</strong> do dono da padaria. O programa tem exatamente os mesmos três pedaços, e a ordem em que eles aparecem no código é a ordem em que o cliente os vê.</p>
+
+<p>A parte nova aqui é a comparação de texto. Até agora você comparou números — <code>media &gt;= 7</code>. Agora vai comparar letras, e texto tem manias: "b" e "B" são coisas diferentes para o computador, e um espaço no fim também conta. Se o cliente digitar "B" e o gabarito disser "b", a comparação dá falso. O programa não está errado: ele comparou exatamente o que recebeu.</p>
+
+<p>Existe uma função pronta para resolver isso: <code>minusculo()</code> transforma o texto todo em minúsculas antes da comparação. O cliente pode digitar B, b ou até "B " com espaço depois — o espaço continua atrapalhando, e a seção 9 mostra o que fazer (e o que a linguagem não tem).</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No papel</th><th>No programa</th></tr>
+<tr><td>O bilhete com a pergunta</td><td><code>perguntas = ["Quantos pães há numa dúzia?"]</code></td></tr>
+<tr><td>As alternativas impressas embaixo</td><td><code>alternativas = ["a) 10   b) 12   c) 15"]</code></td></tr>
+<tr><td>A folha de correção do dono</td><td><code>certas = ["b"]</code></td></tr>
+<tr><td>O cartão preenchido pelo cliente</td><td><code>leia(resposta)</code></td></tr>
+<tr><td>Um risco de caneta para cada acerto</td><td><code>pontos = pontos + 1</code></td></tr>
+<tr><td>"Acertou 2 de 3, ganhou o desconto"</td><td><code>se pontos &gt;= 2 entao</code></td></tr>
+</table>
+</div>
+
+<p>Repare que o gabarito é uma lista separada das perguntas. Isso é de propósito: quem edita a pergunta não precisa pensar na resposta, e quem confere a resposta não precisa mexer no texto. Duas listas, um índice em comum — a mesma ideia do estoque e do boletim.</p>
+
+<hr>
+
+<h2>2. O que o quiz precisa fazer</h2>
+
+<p>Os requisitos, escritos antes do código:</p>
+
+<ol>
+  <li>Mostrar a pergunta e as alternativas, numeradas.</li>
+  <li>Ler a resposta do cliente.</li>
+  <li>Dizer na hora se acertou e, se errou, qual era a certa.</li>
+  <li>Somar os acertos e mostrar o total no fim.</li>
+  <li>Calcular o aproveitamento em porcentagem.</li>
+  <li>Decidir o desconto: dois acertos ou mais.</li>
+</ol>
+
+<p>As decisões de projeto, com o custo de cada uma:</p>
+
+<p><strong>Uma pergunta escrita no código ou uma lista de perguntas?</strong> A v1 escreve a pergunta direto no <code>escreval</code>. É rápido e claro para uma pergunta; para três, o código triplica. A v2 põe tudo em listas e resolve qualquer quantidade com o mesmo laço.</p>
+
+<p><strong>Comparar com a letra ou com o texto inteiro?</strong> Comparar "b" é curto e frágil: o cliente pode digitar "farinha". Comparar o texto inteiro é mais amigável e muito mais difícil de acertar (acento, maiúscula, plural). A escolha deste projeto é a letra — e o custo é que o cliente precisa digitar só a letra.</p>
+
+<p><strong>Corrigir na hora ou no fim?</strong> Corrigir na hora é mais divertido e ensina mais; corrigir no fim é mais rápido de escrever. A v2 corrige na hora e mostra o resumo no fim, que é o melhor dos dois.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Decisão</th><th>Escolha</th><th>O que se ganha</th><th>O que se paga</th></tr>
+<tr><td>Onde ficam as perguntas</td><td>listas a partir da v2</td><td>qualquer quantidade de perguntas</td><td>linhas longas e três listas alinhadas</td></tr>
+<tr><td>O que o cliente digita</td><td>só a letra</td><td>comparação simples</td><td>quem digita a palavra inteira erra</td></tr>
+<tr><td>Quando corrige</td><td>na hora e no fim</td><td>o cliente aprende enquanto joga</td><td>mais linhas de código</td></tr>
+<tr><td>Rodadas</td><td>quantas quiser (v3)</td><td>o quiz dura a tarde toda</td><td>precisa de função e de laço externo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. v1 — uma pergunta, um ponto</h2>
+
+<pre class="file" data-file="quiz.alg">// quiz.alg — versão 1: uma pergunta, um ponto
+escreval("QUIZ DA PADARIA")
+escreval("Acerte 2 de 3 e ganhe 10% de desconto.")
+escreval("")
+escreval("1) Quantos pães há numa dúzia?")
+escreval("   a) 10     b) 12     c) 15")
+escreva("Sua resposta: ")
+leia(resposta)
+escreval(resposta)
+
+pontos = 0
+se minusculo(resposta) == "b" entao
+  escreval("Certo! Uma dúzia é 12.")
+  pontos = pontos + 1
+senao
+  escreval("Errado. Uma dúzia é 12 — a resposta certa é b.")
+fimse
+escreval("")
+escreval("Pontos: ", pontos, " de 1")</pre>
+
+<dl class="anatomy">
+  <dt>escreva("   a) 10     b) 12     c) 15")</dt><dd>as alternativas são um <strong>texto só</strong>, com espaços para alinhar. O programa não sabe que existem três opções: para ele, é uma linha de texto como outra qualquer. Quem separa as letras é o cérebro do cliente.</dd>
+  <dt>leia(resposta)</dt><dd>lê a linha inteira, inclusive espaços. Se o cliente digitar <code>b</code>, a caixa guarda o texto <code>"b"</code>. Se digitar <code>12</code>, guarda o texto <code>"12"</code> — não o número, porque <code>resposta</code> nasceu como texto.</dd>
+  <dt>escreval(resposta)</dt><dd>o eco de conferência: mostra o que entrou, para o cliente ver que o programa entendeu. É o mesmo padrão do estoque e do boletim.</dd>
+  <dt>minusculo(resposta) == "b"</dt><dd>a comparação de texto. <code>minusculo()</code> devolve uma cópia em minúsculas; <code>==</code> pergunta se os dois textos são <strong>iguais letra por letra</strong>. Sem o <code>minusculo</code>, quem digita B maiúsculo erra a pergunta.</dd>
+  <dt>pontos = pontos + 1</dt><dd>o contador de acertos, dentro do caminho do "certo". Só soma quando a resposta bate — é o mesmo padrão do contador de aprovados no boletim.</dd>
+</dl>
+
+<pre class="term">$ logica quiz.alg --digitar "B"
+QUIZ DA PADARIA
+Acerte 2 de 3 e ganhe 10% de desconto.
+
+1) Quantos pães há numa dúzia?
+   a) 10     b) 12     c) 15
+Sua resposta: B
+Certo! Uma dúzia é 12.
+
+Pontos: 1 de 1</pre>
+
+<p>O cliente digitou <code>B</code> maiúsculo e o programa aceitou — porque o <code>minusculo()</code> transformou em <code>"b"</code> antes de comparar. Esse detalhe parece pequeno e é a diferença entre um programa que o cliente usa e um programa que o cliente abandona na segunda pergunta.</p>
+
+<div class="trylogica" data-goal="out:Certo!" data-entrada="B">
+<p class="try-task"><strong>Missão:</strong> o cliente respondeu <code>B</code> maiúsculo e o programa disse que estava errado. Faça a resposta ser aceita de qualquer jeito e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreva("Sua resposta: ")
+leia(resposta)
+escreval(resposta)
+se resposta == "b" entao
+  escreval("Certo!")
+senao
+  escreval("Errado — a resposta era b")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">escreva("Sua resposta: ")
+leia(resposta)
+escreval(resposta)
+se minusculo(resposta) == "b" entao
+  escreval("Certo!")
+senao
+  escreval("Errado — a resposta era b")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>4. O que a v1 não faz — e por que a v2 existe</h2>
+
+<p>Para três perguntas, a v1 seria três blocos copiados. Já sabemos o que a cópia custa: se a regra do desconto mudar, ou se você quiser trocar a ordem das perguntas, precisa mexer em três lugares e acertar nos três. Pior: o cliente que erra a primeira pergunta já sabe que perdeu o desconto, e desiste no meio.</p>
+
+<p>A v2 resolve os dois problemas com listas. Cada pergunta, cada alternativa e cada resposta certa ficam numa posição das três listas. O laço percorre as três ao mesmo tempo, com o mesmo <code>i</code> — exatamente como no estoque (produto e quantidade) e no boletim (nome e notas).</p>
+
+<p>Tem um ganho que não é óbvio: com lista, o programa pode dizer <strong>ao final</strong> quantas perguntas você acertou e qual foi o aproveitamento, porque o total é <code>tamanho(perguntas)</code>. Na v1, o total estava escrito à mão no texto <code>"de 1"</code> — se você acrescentasse uma pergunta, o texto mentiria.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Com uma pergunta escrita (v1)</th><th>Com listas (v2)</th></tr>
+<tr><td>bloco de código por pergunta</td><td>um laço para todas</td></tr>
+<tr><td>"de 1" escrito no texto</td><td><code>tamanho(perguntas)</code></td></tr>
+<tr><td>mudar a ordem exige mover blocos</td><td>mudar a ordem é trocar itens de lugar</td></tr>
+<tr><td>corrigir a comparação em cada bloco</td><td>uma comparação, no laço</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. v2 — três perguntas em listas paralelas</h2>
+
+<pre class="file" data-file="quiz.alg">// quiz.alg — versão 2: três perguntas em laço
+perguntas = ["Quantos pães há numa dúzia?", "Qual destes NÃO leva farinha?", "Quanto é 10% de R$ 20,00?"]
+alternativas = ["a) 10     b) 12     c) 15", "a) pão    b) bolo   c) café", "a) R$ 0,20   b) R$ 2,00   c) R$ 20,00"]
+certas = ["b", "c", "b"]
+total = tamanho(perguntas)
+pontos = 0
+
+escreval("QUIZ DA PADARIA")
+escreval("Acerte 2 de 3 e ganhe 10% de desconto.")
+escreval("")
+para i de 0 ate total - 1 faca
+  escreval(i + 1, ") ", perguntas[i])
+  escreval("   ", alternativas[i])
+  escreva("Sua resposta: ")
+  leia(resposta)
+  escreval(resposta)
+  se minusculo(resposta) == certas[i] entao
+    escreval("   Certo!")
+    pontos = pontos + 1
+  senao
+    escreval("   Errado — a resposta certa era ", certas[i])
+  fimse
+  escreval("")
+fimpara
+
+escreval("RESULTADO")
+escreval("Acertos: ", pontos, " de ", total)
+escreval("Aproveitamento: ", arredonde(pontos / total * 100), "%")
+se pontos &gt;= 2 entao
+  escreval("Parabéns: seu desconto de 10% está garantido!")
+senao
+  escreval("Quase. Precisa de 2 acertos — tente de novo amanhã.")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>total = tamanho(perguntas)</dt><dd>o total é <strong>calculado</strong>, não digitado. Acrescentar uma quarta pergunta nas três listas faz o programa mostrar "de 4" sozinho, sem editar mais nada.</dd>
+  <dt>certas[i]</dt><dd>o gabarito da pergunta atual. Na primeira volta, <code>i</code> vale 0 e a resposta certa é <code>"b"</code>; na segunda, <code>"c"</code>. Uma lista de gabarito com o mesmo índice das perguntas.</dd>
+  <dt>minusculo(resposta) == certas[i]</dt><dd>comparação de texto no meio do laço. O <code>minusculo()</code> só se aplica à resposta do cliente; o gabarito já está em minúsculas por convenção. Se você escrevesse <code>"B"</code> no gabarito, ninguém acertaria jamais.</dd>
+  <dt>arredonde(pontos / total * 100)</dt><dd>a porcentagem. <code>pontos / total</code> dá uma fração (2/3 = 0,6666…); multiplicar por 100 dá 66,66…; arredondar dá 67. Sem o arredondamento sairia <code>66.66666666666666</code> na tela.</dd>
+  <dt>se pontos &gt;= 2 entao</dt><dd>a regra da promoção, escrita com <code>&gt;=</code> e não com <code>&gt;</code>. Com <code>&gt;</code>, quem acerta exatamente 2 perde o desconto — e a Ana teria uma discussão no caixa.</dd>
+</dl>
+
+<pre class="term">$ logica quiz.alg --digitar "b\nc\na"
+QUIZ DA PADARIA
+Acerte 2 de 3 e ganhe 10% de desconto.
+
+1) Quantos pães há numa dúzia?
+   a) 10     b) 12     c) 15
+Sua resposta: b
+   Certo!
+
+2) Qual destes NÃO leva farinha?
+   a) pão    b) bolo   c) café
+Sua resposta: c
+   Certo!
+
+3) Quanto é 10% de R$ 20,00?
+   a) R$ 0,20   b) R$ 2,00   c) R$ 20,00
+Sua resposta: a
+   Errado — a resposta certa era b
+
+RESULTADO
+Acertos: 2 de 3
+Aproveitamento: 67%
+Parabéns: seu desconto de 10% está garantido!</pre>
+
+<p>Duas perguntas certas, uma errada, 67% e o desconto liberado. O cliente errou a última porque marcou a letra da primeira alternativa sem olhar o valor: <code>a) R$ 0,20</code> é dez vezes menos que os 10% de 20 reais. Isso é conteúdo da pergunta, não do programa — mas repare que o programa <strong>mostra</strong> qual era a resposta certa, e é isso que faz o cliente aprender e voltar.</p>
+
+<div class="trylogica" data-goal="out:seu desconto de 10% está garantido" data-entrada="b&#10;c&#10;a">
+<p class="try-task"><strong>Missão:</strong> o cliente acertou 2 de 3 e o programa negou o desconto. Conserte a regra da promoção e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">certas = ["b", "c", "b"]
+pontos = 0
+para i de 0 ate tamanho(certas) - 1 faca
+  escreva("Resposta ", i + 1, ": ")
+  leia(resposta)
+  escreval(resposta)
+  se minusculo(resposta) == certas[i] entao
+    pontos = pontos + 1
+  fimse
+fimpara
+escreval("Acertos: ", pontos, " de ", tamanho(certas))
+se pontos &gt; 2 entao
+  escreval("Parabéns: seu desconto de 10% está garantido!")
+senao
+  escreval("Quase. Precisa de 2 acertos.")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">certas = ["b", "c", "b"]
+pontos = 0
+para i de 0 ate tamanho(certas) - 1 faca
+  escreva("Resposta ", i + 1, ": ")
+  leia(resposta)
+  escreval(resposta)
+  se minusculo(resposta) == certas[i] entao
+    pontos = pontos + 1
+  fimse
+fimpara
+escreval("Acertos: ", pontos, " de ", tamanho(certas))
+se pontos &gt;= 2 entao
+  escreval("Parabéns: seu desconto de 10% está garantido!")
+senao
+  escreval("Quase. Precisa de 2 acertos.")
+fimse</pre>
+</div>
+
+<p>As três respostas entram pelo <code>data-entrada</code>, uma por linha: <code>b</code>, <code>c</code> e <code>a</code>. Duas certas, uma errada — dois pontos. O programa do jeito que estava exigia três, e é aí que o cliente que acertou duas pergunta pelo desconto. Com <code>&gt;= 2</code> ele passa; com <code>&gt; 2</code>, não. Um caractere de diferença, uma cliente irritada.</p>
+
+<hr>
+
+<h2>6. v3 — rodadas, nome e melhor resultado</h2>
+
+<p>A padaria funciona o dia inteiro, e o quiz também. Na v3 o cliente digita o nome, joga quantas rodadas quiser, e o programa guarda o melhor resultado dele. A rodada inteira vira uma função que <strong>devolve</strong> os pontos.</p>
+
+<pre class="file" data-file="quiz.alg">// quiz.alg — versão 3: rodadas, nome e melhor resultado
+perguntas = ["Quantos pães há numa dúzia?", "Qual destes NÃO leva farinha?", "Quanto é 10% de R$ 20,00?"]
+alternativas = ["a) 10     b) 12     c) 15", "a) pão    b) bolo   c) café", "a) R$ 0,20   b) R$ 2,00   c) R$ 20,00"]
+certas = ["b", "c", "b"]
+
+funcao aplica_rodada()
+  pontos = 0
+  para i de 0 ate tamanho(perguntas) - 1 faca
+    escreval(i + 1, ") ", perguntas[i])
+    escreval("   ", alternativas[i])
+    escreva("Sua resposta: ")
+    leia(resposta)
+    escreval(resposta)
+    se minusculo(resposta) == certas[i] entao
+      escreval("   Certo!")
+      pontos = pontos + 1
+    senao
+      escreval("   Errado — a resposta certa era ", certas[i])
+    fimse
+    escreval("")
+  fimpara
+  retorne pontos
+fimfuncao
+
+escreval("QUIZ DA PADARIA")
+escreval("Acerte 2 de 3 e ganhe 10% de desconto.")
+escreva("Seu nome: ")
+leia(jogador)
+escreval(jogador)
+
+melhor = 0
+rodada = 0
+jogar = "s"
+enquanto jogar == "s" faca
+  rodada = rodada + 1
+  escreval("")
+  escreval("RODADA ", rodada, " — ", jogador)
+  pontos = aplica_rodada()
+  escreval("Acertos nesta rodada: ", pontos, " de ", tamanho(perguntas))
+  se pontos &gt; melhor entao
+    melhor = pontos
+  fimse
+  escreval("Melhor até agora: ", melhor)
+  escreva("Jogar de novo? (s/n) ")
+  leia(jogar)
+  escreval(jogar)
+  se jogar == nulo entao
+    jogar = "n"
+  senao
+    jogar = minusculo(jogar)
+  fimse
+fimenquanto
+
+escreval("")
+escreval("Obrigado, ", jogador, "! Melhor resultado: ", melhor, " de ", tamanho(perguntas))
+se melhor &gt;= 2 entao
+  escreval("Desconto de 10% liberado no caixa.")
+senao
+  escreval("Sem desconto desta vez.")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>funcao aplica_rodada()</dt><dd>a rodada inteira virou uma <strong>função sem parâmetros</strong>: ela usa as listas globais e o <code>leia()</code> por dentro, e devolve um número no fim. Quem chama recebe <code>pontos</code> sem saber como ele foi calculado.</dd>
+  <dt>retorne pontos</dt><dd>a última linha da função: devolve o contador já somado. Sem ela, a função devolveria <code>nulo</code> e a linha <code>pontos = aplica_rodada()</code> guardaria <code>nulo</code> — a conta seguinte quebraria.</dd>
+  <dt>enquanto jogar == "s" faca</dt><dd>o laço das rodadas. <code>jogar</code> nasce <code>"s"</code> e só deixa de ser <code>"s"</code> quando o cliente responde outra coisa. É a mesma ideia do menu do estoque, com uma variável de texto em vez de <code>verdadeiro</code>/<code>falso</code>.</dd>
+  <dt>se jogar == nulo entao</dt><dd>a proteção para quando a entrada acaba: <code>leia()</code> devolve <code>nulo</code>, e <code>minusculo(nulo)</code> daria erro. Aqui o programa trata o fim da entrada como "não quero jogar mais".</dd>
+  <dt>se pontos &gt; melhor entao</dt><dd>o campeão provisório das rodadas. A primeira rodada sempre vira o melhor resultado, porque <code>melhor</code> começa em 0 e pontos é no mínimo 0 — empate não troca, e isso está certo.</dd>
+</dl>
+
+<pre class="term">$ logica quiz.alg --digitar "Ana\nb\nc\nb\ns\na\na\na\nn"
+QUIZ DA PADARIA
+Acerte 2 de 3 e ganhe 10% de desconto.
+Seu nome: Ana
+
+RODADA 1 — Ana
+1) Quantos pães há numa dúzia?
+   a) 10     b) 12     c) 15
+Sua resposta: b
+   Certo!
+
+2) Qual destes NÃO leva farinha?
+   a) pão    b) bolo   c) café
+Sua resposta: c
+   Certo!
+
+3) Quanto é 10% de R$ 20,00?
+   a) R$ 0,20   b) R$ 2,00   c) R$ 20,00
+Sua resposta: b
+   Certo!
+
+Acertos nesta rodada: 3 de 3
+Melhor até agora: 3
+Jogar de novo? (s/n) s
+
+RODADA 2 — Ana
+1) Quantos pães há numa dúzia?
+   a) 10     b) 12     c) 15
+Sua resposta: a
+   Errado — a resposta certa era b
+
+2) Qual destes NÃO leva farinha?
+   a) pão    b) bolo   c) café
+Sua resposta: a
+   Errado — a resposta certa era c
+
+3) Quanto é 10% de R$ 20,00?
+   a) R$ 0,20   b) R$ 2,00   c) R$ 20,00
+Sua resposta: a
+   Errado — a resposta certa era b
+
+Acertos nesta rodada: 0 de 3
+Melhor até agora: 3
+Jogar de novo? (s/n) n
+
+Obrigado, Ana! Melhor resultado: 3 de 3
+Desconto de 10% liberado no caixa.</pre>
+
+<p>A segunda rodada foi de propósito toda errada, para você ver que <code>Melhor até agora</code> não cai: ele guarda o recorde, não o último resultado. Se a Ana quisesse mostrar a média das rodadas, precisaria de mais um acumulador e de um contador de rodadas — os dois já estão ali, um deles (<code>rodada</code>) só não é usado na conta.</p>
+
+<div class="trylogica" data-goal="out:Acertos: 1" data-entrada="b">
+<p class="try-task"><strong>Missão:</strong> a função faz a pergunta e conta o ponto, mas esqueceu de devolver o resultado — a saída mostra <code>Acertos: nulo</code>. Conserte para aparecer <code>Acertos: 1</code>.</p>
+<pre class="script" data-file="programa.alg">funcao aplica()
+  pontos = 0
+  resposta = ""
+  escreva("Sua resposta: ")
+  leia(resposta)
+  escreval(resposta)
+  se minusculo(resposta) == "b" entao
+    pontos = 1
+  fimse
+fimfuncao
+total = aplica()
+escreval("Acertos: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">funcao aplica()
+  pontos = 0
+  resposta = ""
+  escreva("Sua resposta: ")
+  leia(resposta)
+  escreval(resposta)
+  se minusculo(resposta) == "b" entao
+    pontos = 1
+  fimse
+  retorne pontos
+fimfuncao
+total = aplica()
+escreval("Acertos: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>7. Teste de mesa: a segunda rodada</h2>
+
+<p>A segunda rodada é a mais interessante para acompanhar, porque tudo dá errado e os contadores não se mexem. A tabela segue o laço da função, pergunta por pergunta, com as respostas <code>a</code>, <code>a</code>, <code>a</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th><code>i</code></th><th><code>resposta</code></th><th><code>certas[i]</code></th><th><code>pontos</code></th></tr>
+<tr><td>antes do laço</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><td>1ª</td><td>0</td><td>"a"</td><td>"b"</td><td>0</td></tr>
+<tr><td>2ª</td><td>1</td><td>"a"</td><td>"c"</td><td>0</td></tr>
+<tr><td>3ª</td><td>2</td><td>"a"</td><td>"b"</td><td>0</td></tr>
+<tr><td>depois do laço</td><td>—</td><td>—</td><td>—</td><td>0</td></tr>
+</table>
+</div>
+
+<p>Se a saída dissesse <code>Acertos nesta rodada: 1</code>, a comparação estaria errada em algum lugar — e a tabela mostraria em qual pergunta. Esse é o valor do teste de mesa: ele localiza o defeito em vez de só confirmar que existe.</p>
+
+<p>Na primeira rodada, com as respostas certas, <code>pontos</code> sobe em todas as voltas: 1, 2, 3. Se subisse 1, 1, 2, haveria um <code>retorne</code> ou uma atribuição no lugar errado zerando o contador.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o gabarito tem menos itens que as perguntas</strong>
+<p>Alguém acrescentou uma pergunta e esqueceu de acrescentar a resposta certa. O laço vai até o fim das perguntas e pede um item que não existe.</p>
+<pre class="file" data-file="erro.alg">certas = ["b", "c", "b"]
+fora = 3
+escreval(certas[fora])</pre>
+<pre class="out">Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<p>A correção é acrescentar o item no gabarito — não diminuir o laço. Um quiz com pergunta sem gabarito é um quiz que não corrige; um quiz que para no meio é pior, porque o cliente perde o que já tinha acertado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — função usada antes de existir</strong>
+<p>O programa chama a rodada na primeira linha e define a função no fim. O interpretador lê de cima para baixo e, na hora da chamada, a função ainda não existe.</p>
+<pre class="file" data-file="erro.alg">pontos = aplica()
+escreval(pontos)
+funcao aplica()
+  retorne 1
+fimfuncao</pre>
+<pre class="out">Erro na linha 1: a função "aplica" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>A mensagem já entrega a regra. Em quase toda linguagem a ordem importa; aqui a regra é explícita. Defina as funções antes de chamar, e as listas que elas usam antes de defini-las — assim a leitura fica de cima para baixo, como uma receita.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — texto onde se esperava letra</strong>
+<p>A resposta foi digitada como número (o cliente digitou 12 em vez de b) e o programa tentou passar isso para <code>minusculo()</code>.</p>
+<pre class="file" data-file="erro.alg">resposta = 5
+escreval(minusculo(resposta))</pre>
+<pre class="out">Erro na linha 2: minusculo espera um texto, e recebeu 5</pre>
+<p>No quiz da Ana isso não acontece, porque <code>resposta</code> nasce como texto no primeiro <code>leia()</code>. Mas acontece se você inicializar a caixa com <code>0</code> "por hábito": aí o <code>leia()</code> tenta converter e uma letra vira erro de entrada. <strong>Texto se inicializa com <code>""</code>; número, com <code>0</code>.</strong> Não é estilo: é o que decide o comportamento da leitura.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o defeito que não dá erro</strong>
+<p>Nem todo problema para o programa. Este é o tipo mais caro: a comparação de texto com número não trava, apenas nunca é verdadeira.</p>
+<pre class="file" data-file="erro.alg">resposta = "b"
+se resposta == 1 entao
+  escreval("certo")
+fimse
+escreval("fim")</pre>
+<pre class="out">fim</pre>
+<p>Nenhuma mensagem, nenhum aviso: o <code>se</code> simplesmente não entrou. Se o seu programa "não faz nada", desconfie de comparação entre tipos diferentes. Imprima o valor suspeito com <code>escreval(resposta, " ", tipo)</code> — ou simplesmente <code>escreval(resposta)</code> — e olhe se saiu com aspas na sua cabeça: o valor <code>"b"</code> é texto, e texto não é 1.</p>
+</div>
+
+<hr>
+
+<h2>9. Maiúscula, espaço e resposta vazia</h2>
+
+<p>Comparar texto é traiçoeiro porque o cliente digita o que quer. A tabela abaixo mostra o que acontece com a comparação <code>minusculo(resposta) == "b"</code> para cada coisa que a pessoa pode digitar. Vale conferir cada linha rodando de verdade.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O cliente digita</th><th><code>minusculo(resposta)</code></th><th>Resultado</th><th>Por quê</th></tr>
+<tr><td><code>b</code></td><td><code>"b"</code></td><td>certo</td><td>igual letra por letra</td></tr>
+<tr><td><code>B</code></td><td><code>"b"</code></td><td>certo</td><td>o maiúsculo virou minúsculo</td></tr>
+<tr><td><code> b</code> (com espaço antes)</td><td><code>" b"</code></td><td>errado</td><td>o espaço faz parte do texto</td></tr>
+<tr><td><code>b </code> (com espaço depois)</td><td><code>"b "</code></td><td>errado</td><td>idem</td></tr>
+<tr><td><code>farinha</code></td><td><code>"farinha"</code></td><td>errado</td><td>o programa compara letras, não ideias</td></tr>
+<tr><td>(enter, sem nada)</td><td><code>""</code></td><td>errado</td><td>texto vazio não é "b"</td></tr>
+</table>
+</div>
+
+<p>Aqui vem uma limitação honesta da linguagem do guia: <strong>não existe função para tirar os espaços das pontas</strong>. Em Python seria <code>strip()</code>; aqui não há equivalente. O que dá para fazer é aceitar a resposta com <code>contem()</code> — <code>se contem(minusculo(resposta), "b") entao</code> —, mas isso aceita "aba" e "bolo", o que estraga a correção.</p>
+
+<p>O jeito mais correto é <strong>ensinar o cliente na tela</strong>: escrever <code>Sua resposta (só a letra): </code> e, se a resposta não bater, mostrar de novo o que era esperado. Programas de verdade fazem as duas coisas: ensinam e validam. Uma função de limpeza seria o terceiro caminho, e ela entra no guia quando as funções de texto forem apresentadas por inteiro.</p>
+
+<hr>
+
+<h2>10. As três versões lado a lado</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão</th><th>O que faz</th><th>O que melhora</th><th>O que ainda falta</th></tr>
+<tr><td>v1</td><td>uma pergunta, um ponto, correção na hora</td><td>mostra a comparação de texto e o contador</td><td>código copiado para cada pergunta</td></tr>
+<tr><td>v2</td><td>três perguntas em listas, total e porcentagem</td><td>qualquer número de perguntas, total calculado</td><td>uma rodada só; o cliente joga e vai embora</td></tr>
+<tr><td>v3</td><td>nome, rodadas, melhor resultado, função</td><td>o quiz dura a tarde e premia o recorde</td><td>perguntas fixas e sem sorteio</td></tr>
+</table>
+</div>
+
+<p>O que falta na v3 é <strong>sorteio</strong> e <strong>banco de perguntas</strong>. O guia tem <code>sorteie(min, max)</code>, que devolve um inteiro ao acaso; com um banco de dez perguntas e três sorteios, cada cliente veria uma combinação diferente. O custo é que a saída deixa de ser previsível: o mesmo programa, duas execuções, resultados diferentes — e testar fica mais difícil. É uma troca legítima, e você já sabe avaliá-la.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>minusculo(t)</code> / <code>maiusculo(t)</code></td><td>devolve o texto em minúsculas / maiúsculas</td></tr>
+<tr><td><code>t == "b"</code></td><td>verdadeiro só se o texto for exatamente <code>b</code></td></tr>
+<tr><td><code>contem(t, "b")</code></td><td>verdadeiro se <code>b</code> aparece em qualquer posição</td></tr>
+<tr><td><code>tamanho(lista)</code></td><td>quantidade de itens — use para calcular o total</td></tr>
+<tr><td><code>arredonde(x / y * 100)</code></td><td>porcentagem com número inteiro</td></tr>
+<tr><td><code>funcao f() … retorne v fimfuncao</code></td><td>função que devolve o resultado para quem chamou</td></tr>
+<tr><td><code>enquanto jogar == "s" faca</code></td><td>repete as rodadas até a resposta mudar</td></tr>
+<tr><td><code>se jogar == nulo entao</code></td><td>trata o fim da entrada sem quebrar o programa</td></tr>
+<tr><td><code>acrescente(lista, item)</code></td><td>guarda uma pergunta nova no fim da lista</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Um gabarito, uma fonte de verdade</strong>
+<p>Nunca repita a resposta certa em dois lugares: se a pergunta 2 muda de "c" para "b", o gabarito muda em um lugar só. Foi por isso que a v2 separou <code>certas</code> de <code>perguntas</code>. Programa pequeno com duas verdades vira programa grande com duas mentiras.</p>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O cliente digitou <code>B</code> e o gabarito é <code>"b"</code>. Qual comparação aceita a resposta?</p><label><input type="radio" name="q1"> <code>resposta == "b"</code></label><label><input type="radio" name="q1"> <code>resposta &gt; "b"</code></label><label><input type="radio" name="q1"> <code>minusculo(resposta) == "b"</code></label><label><input type="radio" name="q1"> <code>tamanho(resposta) == "b"</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Com 2 acertos em 3 perguntas, qual teste libera o desconto?</p><label><input type="radio" name="q2"> <code>se pontos &gt;= 2 entao</code></label><label><input type="radio" name="q2"> <code>se pontos &gt; 2 entao</code></label><label><input type="radio" name="q2"> <code>se pontos == 3 entao</code></label><label><input type="radio" name="q2"> <code>se pontos != 2 entao</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. A função <code>aplica_rodada()</code> termina sem <code>retorne</code>. O que a linha <code>pontos = aplica_rodada()</code> guarda?</p><label><input type="radio" name="q3"> os pontos contados dentro da função</label><label><input type="radio" name="q3"> <code>nulo</code></label><label><input type="radio" name="q3"> zero</label><label><input type="radio" name="q3"> o texto "pontos"</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">perguntas = ["Dúzia?", "10% de 20?"]<br>escreval("Total de perguntas: ", <input data-answer="tamanho(perguntas)">)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Quiz é <strong>três listas paralelas</strong>: pergunta, alternativas e gabarito, com o mesmo índice.</li>
+  <li><code>"B"</code> e <code>"b"</code> são textos diferentes; <code>minusculo()</code> resolve a maiúscula.</li>
+  <li>Espaço no começo ou no fim também conta como diferença — e a linguagem do guia não tem função de limpar.</li>
+  <li>Total calculado com <code>tamanho(perguntas)</code> nunca mente; total escrito à mão, sim.</li>
+  <li>Porcentagem: <code>arredonde(pontos / total * 100)</code>.</li>
+  <li>Função que faz uma rodada devolve os pontos, e pode ser chamada quantas vezes você quiser.</li>
+  <li>Repetir rodadas é <code>enquanto jogar == "s" faca</code>, com <code>nulo</code> tratado no fim da entrada.</li>
+  <li>Função precisa ser escrita <strong>antes</strong> de ser chamada — a mensagem de erro diz isso.</li>
+  <li>Comparar texto com número não dá erro: dá falso. É o defeito silencioso mais comum do quiz.</li>
+  <li>Texto se inicializa com <code>""</code>; número, com <code>0</code>. É isso que decide como o <code>leia()</code> se comporta.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
