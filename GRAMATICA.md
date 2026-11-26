@@ -135,13 +135,20 @@ escreval(soma(2, 3))
 - **Sem recursão no nível 1**; recursão entra no nível 2, e o motor suporta (limite de 1.000
   chamadas, com erro claro ao estourar).
 
-## 9. Listas
+## 9. Listas, textos e funções prontas
 
 ```
 frutas = ["pão", "leite", "café"]
 escreval(frutas[0])          // pão
 escreval(tamanho(frutas))    // 3
 acrescente(frutas, "manteiga")
+
+nome = "ana paula"
+escreval(maiusculo(nome))            // ANA PAULA
+escreval(pedaco(nome, 0, 3))         // ana
+escreval(junta(frutas, ", "))        // pão, leite, café, manteiga
+escreval(separa("a,b,c", ","))       // ["a", "b", "c"]
+escreval(contem(nome, "paula"))      // verdadeiro
 ```
 
 Funções prontas do motor:
@@ -157,6 +164,23 @@ Funções prontas do motor:
 | `numero(x)` | o texto como número (erro se não for número) |
 | `abs(x)`, `max(a, b)`, `min(a, b)`, `arredonde(x)` | como o nome diz |
 | `sorteie(min, max)` | inteiro aleatório entre min e max (inclusive) |
+| `maiusculo(texto)` / `minusculo(texto)` | o texto em MAIÚSCULAS / minúsculas, **com acento** (`"são"` → `"SÃO"`) |
+| `pedaco(texto, inicio, fim)` | o pedaço do índice `inicio` até `fim - 1` (`pedaco("Guia Lógica", 0, 4)` = `"Guia"`) |
+| `junta(lista, separador)` | um texto só, com o separador entre os itens (`junta(["a", "b"], "-")` = `"a-b"`) |
+| `separa(texto, separador)` | a lista dos pedaços (`separa("a,b", ",")` = `["a", "b"]`; `separa("a", ",")` = `["a"]`) |
+| `contem(texto, pedaco)` | `verdadeiro` se o pedaço aparece no texto, `falso` se não |
+
+Detalhes que as aulas de texto usam:
+
+- **O índice começa em 0**, como nas listas: `pedaco("abc", 1, 3)` = `"bc"`. O `fim` pode ser
+  `tamanho(texto)` e `pedaco(t, 0, 0)` = `""` (pedaço vazio).
+- `pedaco` **avisa em vez de cortar calado**: índice negativo, `fim` maior que o tamanho ou
+  `inicio` depois do `fim` param o programa com `Erro na linha N: pedaco: ...`.
+- `separa` com separador vazio devolve uma letra por item: `separa("abc", "")` = `["a", "b", "c"]`.
+- `junta` e `separa` são inversos: `junta(separa(t, ","), ",")` devolve `t`.
+- `contem` diferencia maiúscula de minúscula: `contem("São Paulo", "são")` = `falso`.
+- Essas funções esperam **texto** (e `junta` espera uma **lista**): receber número, lógico, lista ou
+  nulo para o programa com erro claro — `Erro na linha N: maiusculo espera um texto, e recebeu 42`.
 
 ## 10. Erros que o motor produz (didáticos, com número da linha)
 
@@ -169,6 +193,8 @@ Funções prontas do motor:
 | `Erro na linha N: "abc" não é um número` | `numero("abc")` ou `leia` em variável numérica |
 | `Erro na linha N: o contador do "para" não pode ser alterado` | atribuição ao contador |
 | `Erro na linha N: chamadas demais (mais de 1.000)` | recursão sem parada |
+| `Erro na linha N: maiusculo espera um texto, e recebeu 42` | função de texto com valor do tipo errado |
+| `Erro na linha N: pedaco: o fim (9) passou do tamanho do texto (3)` | `pedaco` com início/fim fora do texto |
 
 ## 11. Linha de comando (é daqui que saem os `pre.term` do guia)
 

@@ -799,6 +799,15 @@
 
   /* ---------------- funções prontas ---------------- */
 
+  /* toLocaleUpperCase("pt-BR") acerta os acentos ("são" -> "SÃO", "ação" -> "AÇÃO");
+     se o ambiente não tiver o locale pt-BR, o toUpperCase comum resolve o português. */
+  function caixaAlta(t) {
+    try { return t.toLocaleUpperCase("pt-BR"); } catch (e) { return t.toUpperCase(); }
+  }
+  function caixaBaixa(t) {
+    try { return t.toLocaleLowerCase("pt-BR"); } catch (e) { return t.toLowerCase(); }
+  }
+
   var PRONTAS = {
     tamanho: function (args, linha) {
       var v = args[0];
@@ -867,12 +876,57 @@
       a = arredondar(a); b = arredondar(b);
       if (a > b) throw erroRuntime(linha, "sorteie precisa do mínimo menor ou igual ao máximo (recebeu " + a + " e " + b + ")");
       return a + Math.floor(Math.random() * (b - a + 1));
+    },
+
+    /* ---- textos: as aulas de maiúsculas, pedaços, juntar/separa e senha ---- */
+    maiusculo: function (args, linha) {
+      var t = args[0];
+      if (!ehTexto(t)) throw erroRuntime(linha, "maiusculo espera um texto, e recebeu " + mostrar(t));
+      return caixaAlta(t);
+    },
+    minusculo: function (args, linha) {
+      var t = args[0];
+      if (!ehTexto(t)) throw erroRuntime(linha, "minusculo espera um texto, e recebeu " + mostrar(t));
+      return caixaBaixa(t);
+    },
+    pedaco: function (args, linha) {
+      var t = args[0], inicio = args[1], fim = args[2];
+      if (!ehTexto(t)) throw erroRuntime(linha, "pedaco espera um texto, e recebeu " + mostrar(t));
+      if (!ehNumero(inicio) || !ehNumero(fim) || !Number.isInteger(inicio) || !Number.isInteger(fim)) {
+        throw erroRuntime(linha, "pedaco espera números inteiros no início e no fim, e recebeu " + mostrar(inicio) + " e " + mostrar(fim));
+      }
+      var letras = Array.from(t);
+      if (inicio < 0) throw erroRuntime(linha, "pedaco: o início (" + formatarNumero(inicio) + ") não pode ser negativo");
+      if (fim < 0) throw erroRuntime(linha, "pedaco: o fim (" + formatarNumero(fim) + ") não pode ser negativo");
+      if (inicio > letras.length) throw erroRuntime(linha, "pedaco: o início (" + formatarNumero(inicio) + ") passou do tamanho do texto (" + letras.length + ")");
+      if (fim > letras.length) throw erroRuntime(linha, "pedaco: o fim (" + formatarNumero(fim) + ") passou do tamanho do texto (" + letras.length + ")");
+      if (inicio > fim) throw erroRuntime(linha, "pedaco: o início (" + formatarNumero(inicio) + ") veio depois do fim (" + formatarNumero(fim) + ")");
+      return letras.slice(inicio, fim).join("");
+    },
+    junta: function (args, linha) {
+      var lista = args[0], separador = args[1];
+      if (!ehLista(lista)) throw erroRuntime(linha, "junta espera uma lista, e recebeu " + mostrar(lista));
+      if (!ehTexto(separador)) throw erroRuntime(linha, "junta espera um texto como separador, e recebeu " + mostrar(separador));
+      return lista.map(function (item) { return valorParaTexto(item); }).join(separador);
+    },
+    separa: function (args, linha) {
+      var t = args[0], separador = args[1];
+      if (!ehTexto(t)) throw erroRuntime(linha, "separa espera um texto, e recebeu " + mostrar(t));
+      if (!ehTexto(separador)) throw erroRuntime(linha, "separa espera um texto como separador, e recebeu " + mostrar(separador));
+      return separador === "" ? Array.from(t) : t.split(separador);
+    },
+    contem: function (args, linha) {
+      var t = args[0], alvo = args[1];
+      if (!ehTexto(t)) throw erroRuntime(linha, "contem espera um texto, e recebeu " + mostrar(t));
+      if (!ehTexto(alvo)) throw erroRuntime(linha, "contem espera um pedaço de texto, e recebeu " + mostrar(alvo));
+      return t.indexOf(alvo) >= 0;
     }
   };
 
   var QUANTOS_ARGS = {
     tamanho: 1, acrescente: 2, remova: 2, inteiro: 1, real: 1, texto: 1, numero: 1,
-    abs: 1, max: 2, min: 2, arredonde: 1, sorteie: 2
+    abs: 1, max: 2, min: 2, arredonde: 1, sorteie: 2,
+    maiusculo: 1, minusculo: 1, pedaco: 3, junta: 2, separa: 2, contem: 2
   };
 
   function ehPronta(nome) {

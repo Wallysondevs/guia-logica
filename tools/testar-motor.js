@@ -5,7 +5,7 @@
  *   node tools/testar-motor.js -q       mostra só as falhas (e o resumo)
  *
  * O que ele confere:
- *   1. MOTOR      ~85 programas .alg cobrindo cada construção do GRAMATICA.md e cada
+ *   1. MOTOR      mais de 140 programas .alg cobrindo cada construção do GRAMATICA.md e cada
  *                 erro da tabela §10, com a saída escrita À MÃO a partir do contrato
  *                 (nunca copiada do motor).
  *   2. PYTHON     10 programas com equivalente em Python: o mesmo problema resolvido
@@ -210,6 +210,47 @@ const CASOS = [
   { grupo: "prontas", nome: "arredonde (metade para longe do zero)", alg: "escreval(arredonde(2.4), \" \", arredonde(2.6), \" \", arredonde(2.5), \" \", arredonde(-2.5))", saida: "2 3 3 -3\n" },
   { grupo: "prontas", nome: "sorteie respeita os limites", alg: 'para i de 1 ate 20 faca\n  n = sorteie(1, 6)\n  se n < 1 ou n > 6 entao\n    escreval("fora")\n  fimse\nfimpara\nescreval("ok")', saida: "ok\n" },
   { grupo: "prontas", nome: "sorteie de um número só", alg: "escreval(sorteie(4, 4))", saida: "4\n" },
+
+  /* ---------- textos: maiusculo, minusculo, pedaco, junta, separa, contem (§9) ---------- */
+  { grupo: "textos", nome: "maiusculo com acento", alg: 'escreval(maiusculo("são"))', saida: "SÃO\n" },
+  { grupo: "textos", nome: "maiusculo e minusculo", alg: 'escreval(maiusculo("Ana paula"), "|", minusculo("SÃO Paulo"))', saida: "ANA PAULA|são paulo\n" },
+  { grupo: "textos", nome: "minusculo com acento", alg: 'escreval(minusculo("AÇÃO"))', saida: "ação\n" },
+  { grupo: "textos", nome: "maiusculo de texto(42)", alg: "escreval(maiusculo(texto(42)))", saida: "42\n" },
+  { grupo: "textos", nome: "pedaco do começo e do meio", alg: 't = "Guia Lógica"\nescreval(pedaco(t, 0, 4), "|", pedaco(t, 5, 11))', saida: "Guia|Lógica\n" },
+  { grupo: "textos", nome: "pedaco até o fim e pedaço vazio", alg: 'escreval(">", pedaco("abc", 1, 3), "<", pedaco("abc", 0, 0), "|")', saida: ">bc<|\n" },
+  { grupo: "textos", nome: "pedaco conta letra, não byte (emoji)", alg: 'escreval(pedaco("🙂a", 0, 1), "|", tamanho("🙂a"))', saida: "🙂|2\n" },
+  { grupo: "textos", nome: "pedaco com o texto inteiro", alg: 't = "Ana"\nescreval(pedaco(t, 0, tamanho(t)))', saida: "Ana\n" },
+  { grupo: "textos", nome: "pedaco de texto vazio", alg: 'escreval(">", pedaco("", 0, 0), "<")', saida: "><\n" },
+  { grupo: "textos", nome: "junta com separador", alg: 'escreval(junta(["pão", "leite", "café"], ", "))', saida: "pão, leite, café\n" },
+  { grupo: "textos", nome: "junta números, separador vazio e lista vazia", alg: 'escreval(junta([1, 2, 3], ""), "|", junta([], "-"), "|")', saida: "123||\n" },
+  { grupo: "textos", nome: "separa em lista", alg: 'escreval(separa("a,b,c", ","))', saida: '["a", "b", "c"]\n' },
+  { grupo: "textos", nome: "separa com um pedaço só", alg: 'escreval(separa("a", ","))', saida: '["a"]\n' },
+  { grupo: "textos", nome: "separa por vazio separa letra por letra", alg: 'escreval(separa("abc", ""))', saida: '["a", "b", "c"]\n' },
+  { grupo: "textos", nome: "separa de texto vazio", alg: 'escreval(separa("", ","))', saida: '[""]\n' },
+  { grupo: "textos", nome: "separa por vazio conta emoji como uma letra", alg: 'escreval(tamanho(separa("🙂a", "")), "|", separa("🙂a", "")[0])', saida: "2|🙂\n" },
+  { grupo: "textos", nome: "junta escreve lógico e nulo como o motor", alg: 'escreval(junta([verdadeiro, falso], " e "), "|", junta([nulo], "-"))', saida: "verdadeiro e falso|nulo\n" },
+  { grupo: "textos", nome: "separa e conta os pedaços", alg: 'escreval(tamanho(separa("pão, leite", ", ")))', saida: "2\n" },
+  { grupo: "textos", nome: "junta e separa são inversos", alg: 'escreval(junta(separa("a-b-c", "-"), "+"))', saida: "a+b+c\n" },
+  { grupo: "textos", nome: "contem acha e não acha", alg: 'escreval(contem("Guia Lógica", "Lógica"), " ", contem("Guia", "xyz"))', saida: "verdadeiro falso\n" },
+  { grupo: "textos", nome: "contem diferencia maiúscula (e pedaço vazio)", alg: 'escreval(contem("São Paulo", "são"), " ", contem("abc", ""))', saida: "falso verdadeiro\n" },
+  { grupo: "textos", nome: "separa e usa os pedaços", alg: 'l = separa("ana,beatriz", ",")\nescreval(l[1], " tem ", tamanho(l[1]), " letras")', saida: "beatriz tem 7 letras\n" },
+  { grupo: "textos", nome: "validar senha com tamanho, contem e ou", alg: 'senha = "Ana123"\ntemNumero = contem(senha, "1") ou contem(senha, "2") ou contem(senha, "3")\nse tamanho(senha) >= 6 e temNumero entao\n  escreval("senha boa")\nsenao\n  escreval("senha fraca")\nfimse', saida: "senha boa\n" },
+
+  /* ---------- textos: erro quando o valor não é texto ---------- */
+  { grupo: "textos", nome: "maiusculo de número", alg: "escreval(maiusculo(42))", erro: "Erro na linha 1: maiusculo espera um texto, e recebeu 42" },
+  { grupo: "textos", nome: "minusculo de lógico", alg: "escreval(minusculo(verdadeiro))", erro: "Erro na linha 1: minusculo espera um texto, e recebeu verdadeiro" },
+  { grupo: "textos", nome: "maiusculo de nulo", alg: "escreval(maiusculo(nulo))", erro: "Erro na linha 1: maiusculo espera um texto, e recebeu nulo" },
+  { grupo: "textos", nome: "pedaco de número", alg: "escreval(pedaco(42, 0, 1))", erro: "Erro na linha 1: pedaco espera um texto, e recebeu 42" },
+  { grupo: "textos", nome: "pedaco com fim fora do texto", alg: 'escreval(pedaco("abc", 0, 9))', erro: "Erro na linha 1: pedaco: o fim (9) passou do tamanho do texto (3)" },
+  { grupo: "textos", nome: "pedaco com início negativo", alg: 'escreval(pedaco("abc", -1, 2))', erro: "Erro na linha 1: pedaco: o início (-1) não pode ser negativo" },
+  { grupo: "textos", nome: "pedaco com início depois do fim", alg: 'escreval(pedaco("abc", 2, 1))', erro: "Erro na linha 1: pedaco: o início (2) veio depois do fim (1)" },
+  { grupo: "textos", nome: "pedaco com índice quebrado", alg: 'escreval(pedaco("abc", 1.5, 2))', erro: "Erro na linha 1: pedaco espera números inteiros no início e no fim, e recebeu 1.5 e 2" },
+  { grupo: "textos", nome: "pedaco com valores a menos", alg: 'escreval(pedaco("abc", 0))', erro: "Erro na linha 1: a função pedaco espera 3 valores, mas recebeu 2" },
+  { grupo: "textos", nome: "junta de texto (não é lista)", alg: 'escreval(junta("a,b", "-"))', erro: 'Erro na linha 1: junta espera uma lista, e recebeu "a,b"' },
+  { grupo: "textos", nome: "junta com separador que não é texto", alg: 'escreval(junta(["a"], 1))', erro: "Erro na linha 1: junta espera um texto como separador, e recebeu 1" },
+  { grupo: "textos", nome: "separa de número", alg: 'escreval(separa(42, ","))', erro: "Erro na linha 1: separa espera um texto, e recebeu 42" },
+  { grupo: "textos", nome: "contem com texto e número", alg: 'escreval(contem(1, "a"))', erro: "Erro na linha 1: contem espera um texto, e recebeu 1" },
+  { grupo: "textos", nome: "contem com pedaço que não é texto", alg: 'escreval(contem("abc", 1))', erro: "Erro na linha 1: contem espera um pedaço de texto, e recebeu 1" },
 
   /* ---------- leia (§5) ---------- */
   {
