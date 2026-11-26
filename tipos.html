@@ -314,7 +314,7 @@ escreval(tamanho(preco))</pre>
 <pre class="file" data-file="numero-texto.alg">valor = "abc"
 escreval(numero(valor) + 1)</pre>
 <pre class="out">Erro na linha 2: "abc" não é um número</pre>
-<p>O programa parou antes de mostrar qualquer coisa. Isso é bom: melhor parar com uma mensagem clara do que continuar com um número inventado. O conserto é limpar o texto antes de converter — e, se o texto vem de fora (digitado por alguém), testar antes, como a aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a> ensina.</p>
+<p>O programa parou antes de mostrar qualquer coisa. Isso é bom: melhor parar com uma mensagem clara do que continuar com um número inventado. O conserto é limpar o texto antes de converter — e, se o texto vem de fora (digitado por alguém), testar antes, como a aula <a href="conversao.html">Convertendo Tipos</a> ensina.</p>
 </div>
 
 <div class="cenario">
@@ -328,7 +328,7 @@ escreval(nome - 1)</pre>
 
 <div class="cenario">
 <strong>O caso pior — misturar sem erro nenhum</strong>
-<p>Este não gera mensagem: gera um resultado errado. É o que você viu na seção 7.</p>
+<p>Este é o tipo de programa que engana. Ele tem dois defeitos de uma vez: um que <strong>não gera mensagem</strong> (o <code>"0"</code> guardado como texto) e outro que gera uma mensagem que fala de outra coisa. Vamos por partes.</p>
 <pre class="file" data-file="sem-erro.alg">total = "0"
 total = total + 5
 escreval(troco_final = total)</pre>

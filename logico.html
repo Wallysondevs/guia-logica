@@ -163,7 +163,7 @@ fimse</pre>
   <dt>nota &gt;= 7</dt><dd>a <strong>condição</strong>: uma expressão que resulta em lógico. Pode ser uma comparação, uma variável lógica ou uma combinação das duas com <code>e</code>/<code>ou</code>/<code>nao</code>.</dd>
   <dt>entao</dt><dd>a palavra que fecha a pergunta e diz “começa aqui o que fazer se for verdadeiro”. Sem ela, o programa nem roda — a mensagem exata está na seção 11.</dd>
   <dt>escreval(&quot;aprovado&quot;)</dt><dd>o bloco do verdadeiro. Está indentado com dois espaços só para o olho humano: o programa não exige, mas quem lê agradece.</dd>
-  <dt>senao</dt><dd>o caminho do falso. É opcional: sem ele, o programa simplesmente não faz nada quando a condição é falsa.</dd>
+  <dt>senao</dt><dd>o caminho do falso. É opcional: sem ele, o programa não faz nada quando a condição é falsa — e nada mesmo, sem aviso.</dd>
   <dt>fimse</dt><dd>o fim do bloco. Sem essa palavra, o programa não sabe onde a decisão acaba e para com erro.</dd>
 </dl>
 
@@ -382,8 +382,8 @@ fimse</pre>
 se nota &gt;= 7
   escreval("aprovado")
 fimse</pre>
-<pre class="out">Erro de sintaxe na linha 1: falta "entao" no fim do "se"</pre>
-<p>Repare que a mensagem aponta a linha 1, e não a 2 onde está o <code>se</code>. O interpretador conta a linha do começo do bloco que ele estava lendo; quando o arquivo tem vários blocos, use a mensagem como pista e procure o <code>se</code> mais próximo dali para baixo.</p>
+<pre class="out">Erro de sintaxe na linha 2: falta "entao" no fim do "se"</pre>
+<p>A mensagem aponta a linha 2, que é onde o <code>se</code> está (a linha 1 é o <code>nota = 7</code>). Isso é comum nas mensagens de sintaxe: elas indicam a linha onde o interpretador encontrou o comando incompleto. Quando o arquivo tem vários <code>se</code>, procure o que começa naquela linha.</p>
 </div>
 
 <div class="cenario">
@@ -392,8 +392,8 @@ fimse</pre>
 <pre class="file" data-file="faltou-fimse.alg">nota = 7
 se nota &gt;= 7 entao
   escreval("aprovado")</pre>
-<pre class="out">Erro de sintaxe na linha 1: falta "fimse" para fechar o "se"</pre>
-<p>Quando há <code>se</code> dentro de <code>se</code>, o número de <code>fimse</code> tem de bater com o número de <code>se</code>. Uma forma de conferir é contar quantos <code>se</code> você abriu e quantos <code>fimse</code> fechou.</p>
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+<p>A linha citada é a do <code>se</code> que ficou aberto — o programa chega ao fim do arquivo e ainda está esperando o fechamento. Quando há <code>se</code> dentro de <code>se</code>, o número de <code>fimse</code> tem de bater com o número de <code>se</code>. Uma forma de conferir é contar quantos <code>se</code> você abriu e quantos <code>fimse</code> fechou.</p>
 </div>
 
 <div class="cenario">

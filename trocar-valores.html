@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trocando Valores — a caixa de apoio aux | Guia Lógica</title>
+<meta name="description" content="Trocar valores na lógica para quem nunca programou: por que a troca direta perde um valor, a caixa aux, teste de mesa, trocar textos e itens de lista e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Trocando Valores</span></h1>
+
+<p class="intro">A <strong>Ana</strong> guarda o açúcar e o café em dois potes iguais, sem etiqueta. Um dia decide trocar: o açúcar vai para o pote do café e o café para o pote do açúcar. Ela abre o primeiro pote, despeja num prato, abre o segundo, despeja no primeiro, e quando volta ao prato já não sabe mais o que era o quê. Trocar dois conteúdos exige um lugar temporário — e num programa é igual. Nesta aula você vê a troca que parece certa e perde um valor, aprende a troca com uma caixa de apoio e descobre por que esse assunto volta em toda ordenação de lista.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que trocar dois valores diretamente não funciona.</li>
+  <li>Como acompanhar a perda de um valor com o teste de mesa.</li>
+  <li>A troca certa, com uma <strong>caixa de apoio</strong> (<code>aux</code>), em três linhas.</li>
+  <li>Como escolher o nome dessa caixa e o custo de uma variável a mais.</li>
+  <li>Que a mesma receita troca textos, não só números.</li>
+  <li>Como trocar dois itens de uma lista usando o índice.</li>
+  <li>O truque da soma e da subtração, que dispensa a caixa e tem um limite perigoso.</li>
+  <li>Onde a troca aparece de verdade: ordenar, embaralhar, corrigir duas notas.</li>
+  <li>Os erros reais: caixa de apoio sem criar, índice fora da lista e a troca silenciosa que não troca.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (usuária <code>ana</code>, computador <code>notebook</code>), com o comando <code>logica</code>. As saídas e as mensagens de erro foram copiadas da tela. As caixas “Experimente” rodam o mesmo interpretador no seu navegador.</p>
+
+<hr>
+
+<h2>1. A ideia: dois copos e um terceiro</h2>
+
+<p>Você tem um copo com água e outro com suco. Quer que os dois troquem de conteúdo. Pegar o copo de água e despejar no de suco não resolve: você perde a água (ou mistura tudo) e o suco continua onde estava. A solução que qualquer pessoa encontra é pegar um <strong>terceiro copo vazio</strong>: despeja a água nele, passa o suco para o copo da água, e depois a água para o copo do suco.</p>
+
+<p>O programa não tem como ser mais esperto que isso, porque uma atribuição <strong>substitui</strong> o conteúdo. No instante em que você escreve <code>a = b</code>, o valor que estava em <code>a</code> deixa de existir. Não há “desfazer”, não há histórico, não há cópia automática. Se o valor não estiver guardado em outro lugar antes, ele se perde.</p>
+
+<p>É por isso que a troca de valores é o primeiro algoritmo de verdade deste guia. Ela tem três linhas, um problema real e uma armadilha que pega todo mundo na primeira tentativa. Quem entende a troca entende o que uma atribuição faz de verdade — e isso vale para o resto da programação.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na cozinha da Ana</th><th>No programa</th></tr>
+<tr><td>O copo com água</td><td><code>a = 5</code></td></tr>
+<tr><td>O copo com suco</td><td><code>b = 3</code></td></tr>
+<tr><td>O copo vazio no meio</td><td><code>aux = a</code></td></tr>
+<tr><td>Passar o suco para o copo da água</td><td><code>a = b</code></td></tr>
+<tr><td>Passar o que estava guardado para o copo do suco</td><td><code>b = aux</code></td></tr>
+<tr><td>Despejar direto de um no outro</td><td><code>a = b</code> e <code>b = a</code> — perde um valor</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A tentativa que parece certa</h2>
+
+<p>A primeira ideia de qualquer pessoa é trocar direto: passar <code>b</code> para <code>a</code> e depois <code>a</code> para <code>b</code>. Parece simétrico, parece lógico, e o programa roda sem nenhuma mensagem de erro.</p>
+
+<pre class="file" data-file="errado.alg">a = 5
+b = 3
+a = b
+b = a
+escreval("a = ", a)
+escreval("b = ", b)</pre>
+
+<pre class="term">$ logica errado.alg
+a = 3
+b = 3</pre>
+
+<p>Os dois ficaram com 3. O 5 desapareceu, e o programa não reclamou — ele fez exatamente o que foi mandado. Esse é o pior tipo de defeito: o que não avisa. Se a Ana estava trocando as notas de dois alunos no boletim, os dois ficam com a mesma nota, e alguém vai receber uma nota que não é dele.</p>
+
+<p>Vamos entender o passo a passo. A linha <code>a = b</code> copia o 3 de <code>b</code> para <code>a</code>, e o 5 de <code>a</code> é destruído nesse instante. A linha seguinte, <code>b = a</code>, copia o conteúdo atual de <code>a</code> — que já é 3 — para <code>b</code>. Não existe memória do valor antigo: o programa trabalha com o que está nas caixas agora.</p>
+
+<hr>
+
+<h2>3. O teste de mesa da troca errada</h2>
+
+<p>O teste de mesa mostra a perda em uma tabela. Uma coluna por variável, uma linha por instrução executada, e o valor <strong>depois</strong> de cada linha:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>a</code></th><th><code>b</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>a = 5</code></td><td>5</td><td>—</td><td>a caixa <code>a</code> nasceu com 5</td></tr>
+<tr><td><code>b = 3</code></td><td>5</td><td>3</td><td>a caixa <code>b</code> nasceu com 3</td></tr>
+<tr><td><code>a = b</code></td><td>3</td><td>3</td><td><strong>o 5 foi perdido</strong>: <code>a</code> recebeu 3</td></tr>
+<tr><td><code>b = a</code></td><td>3</td><td>3</td><td>copiou 3 de volta; nada mudou</td></tr>
+</table>
+</div>
+
+<p>A linha marcada é o ponto exato da perda. Se você fizer o teste de mesa <em>antes</em> de rodar o programa, descobre isso sem computador. É para isso que ele serve: prever e comparar. Rodar sem prever só confirma o que já apareceu.</p>
+
+<div class="trylogica" data-goal="outre:a = 3 b = 5">
+<p class="try-task"><strong>Missão:</strong> o programa devia trocar <code>a</code> e <code>b</code>, e os dois ficaram 3. Conserte a troca para a saída ser <code>a = 3 b = 5</code>. Se precisar, use uma caixa de apoio.</p>
+<pre class="script" data-file="programa.alg">a = 5
+b = 3
+a = b
+b = a
+escreval("a = ", a, " b = ", b)</pre>
+<pre class="solucao" data-file="programa.alg">a = 5
+b = 3
+aux = a
+a = b
+b = aux
+escreval("a = ", a, " b = ", b)</pre>
+</div>
+
+<hr>
+
+<h2>4. A caixa de apoio</h2>
+
+<p>A troca certa usa três atribuições e uma variável a mais. A ordem importa tanto que vale ler cada linha em voz alta antes de escrever.</p>
+
+<pre class="file" data-file="certo.alg">a = 5
+b = 3
+aux = a
+a = b
+b = aux
+escreval("a = ", a, " b = ", b)</pre>
+
+<dl class="anatomy">
+  <dt>aux = a</dt><dd>guarda uma <strong>cópia</strong> do valor de <code>a</code> (5) numa caixa nova. Nada acontece com <code>a</code>: ele continua 5. Esta linha é o terceiro copo da cozinha.</dd>
+  <dt>a = b</dt><dd>copia o 3 de <code>b</code> para <code>a</code>. Agora <code>a</code> vale 3 — e é justamente por isso que a linha anterior era necessária: o 5 não está mais em <code>a</code>, mas está em <code>aux</code>.</dd>
+  <dt>b = aux</dt><dd>copia o 5 guardado em <code>aux</code> para <code>b</code>. A troca terminou, e <code>aux</code> continua com 5 (ele serve de novo, se você quiser).</dd>
+</dl>
+
+<pre class="term">$ logica certo.alg
+a = 3 b = 5</pre>
+
+<p>Uma coisa que confunde: <code>aux</code> não é “um apontador para <code>a</code>”. Ele recebe uma <strong>cópia do valor</strong>. Se depois você mudar <code>a</code> para 100, <code>aux</code> continua 5. Essa independência é o que faz a receita funcionar.</p>
+
+<hr>
+
+<h2>5. O teste de mesa da troca certa</h2>
+
+<p>A tabela abaixo é a mesma técnica da seção 3, agora com três colunas. Repare que o valor 5 nunca fica sem casa: ele sai de <code>a</code>, entra em <code>aux</code>, e depois vai para <code>b</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>a</code></th><th><code>b</code></th><th><code>aux</code></th></tr>
+<tr><td><code>a = 5</code></td><td>5</td><td>—</td><td>—</td></tr>
+<tr><td><code>b = 3</code></td><td>5</td><td>3</td><td>—</td></tr>
+<tr><td><code>aux = a</code></td><td>5</td><td>3</td><td>5</td></tr>
+<tr><td><code>a = b</code></td><td>3</td><td>3</td><td>5</td></tr>
+<tr><td><code>b = aux</code></td><td>3</td><td>5</td><td>5</td></tr>
+</table>
+</div>
+
+<p>Três coisas que a tabela ensina e que valem para qualquer programa. Primeiro: cada linha muda no máximo uma caixa. Segundo: o valor que você quer preservar precisa estar em <strong>alguma</strong> caixa o tempo todo. Terceiro: no fim, <code>aux</code> ficou com uma cópia do 5, o que não é problema — variáveis de apoio são descartáveis por natureza.</p>
+
+<p>Se você quiser ir além, dá para provar que a ordem das duas últimas linhas não pode ser trocada: invertendo <code>a = b</code> e <code>b = aux</code>, <code>b</code> receberia o 5 antes de <code>a</code> receber o 3, e o resultado seria <code>a = 5</code> e <code>b = 5</code>. A troca está perdida outra vez. Experimente rodar essa versão para ver com os próprios olhos.</p>
+
+<hr>
+
+<h2>6. O nome da caixa de apoio</h2>
+
+<p><code>aux</code> vem de “auxiliar” e é o nome tradicional, herdado de décadas de aulas. Funciona, é curto e todo mundo reconhece. <code>guardado</code> diz mais sobre o que ela faz; <code>temp</code> é a versão em inglês que você vai encontrar em código dos outros. Qualquer um dos três serve — o que não serve é reaproveitar uma variável que já tem outro papel no programa.</p>
+
+<pre class="file" data-file="nomes.alg">nota_ana = 7
+nota_bia = 9
+guardado = nota_ana
+nota_ana = nota_bia
+nota_bia = guardado
+escreval("Ana: ", nota_ana)
+escreval("Bia: ", nota_bia)</pre>
+
+<pre class="term">$ logica nomes.alg
+Ana: 9
+Bia: 7</pre>
+
+<p>O custo de uma variável a mais é pequeno: um nome na memória do computador, uma linha a mais para ler. O custo de usar a variável errada como apoio é grande: você destrói um valor que precisava em outro lugar, e o defeito aparece longe dali. Regra prática: a caixa de apoio nasce e morre em volta da troca, e não serve para mais nada.</p>
+
+<div class="tip">
+<strong>Escreva a troca em três linhas e leia em voz alta</strong>
+<p>“Guardo o valor de <code>a</code>. <code>a</code> recebe o valor de <code>b</code>. <code>b</code> recebe o valor guardado.” Se a frase sair na ordem certa, o código está certo. Se você se perder na leitura, o programa também vai se perder.</p>
+</div>
+
+<hr>
+
+<h2>7. A mesma receita troca textos</h2>
+
+<p>Nada na receita depende de ser número. A atribuição copia qualquer valor, então a troca funciona com texto, lógico e até lista — só é preciso tomar cuidado com o que “copiar uma lista” significa, e esse é assunto do nível 2.</p>
+
+<pre class="file" data-file="textos.alg">nome1 = "Ana"
+nome2 = "Bia"
+guardado = nome1
+nome1 = nome2
+nome2 = guardado
+escreval(nome1)
+escreval(nome2)</pre>
+
+<pre class="term">$ logica textos.alg
+Bia
+Ana</pre>
+
+<p>Mesma ordem, mesmas três linhas, outro tipo de valor. Isso é um bom sinal: a receita da troca é sobre <strong>atribuição</strong>, não sobre números. Quando uma solução vale para tipos diferentes sem mudar nada, ela está resolvendo o problema certo.</p>
+
+<hr>
+
+<h2>8. Trocar itens de uma lista</h2>
+
+<p>Numa lista, cada item tem um índice, e a atribuição com índice funciona igual a uma atribuição comum: <code>notas[0] = notas[1]</code> copia o segundo item para o primeiro. Então a troca é a mesma receita, com colchetes no lugar dos nomes simples.</p>
+
+<pre class="file" data-file="lista.alg">notas = [7, 9]
+aux = notas[0]
+notas[0] = notas[1]
+notas[1] = aux
+escreval(notas)</pre>
+
+<pre class="term">$ logica lista.alg
+[9, 7]</pre>
+
+<p>O resultado saiu com colchetes porque é uma lista, e não dois valores separados. E note o índice: <code>notas[0]</code> é o <strong>primeiro</strong> item. Essa contagem que começa em zero é a mesma das aulas de lista, e é a origem do erro da seção 11 — quem escreve <code>notas[2]</code> pensando no segundo item está pedindo o terceiro, que nessa lista não existe.</p>
+
+<p>Trocas de itens de lista são o coração da ordenação. O algoritmo da bolha, que tem aula própria no nível 2, compara dois vizinhos e troca quando estão fora de ordem — e faz isso dezenas de vezes. Sem a caixa de apoio, toda ordenação do mundo perderia valores.</p>
+
+<div class="trylogica" data-goal="out:[9, 7]">
+<p class="try-task"><strong>Missão:</strong> a Ana digitou as notas na ordem errada e a lista está <code>[7, 9]</code>. Troque os dois itens usando uma caixa de apoio e um índice, para a saída ser <code>[9, 7]</code>.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 9]
+escreval(notas)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 9]
+aux = notas[0]
+notas[0] = notas[1]
+notas[1] = aux
+escreval(notas)</pre>
+</div>
+
+<p>Repare que a solução não criou uma lista nova: ela mexeu nos itens da lista que já existia. Lista é um valor que pode ser alterado por dentro, e essa diferença entre “trocar a lista” e “trocar um item da lista” vai voltar com força no nível 2 — por enquanto, guarde que <code>notas[0] = ...</code> altera a lista original.</p>
+
+<hr>
+
+<h2>9. O truque sem caixa: soma e subtração</h2>
+
+<p>Existe uma troca que dispensa a caixa de apoio, usando só contas. Ela funciona porque a soma guarda as duas informações de uma vez: se <code>a + b</code> está em algum lugar, dá para recuperar cada um subtraindo o outro.</p>
+
+<pre class="file" data-file="soma-troca.alg">a = 5
+b = 3
+a = a + b
+b = a - b
+a = a - b
+escreval("a = ", a, " b = ", b)</pre>
+
+<pre class="term">$ logica soma-troca.alg
+a = 3 b = 5</pre>
+
+<p>Funciona, e é bonito de ver: na segunda linha, <code>a</code> vale 8 e <code>b</code> vale 3; <code>8 - 3</code> dá 5, que vai para <code>b</code>; na terceira, <code>8 - 5</code> dá 3, que vai para <code>a</code>. Só que esse jeito tem um limite que a caixa de apoio não tem: ele depende de a conta ser exata.</p>
+
+<pre class="file" data-file="soma-limite.alg">a = 10000000000000000
+b = 1
+a = a + b
+b = a - b
+a = a - b
+escreval("a = ", a)
+escreval("b = ", b)</pre>
+
+<pre class="term">$ logica soma-limite.alg
+a = 0
+b = 10000000000000000</pre>
+
+<p>A troca falhou feio. O motivo é o limite de precisão que a aula <a href="numeros.html">Números</a> mostrou: <code>a + b</code> precisaria de dezessete algarismos, a máquina guarda menos, e o 1 se perde na soma. A partir daí, todas as subtrações herdam o erro. Com a caixa de apoio, esse programa teria trocado os dois valores sem nenhum problema.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Jeito</th><th>Funciona com</th><th>Custo</th></tr>
+<tr><td>caixa de apoio (<code>aux</code>)</td><td>qualquer valor: número, texto, lógico, item de lista</td><td>uma variável e uma linha a mais</td></tr>
+<tr><td>soma e subtração</td><td>só números, e só quando a conta é exata</td><td>menos uma variável, mais um limite invisível</td></tr>
+<tr><td>troca direta (<code>a = b</code>, <code>b = a</code>)</td><td>não funciona nunca</td><td>perde um valor em silêncio</td></tr>
+</table>
+</div>
+
+<p>O guia usa sempre a caixa de apoio. Menos uma variável não compensa um defeito que só aparece com números grandes — e, quando aparecer, você vai procurar no lugar errado.</p>
+
+<div class="trylogica" data-goal="outre:Bia e Ana">
+<p class="try-task"><strong>Missão:</strong> a Ana quer que os nomes troquem de lugar, mas o programa mostrou <code>Bia e Bia</code>. Conserte a troca para sair <code>Bia e Ana</code>.</p>
+<pre class="script" data-file="programa.alg">nome1 = "Ana"
+nome2 = "Bia"
+nome1 = nome2
+nome2 = nome1
+escreval(nome1 + " e " + nome2)</pre>
+<pre class="solucao" data-file="programa.alg">nome1 = "Ana"
+nome2 = "Bia"
+guardado = nome1
+nome1 = nome2
+nome2 = guardado
+escreval(nome1 + " e " + nome2)</pre>
+</div>
+
+<hr>
+
+<h2>10. Onde a troca aparece de verdade</h2>
+
+<p>Trocar dois valores não é exercício de escola: é a operação central de vários algoritmos que você vai ver no nível 2.</p>
+
+<ul>
+  <li><strong>Ordenar uma lista.</strong> O algoritmo da bolha compara vizinhos e troca quando estão fora de ordem. Uma lista de 10 notas pode precisar de dezenas de trocas.</li>
+  <li><strong>Embaralhar.</strong> Sortear duas posições e trocar os itens é como se embaralha um baralho dentro do computador.</li>
+  <li><strong>Corrigir duas notas.</strong> O caso da Ana: as notas de dois alunos foram digitadas trocadas, e é preciso inverter sem perder nenhuma.</li>
+  <li><strong>Reverter uma lista.</strong> Trocar o primeiro com o último, o segundo com o penúltimo, até o meio.</li>
+</ul>
+
+<p>Em todos esses casos, a receita é a mesma que você aprendeu aqui. O que muda é quantas vezes ela repete — e é aí que entra a repetição, que é o assunto do próximo grupo de aulas.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Quatro casos reais. Os três primeiros param o programa; o último é o mais perigoso, porque roda até o fim com o resultado errado.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a caixa de apoio não existe</strong>
+<p>Você usou <code>guardado2</code> na última linha, mas criou <code>guardado</code>. Um dígito de diferença.</p>
+<pre class="file" data-file="apoio-errado.alg">a = 5
+b = 3
+guardado = a
+a = b
+b = guardado2</pre>
+<pre class="out">Erro na linha 5: a variável "guardado2" não existe</pre>
+<p>A mensagem aponta a linha 5 e o nome exato. Para achar o problema, compare esse nome com os nomes que você criou nas linhas anteriores: a diferença está no <code>2</code> do fim.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — índice fora da lista</strong>
+<p>A lista tem dois itens (índices 0 e 1), e você pediu o índice 2.</p>
+<pre class="file" data-file="indice.alg">notas = [7, 9]
+aux = notas[0]
+notas[0] = notas[2]
+notas[2] = aux
+escreval(notas)</pre>
+<pre class="out">Erro na linha 3: índice 2 fora da lista (tamanho 2)</pre>
+<p>A mensagem diz o tamanho da lista, o que resolve a dúvida na hora: com tamanho 2, os índices válidos são 0 e 1. Esse erro aparece muito em troca de itens, porque a tentação é contar a partir de 1.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — usar <code>aux</code> sem criar</strong>
+<p>Pular a primeira linha da receita e ir direto para a troca.</p>
+<pre class="file" data-file="sem-aux.alg">a = 5
+b = 3
+a = b
+b = aux</pre>
+<pre class="out">Erro na linha 4: a variável "aux" não existe</pre>
+<p>Sem a cópia inicial, não há o que devolver para <code>b</code>. O conserto é a linha que faltou: <code>aux = a</code>, antes de <code>a = b</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>O caso sem erro — a troca que não troca</strong>
+<pre class="file" data-file="meia-troca.alg">a = 5
+b = 3
+aux = a
+b = aux
+escreval("a = ", a, " b = ", b)</pre>
+<pre class="term">$ logica meia-troca.alg
+a = 5 b = 5</pre>
+<p>Faltou a linha <code>a = b</code>. O programa copiou o valor de <code>a</code> para <code>b</code> e deixou <code>a</code> como estava, então os dois ficaram iguais — e nenhuma mensagem apareceu. Numa troca, sempre confira as três linhas: guardar, mover, devolver.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Código</th><th>Observação</th></tr>
+<tr><td>trocar dois números</td><td><code>aux = a</code><br><code>a = b</code><br><code>b = aux</code></td><td>a ordem das três linhas não pode mudar</td></tr>
+<tr><td>trocar dois textos</td><td>as mesmas três linhas</td><td>atribuição copia qualquer valor</td></tr>
+<tr><td>trocar dois itens de lista</td><td><code>aux = notas[0]</code><br><code>notas[0] = notas[1]</code><br><code>notas[1] = aux</code></td><td>o índice começa em 0</td></tr>
+<tr><td>trocar sem caixa</td><td><code>a = a + b</code><br><code>b = a - b</code><br><code>a = a - b</code></td><td>só números, e falha com valores enormes</td></tr>
+<tr><td>nome da caixa de apoio</td><td><code>aux</code>, <code>guardado</code>, <code>temp</code></td><td>não reuse uma variável que já tem outro papel</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que fica guardado depois de <code>a = 5</code>, <code>b = 3</code>, <code>a = b</code> e <code>b = a</code>?</p><label><input type="radio" name="q1"> <code>a = 5</code> e <code>b = 3</code></label><label><input type="radio" name="q1"> <code>a = 3</code> e <code>b = 5</code></label><label><input type="radio" name="q1"> <code>a = 3</code> e <code>b = 3</code></label><label><input type="radio" name="q1"> dá erro: os dois valores se perdem</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Qual é a primeira linha da troca com caixa de apoio?</p><label><input type="radio" name="q2"> <code>aux = a</code></label><label><input type="radio" name="q2"> <code>a = b</code></label><label><input type="radio" name="q2"> <code>b = aux</code></label><label><input type="radio" name="q2"> <code>aux = 0</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. Numa lista <code>notas = [7, 9]</code>, qual índice pega o <code>9</code>?</p><label><input type="radio" name="q3"> <code>notas[0]</code></label><label><input type="radio" name="q3"> <code>notas[1]</code></label><label><input type="radio" name="q3"> <code>notas[2]</code></label><label><input type="radio" name="q3"> <code>notas[9]</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">a = 5
+b = 3
+aux = a
+<input data-answer="a = b">
+b = aux &nbsp;// agora a troca termina</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Trocar dois valores direto (<code>a = b</code> e <code>b = a</code>) <strong>perde um valor</strong> e não dá erro nenhum.</li>
+  <li>A receita certa tem três linhas: <code>aux = a</code>, <code>a = b</code>, <code>b = aux</code> — nessa ordem.</li>
+  <li>Uma atribuição <strong>substitui</strong> o conteúdo; só sobrevive o que estiver guardado em outra variável.</li>
+  <li>A caixa de apoio recebe uma <strong>cópia</strong>; ela não “acompanha” a variável original.</li>
+  <li>A mesma receita troca textos e itens de lista (com índice, lembrando que a contagem começa em 0).</li>
+  <li>O truque da soma e subtração dispensa a caixa e falha com números muito grandes: use a caixa de apoio.</li>
+  <li>O teste de mesa é o que revela a perda: sem ele, o programa parece certo até a saída aparecer.</li>
+  <li>Ordenar, embaralhar e reverter listas são trocas repetidas — o assunto volta no nível 2.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

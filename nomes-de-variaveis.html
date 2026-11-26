@@ -68,12 +68,14 @@
 <div class="table-wrap">
 <table class="ref">
 <tr><th>Regra</th><th>Vale</th><th>Não vale</th></tr>
-<tr><td>Começa com letra ou sublinhado</td><td><code>total</code>, <code>_total</code></td><td><code>2total</code>, <code>_</code> sozinho não ajuda ninguém</td></tr>
+<tr><td>Começa com letra ou sublinhado</td><td><code>total</code>, <code>_total</code></td><td><code>2total</code>, <code>9notas</code></td></tr>
 <tr><td>Só letras, números e sublinhado</td><td><code>nota1</code>, <code>total_2</code>, <code>a_1</code></td><td><code>total-de-compras</code>, <code>preço</code>, <code>nome do cliente</code></td></tr>
 <tr><td>Sem acento e sem cedilha</td><td><code>preco</code>, <code>endereco</code>, <code>numero</code></td><td><code>preço</code>, <code>endereço</code>, <code>número</code></td></tr>
 <tr><td>Não pode ser palavra da linguagem</td><td><code>soma</code>, <code>total</code>, <code>valor</code></td><td><code>se</code>, <code>entao</code>, <code>escreval</code>, <code>verdadeiro</code></td></tr>
 </table>
 </div>
+
+<p>Uma curiosidade que a tabela esconde: o sublinhado <strong>sozinho</strong> (<code>_</code>) é aceito como nome. O programa roda e não reclama — mas um nome que não diz nada é pior do que inútil, porque dá a impressão de que alguém sabia o que estava fazendo. Não use.</p>
 
 <p>A terceira regra merece uma explicação, porque parece implicância. O acento existe em texto — dentro das aspas, “São Paulo” funciona perfeitamente. Fora das aspas, o acento é um caractere composto (a letra mais um sinal), e aceitar isso em nomes abriria espaço para <code>preço</code> e <code>preco</code> conviverem como duas variáveis diferentes. Em vez de lidar com essa bagunça, a linguagem recusa o acento no nome e avisa. O nome da variável é uma etiqueta técnica; o acento fica para o que o leitor vê na tela.</p>
 

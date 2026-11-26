@@ -106,7 +106,7 @@ escreval(18.9)</pre>
 
 <div class="warning">
 <strong>O teste do ponto</strong>
-<p>Antes de reclamar que uma conta saiu errada, procure vírgulas dentro dos números no seu programa. <code>4,50</code> vira dois valores; <code>4.50</code> é um. O mesmo vale para milhar: <code>1.500</code> em código é um e meio, e não mil e quinhentos. Em código não se usa ponto de milhar.</p>
+<p>Antes de reclamar que uma conta saiu errada, procure vírgulas dentro dos números no seu programa. Num <code>escreval</code>, <code>4,50</code> vira dois valores mostrados colados (<code>450</code>); numa atribuição, o programa nem aceita a linha e avisa: <code>Erro de sintaxe na linha 1: não entendi ", 50" no fim da linha</code>. O certo é sempre <code>4.50</code>. O mesmo vale para milhar: <code>1.500</code> em código é um e meio, e não mil e quinhentos. Em código não se usa ponto de milhar.</p>
 </div>
 
 <hr>
@@ -134,7 +134,7 @@ escreval(abs(-7))</pre>
 
 <h2>5. As cinco operações</h2>
 
-<p>A linguagem tem cinco operações com números. Cinco mesmo: não existe potência, não existe raiz quadrada pronta, não existe “porcentagem”. Quem precisa de raiz ou potência monta com multiplicação ou espera as funções de nível 2.</p>
+<p>A linguagem tem cinco operações com números. Cinco mesmo: não existe potência, não existe raiz quadrada pronta, não existe “porcentagem”. Quem precisa de potência monta com multiplicação (<code>2 * 2 * 2</code> é 2 ao cubo); quem precisa de porcentagem calcula a fração e multiplica — dez por cento de 50 é <code>50 * 10 / 100</code>, que dá <code>5</code>.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -191,7 +191,7 @@ escreval(inteiro(7 / 2))</pre>
 
 <p>Quando você quer <strong>só a parte inteira</strong> — quantos grupos completos, quantas viagens inteiras, quantos meses completos —, envolva a divisão em <code>inteiro()</code>. A última linha mostrou <code>3</code>: o <code>inteiro()</code> cortou o <code>.5</code>. Atenção: ele <strong>corta</strong>, não arredonda. <code>inteiro(3.9)</code> é <code>3</code>, e <code>inteiro(-3.9)</code> é <code>-3</code>.</p>
 
-<p>Para arredondar de verdade existe <code>arredonde()</code>: <code>arredonde(3.9)</code> dá <code>4</code>, e <code>arredonde(3.4)</code> dá <code>3</code>. Em caso de empate, como <code>3.5</code>, o programa arredonda para cima: <code>4</code>. Escolha a função pela pergunta que você quer responder: “quantos cabem inteiros” pede <code>inteiro()</code>; “qual é o valor mais próximo” pede <code>arredonde()</code>.</p>
+<p>Para arredondar de verdade existe <code>arredonde()</code>: <code>arredonde(3.9)</code> dá <code>4</code>, e <code>arredonde(3.4)</code> dá <code>3</code>. Em caso de empate, como <code>3.5</code>, o programa vai para longe do zero: <code>3.5</code> vira <code>4</code> e <code>-3.5</code> vira <code>-4</code>. Escolha a função pela pergunta que você quer responder: “quantos cabem inteiros” pede <code>inteiro()</code>; “qual é o valor mais próximo” pede <code>arredonde()</code>.</p>
 
 <p>E o resto? O <code>%</code> devolve o que sobra de uma divisão inteira. <code>9 % 4</code> é <code>1</code>, porque 9 dividido por 4 dá 2 e sobra 1. Ele é a ferramenta certa para três perguntas do dia a dia:</p>
 
@@ -274,7 +274,7 @@ escreval(numero("3.5") * 2)</pre>
 <table class="ref">
 <tr><th>Função</th><th>Devolve</th><th>Exemplo</th><th>Cuidado</th></tr>
 <tr><td><code>inteiro(x)</code></td><td>a parte inteira, cortando o resto</td><td><code>inteiro(3.9)</code> → <code>3</code></td><td>não arredonda; <code>-3.9</code> vira <code>-3</code></td></tr>
-<tr><td><code>arredonde(x)</code></td><td>o inteiro mais próximo</td><td><code>arredonde(3.5)</code> → <code>4</code></td><td>empate vai para cima, inclusive no negativo</td></tr>
+<tr><td><code>arredonde(x)</code></td><td>o inteiro mais próximo</td><td><code>arredonde(3.5)</code> → <code>4</code></td><td>no empate vai para longe do zero: <code>3.5</code> → <code>4</code>, <code>-3.5</code> → <code>-4</code></td></tr>
 <tr><td><code>abs(x)</code></td><td>o valor sem sinal</td><td><code>abs(-7)</code> → <code>7</code></td><td>serve para distância, não para “consertar” conta</td></tr>
 <tr><td><code>max(a, b)</code></td><td>o maior dos dois</td><td><code>max(3, 9)</code> → <code>9</code></td><td>só dois valores por vez</td></tr>
 <tr><td><code>min(a, b)</code></td><td>o menor dos dois</td><td><code>min(3, 9)</code> → <code>3</code></td><td>só dois valores por vez</td></tr>
@@ -346,7 +346,7 @@ escreval(total / pessoas)</pre>
 <pre class="file" data-file="dez.alg">valor = "dez"
 escreval(numero(valor) + 1)</pre>
 <pre class="out">Erro na linha 2: "dez" não é um número</pre>
-<p>Se a mensagem mostrasse o valor sem aspas, seria outra coisa; com aspas, é texto. Converta só o que é número de verdade, e trate o caso de a pessoa digitar palavra no lugar de número — a aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a> é toda sobre isso.</p>
+<p>Se a mensagem mostrasse o valor sem aspas, seria outra coisa; com aspas, é texto. Converta só o que é número de verdade, e trate o caso de a pessoa digitar palavra no lugar de número — a aula <a href="ler-numeros.html">Lendo Números</a> trata disso em detalhe.</p>
 </div>
 
 <hr>
