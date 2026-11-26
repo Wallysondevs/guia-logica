@@ -320,7 +320,7 @@ table.ref th, table.ref td {
 }
 table.ref th { background: var(--example-bg); font-weight: 700; }
 table.ref tr:nth-child(even) td { background: var(--row-alt); }
-table.ref td:first-child { white-space: nowrap; }
+table.ref td:first-child code { white-space: nowrap; }
 table.ref code { overflow-wrap: normal; }
 
 /* ---------------- Exercício ---------------- */
@@ -1035,7 +1035,7 @@ figcaption { margin-top: 8px; font-size: .92rem; color: var(--muted); line-heigh
 .trylogica .try-bar button:hover { filter: brightness(1.08); }
 .trylogica .try-bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.trylogica .try-status { font-size: .92rem; }
+.trylogica .try-status { font-size: .92rem; overflow-wrap: anywhere; }
 
 .trylogica pre.script,
 .trylogica pre.solucao {
