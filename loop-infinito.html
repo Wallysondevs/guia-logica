@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop Infinito — quando o laço não termina | Guia Lógica</title>
+<meta name="description" content="Loop infinito: por que o laço não termina, como reconhecer antes de rodar, o que o interpretador faz com 10 milhões de voltas e como consertar o programa.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Loop Infinito</span></h1>
+
+<p class="intro">A <strong>Ana</strong> já viu isso acontecer: ela manda o empregado "enquanto tiver pão na bandeja, traga mais um" — só que ele não repõe a bandeja, e volta, e volta, e volta. O comando está certo; o que falta é a parte que faz a condição virar. Isso é um <strong>laço infinito</strong>: um programa que repete sem nunca chegar ao fim. Nesta aula você vai ver as quatro causas, a mensagem real que o interpretador do guia mostra quando corta o programa, quanto tempo isso leva e como consertar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>laço infinito</strong> e por que ele acontece com tanta gente que está começando.</li>
+  <li>A causa 1: a linha que deveria mudar a variável não muda nada.</li>
+  <li>A causa 2: a variável muda para o lado errado.</li>
+  <li>A causa 3: a condição é de um tipo difícil de atingir (<code>!=</code> com passo maior que 1).</li>
+  <li>A causa 4: a condição é <code>verdadeiro</code> — ou seja, nunca vai mudar.</li>
+  <li>O que acontece quando o laço infinito tem <code>escreval</code> dentro (o limite de saída).</li>
+  <li>Como reconhecer um laço infinito <strong>antes</strong> de rodar, com três perguntas.</li>
+  <li>Como sair de um: o corte automático do interpretador e o <strong>Ctrl+C</strong> num terminal de verdade.</li>
+  <li>O caso oposto, igualmente enganoso: o laço que não roda nenhuma vez.</li>
+  <li>Quanto custa cada volta, medido de verdade nesta máquina.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica</code>. As mensagens de erro são as que saíram; os tempos foram medidos com o comando <code>time</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: o disco riscado</h2>
+
+<p>Você já viu um disco de vinil riscado repetir o mesmo trecho da música sem avançar? O disco não está quebrado: ele faz exatamente o que o sulco manda, e o sulco está dando a volta no mesmo ponto. Um laço infinito é isso. O programa não está "travado" nem "burro": ele está obedecendo a uma condição que nunca deixa de ser verdadeira.</p>
+
+<p>A diferença entre um laço bom e um laço infinito é de uma linha — a linha que muda o valor comparado na condição. No <code>enquanto i &lt;= 5 faca</code>, alguém precisa somar 1 a <code>i</code>. Se essa soma não acontecer, o computador confere "é menor ou igual a 5?" com o mesmo valor para sempre, e a resposta é "sim" para sempre.</p>
+
+<p>Parece um erro bobo, e é. Mas acontece com todo mundo, em todo nível de experiência, porque as três partes do laço (preparar, comparar, avançar) ficam em lugares diferentes do programa. Você olha para a condição, ela está certa; olha para a preparação, está certa; o defeito está na linha que ninguém está olhando.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No disco</th><th>No programa</th></tr>
+<tr><td>A agulha no mesmo sulco</td><td>O corpo repete sem mudar a variável da condição</td></tr>
+<tr><td>O trecho que se repete</td><td>O corpo do laço</td></tr>
+<tr><td>A marca que faz a agulha avançar</td><td>A linha <code>i = i + 1</code></td></tr>
+<tr><td>Tirar o disco da vitrola</td><td>O limite do interpretador ou o <strong>Ctrl+C</strong></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O que o interpretador faz com um laço infinito</h2>
+
+<p>Um programa de verdade não pode ficar repetindo para sempre: alguém precisa decidir que já deu. O interpretador do guia faz isso por você, com dois limites:</p>
+
+<ul>
+  <li><strong>10 milhões de voltas</strong> de laço, somando todos os laços do programa;</li>
+  <li><strong>1 milhão de caracteres</strong> escritos na tela, somando tudo o que saiu.</li>
+</ul>
+
+<p>O primeiro limite pega o laço que não escreve nada; o segundo pega o laço que escreve sem parar — que é o caso mais comum, porque quem está testando costuma colocar um <code>escreval</code> dentro do laço para ver o que acontece. Quando um dos dois é atingido, o programa para com uma mensagem que diz o número da linha do laço.</p>
+
+<p>Esses limites são uma proteção didática do guia, não uma regra da linguagem: num programa de verdade você não quer que ele pare no meio. Num terminal comum, quem interrompe é você, com <strong>Ctrl+C</strong>. A diferença é que no guia o corte é automático, e você recebe uma pista em vez de um cursor piscando.</p>
+
+<hr>
+
+<h2>3. Causa 1: a linha que não muda nada</h2>
+
+<p>A forma mais comum. A linha existe, parece um contador, mas soma zero:</p>
+
+<pre class="file" data-file="esqueceu.alg">i = 1
+enquanto i &lt;= 5 faca
+  i = i + 0
+fimenquanto
+escreval("terminei com i = ", i)</pre>
+
+<pre class="term">$ logica esqueceu.alg
+Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p>A linha <code>i = i + 0</code> é executada, é válida, não dá erro — e não muda nada. O valor de <code>i</code> continua 1 em todas as voltas. A mensagem aponta a linha 2, a do <code>enquanto</code>, mas o defeito está uma linha abaixo.</p>
+
+<p>O conserto é trocar o 0 por 1:</p>
+
+<pre class="file" data-file="corrigido.alg">i = 1
+enquanto i &lt;= 5 faca
+  i = i + 1
+fimenquanto
+escreval("terminei com i = ", i)</pre>
+
+<pre class="term">$ logica corrigido.alg
+terminei com i = 6</pre>
+
+<p>Repare no valor final: 6, e não 5. A última soma acontece na quinta volta (5 → 6) e só depois a condição é conferida. Esse "um a mais" no fim é normal e esperado — a aula <a href="contador.html">Contador</a> explica o porquê com o teste de mesa.</p>
+
+<div class="trylogica" data-goal="out:terminei com i = 6">
+<p class="try-task"><strong>Missão:</strong> este programa entra em laço infinito porque a linha do contador soma zero. Faça ele terminar mostrando <code>terminei com i = 6</code>.</p>
+<pre class="script" data-file="programa.alg">i = 1
+enquanto i &lt;= 5 faca
+  i = i + 0
+fimenquanto
+escreval("terminei com i = ", i)</pre>
+<pre class="solucao" data-file="programa.alg">i = 1
+enquanto i &lt;= 5 faca
+  i = i + 1
+fimenquanto
+escreval("terminei com i = ", i)</pre>
+</div>
+
+<hr>
+
+<h2>4. Causa 2: a variável anda para o lado errado</h2>
+
+<p>Aqui a linha muda o valor de verdade — só que na direção contrária à da condição. O contador começa em 5, a condição pede "maior que 0" e o corpo <em>soma</em> 1. Ele se afasta do zero a cada volta, e nunca chega lá:</p>
+
+<pre class="file" data-file="direcao.alg">i = 5
+enquanto i &gt; 0 faca
+  i = i + 1
+fimenquanto
+escreval("fim, i = ", i)</pre>
+
+<pre class="term">$ logica direcao.alg
+Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p>É o mesmo tipo de defeito de quem escreve <code>para i de 10 ate 1</code> sem <code>passo -1</code>, só que ali o resultado é o oposto: zero voltas. A regra é a mesma dos dois lados: <strong>o sentido da mudança tem de levar ao fim</strong>. Se a condição é "enquanto for maior que zero", o corpo precisa diminuir.</p>
+
+<pre class="file" data-file="direcao-certa.alg">i = 5
+enquanto i &gt; 0 faca
+  i = i - 1
+fimenquanto
+escreval("fim, i = ", i)</pre>
+
+<pre class="term">$ logica direcao-certa.alg
+fim, i = 0</pre>
+
+<div class="trylogica" data-goal="out:fim, i = 0">
+<p class="try-task"><strong>Missão:</strong> o contador está subindo quando devia descer, e o programa nunca termina. Faça ele sair com <code>fim, i = 0</code>.</p>
+<pre class="script" data-file="programa.alg">i = 5
+enquanto i &gt; 0 faca
+  i = i + 1
+fimenquanto
+escreval("fim, i = ", i)</pre>
+<pre class="solucao" data-file="programa.alg">i = 5
+enquanto i &gt; 0 faca
+  i = i - 1
+fimenquanto
+escreval("fim, i = ", i)</pre>
+</div>
+
+<hr>
+
+<h2>5. Causa 3: a condição é difícil de atingir</h2>
+
+<p>Esta é a mais traiçoeira, porque a linha do contador está certa e a condição parece razoável. O problema é o encontro dos dois: comparar com <code>!=</code> exige que o contador <strong>passe exatamente</strong> pelo valor, e um passo maior que 1 pode pular por cima dele.</p>
+
+<pre class="file" data-file="nunca-chega.alg">i = 0
+enquanto i != 5 faca
+  i = i + 2
+fimenquanto
+escreval("saiu")</pre>
+
+<pre class="term">$ logica nunca-chega.alg
+Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p>Os valores de <code>i</code> são 0, 2, 4, 6, 8, 10… O 5 nunca aparece, e a pergunta "é diferente de 5?" é sempre verdadeira. A solução não é mudar o passo: é mudar o tipo de comparação. <code>i &lt; 5</code> funciona com qualquer passo que avance, porque "menor que" vira falso assim que o contador passa do limite.</p>
+
+<div class="tip">
+<strong>Prefira comparar ordem a comparar igualdade</strong>
+<p>Em laços de contagem, use <code>&lt;</code> ou <code>&lt;=</code>. O <code>!=</code> tem seu lugar — parar quando o usuário digita 0, por exemplo —, mas ali o valor vem de fora e é conferido a cada leitura. Em contagem com passo, ele é uma aposta.</p>
+</div>
+
+<hr>
+
+<h2>6. Causa 4: a condição é sempre verdadeira</h2>
+
+<p>Alguém escreve a condição mais honesta do mundo e não percebe o que ela significa:</p>
+
+<pre class="file" data-file="verdadeiro.alg">n = 0
+enquanto verdadeiro faca
+  n = n + 1
+fimenquanto
+escreval(n)</pre>
+
+<pre class="term">$ logica verdadeiro.alg
+Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p><code>verdadeiro</code> é um valor lógico, e um valor lógico não muda sozinho: ele é sempre verdadeiro. A condição nunca vira falsa, então nada pode encerrar o laço — nem uma linha bem escrita no corpo, porque não há comparação nenhuma para virar do avesso.</p>
+
+<p>Um laço com condição <code>verdadeiro</code> só faria sentido se existisse um comando para sair do meio do laço. Nesta linguagem <strong>não existe</strong> (a aula <a href="quando-parar.html">Quando Parar</a> mostra a mensagem que o <code>pare</code> produz). Portanto, aqui, <code>enquanto verdadeiro</code> é sempre um defeito: quer dizer que você não pensou na parada. Se a intenção é "repita até acontecer alguma coisa", escreva a condição dessa coisa.</p>
+
+<hr>
+
+<h2>7. Quando o laço infinito escreve na tela</h2>
+
+<p>Se dentro do laço houver um <code>escreval</code>, o programa bate no <strong>limite de saída</strong> muito antes das 10 milhões de voltas — e o resultado é uma parede de texto. Este programa ficou famoso entre quem está aprendendo:</p>
+
+<pre class="file" data-file="escreve.alg">i = 1
+enquanto i &lt;= 5 faca
+  escreval("tentando de novo")
+fimenquanto</pre>
+
+<pre class="term">$ logica escreve.alg
+tentando de novo
+tentando de novo
+tentando de novo
+…                    « e assim por diante: 58.823 linhas iguais
+Erro na linha 3: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+
+<p>Recortei a saída acima: o programa escreveu <strong>58.823</strong> linhas iguais antes de o interpretador cortar. A mensagem aponta a linha 3, a do <code>escreval</code> — e é a primeira vez nesta aula que a linha apontada é a do defeito de verdade. O laço não tinha contador nenhum: nem <code>i = i + 1</code>, nem nada que fizesse a condição mudar.</p>
+
+<p>Duas lições práticas. Primeiro: ao testar um laço, coloque <code>escreval</code> com moderação; se ele estiver errado, você vai receber uma parede de texto. Segundo: para investigar, prefira escrever <strong>o valor da variável</strong> (<code>escreval("i = ", i)</code>) — assim você vê a variável parada no mesmo valor, que é a assinatura do problema.</p>
+
+<hr>
+
+<h2>8. Como reconhecer antes de rodar</h2>
+
+<p>Laço infinito não é azar: é uma pergunta que não foi respondida. Faça estas três perguntas com o dedo no código, antes de rodar:</p>
+
+<dl class="anatomy">
+  <dt>i = 1</dt><dd>a <strong>preparação</strong>: onde a variável começa. Precisa existir antes da primeira conferida, e precisa deixar a condição verdadeira — senão o laço não entra.</dd>
+  <dt>i &lt;= 5</dt><dd>a <strong>condição</strong>: a pergunta que tem de virar "não" em algum momento. Condição com <code>!=</code> ou com <code>verdadeiro</code> é suspeita.</dd>
+  <dt>i = i + 1</dt><dd>o <strong>avanço</strong>: a única linha que faz a pergunta mudar de resposta. Se ela não muda o valor, ou muda para o lado errado, o laço não termina.</dd>
+</dl>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Onde olhar</th><th>Resposta que salva</th></tr>
+<tr><td>Qual é o valor da variável antes da primeira conferida?</td><td>as linhas acima do <code>enquanto</code></td><td>um número que existe e satisfaz a condição</td></tr>
+<tr><td>Qual é a linha que muda esse valor?</td><td>dentro do corpo</td><td>uma linha que soma ou subtrai de verdade</td></tr>
+<tr><td>Para que lado essa linha leva o valor?</td><td>a condição, em comparação</td><td>o lado que faz a condição virar falsa</td></tr>
+</table>
+</div>
+
+<p>Se qualquer uma das três respostas for "não sei", você tem um candidato a laço infinito. E há um teste de bolso que resolve a maioria dos casos: <strong>simule duas voltas no papel</strong>. Anote o valor da variável no começo, no fim da primeira volta e no fim da segunda. Se os dois últimos forem iguais, o laço não vai terminar. Se estiverem se afastando do limite, também não.</p>
+
+<p>Vale fazer isso com o programa da seção 3: primeira volta termina com <code>i</code> valendo 1; segunda volta termina com 1. Iguais. É o diagnóstico, em dois minutos, sem rodar nada.</p>
+
+<hr>
+
+<h2>9. Como sair de um laço infinito</h2>
+
+<p>Se o programa já está rodando, existem dois caminhos. No <strong>interpretador do guia</strong>, você não precisa fazer nada: o limite de 10 milhões de voltas corta o programa e mostra a mensagem — foi o que você viu nas seções 3 a 6. Leva por volta de dois segundos e meio, e a página continua funcionando.</p>
+
+<p>Num <strong>terminal de verdade</strong>, nada corta por você: o programa ficaria repetindo até você interromper. O comando é <strong>Ctrl+C</strong> — segure a tecla Control e aperte C. O terminal devolve o cursor e o programa morre na hora. É a primeira coisa que todo programador aprende a fazer sem olhar, e não é vergonha nenhuma usar.</p>
+
+<p>Depois de interromper, o conserto é sempre o mesmo: encontre a linha que deveria mudar a variável da condição e faça ela mudar. Não adicione um contador novo "por segurança" nem mexa no limite — o defeito está numa linha só, e ele vai reaparecer no próximo laço se você não entender qual era.</p>
+
+<div class="warning">
+<strong>No navegador, o laço infinito trava a página</strong>
+<p>As caixas "Experimente" deste guia têm o mesmo corte de 10 milhões de voltas, mas enquanto o laço roda a página não responde. Se você clicar em Rodar e a caixa parecer travada, espere alguns segundos: o corte vem. Em programas maiores, um laço infinito pode travar a aba inteira.</p>
+</div>
+
+<hr>
+
+<h2>10. O contrário: o laço que não roda</h2>
+
+<p>O irmão menos comentado do laço infinito é o laço que não executa nenhuma vez. A condição já é falsa na primeira conferida, e o corpo é pulado:</p>
+
+<pre class="file" data-file="nunca-comeca.alg">i = 10
+enquanto i &lt;= 5 faca
+  escreval("volta ", i)
+  i = i + 1
+fimenquanto
+escreval("acabou")</pre>
+
+<pre class="term">$ logica nunca-comeca.alg
+acabou</pre>
+
+<p>Nenhuma mensagem de erro, porque tecnicamente está tudo certo: o programa fez zero voltas. Mas se a intenção era contar de 1 a 5, o valor inicial está errado. É por isso que o teste de mesa começa anotando o valor <strong>antes</strong> da primeira conferida: é ali que este defeito aparece.</p>
+
+<p>Junte os dois extremos e você tem o par de perguntas que resolve a maioria dos laços: <em>o meu laço entra?</em> e <em>o meu laço sai?</em>. Um programa com as duas respostas certas dificilmente fica preso.</p>
+
+<div class="trylogica" data-goal="outre:^volta 1\nvolta 2\nvolta 3\nvolta 4\nvolta 5\nacabou\n$">
+<p class="try-task"><strong>Missão final:</strong> a Ana quer contar de 1 a 5, mas o programa começa em 10 e o laço nem entra — só escreve "acabou". Faça as cinco voltas aparecerem.</p>
+<pre class="script" data-file="programa.alg">i = 10
+enquanto i &lt;= 5 faca
+  escreval("volta ", i)
+  i = i + 1
+fimenquanto
+escreval("acabou")</pre>
+<pre class="solucao" data-file="programa.alg">i = 1
+enquanto i &lt;= 5 faca
+  escreval("volta ", i)
+  i = i + 1
+fimenquanto
+escreval("acabou")</pre>
+</div>
+
+<hr>
+
+<h2>11. Quanto custa cada volta</h2>
+
+<p>Os limites do interpretador existem porque o tempo não é infinito. Medi nesta máquina, com o comando <code>time</code>, quanto tempo cada volume de voltas leva:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Voltas</th><th>Tempo medido</th><th>O que acontece</th></tr>
+<tr><td>1.000</td><td>instantâneo</td><td>—</td></tr>
+<tr><td>1.000.000</td><td>cerca de 0,3 s</td><td>—</td></tr>
+<tr><td>10.000.000</td><td>cerca de 2,5 s</td><td>o interpretador corta e mostra o erro</td></tr>
+<tr><td>1.000.000 de caracteres escritos</td><td>cerca de 0,2 s</td><td>corta antes, se houver <code>escreval</code> no laço</td></tr>
+</table>
+</div>
+
+<p>Repare na diferença entre as duas últimas linhas: um laço infinito que <strong>escreve</strong> é cortado muito mais rápido do que um que só calcula. Isso não é bondade do interpretador — é consequência de o limite de saída ser em caracteres e o de voltas ser em repetições. Nos dois casos o programa para, mas por portas diferentes, e a mensagem diz qual.</p>
+
+<p>Para você, a lição é a mesma da aula <a href="contador.html">Contador</a>: contar é barato, escrever é caro. Um laço de teste deve escrever pouco, e um laço de produção deve escrever só o resultado.</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<p>Quatro defeitos com a mensagem real. Note que dois deles são erros de <strong>sintaxe</strong> (o programa nem começa) e dois são o corte por limite em tempo de execução.</p>
+
+<div class="cenario">
+<strong>Erro 1 — o laço sem contador, escrevendo</strong>
+<p>Sem nenhuma linha que mude a condição, e com <code>escreval</code> dentro, o corte vem pelo limite de saída.</p>
+<pre class="file" data-file="escreve.alg">i = 1
+enquanto i &lt;= 5 faca
+  escreval("tentando de novo")
+fimenquanto</pre>
+<pre class="out">Erro na linha 3: a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</pre>
+<p>A linha apontada é a do <code>escreval</code> — a última executada antes do corte. O conserto é acrescentar <code>i = i + 1</code> dentro do corpo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o laço que só calcula</strong>
+<p>Agora sem escrita: o corte vem pelo limite de voltas, e demora cerca de dois segundos e meio.</p>
+<pre class="file" data-file="esqueceu.alg">i = 1
+enquanto i &lt;= 5 faca
+  i = i + 0
+fimenquanto
+escreval("terminei com i = ", i)</pre>
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>A linha apontada é a do <code>enquanto</code>, porque é ali que a conferida acontece. O defeito está na linha de baixo: <code>+ 0</code> em vez de <code>+ 1</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o <code>passo 0</code> no <code>para</code></strong>
+<p>No <code>para</code>, o passo zero produziria exatamente o mesmo problema. O interpretador recusa antes de começar, com uma mensagem específica.</p>
+<pre class="file" data-file="passo-zero.alg">para i de 1 ate 10 passo 0 faca
+  escreval(i)
+fimpara</pre>
+<pre class="out">Erro na linha 1: o "passo" do "para" não pode ser 0</pre>
+<p>É o único caso desta aula em que o erro aparece <strong>sem esperar</strong>: a linguagem prefere recusar a rodar um laço que sabidamente não terminaria. A aula <a href="passo.html">O passo do para</a> trata do assunto.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a condição sempre verdadeira</strong>
+<p><code>verdadeiro</code> não muda, e não há <code>pare</code> nesta linguagem para sair do meio.</p>
+<pre class="file" data-file="verdadeiro.alg">n = 0
+enquanto verdadeiro faca
+  n = n + 1
+fimenquanto
+escreval(n)</pre>
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>O conserto é escrever a condição de verdade: <code>enquanto n &lt; 100 faca</code>, por exemplo. Um laço precisa de uma pergunta que possa virar "não".</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th><th>Conserto</th></tr>
+<tr><td><code>o laço passou de 10.000.000 de voltas</code></td><td>a variável da condição não muda</td><td>acrescente <code>i = i + 1</code> no corpo</td></tr>
+<tr><td><code>a saída passou de 1.000.000 de caracteres</code></td><td>o corpo escreve e não avança</td><td>o mesmo: faça a variável avançar</td></tr>
+<tr><td>o laço nunca entra</td><td>o valor inicial já não satisfaz a condição</td><td>corrija o valor inicial ou o sinal da comparação</td></tr>
+<tr><td>o <code>para</code> não roda</td><td>início maior que fim sem <code>passo -1</code></td><td>acrescente <code>passo -1</code></td></tr>
+<tr><td><code>o "passo" do "para" não pode ser 0</code></td><td>passo zero</td><td>use 1, 2, -1…</td></tr>
+<tr><td>o contador pula o alvo</td><td><code>!=</code> com passo maior que 1</td><td>troque por <code>&lt;</code> ou <code>&lt;=</code></td></tr>
+<tr><td>trava no terminal de verdade</td><td>laço infinito</td><td><strong>Ctrl+C</strong> e depois conserte</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é a causa mais comum de laço infinito?</p><label><input type="radio" name="q1"> o computador ficar lento</label><label><input type="radio" name="q1"> a linha que deveria mudar a variável da condição não muda nada</label><label><input type="radio" name="q1"> usar <code>enquanto</code> em vez de <code>para</code></label><label><input type="radio" name="q1"> esquecer o <code>fimenquanto</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que este laço faz? <code>i = 0</code> / <code>enquanto i != 5 faca</code> / <code>i = i + 2</code> / <code>fimenquanto</code></p><label><input type="radio" name="q2"> para no 5, porque o contador chega nele</label><label><input type="radio" name="q2"> dá erro de sintaxe</label><label><input type="radio" name="q2"> não termina, porque o contador passa de 4 para 6 sem valer 5</label><label><input type="radio" name="q2"> roda uma vez só</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Num terminal de verdade, como se interrompe um programa em laço infinito?</p><label><input type="radio" name="q3"> Ctrl+C</label><label><input type="radio" name="q3"> fechando o arquivo <code>.alg</code></label><label><input type="radio" name="q3"> esperando o limite de 10 milhões de voltas</label><label><input type="radio" name="q3"> digitando <code>pare</code> no teclado</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">i = 1<br>enquanto i &lt;= 5 faca<br>&nbsp;&nbsp;escreval(i)<br>&nbsp;&nbsp;i = i <input data-answer="+ 1|+1">&nbsp;&nbsp;// sem esta linha, o laço nunca termina<br>fimenquanto</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Laço infinito</strong> é o laço cuja condição nunca fica falsa — o programa repete sem chegar ao fim.</li>
+  <li>As quatro causas: a linha não muda nada (<code>+ 0</code>), muda para o lado errado, a comparação é difícil de atingir (<code>!=</code>), ou a condição é sempre <code>verdadeiro</code>.</li>
+  <li>O interpretador do guia corta em <strong>10 milhões de voltas</strong> (cerca de 2,5 s) ou em <strong>1 milhão de caracteres</strong> escritos.</li>
+  <li>Num terminal de verdade, quem corta é você: <strong>Ctrl+C</strong>.</li>
+  <li>Em contagem com passo, prefira <code>&lt;</code> e <code>&lt;=</code> a <code>!=</code>.</li>
+  <li>Antes de rodar, responda: qual é o valor inicial, qual linha o muda e para que lado ela o leva?</li>
+  <li>O oposto também engana: o laço que não roda nenhuma vez, porque a condição já é falsa.</li>
+  <li>Escrever dentro do laço é caro: um laço errado com <code>escreval</code> enche a tela em menos de um segundo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

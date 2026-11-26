@@ -219,7 +219,7 @@ de 1 ate 10: 4 voltas</pre>
 
 <h2>6. Descendo: passo negativo</h2>
 
-<p>Para descer, o passo é negativo. Sem ele, o <code>para</code> soma 1 e nunca chega a um fim menor que o início — o laço simplesmente não roda (a aula <a href="para.html">para … faca</a> mostra isso em detalhe). Com <code>passo -1</code>, a contagem desce de um em um:</p>
+<p>Para descer, o passo é negativo. Sem ele, o <code>para</code> soma 1 e nunca chega a um fim menor que o início — o laço não roda (a aula <a href="para.html">para … faca</a> mostra isso em detalhe). Com <code>passo -1</code>, a contagem desce de um em um:</p>
 
 <pre class="file" data-file="regressiva.alg">para i de 5 ate 1 passo -1 faca
   escreval(i)
@@ -334,7 +334,7 @@ fimpara</pre>
 1.5
 2</pre>
 
-<p>Cinco voltas, e o 2 entra. Funciona, mas use com cuidado: números com casas decimais não são guardados com precisão infinita no computador, e um passo de <code>0.1</code> pode produzir um último valor que "quase" chega ao fim. Nesta linguagem, o exemplo acima sai redondo; em contas longas, é mais seguro contar com inteiros (de 0 a 20) e dividir por 10 só na hora de mostrar.</p>
+<p>Cinco voltas, e o 2 entra. Funciona — mas casas decimais merecem cuidado, porque o computador não as guarda com precisão infinita. Para ver o tamanho do problema em outra linguagem, rodei isto no Python desta mesma máquina: somar <code>0.1</code> dez vezes não dá 1, dá <code>0.9999999999999999</code>. Um laço que esperasse chegar <em>exatamente</em> em 1 ficaria repetindo para sempre. Por isso, para dinheiro, o conselho é contar centavos com inteiros (de 0 a 200) e dividir por 100 só na hora de mostrar.</p>
 
 <p>Para dinheiro, essa recomendação é séria: contar centavos com inteiros e formatar no fim evita o clássico "0,9999999" que aparece em sistemas de verdade. A aula <a href="numeros.html">Números</a> aprofunda o assunto.</p>
 
@@ -356,7 +356,7 @@ fimpara</pre>
 
 <div class="cenario">
 <strong>Erro 2 — a direção trocada</strong>
-<p>Este não dá mensagem: o laço simplesmente não roda. É o mais difícil de perceber, porque o programa "termina bem".</p>
+<p>Este não dá mensagem: o laço não roda. É o mais difícil de perceber, porque o programa "termina bem".</p>
 <pre class="file" data-file="direcao-err.alg">para i de 5 ate 1 passo 1 faca
   escreval(i)
 fimpara
@@ -382,6 +382,16 @@ fimpara</pre>
 escreval(passo)</pre>
 <pre class="out">Erro de sintaxe na linha 1: "passo" só aparece dentro do "para" (para i de 1 ate 10 faca)</pre>
 <p>Troque o nome: <code>salto</code>, <code>pulo</code>, <code>intervalo</code>. A lista completa das palavras reservadas está na <a href="ref-sintaxe.html">Referência da Sintaxe</a>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 5 — o <code>passo</code> depois do <code>faca</code></strong>
+<p>A ordem da linha é fixa: <code>de</code>, <code>ate</code>, <code>passo</code> e só então <code>faca</code>. Trocar os dois últimos deixa o interpretador sem saber onde o corpo começa.</p>
+<pre class="file" data-file="ordem.alg">para i de 1 ate 5 faca passo 2
+  escreval(i)
+fimpara</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "passo 2" no fim da linha</pre>
+<p>O conserto é mover o <code>passo 2</code> para antes do <code>faca</code>. A mensagem mostra exatamente o pedaço que sobrou depois do <code>faca</code> — um bom jeito de descobrir o que está fora de lugar.</p>
 </div>
 
 <hr>

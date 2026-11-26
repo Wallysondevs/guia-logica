@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quando Parar — a condição que encerra o laço | Guia Lógica</title>
+<meta name="description" content="Quando parar um laço: as três formas de decidir a parada, o cuidado com o último item, a sentinela, a bandeira e os casos de borda que o teste de mesa revela.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Quando Parar</span></h1>
+
+<p class="intro">Todo laço tem duas perguntas embutidas: <em>o que repetir</em> e <em>quando parar</em>. A primeira é fácil — é o corpo. A segunda é onde os programas quebram. A <strong>Ana</strong> fecha a padaria quando o relógio marca oito, ou quando acaba o pão, ou quando o último cliente sai. Três regras diferentes, três jeitos de escrever a mesma ideia. Nesta aula você aprende a escolher a regra de parada antes de escrever o laço — e a conferir os casos esquisitos: nenhum item, um item só, o último item.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>condição de parada</strong> e por que ela é a parte mais importante do laço.</li>
+  <li>Os quatro jeitos de decidir a parada: contagem, condição, sentinela e bandeira.</li>
+  <li>A diferença entre <code>&lt;</code> e <code>&lt;=</code> quando o assunto é "o último item".</li>
+  <li>Como usar um <strong>valor sentinela</strong> (o 0 que diz "acabou").</li>
+  <li>Parar com a resposta do usuário: "continuar? (s/n)".</li>
+  <li>Usar uma <strong>bandeira</strong> (<code>achei</code>) para sair assim que encontrar.</li>
+  <li>Que a linguagem não tem um comando de "pare no meio": a saída é sempre pela condição.</li>
+  <li>Os casos de borda: nenhum item, um item, entrada que acaba.</li>
+  <li>Os quatro erros desta aula, com a mensagem real do interpretador.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica</code>. As sessões com entrada mostram o que foi digitado, porque num terminal de verdade isso aparece na tela.</p>
+
+<hr>
+
+<h2>1. A ideia: a regra de parada é o coração do laço</h2>
+
+<p>Quando você escreve <code>enquanto condição faca</code>, está dizendo duas coisas ao mesmo tempo: "repita" e "até esta pergunta ficar falsa". A condição não é um detalhe técnico no fim da linha — é a única coisa que impede o programa de girar para sempre. Errar o corpo é chato; errar a parada é grave.</p>
+
+<p>Pior: a maioria dos erros de parada <strong>não dá mensagem</strong>. O programa termina, mostra um número, e o número está errado. Um laço que conta 9 quando devia contar 10, um total que ignora o último item, uma média que inclui o valor de saída. Todos são erros de parada, e todos passam calados.</p>
+
+<p>Por isso a ordem certa de escrever um laço é esta: primeiro a <strong>regra de parada</strong> em português ("até acabar a fila", "até o contador chegar a 10", "até digitar 0"), depois o corpo. Quem começa pelo corpo descobre a parada no fim, quando já cansou de pensar.</p>
+
+<div class="tip">
+<strong>Três perguntas antes de escrever o laço</strong>
+<p>1. Como eu sei que acabou? 2. Esse "acabou" aparece na condição, ou só no corpo? 3. Se já tiver acabado antes de começar, o que acontece? Se você responder as três, o laço está praticamente escrito.</p>
+</div>
+
+<hr>
+
+<h2>2. Os quatro jeitos de decidir a parada</h2>
+
+<p>Antes de ver código, veja as quatro regras. Elas cobrem praticamente tudo o que você vai escrever nos próximos anos.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>Como se escreve</th><th>Exemplo da Ana</th><th>Perigo</th></tr>
+<tr><td>contagem</td><td><code>i &lt;= 10</code> ou <code>para i de 1 ate 10</code></td><td>embalar os 30 pães</td><td>errar por um (<code>&lt;</code> × <code>&lt;=</code>)</td></tr>
+<tr><td>condição</td><td><code>enquanto total &lt; 100</code></td><td>vender até passar de 100 reais</td><td>a condição nunca ficar falsa</td></tr>
+<tr><td>sentinela</td><td><code>enquanto valor != 0</code></td><td>somar as compras até digitar 0</td><td>contar o próprio 0</td></tr>
+<tr><td>bandeira</td><td><code>enquanto nao achei</code></td><td>parar quando achar o pão vencido</td><td>esquecer de mudar a bandeira</td></tr>
+</table>
+</div>
+
+<p>As quatro podem se combinar: <code>enquanto tentativa &lt;= 5 e nao achei faca</code> tem contagem e bandeira juntas. E todas as quatro têm a mesma exigência: <strong>algo dentro do corpo precisa fazer a pergunta mudar de resposta</strong>. Sem isso, nenhuma delas para o laço.</p>
+
+<hr>
+
+<h2>3. Parada por contagem: quando o número é conhecido</h2>
+
+<p>É a mais simples e a que menos erra: você sabe quantas voltas quer. Se o número está escrito no programa, use <code>para</code> e deixe o comando cuidar da contagem (aula <a href="para.html">para … faca</a>). Se o número só se conhece na hora de rodar, use <code>enquanto</code> com um contador e um limite.</p>
+
+<pre class="file" data-file="contagem.alg">quantos = 0
+limite = 0
+escreva("Quantos pães embalar? ")
+leia(limite)
+enquanto quantos &lt; limite faca
+  quantos = quantos + 1
+  escreval("embalando o pão ", quantos)
+fimenquanto
+escreval("embalei ", quantos, " pães")</pre>
+
+<pre class="term">$ logica contagem.alg
+Quantos pães embalar? 3
+embalando o pão 1
+embalando o pão 2
+embalando o pão 3
+embalei 3 pães</pre>
+
+<p>A parada está na comparação <code>quantos &lt; limite</code>: enquanto o que já foi feito for <strong>menor</strong> que o limite, continue. Quando <code>quantos</code> chega a 3, a resposta vira "não" e o laço acaba. Repare que a mensagem final usa o mesmo contador — o valor dele é o número de voltas que rodaram.</p>
+
+<p>O perigo desta regra é o "por um": o <code>&lt;</code> para antes do limite, o <code>&lt;=</code> inclui o limite. Com <code>quantos</code> começando em 0, <code>&lt;</code> é o certo para "N voltas". Com o contador começando em 1, o certo é <code>&lt;=</code>. A próxima seção mostra os dois e o defeito que aparece quando se troca um pelo outro.</p>
+
+<hr>
+
+<h2>4. O último item: <code>&lt;</code> × <code>&lt;=</code></h2>
+
+<p>O erro de parada mais comum do mundo é deixar o último item de fora. Veja o programa abaixo, que deveria embalar cinco itens:</p>
+
+<pre class="file" data-file="faltando-um.alg">i = 1
+enquanto i &lt; 5 faca
+  escreval("item ", i)
+  i = i + 1
+fimenquanto
+escreval("acabou")</pre>
+
+<dl class="anatomy">
+  <dt>enquanto</dt><dd>abre o laço e faz a pergunta <strong>antes</strong> de cada volta. A resposta é sempre sim ou não.</dd>
+  <dt>i</dt><dd>o que está sendo comparado. Aqui é o contador; em outros laços pode ser um total, um texto lido, uma bandeira.</dd>
+  <dt>&lt;</dt><dd>o comparador da parada, e o responsável pelo item que falta. <code>&lt;</code> exclui o limite; <code>&lt;=</code> inclui.</dd>
+  <dt>5</dt><dd>o limite. Note que ele aparece no comparação mas não é visitado quando o comparador é <code>&lt;</code>.</dd>
+  <dt>faca</dt><dd>separa a condição do corpo. Tudo o que estiver entre ele e o <code>fimenquanto</code> é o que se repete.</dd>
+</dl>
+
+<pre class="term">$ logica faltando-um.alg
+item 1
+item 2
+item 3
+item 4
+acabou</pre>
+
+<p>Quatro itens, não cinco. O contador chegou a 5, a pergunta "5 é menor que 5?" deu "não" e o laço saiu sem embalar o quinto. Nenhuma mensagem de erro — só um pão a menos na caixa.</p>
+
+<p>Para acertar de primeira, pergunte: <strong>o limite é um valor a ser visitado ou uma quantidade de voltas?</strong> Se é um valor a ser visitado (o item 5 existe e precisa ser processado), use <code>&lt;=</code>. Se é uma quantidade de voltas (quero 5 voltas), comece o contador em 0 e use <code>&lt;</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Contador começa em</th><th>Condição</th><th>Itens visitados</th></tr>
+<tr><td>os itens 1 a 5</td><td>1</td><td><code>i &lt;= 5</code></td><td>1, 2, 3, 4, 5</td></tr>
+<tr><td>cinco voltas</td><td>0</td><td><code>i &lt; 5</code></td><td>0, 1, 2, 3, 4</td></tr>
+<tr><td>os itens 1 a 5 (errado)</td><td>1</td><td><code>i &lt; 5</code></td><td>1, 2, 3, 4 — falta um</td></tr>
+<tr><td>cinco voltas (errado)</td><td>0</td><td><code>i &lt;= 5</code></td><td>0, 1, 2, 3, 4, 5 — uma a mais</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^item 1\nitem 2\nitem 3\nitem 4\nitem 5\n$">
+<p class="try-task"><strong>Missão:</strong> a Ana precisa embalar <strong>cinco</strong> itens, mas o programa para no quarto. Conserte a condição sem mudar o valor inicial do contador.</p>
+<pre class="script" data-file="programa.alg">i = 1
+enquanto i &lt; 5 faca
+  escreval("item ", i)
+  i = i + 1
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">i = 1
+enquanto i &lt;= 5 faca
+  escreval("item ", i)
+  i = i + 1
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>5. Parada por sentinela: o valor que diz "acabou"</h2>
+
+<p>Quando a quantidade de dados não é conhecida, combina-se um valor especial que nunca seria um dado de verdade. Esse valor é a <strong>sentinela</strong>. Na padaria, o 0 numa lista de preços: nenhum produto custa zero, então o 0 pode significar "chega".</p>
+
+<pre class="file" data-file="positivos.alg">soma = 0
+valor = -1
+escreval("Digite valores (0 encerra):")
+enquanto valor != 0 faca
+  leia(valor)
+  se valor &gt; 0 entao
+    soma = soma + valor
+  fimse
+fimenquanto
+escreval("soma dos positivos: ", soma)</pre>
+
+<pre class="term">$ logica positivos.alg
+Digite valores (0 encerra):
+5
+-3
+10
+0
+soma dos positivos: 15</pre>
+
+<p>Três detalhes que fazem este programa funcionar. Primeiro: <code>valor = -1</code> antes do laço — um valor diferente de 0, para a condição poder ser conferida na primeira vez. Segundo: o <code>leia</code> está <strong>dentro</strong> do laço; fora, o programa leria uma vez e giraria com o mesmo valor. Terceiro: o <code>se valor &gt; 0</code> ignora tanto os negativos quanto o próprio 0.</p>
+
+<p>Esse último ponto é o perigo da sentinela: o valor de parada <strong>entra no corpo</strong> antes de a condição ser conferida de novo. Tudo o que você fizer com ele (somar, contar, dividir) vai incluir o 0. Na soma isso não muda nada; na contagem, muda; na média, muda. Por isso a regra prática: <strong>sempre proteja o corpo com um <code>se</code></strong> quando o valor sentinela puder contaminar a conta.</p>
+
+<div class="trylogica" data-goal="out:total: 11" data-entrada="4&#10;7&#10;0">
+<p class="try-task"><strong>Missão:</strong> o programa deveria parar quando a Ana digita <code>0</code>, mas ele continua pedindo valores até a entrada acabar (4, 7, 0 → erro). Faça a parada acontecer no zero.</p>
+<pre class="script" data-file="programa.alg">total = 0
+valor = 1
+enquanto valor &gt;= 0 faca
+  leia(valor)
+  total = total + valor
+fimenquanto
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+valor = 1
+enquanto valor != 0 faca
+  leia(valor)
+  total = total + valor
+fimenquanto
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>6. Parada por resposta: "continuar? (s/n)"</h2>
+
+<p>Uma variação da sentinela em que o "acabou" é digitado como texto. A condição compara a resposta com <code>"s"</code> e o laço continua enquanto ela for essa letra:</p>
+
+<pre class="file" data-file="resposta.alg">continuar = "s"
+total = 0
+enquanto continuar == "s" faca
+  valor = 0
+  escreva("Quanto? ")
+  leia(valor)
+  total = total + valor
+  escreva("Continuar (s/n)? ")
+  leia(continuar)
+fimenquanto
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica resposta.alg
+Quanto? 10
+Continuar (s/n)? s
+Quanto? 20
+Continuar (s/n)? n
+total: 30</pre>
+
+<p>Funciona, e tem um custo: <strong>qualquer</strong> coisa diferente de <code>"s"</code> encerra o laço. Se a Ana digitar <code>"sim"</code>, <code>"S"</code> ou der um espaço sem querer, o programa entende que acabou. Comparação de texto é exata: <code>"s"</code> e <code>"S"</code> são diferentes (aula <a href="comparar-textos.html">Comparando Textos</a>).</p>
+
+<p>Note também a inicialização <code>continuar = "s"</code> antes do laço: é o que permite entrar na primeira vez. E note que a pergunta é feita <em>depois</em> de somar — a ordem das linhas dentro do corpo decide <strong>quando</strong> o usuário é consultado. Se a pergunta viesse primeiro, o programa perguntaria antes de saber o valor, e o primeiro "n" encerraria sem somar nada.</p>
+
+<hr>
+
+<h2>7. Parada por bandeira: sair assim que encontrar</h2>
+
+<p>Quando o laço procura alguma coisa, a parada natural é "achei". Como a condição só olha valores, guarda-se essa informação numa variável lógica — a <strong>bandeira</strong>:</p>
+
+<pre class="file" data-file="bandeira.alg">achei = falso
+tentativa = 1
+enquanto tentativa &lt;= 5 e nao achei faca
+  se tentativa == 3 entao
+    achei = verdadeiro
+    escreval("achei na tentativa ", tentativa)
+  senao
+    escreval("tentativa ", tentativa, ": não é")
+  fimse
+  tentativa = tentativa + 1
+fimenquanto
+se achei entao
+  escreval("parei antes do fim")
+senao
+  escreval("não achei")
+fimse</pre>
+
+<pre class="term">$ logica bandeira.alg
+tentativa 1: não é
+tentativa 2: não é
+achei na tentativa 3
+parei antes do fim</pre>
+
+<p>A condição tem duas partes ligadas por <code>e</code>: a contagem (<code>tentativa &lt;= 5</code>) e a bandeira (<code>nao achei</code>). O laço continua só enquanto <strong>as duas</strong> forem verdadeiras. Quando <code>achei</code> vira <code>verdadeiro</code>, <code>nao achei</code> fica falso e o laço sai — sem esperar as cinco voltas.</p>
+
+<p>Repare que a bandeira precisa nascer <code>falso</code> (antes do laço) e mudar dentro dele. Se ela nascer <code>verdadeiro</code>, o laço não roda nenhuma vez; se nunca mudar, o laço roda até o limite da contagem. E o <code>se achei</code> depois do laço é o que permite distinguir os dois desfechos possíveis.</p>
+
+<hr>
+
+<h2>8. Não existe "pare": a saída é sempre pela condição</h2>
+
+<p>Em muitas linguagens existe um comando para abandonar o laço no meio (<code>break</code>). Aqui não existe — e a mensagem do interpretador deixa isso claro:</p>
+
+<pre class="file" data-file="pare.alg">i = 1
+enquanto i &lt;= 5 faca
+  se i == 3 entao
+    pare
+  fimse
+  i = i + 1
+fimenquanto</pre>
+
+<pre class="term">$ logica pare.alg
+Erro de sintaxe na linha 4: não entendi "pare" — para guardar um valor use nome = valor</pre>
+
+<p>Isso não é limitação: é uma escolha que força o programa a ter <strong>uma</strong> regra de parada visível na primeira linha do laço. Quem lê o <code>enquanto</code> sabe tudo o que pode encerrá-lo. Com um <code>pare</code> escondido no meio do corpo, o leitor teria de procurar por todo o bloco.</p>
+
+<p>Quando você precisar sair antes, "arme" a condição de dentro do corpo. No exemplo abaixo, ao chegar no 2 o programa joga o contador para além do limite, e a conferida seguinte encerra o laço:</p>
+
+<pre class="file" data-file="pula.alg">i = 1
+enquanto i &lt;= 5 faca
+  se i == 2 entao
+    i = 6
+  fimse
+  i = i + 1
+fimenquanto
+escreval("saiu com i = ", i)</pre>
+
+<pre class="term">$ logica pula.alg
+saiu com i = 7</pre>
+
+<p>Funciona, mas olhe o resultado: <code>i</code> terminou em 7, um valor que não corresponde a nenhuma volta real. Esse tipo de saída forçada é aceitável em programas pequenos e confuso em programas grandes. Se a saída antecipada é parte da regra, prefira a <strong>bandeira</strong> da seção 7: ela deixa a intenção escrita na condição.</p>
+
+<hr>
+
+<h2>9. O laço que não roda: o caso de zero itens</h2>
+
+<p>Toda condição de parada precisa responder a uma pergunta incômoda: <em>e se não houver nada para fazer?</em> Com <code>enquanto</code>, a resposta é automática — a condição é conferida antes da primeira volta, e o corpo não roda. O programa segue em frente:</p>
+
+<pre class="file" data-file="zero.alg">quantos = 0
+limite = 0
+enquanto quantos &lt; limite faca
+  quantos = quantos + 1
+  escreval("embalando o pão ", quantos)
+fimenquanto
+escreval("embalei ", quantos, " pães")</pre>
+
+<pre class="term">$ logica zero.alg
+embalei 0 pães</pre>
+
+<p>Se o limite é 0, o laço não roda, e o programa informa "0 pães" com toda a naturalidade. Isso é bom: um programa que quebra quando a fila está vazia é um programa ruim. Mas atenção ao que vem <strong>depois</strong> do laço: uma divisão pelo contador (para a média) quebraria aqui, porque <code>quantos</code> vale 0. É a proteção da aula <a href="acumulador.html">Acumulador</a>:</p>
+
+<pre class="file" data-file="media-zero.alg">total = 0
+qtd = 0
+se qtd &gt; 0 entao
+  escreval("média: ", total / qtd)
+senao
+  escreval("nenhum valor para calcular a média")
+fimse</pre>
+
+<pre class="term">$ logica media-zero.alg
+nenhum valor para calcular a média</pre>
+
+<p>Antes de rodar qualquer laço, teste mentalmente estes três cenários: <strong>nenhum item</strong>, <strong>um item</strong> e <strong>muitos itens</strong>. Os dois primeiros são os que quebram; o terceiro é o que você já testou.</p>
+
+<hr>
+
+<h2>10. Teste de mesa: os dois casos que importam</h2>
+
+<p>Para o programa da sentinela (<code>positivos.alg</code>), o teste de mesa com três entradas fica assim:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Leitura</th><th><code>valor</code></th><th><code>soma</code></th><th>Condição seguinte</th></tr>
+<tr><td>antes do laço</td><td>−1</td><td>0</td><td>−1 ≠ 0: entra</td></tr>
+<tr><td>5</td><td>5</td><td>5</td><td>5 ≠ 0: entra</td></tr>
+<tr><td>−3</td><td>−3</td><td>5</td><td>−3 ≠ 0: entra</td></tr>
+<tr><td>10</td><td>10</td><td>15</td><td>10 ≠ 0: entra</td></tr>
+<tr><td>0</td><td>0</td><td>15</td><td>0 ≠ 0: <strong>sai</strong></td></tr>
+<tr><td>depois do laço</td><td>0</td><td>15</td><td>—</td></tr>
+</table>
+</div>
+
+<p>Agora o mesmo programa com a primeira entrada já sendo o zero: a condição inicial (−1 ≠ 0) manda entrar, a leitura traz 0, o <code>se</code> não soma nada e a conferida seguinte encerra. A saída é <code>soma dos positivos: 0</code> — correta, e sem nenhum caso especial no código. Uma sentinela bem feita trata o "nada" e o "alguma coisa" com as mesmas linhas.</p>
+
+<p>O que <strong>não</strong> funciona é a entrada acabar sem o zero. Aí o <code>leia</code> devolve <code>nulo</code> e a conta quebra — é o cenário 2 da próxima seção. Em programas de verdade, o combinado ("digite 0 para sair") precisa ser cumprido por quem digita; o seu programa só pode avisar.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Quatro defeitos de parada, com a mensagem real. Dois param o programa; dois rodam até o limite do interpretador ou quebram numa conta.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a condição que é difícil de atingir</strong>
+<p><code>!=</code> numa contagem com passo maior que 1 é uma armadilha: o contador pula por cima do valor e nunca o iguala.</p>
+<pre class="file" data-file="nunca-falso.alg">i = 0
+enquanto i != 5 faca
+  i = i + 2
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>Os valores são 0, 2, 4, 6, 8… e o 5 nunca aparece. Prefira <code>i &lt; 5</code> ou <code>i &lt;= 4</code>: comparações de ordem ("menor") sempre acabam, porque o contador mais cedo ou mais tarde passa do limite.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a entrada acabou antes da sentinela</strong>
+<p>O <code>leia</code> devolve <code>nulo</code> quando não há mais linhas. E <code>nulo</code> não é número: a conta seguinte quebra.</p>
+<pre class="file" data-file="sem-entrada.alg">total = 0
+valor = 1
+enquanto valor != 0 faca
+  leia(valor)
+  total = total + valor
+fimenquanto
+escreval("total: ", total)</pre>
+<pre class="out">Erro na linha 5: não dá para somar 5 com nulo</pre>
+<p>Aqui o programa recebeu um <code>5</code> e nada mais. Depois dele, <code>leia</code> devolveu <code>nulo</code>, a soma falhou e o programa parou. O conserto é sempre o mesmo: testar o valor lido antes de usá-lo — <code>se valor != nulo e valor != 0 entao</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — texto sem aspas na condição</strong>
+<p>A condição compara com <code>"s"</code>, que é texto. Sem aspas, o programa procura uma variável chamada <code>s</code>.</p>
+<pre class="file" data-file="sem-aspas.alg">resposta = "sim"
+enquanto resposta == s faca
+  escreval("continuando")
+fimenquanto</pre>
+<pre class="out">Erro na linha 2: a variável "s" não existe</pre>
+<p>O conserto é <code>resposta == "s"</code>. Repare que a mensagem mostra o nome entre aspas: é o nome que o programa procurou, não o texto comparado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a bandeira usada antes de existir</strong>
+<p>Bandeira é variável como qualquer outra: precisa nascer antes do laço.</p>
+<pre class="file" data-file="flag-sem-valor.alg">enquanto nao achei faca
+  escreval("procurando")
+fimenquanto</pre>
+<pre class="out">Erro na linha 1: a variável "achei" não existe</pre>
+<p>A correção é a linha <code>achei = falso</code> antes do <code>enquanto</code>. E lembre: a bandeira precisa mudar dentro do laço, senão ela nunca encerra nada.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra de parada</th><th>Você escreve</th><th>Para quando</th></tr>
+<tr><td>contagem fixa</td><td><code>para i de 1 ate 10 faca</code></td><td>as 10 voltas acabam</td></tr>
+<tr><td>contagem com limite variável</td><td><code>enquanto feitos &lt; limite faca</code></td><td><code>feitos</code> alcança o limite</td></tr>
+<tr><td>sentinela numérica</td><td><code>enquanto valor != 0 faca</code></td><td>o valor digitado é 0</td></tr>
+<tr><td>sentinela de texto</td><td><code>enquanto resposta == "s" faca</code></td><td>a resposta é diferente de "s"</td></tr>
+<tr><td>bandeira</td><td><code>enquanto nao achei faca</code></td><td><code>achei</code> vira verdadeiro</td></tr>
+<tr><td>contagem + bandeira</td><td><code>enquanto i &lt;= 5 e nao achei faca</code></td><td>qualquer uma das duas encerra</td></tr>
+<tr><td>saída antecipada</td><td>mude o valor da condição dentro do corpo</td><td>a conferida seguinte encerra</td></tr>
+<tr><td><code>pare</code> / <code>break</code></td><td><strong>não existe</strong> nesta linguagem</td><td>a saída é sempre pela condição</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^tentativa 1\ntentativa 2\ntentativa 3\nachei\n$">
+<p class="try-task"><strong>Missão final:</strong> o programa só confere a bandeira depois de dar as cinco voltas — ele escreve "tentativa 1" até "tentativa 5". Faça ele <strong>parar assim que achar</strong>, na tentativa 3.</p>
+<pre class="script" data-file="programa.alg">achei = falso
+tentativa = 1
+enquanto tentativa &lt;= 5 faca
+  se tentativa == 3 entao
+    achei = verdadeiro
+  fimse
+  escreval("tentativa ", tentativa)
+  tentativa = tentativa + 1
+fimenquanto
+se achei entao
+  escreval("achei")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">achei = falso
+tentativa = 1
+enquanto tentativa &lt;= 5 e nao achei faca
+  se tentativa == 3 entao
+    achei = verdadeiro
+  fimse
+  escreval("tentativa ", tentativa)
+  tentativa = tentativa + 1
+fimenquanto
+se achei entao
+  escreval("achei")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Com o contador começando em 1, qual condição conta os itens 1 a 5?</p><label><input type="radio" name="q1"> <code>i &lt; 5</code></label><label><input type="radio" name="q1"> <code>i &lt;= 5</code></label><label><input type="radio" name="q1"> <code>i != 5</code></label><label><input type="radio" name="q1"> <code>i &gt; 5</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que é uma sentinela?</p><label><input type="radio" name="q2"> uma variável que conta as voltas</label><label><input type="radio" name="q2"> um comando que encerra o laço no meio</label><label><input type="radio" name="q2"> um valor combinado que significa "acabou"</label><label><input type="radio" name="q2"> o último item da lista</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Para que serve a bandeira num laço de procura?</p><label><input type="radio" name="q3"> registrar que já achou, para a condição poder encerrar o laço</label><label><input type="radio" name="q3"> guardar o maior valor encontrado</label><label><input type="radio" name="q3"> contar quantas voltas faltam</label><label><input type="radio" name="q3"> substituir o contador do <code>para</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">valor = 1<br>total = 0<br>enquanto valor <input data-answer="!=">&nbsp;0 faca<br>&nbsp;&nbsp;leia(valor)<br>&nbsp;&nbsp;total = total + valor<br>fimenquanto<br><br>// pare quando a Ana digitar 0 (somar zero não muda o total)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A <strong>condição de parada</strong> é a parte mais importante do laço: é ela que impede o programa de girar para sempre.</li>
+  <li>Quatro regras cobrem quase tudo: contagem, condição, sentinela e bandeira.</li>
+  <li>Contador começando em 1 pede <code>&lt;=</code>; começando em 0 pede <code>&lt;</code>. Errar deixa um item de fora, sem aviso.</li>
+  <li>Sentinela é um valor combinado (o 0, o "s") que significa "acabou"; ele entra no corpo, então proteja a conta com <code>se</code>.</li>
+  <li>Bandeira (<code>achei = verdadeiro</code>) permite sair assim que encontrar, sem esperar o limite.</li>
+  <li>Não existe <code>pare</code>: a saída é sempre pela condição, o que deixa a regra visível na primeira linha.</li>
+  <li>Teste sempre três casos: nenhum item, um item e muitos itens. O laço que não roda precisa ser tratado, não temido.</li>
+  <li>Quando a entrada acaba, <code>leia</code> devolve <code>nulo</code> — e somar <code>nulo</code> para o programa.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

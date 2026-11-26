@@ -154,7 +154,7 @@ fila vazia</pre>
 
 <p>Olhe a ordem das duas linhas dentro do laço: primeiro escreve, depois diminui. Se você inverter — diminuir e depois escrever — a saída começa na pessoa 2 e termina na 0, porque o valor já teria mudado na hora de mostrar. A ordem dentro do corpo <em>é</em> o resultado; não existe uma ordem "mais certa" em geral, existe a ordem que faz o que você quer.</p>
 
-<p>Há um detalhe que vale a pena guardar desde já: a linha que muda a variável precisa estar no caminho de <strong>todas</strong> as voltas. Se ela estiver dentro de um <code>se</code> que às vezes não acontece, o laço pode travar naquela volta. Uma condição que nunca fica falsa produz um <strong>laço infinito</strong> — o assunto da aula <a href="loop-infinito.html">Loop Infinito</a>. Aqui basta saber que o interpretador do guia não deixa você esperar para sempre: ele corta o programa em 10 milhões de voltas e avisa. Você vai ver a mensagem exata na seção 9.</p>
+<p>Há um detalhe que vale a pena guardar desde já: a linha que muda a variável precisa estar no caminho de <strong>todas</strong> as voltas. Se ela estiver dentro de um <code>se</code> que às vezes não acontece, o laço pode travar naquela volta. Uma condição que nunca fica falsa produz um <strong>laço infinito</strong> — o assunto da aula <a href="loop-infinito.html">Loop Infinito</a>. Aqui basta saber que o interpretador do guia não deixa você esperar para sempre: ele corta o programa em 10 milhões de voltas e avisa. Você vai ver a mensagem exata na seção 10.</p>
 
 <div class="trylogica" data-goal="outre:^atendendo a pessoa 3\natendendo a pessoa 2\natendendo a pessoa 1\nfila vazia\n$">
 <p class="try-task"><strong>Missão:</strong> a Ana começou a atender a pessoa <strong>0</strong>, que não existe. Faça a fila parar na pessoa 1, mudando só o sinal da condição.</p>
@@ -428,7 +428,7 @@ fimenquanto</pre>
 
 <div class="mc" data-answer="1"><p class="mc-q">3. O que faz o laço <code>enquanto pessoas &gt; 0 faca</code> terminar?</p><label><input type="radio" name="q3"> alguma linha do corpo diminuir <code>pessoas</code> até chegar a 0</label><label><input type="radio" name="q3"> o <code>fimenquanto</code>, que conta as voltas sozinho</label><label><input type="radio" name="q3"> a palavra <code>faca</code>, que limita o laço a dez voltas</label><label><input type="radio" name="q3"> o interpretador, que para todo laço depois de um segundo</label></div>
 
-<div class="exercise"><h2>Complete o código</h2><div class="ex-code">i = 1<br>enquanto i <input data-answer="&lt;=|<= 5|&lt;= 5|&lt;5">&nbsp;5 faca<br>&nbsp;&nbsp;escreval(i)<br>&nbsp;&nbsp;i = i + 1<br>fimenquanto<br><br>// para contar 1, 2, 3, 4 e 5, a condição precisa incluir o 5</div></div>
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">i = 1<br>enquanto i <input data-answer="&lt;=">&nbsp;5 faca<br>&nbsp;&nbsp;escreval(i)<br>&nbsp;&nbsp;i = i + 1<br>fimenquanto<br><br>// para contar 1, 2, 3, 4 e 5, a condição precisa incluir o 5</div></div>
 
 <hr>
 
