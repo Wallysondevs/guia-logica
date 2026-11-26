@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formatando a Saída — números, colunas e dinheiro na tela | Guia Lógica</title>
+<meta name="description" content="Como formatar a saída para quem nunca programou: alinhar colunas com espaços, cortar casas decimais com arredonde, mostrar dinheiro em reais e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Formatando a Saída</span></h1>
+
+<p class="intro">A <strong>Ana</strong> pendurou na porta da padaria uma tabela de preços feita no papel e ficou orgulhosa: tudo alinhado, vírgula no lugar, "R$" antes de cada número. Depois ela pediu ao programa que gerasse a mesma tabela na tela — e o resultado foi um borrão: <code>Pão12</code>, <code>Leite7</code>, <code>R$ 4.5</code>. O programa estava certo; o que faltava era <strong>formatação</strong>: decidir os espaços, as quebras de linha e quantas casas decimais aparecem. Esta aula é sobre esse acabamento — o que separa um resultado correto de um resultado que alguém consegue ler.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é <strong>formatar a saída</strong> e por que o computador não faz isso por conta própria.</li>
+  <li>Como o interpretador mostra números: ponto decimal, sem zeros à direita, sem <code>.0</code>.</li>
+  <li>Como juntar vários pedaços numa linha com vírgula — e por que o espaço é sua responsabilidade.</li>
+  <li>Como alinhar colunas usando espaços dentro do texto.</li>
+  <li>As quatro formas de quebrar linha: <code>escreval</code>, <code>escreva</code>, <code>escreval()</code> vazio e <code>\n</code>.</li>
+  <li>Como cortar casas decimais com <code>arredonde()</code> e <code>inteiro()</code>.</li>
+  <li>Como mostrar dinheiro em reais com vírgula e dois dígitos de centavos.</li>
+  <li>Por que <code>1 / 3</code> aparece com quinze dígitos e o que fazer com isso.</li>
+  <li>As três formas de montar a mesma frase e qual escolher.</li>
+  <li>Os erros reais: a vírgula decimal no código, o texto dentro do <code>arredonde()</code> e a divisão por zero.</li>
+</ul>
+</div>
+
+<p>As sessões de terminal desta aula foram colhidas no <strong>interpretador do guia</strong>, o mesmo que roda as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>. Toda saída mostrada aqui foi copiada do que o programa imprimiu de verdade — inclusive os defeitos.</p>
+
+<hr>
+
+<h2>1. A ideia: o cartaz da padaria</h2>
+
+<p>Pense de novo no cartaz da porta. Ele não é só uma lista de palavras: é uma <strong>arrumação</strong>. O nome do produto fica à esquerda, o preço à direita, os dois alinhados; há um traço separando o título dos itens; o "R$" aparece antes de cada valor, e não depois. Se você embaralhar tudo isso — <code>12Pão</code> — a informação continua toda lá, mas ninguém consegue usar.</p>
+
+<p>Formatar a saída é fazer no programa essa mesma arrumação. O computador entrega os valores crus: o número <code>12</code>, o texto <code>Pão</code>. Quem decide que o preço vem depois, que existe um espaço no meio, que a linha termina ali e que o dinheiro tem duas casas é você, escrevendo. Nada disso é automático: o programa não sabe que existe uma convenção brasileira de vírgula decimal, nem que colunas alinhadas são mais fáceis de ler.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No cartaz de papel</th><th>No programa</th></tr>
+<tr><td>A ordem dos pedaços: nome, depois preço</td><td>A ordem dos argumentos: <code>escreval("Pão", 12)</code></td></tr>
+<tr><td>O espaço que separa nome e preço</td><td>Espaços dentro do texto: <code>"Pão   "</code></td></tr>
+<tr><td>A linha que termina e a de baixo que começa</td><td><code>escreval</code> (pula) e <code>escreva</code> (não pula)</td></tr>
+<tr><td>O "R$" antes do valor</td><td>Texto fixo: <code>escreval("R$ ", preco)</code></td></tr>
+<tr><td>A vírgula dos centavos: <code>4,50</code></td><td>Texto <code>","</code> entre a parte inteira e os centavos</td></tr>
+</table>
+</div>
+
+<p>Repare que quase tudo na tabela é <strong>texto</strong>, não número. É a primeira surpresa da aula: formatar é, na maior parte do tempo, decidir textos fixos e encaixar valores no meio deles. O número em si quase não muda — o que muda é a moldura em volta.</p>
+
+<hr>
+
+<h2>2. O que o programa já resolve sozinho</h2>
+
+<p>Antes de assumir todo o trabalho, veja o que o interpretador já faz sem você pedir. O programa abaixo mostra cinco números:</p>
+
+<pre class="file" data-file="numeros.alg">escreval(49.90)
+escreval(7 / 2)
+escreval(10 / 2)
+escreval(2.0)
+escreval(0.1 + 0.2)</pre>
+
+<pre class="term">$ logica numeros.alg
+49.9
+3.5
+5
+2
+0.3</pre>
+
+<p>Três decisões já estão tomadas a seu favor. Primeira: o <strong>ponto</strong> é o separador decimal, e é o que aparece na tela. Segunda: zeros à direita não são guardados — <code>49.90</code> vira <code>49.9</code>, e <code>2.0</code> vira <code>2</code>, porque o zero não muda o valor. Terceira: o lixo das contas com casas decimais é escondido — <code>0.1 + 0.2</code> dá, no fundo do computador, <code>0.30000000000000004</code>, e o interpretador mostra <code>0.3</code> para não assustar ninguém.</p>
+
+<p>Também já está decidido que <code>10 / 2</code> mostra <code>5</code>, e não <code>5.0</code>. Se você esperava o contrário, é porque viu outras linguagens: em várias delas a divisão sempre "carrega" a parte decimal. Aqui não: se o resultado é inteiro, aparece inteiro. Anote isso, porque muda o que você precisa formatar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Aparece</th><th>Por quê</th></tr>
+<tr><td><code>escreval(49.90)</code></td><td><code>49.9</code></td><td>zero à direita não muda o valor</td></tr>
+<tr><td><code>escreval(7 / 2)</code></td><td><code>3.5</code></td><td>a divisão é real, com ponto</td></tr>
+<tr><td><code>escreval(10 / 2)</code></td><td><code>5</code></td><td>resultado inteiro sai inteiro</td></tr>
+<tr><td><code>escreval(1 / 3)</code></td><td><code>0.333333333333333</code></td><td>dízima: para no 15º algarismo</td></tr>
+<tr><td><code>escreval(0.1 + 0.2)</code></td><td><code>0.3</code></td><td>o resto invisível da conta é escondido</td></tr>
+</table>
+</div>
+
+<p>O que <strong>não</strong> está resolvido: o número de casas decimais, a vírgula brasileira, os zeros que faltam nos centavos e todo o espaçamento. É exatamente aí que esta aula começa.</p>
+
+<hr>
+
+<h2>3. Vários pedaços numa linha: a vírgula</h2>
+
+<p>Dentro de um <code>escreval()</code> cabem quantos pedaços você quiser, separados por vírgula. O programa imprime um atrás do outro, na ordem, <strong>sem separador nenhum</strong> — nem espaço, nem tabulação. Quem separa é você, dentro do texto.</p>
+
+<pre class="file" data-file="pedacos.alg">preco = 12
+escreval("Pão: ", preco, " reais")
+escreval("Total: ", preco * 2, " reais")</pre>
+
+<dl class="anatomy">
+  <dt>"Pão: "</dt><dd>O primeiro pedaço: texto fixo. Repare no <strong>espaço depois dos dois-pontos</strong>. Ele está dentro das aspas de propósito — é ele que separa a etiqueta do valor.</dd>
+  <dt>,</dt><dd>A vírgula separa os <em>argumentos</em> do <code>escreval</code>. Ela não aparece na tela: só avisa que o próximo pedaço começa ali.</dd>
+  <dt>preco</dt><dd>O segundo pedaço: o conteúdo da variável. Sem aspas, é o <strong>valor</strong> (12), não a palavra "preco".</dd>
+  <dt>" reais"</dt><dd>O terceiro pedaço. Note o <strong>espaço no começo</strong>, desta vez — sem ele, sairia <code>12reais</code>.</dd>
+  <dt>preco * 2</dt><dd>Uma conta no meio dos textos. O programa calcula primeiro e entrega o resultado ao <code>escreval</code>.</dd>
+</dl>
+
+<pre class="term">$ logica pedacos.alg
+Pão: 12 reais
+Total: 24 reais</pre>
+
+<p>Como os espaços são o único separador, vale a regra prática: <strong>cada pedaço de texto deve terminar com espaço ou começar com espaço, nunca os dois</strong>. Assim você não fica com espaço duplo nem com palavras grudadas. E quando o valor vem de uma conta, não se preocupe: o número entra já formatado do jeito que a seção 2 mostrou.</p>
+
+<div class="warning">
+<strong>Esta linguagem não coloca separador sozinha</strong>
+<p>Em outras linguagens, <code>print("Total:", 5)</code> insere um espaço (ou uma tabulação) entre os pedaços. Aqui não: <code>Total:5</code> seria o resultado se você esquecesse o espaço. Isso é chato de digitar e ótimo de controlar — você nunca fica com um espaço a mais que não pediu.</p>
+</div>
+
+<hr>
+
+<h2>4. Espaços: alinhando colunas à mão</h2>
+
+<p>Sem espaço nenhum, a tabela de preços vira uma sopa de letras e números:</p>
+
+<pre class="file" data-file="colado.alg">escreval("Pão", 12)
+escreval("Leite", 7)
+escreval("Café", 3)</pre>
+
+<pre class="term">$ logica colado.alg
+Pão12
+Leite7
+Café3</pre>
+
+<p>A correção é completar com espaços até todos os nomes terem o <strong>mesmo comprimento</strong>. Conte as letras: <code>Leite</code> tem cinco. Então os outros precisam chegar a cinco também — <code>Pão</code> (três letras) ganha dois espaços, <code>Café</code> (quatro letras) ganha um.</p>
+
+<pre class="file" data-file="alinhado.alg">escreval("Pão   ", 12)
+escreval("Leite ", 7)
+escreval("Café  ", 3)</pre>
+
+<pre class="term">$ logica alinhado.alg
+Pão   12
+Leite 7
+Café  3</pre>
+
+<p>Agora os três números começam na mesma coluna. Repare que o <code>"Pão   "</code> tem <strong>três</strong> espaços: os dois que faltavam para chegar a cinco e mais um de separação. <code>"Leite "</code> tem um (já tem cinco letras, mais um de separação). <code>"Café  "</code> tem dois. Essa contagem é chata na primeira vez e depois vira automática.</p>
+
+<div class="trylogica" data-goal="outre:Pão +12\nLeite +7\nCafé +3">
+<p class="try-task"><strong>Missão:</strong> os nomes estão colados nos números. Acrescente espaços dentro das aspas (sem mudar nenhuma letra) para os três números começarem na mesma coluna: <code>Pão   12</code>, <code>Leite 7</code> e <code>Café  3</code>.</p>
+<pre class="script" data-file="programa.alg">escreval("Pão", 12)
+escreval("Leite", 7)
+escreval("Café", 3)</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Pão   ", 12)
+escreval("Leite ", 7)
+escreval("Café  ", 3)</pre>
+</div>
+
+<p>E aqui está o custo dessa técnica, que você precisa conhecer antes de se apaixonar por ela: o alinhamento vale só para <strong>esta</strong> lista. Se entrar um produto de nome comprido, a coluna quebra:</p>
+
+<pre class="term">$ logica alinhado.alg
+Pão   12
+Leite 7
+Café  3
+Pão de queijo 4</pre>
+
+<p>O último item passou do limite e empurrou o número para a direita. Para resolver isso de verdade você precisaria de uma função que complete o texto com espaços até um tamanho — algo que este guia mostra mais à frente, na parte de textos. Por enquanto, a saída honesta é <strong>escolher nomes curtos</strong> ou aceitar a coluna torta. Milagre não existe: alinhar à mão é barato e frágil; alinhar por função é robusto e exige mais código.</p>
+
+<hr>
+
+<h2>5. Quebrando e juntando linhas</h2>
+
+<p>Existem quatro jeitos de decidir onde a linha termina, e cada um resolve um problema diferente.</p>
+
+<pre class="file" data-file="linhas.alg">escreva("Pão")
+escreva(" + ")
+escreva("Leite")
+escreval()
+escreva("Total: ")
+escreval(19)</pre>
+
+<pre class="term">$ logica linhas.alg
+Pão + Leite
+Total: 19</pre>
+
+<p>As três primeiras linhas usam <code>escreva</code> (sem o <strong>l</strong>): cada uma imprime e deixa o cursor onde parou, então os pedaços se acumulam na mesma linha. O <code>escreval()</code> vazio, na quarta linha, não imprime nada — só pula a linha e encerra a frase. Depois a última dupla monta <code>Total: 19</code> do mesmo jeito.</p>
+
+<p>O quarto jeito é a <strong>barra invertida com n</strong> (<code>\n</code>) dentro do texto. Ela vira uma quebra de linha no meio da frase, e é útil quando a saída inteira é um bloco só:</p>
+
+<pre class="file" data-file="cupom.alg">escreval("CUPOM\nPão   12\nLeite  7\nTotal 19")</pre>
+
+<pre class="term">$ logica cupom.alg
+CUPOM
+Pão   12
+Leite  7
+Total 19</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>Quando usar</th></tr>
+<tr><td><code>escreval("Total: ", 19)</code></td><td>imprime e pula a linha</td><td>o caso normal, uma linha por vez</td></tr>
+<tr><td><code>escreva("Total: ")</code></td><td>imprime e continua na mesma linha</td><td>montar uma frase em pedaços, ou uma barra de progresso</td></tr>
+<tr><td><code>escreval()</code></td><td>só pula a linha</td><td>linha em branco entre blocos</td></tr>
+<tr><td><code>"a\nb"</code></td><td>imprime <code>a</code>, quebra, imprime <code>b</code></td><td>bloco de texto pronto de uma vez</td></tr>
+</table>
+</div>
+
+<p>Uma armadilha da barra invertida: ela só vale <strong>dentro das aspas</strong>. Fora do texto, <code>\n</code> não significa nada e o programa reclama. E se você quiser mostrar a barra de verdade, escreva duas: <code>\\</code>.</p>
+
+<hr>
+
+<h2>6. Casas decimais: <code>arredonde()</code> e <code>inteiro()</code></h2>
+
+<p>A média da turma deu <code>7.666666666666667</code>. Ninguém precisa de quinze casas para saber que a aluna passou — duas bastam. A ferramenta é <code>arredonde()</code>, que devolve o número inteiro mais próximo:</p>
+
+<pre class="file" data-file="casas.alg">x = 123.4567
+escreval(arredonde(x))
+escreval(arredonde(x * 10) / 10)
+escreval(arredonde(x * 100) / 100)</pre>
+
+<pre class="term">$ logica casas.alg
+123
+123.5
+123.46</pre>
+
+<p>O <code>arredonde(x)</code> sozinho corta tudo depois do ponto — mas arredondando, não cortando: <code>2.5</code> vira <code>3</code> e <code>-2.5</code> vira <code>-3</code> (empata para longe do zero). Para <strong>uma</strong> casa decimal, multiplica por 10, arredonda e divide por 10: <code>123.4567 → 1234.567 → 1235 → 123.5</code>. Para duas casas, multiplique e divida por 100.</p>
+
+<dl class="anatomy">
+  <dt>arredonde(x * 100)</dt><dd>Empurra a vírgula duas casas para a direita (<code>12345.67</code>) e arredonda para o inteiro mais próximo (<code>12346</code>). Agora as duas casas que interessam estão à esquerda do ponto.</dd>
+  <dt>/ 100</dt><dd>Traz a vírgula de volta (<code>123.46</code>). É a divisão real do guia: se sobrar casa, ela aparece; se não sobrar, o número sai inteiro.</dd>
+  <dt>inteiro(x)</dt><dd>Diferente de <code>arredonde</code>: este <strong>descarta</strong> a parte decimal, sem arredondar. <code>inteiro(7.9)</code> é <code>7</code>. É a ferramenta certa para separar reais de centavos, já já.</dd>
+  <dt>texto(x)</dt><dd>Converte o número em texto quando você precisa juntar pedaços com <code>+</code>. Na vírgula do <code>escreval</code> isso não é necessário.</dd>
+</dl>
+
+<p>A escolha tem custo. Arredondar para mostrar é uma coisa; arredondar para <strong>guardar</strong> é outra. Se você guarda <code>7.67</code> no lugar de <code>7.6666...</code> e depois soma dez dessas médias, o erro de arredondamento aparece no total. Regra prática: guarde o valor completo, formate só na hora de mostrar.</p>
+
+<hr>
+
+<h2>7. Dinheiro em reais: os centavos</h2>
+
+<p>Aqui o problema muda de cara. O número <code>4.5</code> já está "certo", mas ninguém escreve um preço assim: queremos <code>R$ 4,50</code> — com vírgula, e com os dois dígitos dos centavos, inclusive o zero. Como o programa não guarda zeros à direita, esse <code>0</code> final tem de ser construído como texto.</p>
+
+<p>A ideia é trocar a unidade: em vez de reais com casas, trabalhe com <strong>centavos inteiros</strong>. Quatro reais e cinquenta são 450 centavos. Separar 450 em reais e centavos é uma conta de divisão inteira e resto.</p>
+
+<pre class="file" data-file="dinheiro.alg">preco = 4.5
+centavos = arredonde(preco * 100)
+escreval("R$ ", inteiro(centavos / 100), ",", centavos % 100)</pre>
+
+<pre class="term">$ logica dinheiro.alg
+R$ 4,50</pre>
+
+<dl class="anatomy">
+  <dt>arredonde(preco * 100)</dt><dd>Transforma reais em centavos: <code>4.5 × 100 = 450</code>. O <code>arredonde</code> protege contra o lixo da conta (multiplicar por 100 às vezes deixa <code>449.99999</code>).</dd>
+  <dt>inteiro(centavos / 100)</dt><dd>A parte dos reais: <code>450 / 100 = 4.5</code>, e <code>inteiro</code> joga a casa decimal fora, sobrando <code>4</code>.</dd>
+  <dt>,</dt><dd>Aqui a vírgula é <strong>texto</strong>, não separador de argumento: repare nas aspas em volta. É ela que aparece na tela.</dd>
+  <dt>centavos % 100</dt><dd>O <code>%</code> é o <strong>resto da divisão</strong>: quanto sobra de 450 ao tirar os grupos de 100. <code>450 % 100</code> é <code>50</code>, os centavos. A aula <a href="resto.html">O Resto (%)</a> é inteira sobre esse operador.</dd>
+</dl>
+
+<p>Funciona para <code>19.9</code> (vira <code>R$ 19,90</code>), para <code>1234.5</code> (<code>R$ 1234,50</code>) e para qualquer valor com centavos de dois dígitos. E agora o custo, sem enfeite: quando os centavos são menores que 10, o zero da frente não existe no número.</p>
+
+<pre class="file" data-file="dinheiro2.alg">oito = 8
+cinco_centavos = 0.05
+
+c1 = arredonde(oito * 100)
+escreval("R$ ", inteiro(c1 / 100), ",", c1 % 100)
+
+c2 = arredonde(cinco_centavos * 100)
+escreval("R$ ", inteiro(c2 / 100), ",", c2 % 100)</pre>
+
+<pre class="term">$ logica dinheiro2.alg
+R$ 8,0
+R$ 0,5</pre>
+
+<p>Oito reais saiu <code>R$ 8,0</code> e cinco centavos saiu <code>R$ 0,5</code>. Para consertar seria preciso <em>decidir</em> — "se os centavos são menores que 10, escreva um zero antes" —, e decisão é o assunto da parte de <a href="se.html">se … entao</a>. Guarde o problema; a solução chega lá. Por enquanto, use este formato quando os centavos tiverem dois dígitos, e não prometa ao seu cliente o que o programa ainda não faz.</p>
+
+<div class="trylogica" data-goal="out:Total: R$ 4,50">
+<p class="try-task"><strong>Missão:</strong> o total sai como <code>Total: R$ 4.5</code>, com ponto e sem o zero dos centavos. Use a conta dos centavos (<code>arredonde</code>, <code>inteiro</code> e <code>%</code>) para a saída ficar <code>Total: R$ 4,50</code>.</p>
+<pre class="script" data-file="programa.alg">preco = 4.5
+escreval("Total: R$ ", preco)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 4.5
+centavos = arredonde(preco * 100)
+escreval("Total: R$ ", inteiro(centavos / 100), ",", centavos % 100)</pre>
+</div>
+
+<hr>
+
+<h2>8. Números compridos e o limite de quinze algarismos</h2>
+
+<p>Divida 1 por 3 e você tem uma dízima: 0,3333… sem fim. O computador não tem espaço infinito, então para em algum lugar. O interpretador do guia mostra quinze algarismos significativos — nem um a mais, nem um a menos:</p>
+
+<pre class="file" data-file="longos.alg">escreval(1 / 3)
+escreval(2 / 3)
+escreval(1 / 7)
+escreval(100 / 3)</pre>
+
+<pre class="term">$ logica longos.alg
+0.333333333333333
+0.666666666666667
+0.142857142857143
+33.3333333333333</pre>
+
+<p>Repare na segunda linha: <code>0.666666666666667</code> termina em 7, e não em 6. Isso é <strong>arredondamento</strong>, não erro: a última casa foi ajustada porque o próximo algarismo era 6. E repare na última: <code>33.3333333333333</code> tem menos casas depois do ponto que as outras, porque os dois dígitos antes do ponto já gastaram parte dos quinze.</p>
+
+<p>Esse limite raramente atrapalha — quinze algarismos é mais precisão do que qualquer preço ou nota precisa. Mas ele explica dois sustos comuns. O primeiro: comparar <code>1 / 3 * 3</code> com <code>1</code> pode dar <code>falso</code>, porque a dízima não volta exata. O segundo: somar muitos valores arredondados acumula diferença. Nos dois casos, a saída é a mesma: arredonde <strong>para comparar e para mostrar</strong>, nunca no meio das contas.</p>
+
+<p>E quando o número é grande demais para caber? Aí entra a notação científica, tipo <code>1e+21</code> — outro motivo para desconfiar de contas com valores gigantes. Nenhum caso desta aula chega perto disso, mas vale saber que existe.</p>
+
+<hr>
+
+<h2>9. Três formas de montar a mesma frase</h2>
+
+<p>Há três caminhos para escrever <code>café custa 18.5</code>. Todos dão o mesmo resultado na tela; o que muda é o que você escreve no código e o que consegue fazer com o resultado.</p>
+
+<pre class="file" data-file="formas.alg">produto = "café"
+preco = 18.5
+escreval("1) ", produto, " custa ", preco)
+escreval("2) " + produto + " custa " + preco)
+escreval("3) " + produto + " custa " + texto(preco))</pre>
+
+<pre class="term">$ logica formas.alg
+1) café custa 18.5
+2) café custa 18.5
+3) café custa 18.5</pre>
+
+<p>A primeira usa <strong>vírgula</strong>: você entrega pedaços soltos e o <code>escreval</code> imprime um atrás do outro. A segunda usa o <strong>mais</strong>: os pedaços são <em>colados</em> num texto único antes de ir para a tela — é o assunto da próxima aula, <a href="concatenar.html">Juntando Textos</a>. A terceira é a mesma coisa, mas com <code>texto(preco)</code> deixando explícita a conversão do número em texto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Vantagem</th><th>Quando usar</th></tr>
+<tr><td><code>escreval("Total: ", x)</code></td><td>curta, sem conversão, aceita qualquer tipo</td><td>o caso normal de mostrar</td></tr>
+<tr><td><code>escreval("Total: " + x)</code></td><td>monta um texto só, que dá para guardar numa variável</td><td>quando a frase vai ser usada depois, e não só impressa</td></tr>
+<tr><td><code>escreval("Total: " + texto(x))</code></td><td>diz no código que houve conversão</td><td>quando você quer deixar a intenção clara para quem lê</td></tr>
+</table>
+</div>
+
+<p>Se a frase só vai para a tela, use a vírgula: é a mais curta e a que menos erra. Se você precisa <strong>guardar</strong> a frase (numa variável, numa lista, num arquivo), aí a concatenação é obrigatória — não existe "variável de vários pedaços".</p>
+
+<div class="trylogica" data-goal="outre:CUPOM\n\nPão +R\$ 4,50\nLeite +R\$ 7,25\nTotal +R\$ 11,75 cmd:arredonde">
+<p class="try-task"><strong>Missão final:</strong> monte o cupom da padaria. Ele deve mostrar <code>CUPOM</code>, uma linha em branco, e depois os três itens alinhados, cada preço em reais com dois dígitos de centavos. Os valores são <code>4.5</code> e <code>7.25</code>; o total é a soma. Use <code>arredonde</code> para converter em centavos.</p>
+<pre class="script" data-file="programa.alg">pao = 4.5
+leite = 7.25
+escreval("CUPOM")
+escreval("Pão   ", pao)
+escreval("Leite ", leite)
+escreval("Total ", pao + leite)</pre>
+<pre class="solucao" data-file="programa.alg">pao = 4.5
+leite = 7.25
+total = pao + leite
+c_pao = arredonde(pao * 100)
+c_leite = arredonde(leite * 100)
+c_total = arredonde(total * 100)
+escreval("CUPOM")
+escreval()
+escreval("Pão   R$ ", inteiro(c_pao / 100), ",", c_pao % 100)
+escreval("Leite R$ ", inteiro(c_leite / 100), ",", c_leite % 100)
+escreval("Total R$ ", inteiro(c_total / 100), ",", c_total % 100)</pre>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Quatro defeitos que aparecem justamente na hora de formatar. As mensagens foram copiadas do interpretador.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a vírgula decimal que não dá erro</strong>
+<p>A Ana quis mostrar dezenove e noventa e escreveu a vírgula brasileira dentro do código.</p>
+<pre class="file" data-file="virgula.alg">escreval(19,90)</pre>
+<pre class="out">1990</pre>
+<p>Nenhuma mensagem, nenhum aviso: saiu <code>1990</code>. Para o programa, a vírgula separa <strong>argumentos</strong> — ele entendeu "imprima 19 e depois 90, um atrás do outro". O conserto é o ponto: <code>escreval(19.90)</code>. Se o valor for dinheiro, use a conta dos centavos da seção 7.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a mesma vírgula, agora numa atribuição</strong>
+<p>Mesma ideia, outro lugar da linha, resultado diferente:</p>
+<pre class="file" data-file="preco.alg">preco = 19,90
+escreval(preco)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi ", 90" no fim da linha</pre>
+<p>Do lado direito do <code>=</code> o programa espera <strong>um</strong> valor. A vírgula não faz sentido ali, e ele avisa citando exatamente o pedaço que sobrou. Note que a mensagem mostra <code>", 90"</code> com o espaço: é o texto do arquivo, do jeito que está escrito.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — texto dentro do <code>arredonde()</code></strong>
+<p>Acontece quando o número vem entre aspas, ou quando veio de um <code>leia()</code> numa variável de texto.</p>
+<pre class="file" data-file="arredonda-texto.alg">escreval(arredonde("2.5"))</pre>
+<pre class="out">Erro na linha 1: arredonde espera um número, e recebeu "2.5"</pre>
+<p>A mensagem mostra o valor com aspas justamente para você ver que ele é texto. O conserto é tirar as aspas (<code>arredonde(2.5)</code>) ou converter antes (<code>arredonde(numero("2.5"))</code>). A aula <a href="ler-numeros.html">Lendo Números</a> mostra por que isso aparece tanto com entrada digitada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — divisão por zero ao calcular a média</strong>
+<p>Média é soma dividida pela quantidade. Se a quantidade for zero, não há média — e o programa para:</p>
+<pre class="file" data-file="media-zero.alg">soma = 0
+quantidade = 0
+escreval(soma / quantidade)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>O erro aponta a linha da conta, que é onde ele acontece. A lição é anterior à linha: antes de dividir, pergunte se o divisor pode ser zero (turma vazia, lista sem notas). A resposta exige uma decisão — a parte de <a href="se.html">se … entao</a> resolve.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Aparece</th></tr>
+<tr><td><code>escreval(4.5)</code></td><td><code>4.5</code> — ponto, sem zeros à direita</td></tr>
+<tr><td><code>escreval("R$ ", 4.5)</code></td><td><code>R$ 4.5</code> — o "R$" é só texto</td></tr>
+<tr><td><code>escreval("a", "b")</code></td><td><code>ab</code> — sem separador automático</td></tr>
+<tr><td><code>escreval("Pão   ", 12)</code></td><td><code>Pão   12</code> — coluna alinhada à mão</td></tr>
+<tr><td><code>escreva("Total: ")</code></td><td>imprime e continua na mesma linha</td></tr>
+<tr><td><code>escreval()</code></td><td>uma linha em branco</td></tr>
+<tr><td><code>"a\nb"</code></td><td>duas linhas</td></tr>
+<tr><td><code>arredonde(2.5)</code></td><td><code>3</code></td></tr>
+<tr><td><code>inteiro(2.9)</code></td><td><code>2</code> — descarta, não arredonda</td></tr>
+<tr><td><code>arredonde(x * 100) / 100</code></td><td>o valor com duas casas</td></tr>
+<tr><td><code>centavos % 100</code></td><td>os centavos de um valor em centavos</td></tr>
+<tr><td><code>inteiro(centavos / 100)</code></td><td>a parte em reais</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Causa provável</th></tr>
+<tr><td>Saiu <code>1990</code> no lugar de <code>19,90</code></td><td>vírgula decimal dentro do código: use ponto</td></tr>
+<tr><td><code>não entendi ", 90" no fim da linha</code></td><td>vírgula decimal numa atribuição</td></tr>
+<tr><td><code>arredonde espera um número, e recebeu "2.5"</code></td><td>o valor está entre aspas (é texto)</td></tr>
+<tr><td><code>divisão por zero</code></td><td>o divisor era 0 (turma vazia, lista sem notas)</td></tr>
+<tr><td><code>falta ")" no fim de "escreval"</code></td><td>parêntese que não fecha</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que aparece na tela com <code>escreval("Total: ", 12, " reais")</code>?</p><label><input type="radio" name="q1"> <code>Total:12reais</code></label><label><input type="radio" name="q1"> <code>Total: 12 reais</code></label><label><input type="radio" name="q1"> <code>Total:	12	reais</code>, com tabulações</label><label><input type="radio" name="q1"> dá erro, porque mistura texto e número</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. A variável <code>centavos</code> vale <code>450</code>. Qual conta dá a parte em reais?</p><label><input type="radio" name="q2"> <code>centavos * 100</code></label><label><input type="radio" name="q2"> <code>centavos % 100</code></label><label><input type="radio" name="q2"> <code>inteiro(centavos / 100)</code></label><label><input type="radio" name="q2"> <code>arredonde(centavos / 100)</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que <code>inteiro(7.9)</code> devolve?</p><label><input type="radio" name="q3"> <code>7</code>, porque descarta a parte decimal</label><label><input type="radio" name="q3"> <code>8</code>, porque arredonda</label><label><input type="radio" name="q3"> <code>7.9</code>, porque não muda nada</label><label><input type="radio" name="q3"> erro, porque <code>inteiro</code> só aceita texto</label></div>
+
+<div class="exercise">
+<h3>Complete o código</h3>
+<p>O valor total já está em centavos, na variável <code>centavos</code>. Complete a linha para a saída ser <code>R$ 4,50</code> quando <code>centavos</code> valer 450:</p>
+<div class="ex-code">escreval("R$ ", inteiro(centavos / 100), ",", <input data-answer="centavos % 100|centavos%100" aria-label="conta dos centavos">)</div>
+</div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Formatar é decidir <strong>ordem, espaços, quebras de linha e casas decimais</strong> — o computador não arruma nada sozinho.</li>
+  <li>Número real aparece com <strong>ponto</strong> e sem zeros à direita: <code>49.90</code> → <code>49.9</code>, <code>2.0</code> → <code>2</code>.</li>
+  <li>A vírgula do <code>escreval</code> separa pedaços e <strong>não</strong> imprime separador: o espaço é responsabilidade sua, dentro do texto.</li>
+  <li>Colunas se alinham com espaços contados à mão; funciona, mas quebra quando um nome é comprido.</li>
+  <li>Quebrar linha: <code>escreval</code> pula, <code>escreva</code> não pula, <code>escreval()</code> vazio só pula e <code>\n</code> quebra dentro do texto.</li>
+  <li><code>arredonde()</code> arredonda de verdade; <code>inteiro()</code> corta a parte decimal. Para duas casas: <code>arredonde(x * 100) / 100</code>.</li>
+  <li>Dinheiro com centavos: converta para centavos, separe com <code>inteiro(c / 100)</code> e <code>c % 100</code> e ponha a vírgula como texto.</li>
+  <li>Faltando o zero dos centavos (<code>R$ 8,0</code>) é preciso uma decisão — assunto da parte de <code>se … entao</code>.</li>
+  <li>Vírgula decimal no código não é erro de sintaxe quando está dentro do <code>escreval</code>: ela gruda os números e o resultado sai errado sem avisar.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

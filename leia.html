@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leia() — pedindo um dado para quem usa o programa | Guia Lógica</title>
+<meta name="description" content="O comando leia() para quem nunca programou: pedir o dado com escreva, ler uma linha por vez, guardar o texto na variável, o que é nulo e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">leia()</span></h1>
+
+<p class="intro">A <strong>Ana</strong> passou a semana inteira escrevendo o mesmo programa: um que mostra o recado da padaria na tela. Funciona — mas só para o recado de ontem. Para o cliente de hoje, ela abre o arquivo, troca o nome, salva e roda de novo. Um programa assim fala e não escuta: ele já nasce com todas as respostas. O comando <code>leia()</code> é o que dá <strong>ouvido</strong> ao programa: ele pede uma informação e espera a pessoa responder. Nesta aula você aprende a perguntar, a guardar o que foi digitado numa variável e a ver o que acontece quando a resposta não vem.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que um programa que não pergunta obriga você a editar o código a cada cliente.</li>
+  <li>O que é a <strong>entrada</strong> do programa e por que ela é o contrário da <strong>saída</strong>.</li>
+  <li>Como escrever o pedido com <code>escreva()</code> antes de ler, e por que a ordem não pode ser trocada.</li>
+  <li>Como usar <code>leia(variavel)</code> e o que é cada pedaço desse comando.</li>
+  <li>Que cada <code>leia()</code> consome <strong>uma linha</strong>, de cima para baixo, como numa fila.</li>
+  <li>Que o texto vem exatamente como foi digitado — espaços, acentos e maiúsculas inclusive.</li>
+  <li>Que o tipo da variável (texto ou número) decide o que o <code>leia()</code> guarda.</li>
+  <li>O que é <code>nulo</code> e por que ele não é zero nem texto vazio.</li>
+  <li>Um teste de mesa feito com entrada, prevendo a resposta antes de rodar.</li>
+  <li>Os erros reais: aspas no lugar da variável, parêntese faltando e variável que nunca existiu.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram executados no <strong>interpretador do guia</strong> — o mesmo motor que roda as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code> e o comando <code>logica</code> para rodar. As linhas que aparecem depois do pedido, no terminal, são o que a Ana digitou: o terminal mostra o que se digita, e a isso damos o nome de <strong>eco</strong>.</p>
+
+<hr>
+
+<h2>1. A ideia: o programa que pergunta</h2>
+
+<p>Na padaria da Ana há dois objetos que fazem trabalhos opostos. O <strong>alto-falante</strong> só fala: "Senha 42, seu pão está pronto". O <strong>balcão</strong> só escuta: o cliente chega e diz o que quer. Um recado bom precisa dos dois — alguém fala e alguém escuta, e a conversa só termina quando o pedido foi entendido.</p>
+
+<p>Até agora, todos os seus programas foram alto-falante. <code>escreva()</code> e <code>escreval()</code> colocam texto na tela; nada volta. Isso serve para mostrar resultados, mas não serve para atender pessoas diferentes: o nome do cliente estava escrito dentro do código, então cada cliente novo exigia um programa novo.</p>
+
+<p>O <code>leia()</code> é o balcão. Ele pega uma linha do que a pessoa digitou e guarda numa variável para o programa usar depois. A informação que <em>entra</em> no programa tem um nome técnico: <strong>entrada</strong>. A que <em>sai</em>, na tela, é a <strong>saída</strong>. Guarde esses dois nomes, porque eles aparecem em toda documentação de programação que você vai ler daqui para frente.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>O alto-falante anuncia o preço</td><td><code>escreval("Total: ", total)</code> — a saída</td></tr>
+<tr><td>O cliente diz o nome dele no balcão</td><td><code>leia(nome)</code> — a entrada</td></tr>
+<tr><td>O atendente anota o nome num papel</td><td>A variável <code>nome</code> guarda o que foi lido</td></tr>
+<tr><td>O atendente pergunta "qual o seu nome?"</td><td><code>escreva("Seu nome: ")</code> antes do <code>leia()</code></td></tr>
+<tr><td>O cliente vai embora sem responder</td><td><code>leia()</code> guarda <code>nulo</code></td></tr>
+</table>
+</div>
+
+<p>Repare no que muda de tamanho. Sem o <code>leia()</code>, um programa que atende dez clientes é dez programas (ou um programa editado dez vezes). Com o <code>leia()</code>, é um programa só, rodado dez vezes. O custo dessa escolha é pequeno e aparece depois: como o texto vem de fora, você não controla o que chega. Pode vir vazio, pode vir com espaço sobrando, pode vir uma letra onde você esperava um número. Boa parte desta aula e a seguinte existem para você lidar com isso sem se assustar.</p>
+
+<p>Antes de seguir, uma palavra sobre onde a entrada mora. Quando o programa roda no terminal, a entrada vem do <strong>teclado</strong>. Quando roda dentro desta página, nas caixas "Experimente", a entrada é a lista de linhas que a caixa declara em <code>data-entrada</code> — é a mesma ideia, só que sem teclado de verdade. Nos dois casos o programa lê uma linha por vez.</p>
+
+<hr>
+
+<h2>2. O primeiro <code>leia()</code></h2>
+
+<p>O programa abaixo pede o nome, lê a resposta e cumprimenta. São quatro linhas, e cada uma tem um trabalho.</p>
+
+<pre class="file" data-file="ola.alg">nome = ""
+escreva("Seu nome: ")
+leia(nome)
+escreval("Olá, ", nome)</pre>
+
+<dl class="anatomy">
+  <dt>nome = ""</dt><dd>Cria a caixa com etiqueta <code>nome</code> e coloca dentro dela um <strong>texto vazio</strong>: duas aspas coladas, sem nada entre elas. Não é enfeite — é o que avisa ao programa que essa caixa guarda texto. Você vai ver na seção 6 por que essa linha muda o resultado.</dd>
+  <dt>escreva("Seu nome: ")</dt><dd>O <strong>pedido</strong>, também chamado de <em>prompt</em> (a palavra em inglês quer dizer "aviso", "o que instiga"). É uma saída curta, só para a pessoa saber o que digitar. Usa <code>escreva</code>, sem o <strong>l</strong> do fim: assim o cursor fica na mesma linha, e a resposta aparece logo depois dos dois-pontos.</dd>
+  <dt>leia(nome)</dt><dd>O <strong>comando de entrada</strong>. Entre parênteses vem o <em>nome da variável</em>, sem aspas: <code>leia(nome)</code> quer dizer "pegue a próxima linha digitada e guarde dentro da caixa <code>nome</code>". Com aspas, <code>"nome"</code> seria o texto com as quatro letras n, o, m, e — e não a caixa (o erro está na seção 10).</dd>
+  <dt>escreval("Olá, ", nome)</dt><dd>A <strong>resposta</strong> na tela. A vírgula entrega dois pedaços ao <code>escreval</code>: o texto fixo <code>"Olá, "</code> (com o espaço no fim, de propósito) e o conteúdo da caixa. O <strong>l</strong> do fim pula a linha.</dd>
+</dl>
+
+<pre class="term">$ logica ola.alg
+Seu nome: Ana
+Olá, Ana</pre>
+
+<p>Leia a sessão acima com calma, porque ela tem três pedaços diferentes. A primeira linha é o comando que a Ana digitou no terminal. A segunda é o programa rodando: ele escreveu <code>Seu nome: </code> e parou ali, esperando. O <code>Ana</code> que aparece no fim dessa mesma linha é o <strong>eco</strong> — o terminal mostrando as letras que a Ana digitou, do jeito que qualquer terminal faz com qualquer tecla. A terceira linha é o <code>escreval</code> respondendo.</p>
+
+<p>Nada disso é mágica de adivinhação: o programa não "sabe" o nome da Ana. Ele sabe apenas que, ao chegar na linha do <code>leia()</code>, deve pegar o próximo pedaço de texto que vier pela entrada e guardá-lo na caixa indicada. Se a Ana tivesse digitado <code>Bia</code>, a resposta seria <code>Olá, Bia</code> — sem tocar no programa.</p>
+
+<div class="trylogica" data-goal="cmd:leia\( out:Olá, Ana" data-entrada="Ana">
+<p class="try-task"><strong>Missão:</strong> o programa pede o nome, mas cumprimenta todo mundo do mesmo jeito, porque a leitura ainda não existe. Acrescente a linha que lê a resposta para que, digitando <code>Ana</code>, a saída seja <code>Olá, Ana</code>.</p>
+<pre class="script" data-file="programa.alg">nome = ""
+escreva("Seu nome: ")
+escreval("Olá!")</pre>
+<pre class="solucao" data-file="programa.alg">nome = ""
+escreva("Seu nome: ")
+leia(nome)
+escreval("Olá, ", nome)</pre>
+</div>
+
+<hr>
+
+<h2>3. Peça antes de ler — a ordem importa</h2>
+
+<p>Quem digita precisa saber o que está sendo pedido. Por isso o <code>escreva()</code> vem <strong>antes</strong> do <code>leia()</code>. Se você inverter, o programa fica esperando uma resposta que ninguém sabe que deve dar: a tela não mostrou pergunta nenhuma, e a pessoa fica olhando para um cursor parado. O computador não reclama; ele só espera.</p>
+
+<p>A escolha entre <code>escreva</code> e <code>escreval</code> no pedido muda a aparência da sessão. Compare as duas versões do mesmo programa:</p>
+
+<pre class="file" data-file="pedido.alg">nome = ""
+escreval("Seu nome: ")
+leia(nome)
+escreval("Olá, ", nome)</pre>
+
+<pre class="term">$ logica pedido.alg
+Seu nome: 
+Ana
+Olá, Ana</pre>
+
+<p>Com <code>escreval</code>, o pedido termina com uma quebra de linha. O cursor vai para a linha de baixo, e o eco da resposta aparece <strong>sozinho</strong>, numa linha inteira. Funciona, e ninguém se perde — mas não parece um formulário. É assim que a Ana vê a diferença:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No pedido</th><th>O que a pessoa vê</th><th>Quando usar</th></tr>
+<tr><td><code>escreva("Seu nome: ")</code></td><td><code>Seu nome: Ana</code> — pergunta e resposta na mesma linha</td><td>o caso normal: parece um formulário e lê-se de imediato</td></tr>
+<tr><td><code>escreval("Seu nome: ")</code></td><td><code>Seu nome: </code> e, na linha de baixo, <code>Ana</code></td><td>quando você quer o valor destacado, ou já vai mostrar um bloco de perguntas</td></tr>
+<tr><td><code>escreva("Seu nome:")</code></td><td><code>Seu nome:Ana</code> — tudo grudado</td><td>nunca: falta o espaço depois dos dois-pontos</td></tr>
+</table>
+</div>
+
+<p>O detalhe do espaço parece bobo e não é. O <code>escreva()</code> não coloca separador nenhum entre o que você manda e o que vem depois; se o seu texto termina em dois-pontos, escreva <code>": "</code> — dois-pontos <em>e</em> espaço dentro das aspas. É por isso que o guia sempre escreve o pedido assim: <code>escreva("Idade: ")</code>.</p>
+
+<div class="tip">
+<strong>Um pedido bom economiza uma pergunta</strong>
+<p>Diga o formato junto com o pedido quando ele não for óbvio: <code>escreva("Data (dd/mm/aaaa): ")</code> em vez de <code>escreva("Data: ")</code>. Custa alguns caracteres a mais no código e evita que a pessoa digite <code>10 de março</code> onde você esperava <code>10/03/2026</code>. Programas não adivinham: quanto melhor a pergunta, melhor a resposta.</p>
+</div>
+
+<hr>
+
+<h2>4. Uma linha por <code>leia()</code></h2>
+
+<p>Cada <code>leia()</code> consome <strong>uma</strong> linha da entrada, na ordem em que os comandos aparecem no arquivo. Não existe "leia tudo": para dois dados, dois <code>leia()</code>. O programa abaixo pede nome e idade:</p>
+
+<pre class="file" data-file="dois.alg">nome = ""
+idade = 0
+escreva("Nome: ")
+leia(nome)
+escreva("Idade: ")
+leia(idade)
+escreval(nome, " tem ", idade, " anos")</pre>
+
+<pre class="term">$ logica dois.alg
+Nome: Ana
+Idade: 28
+Ana tem 28 anos</pre>
+
+<p>Pense na entrada como a <strong>fila do banco</strong>. As linhas ficam enfileiradas na ordem em que foram digitadas. O primeiro <code>leia()</code> chama o primeiro da fila; o segundo <code>leia()</code> chama o segundo; e assim por diante. Não dá para atender o terceiro antes do primeiro, e não dá para atender dois de uma vez.</p>
+
+<p>Isso explica um acontecimento que confunde muita gente: se a fila tiver <strong>menos linhas</strong> do que <code>leia()</code>, os últimos não recebem nada. Veja o mesmo programa rodando com uma única linha na entrada:</p>
+
+<pre class="file" data-file="fila.alg">nome = ""
+cidade = ""
+leia(nome)
+leia(cidade)
+escreval("Nome: ", nome)
+escreval("Cidade: ", cidade)</pre>
+
+<pre class="term">$ logica fila.alg
+Nome: Ana
+Cidade: nulo</pre>
+
+<p>O primeiro <code>leia()</code> pegou <code>Ana</code>. O segundo encontrou a fila vazia e guardou <code>nulo</code>, que é o valor do "não veio nada" (a seção 7 é toda sobre ele). Repare também no <code>escreval</code> escrevendo a palavra <code>nulo</code>: isso não é o programa avisando de um problema, é só o jeito de mostrar esse valor na tela.</p>
+
+<div class="trylogica" data-goal="out:Ana tem 28 anos" data-entrada="Ana&#10;28">
+<p class="try-task"><strong>Missão:</strong> a entrada tem duas linhas, <code>Ana</code> e <code>28</code>, mas o programa lê só a primeira — e imprime <code>Ana tem 0 anos</code>. Acrescente a segunda leitura, depois do pedido da idade, para a saída ficar <code>Ana tem 28 anos</code>.</p>
+<pre class="script" data-file="programa.alg">nome = ""
+idade = 0
+escreva("Nome: ")
+leia(nome)
+escreva("Idade: ")
+escreval(nome, " tem ", idade, " anos")</pre>
+<pre class="solucao" data-file="programa.alg">nome = ""
+idade = 0
+escreva("Nome: ")
+leia(nome)
+escreva("Idade: ")
+leia(idade)
+escreval(nome, " tem ", idade, " anos")</pre>
+</div>
+
+<p>Há um jeito de errar que a fila explica bem: pular a pergunta e ler de qualquer jeito. Se o programa lesse a cidade sem pedir, a Ana não saberia que aquela linha era para a cidade — e o dado iria para a caixa errada. Uma pergunta para cada leitura, na mesma ordem, é a regra que evita isso. A aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a> continua a história: e quando a pessoa digita algo que o programa não esperava?</p>
+
+<hr>
+
+<h2>5. O que foi digitado volta igual — espaços inclusive</h2>
+
+<p>O <code>leia()</code> não melhora nada: ele copia a linha como veio. Se a pessoa digitar espaços no começo ou no fim, os espaços entram junto. Um jeito de enxergar isso é colocar colchetes em volta do valor — assim todo espaço fica visível.</p>
+
+<pre class="file" data-file="espacos.alg">nome = ""
+escreva("Seu nome: ")
+leia(nome)
+escreval("[", nome, "]")
+escreval("letras: ", tamanho(nome))</pre>
+
+<pre class="term">$ logica espacos.alg
+Seu nome:   Ana  
+[  Ana  ]
+letras: 7</pre>
+
+<p>A Ana digitou <code>Ana</code> com dois espaços antes e dois depois. O programa guardou os quatro espaços e as três letras: sete caracteres, como o <code>tamanho()</code> mostrou. Se a sua conta compara esse nome com <code>"Ana"</code>, os dois <strong>não</strong> são iguais — e o programa vai dizer que não achou a cliente, mesmo com o nome dela escrito ali na frente dos seus olhos.</p>
+
+<p>Tem duas saídas, e cada uma tem seu preço. A primeira é o programa limpar o texto antes de usar (tirar os espaços das pontas); a segunda é pedir com clareza e confiar que ninguém vai digitar espaço à toa. A limpeza é mais segura; confiar é mais curto de escrever, e por isso é o que a maioria faz — até o dia em que um cliente digita espaço sem perceber. Nesta altura do guia, o importante é saber que o espaço está lá: quando um programa "não acha" um nome que existe, essa é a primeira suspeita.</p>
+
+<p>Maiúsculas e minúsculas também não são mexidas: <code>ana</code>, <code>Ana</code> e <code>ANA</code> são três textos diferentes para o programa. E acentos passam inteiros, porque o arquivo é UTF-8 — o mesmo padrão que guarda as letras acentuadas do português.</p>
+
+<hr>
+
+<h2>6. Texto ou número: quem decide é a variável</h2>
+
+<p>Aqui está a parte que mais surpreende quem começa. O <code>leia()</code> lê <strong>texto</strong>, sempre — letras digitadas são letras. O que muda é a caixa onde esse texto vai ser guardado. Se a caixa já contém um número, o programa converte o texto em número; se contém texto (ou se a caixa nem existe), o texto continua texto.</p>
+
+<p>Veja o que acontece quando ninguém cria a caixa antes:</p>
+
+<pre class="file" data-file="sem-criar.alg">escreva("Número: ")
+leia(n)
+escreval(n + 1)</pre>
+
+<pre class="term">$ logica sem-criar.alg
+Número: 7
+71</pre>
+
+<p>Saiu <code>71</code>, e não <code>8</code>. O motivo: como <code>n</code> não existia antes do <code>leia()</code>, ele guardou o texto <code>"7"</code>. Depois, <code>n + 1</code> juntou o texto com o número — é o <code>+</code> fazendo o trabalho de colar, não de somar. É um resultado errado <strong>sem mensagem de erro</strong>, o tipo mais chato de descobrir.</p>
+
+<p>A correção é criar a caixa com um número antes de ler:</p>
+
+<pre class="file" data-file="cria.alg">escreva("Número: ")
+n = 0
+leia(n)
+escreval(n + 1)</pre>
+
+<pre class="term">$ logica cria.alg
+Número: 7
+8</pre>
+
+<p>Agora deu <code>8</code>: a caixa continha o número <code>0</code>, então o <code>leia()</code> soube converter o texto digitado em número antes de guardar. A linha <code>n = 0</code> parece inútil (o zero é jogado fora no instante seguinte), mas ela é o que define o <strong>tipo</strong> da caixa. Pense nela como a etiqueta da prateleira: a etiqueta diz "aqui vai número", e o <code>leia()</code> respeita a etiqueta.</p>
+
+<div class="warning">
+<strong>Regra prática</strong>
+<p>Antes de cada <code>leia()</code>, crie a variável com um valor do tipo que você espera: <code>""</code> para texto, <code>0</code> para número inteiro, <code>0.0</code> para número com casas. É uma linha a mais e uma classe inteira de defeitos a menos. A próxima aula, <a href="ler-numeros.html">Lendo Números</a>, mostra o que acontece quando a conversão não dá certo.</p>
+</div>
+
+<hr>
+
+<h2>7. <code>nulo</code>: quando não há linha para ler</h2>
+
+<p><code>nulo</code> é o valor que significa "aqui não tem valor nenhum". Não é zero (zero é um número), não é texto vazio (texto vazio é um texto de comprimento zero) e não é falso. É a ausência. O programa abaixo lê uma linha e mostra o que recebeu; rodando sem entrada nenhuma, aparece isto:</p>
+
+<pre class="file" data-file="sem-entrada.alg">nome = ""
+leia(nome)
+escreval("Recebi: ", nome)</pre>
+
+<pre class="term">$ logica sem-entrada.alg
+Recebi: nulo</pre>
+
+<p>Pode parecer um resultado inútil, e é justamente por isso que ele é valioso: <code>nulo</code> não aparece por acaso. Ele aparece quando a entrada acabou, quando a variável nunca recebeu nada ou quando uma função não devolveu nada. Ver <code>nulo</code> na tela é o programa dizendo "eu não tinha o que você pediu".</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>A entrada tinha…</th><th>O que o <code>leia()</code> guarda</th><th>Por quê</th></tr>
+<tr><td>uma linha com <code>Ana</code></td><td>o texto <code>Ana</code></td><td>o caso normal</td></tr>
+<tr><td>uma linha em branco (só Enter)</td><td>texto vazio (<code>""</code>)</td><td>a linha existe, mas não tem letra</td></tr>
+<tr><td>nada — a entrada acabou</td><td><code>nulo</code></td><td>não há linha para consumir</td></tr>
+<tr><td>a palavra <code>nulo</code> digitada</td><td>o texto <code>"nulo"</code></td><td>é texto como qualquer outro; o valor nulo é outro</td></tr>
+<tr><td>uma linha que não é número, com a caixa numérica</td><td>nada: o programa para com erro</td><td>a conversão falhou (aula <a href="ler-numeros.html">Lendo Números</a>)</td></tr>
+</table>
+</div>
+
+<p>Guarde a diferença entre as duas primeiras linhas da tabela, porque ela morde: texto vazio é uma resposta (a pessoa apertou Enter de propósito), <code>nulo</code> é a falta de resposta (a entrada terminou antes). São coisas diferentes e o programa pode reagir de forma diferente a cada uma. Você não precisa decidir isso agora: a aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a> ensina a conferir o que chegou antes de usar.</p>
+
+<hr>
+
+<h2>8. O que o <code>leia()</code> não faz</h2>
+
+<p>Três coisas que quase todo mundo espera e o <code>leia()</code> não entrega. Saber disso economiza meia hora de procura.</p>
+
+<p><strong>Ele não devolve valor.</strong> <code>leia</code> não é uma função que "retorna" o texto para você guardar; é um comando que guarda direto na variável que você indicou. Por isso <code>nome = leia()</code> não funciona — e a mensagem do interpretador é esta:</p>
+
+<pre class="file" data-file="errado1.alg">nome = leia()
+escreval(nome)</pre>
+
+<pre class="out">Erro de sintaxe na linha 1: não entendi a palavra "leia" aqui na conta</pre>
+
+<p>"Aqui na conta" quer dizer: do lado direito do <code>=</code>, o programa espera um valor (um número, um texto, uma conta). <code>leia</code> não é valor nenhum; é uma ordem. A forma certa é a que você já viu: <code>leia(nome)</code> numa linha só dela.</p>
+
+<p><strong>Ele não adivinha o tipo.</strong> Já vimos: texto entra como texto, a não ser que a caixa já seja numérica. Não existe <code>leiaNumero()</code> nem <code>leiaTexto()</code>; quem diz o que você quer é a variável.</p>
+
+<p><strong>Ele não confere nada.</strong> Se a pessoa digitar <code>abc</code> onde você esperava <code>7</code>, o <code>leia()</code> não reclama por conta própria: ele tenta converter, e se não conseguir, o programa para (com a mensagem da aula <a href="ler-numeros.html">Lendo Números</a>). Conferir é trabalho seu, e é o assunto da aula <a href="validar-entrada.html">Quando a Entrada Vem Errada</a>.</p>
+
+<hr>
+
+<h2>9. Teste de mesa com entrada</h2>
+
+<p>Teste de mesa é prever, no papel, o que o programa vai fazer — antes de rodar. Com entrada, ele fica ainda mais útil: você anota também <em>qual linha da entrada</em> cada <code>leia()</code> consumiu. O programa abaixo soma dois números:</p>
+
+<pre class="file" data-file="soma.alg">a = 0
+b = 0
+leia(a)
+leia(b)
+escreval("Soma: ", a + b)</pre>
+
+<p>Rode com a entrada <code>3</code> e <code>4</code>, anotando uma coluna por variável e uma para a fila de linhas:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>a</code></th><th><code>b</code></th><th>Fila de entrada</th></tr>
+<tr><td><code>a = 0</code></td><td>0</td><td>—</td><td><code>3</code>, <code>4</code></td></tr>
+<tr><td><code>b = 0</code></td><td>0</td><td>0</td><td><code>3</code>, <code>4</code></td></tr>
+<tr><td><code>leia(a)</code></td><td>3</td><td>0</td><td><code>4</code></td></tr>
+<tr><td><code>leia(b)</code></td><td>3</td><td>4</td><td>vazia</td></tr>
+<tr><td><code>escreval("Soma: ", a + b)</code></td><td>3</td><td>4</td><td>vazia — sai <code>Soma: 7</code></td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica soma.alg
+Soma: 7</pre>
+
+<p>Agora faça a previsão com outra entrada, antes de rodar: <code>10</code> e <code>0</code>. A fila começa com as duas linhas; o primeiro <code>leia()</code> tira <code>10</code>, o segundo tira <code>0</code>, a soma é <code>10</code>. Rodando de verdade:</p>
+
+<pre class="term">$ logica soma.alg
+Soma: 10</pre>
+
+<p>E se a entrada tivesse só <code>10</code>? No papel você já sabe: o segundo <code>leia()</code> guardaria <code>nulo</code>, e a conta <code>a + b</code> tentaria somar um número com <code>nulo</code>. O programa para, e a mensagem aponta a linha 5 — a linha da soma, não a da leitura:</p>
+
+<pre class="out">Erro na linha 5: não dá para somar 10 com nulo</pre>
+
+<p>É por isso que o teste de mesa vale o tempo que custa: você descobre isso no papel, e não com o cliente esperando no balcão.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>As mensagens abaixo foram copiadas do interpretador, com o número da linha. Todas acontecem antes ou durante a leitura — nenhuma é invenção.</p>
+
+<div class="cenario">
+<strong>Erro 1 — aspas no lugar da variável</strong>
+<p>O instinto de quem começou agora é tratar o nome da variável como texto.</p>
+<pre class="file" data-file="aspas.alg">leia("nome")
+escreval("oi")</pre>
+<pre class="out">Erro de sintaxe na linha 1: o "leia" espera uma variável: leia(nome)</pre>
+<p>O <code>leia</code> precisa de uma <strong>caixa</strong> onde guardar a linha lida. <code>"nome"</code>, entre aspas, é um texto — uma coisa, não um lugar. A mensagem já traz o conserto. Note que ela é um erro de <em>sintaxe</em>: o programa nem chegou a rodar, nem a primeira linha foi executada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — parênteses esquecidos</strong>
+<p>Sem os parênteses, o programa não sabe onde termina o comando.</p>
+<pre class="file" data-file="parentese.alg">nome = ""
+leia nome
+escreval(nome)</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "(" depois de "leia" — é leia(variavel)</pre>
+<p>Repare que o número da linha aponta para o lugar exato do problema: linha 2. Mensagens de sintaxe sempre trazem a linha; quando a sua estiver diferente da minha, procure ali. E não tente consertar "no chute" — leia a linha indicada primeiro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a variável que nunca existiu</strong>
+<p>Ler para dentro de uma caixa que ninguém criou funciona, mas guarda <code>nulo</code>. Usar uma caixa que ninguém criou <em>nem para ler</em> para o programa:</p>
+<pre class="file" data-file="nao-existe.alg">escreval("Olá, ", nome)</pre>
+<pre class="out">Erro na linha 1: a variável "nome" não existe</pre>
+<p>Isso costuma ser nome digitado diferente do que foi criado: <code>nome</code> e <code>Nome</code> são caixas diferentes. A mensagem diz o nome exato que o programa procurou — compare letra por letra.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o ponto e vírgula de outra linguagem</strong>
+<p>Quem veio de JavaScript, C ou Java coloca <code>;</code> no fim. Aqui cada comando fica numa linha.</p>
+<pre class="file" data-file="ponto-e-virgula.alg">nome = ""
+leia(nome);
+escreval(nome)</pre>
+<pre class="out">Erro de sintaxe na linha 2: não se usa ";" — aqui cada comando fica numa linha</pre>
+<p>O conserto é apagar o ponto e vírgula. E, se o seu teclado insiste em colocar, desconfie também do <code>#</code> no começo da linha: aqui o comentário é <code>//</code>.</p>
+</div>
+
+<hr>
+
+<h2>11. Formas diferentes de pedir e mostrar</h2>
+
+<p>Existem dois estilos para organizar uma ficha com três dados. O primeiro pede cada informação na hora e mostra o resultado no fim; o segundo pede tudo de uma vez e só depois mostra. Programas pequenos não ligam, mas o estilo muda o que a pessoa vê na tela.</p>
+
+<pre class="file" data-file="ficha.alg">nome = ""
+cidade = ""
+escreva("Nome: ")
+leia(nome)
+escreva("Cidade: ")
+leia(cidade)
+escreval("---")
+escreval("FICHA")
+escreval("Nome:   ", nome)
+escreval("Cidade: ", cidade)</pre>
+
+<pre class="term">$ logica ficha.alg
+Nome: Ana
+Cidade: Recife
+---
+FICHA
+Nome:   Ana
+Cidade: Recife</pre>
+
+<p>Repare nos espaços dentro de <code>"Nome:   "</code> (três) e <code>"Cidade: "</code> (um). Eles existem para os dois valores começarem na mesma coluna — é o único jeito de alinhar sem uma ferramenta de formatação. Custa contar espaço na mão; em troca, a ficha fica legível. A aula <a href="formatar-saida.html">Formatando a Saída</a> trata disso a fundo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Estilo</th><th>Como fica</th><th>Quando usar</th></tr>
+<tr><td>pedir e ler, um de cada vez</td><td>pergunta, resposta, pergunta, resposta</td><td>o caso normal: a pessoa acompanha o que já respondeu</td></tr>
+<tr><td>pedir todos, ler todos, mostrar no fim</td><td>um bloco de perguntas e depois o resultado</td><td>fichas e relatórios, quando o resultado precisa aparecer junto</td></tr>
+<tr><td>mostrar o valor com <code>escreval(nome)</code></td><td>só o conteúdo, sem etiqueta</td><td>quando o valor é óbvio pelo contexto; em relatório, prefira a etiqueta</td></tr>
+<tr><td>mostrar com <code>escreval("Nome: ", nome)</code></td><td>etiqueta e conteúdo</td><td>quase sempre: quem lê a saída sabe o que está vendo</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:Recado para Ana em Recife cmd:leia\(cidade\)" data-entrada="Ana&#10;Recife">
+<p class="try-task"><strong>Missão final:</strong> a padaria precisa de um recado com nome e cidade. A entrada traz <code>Ana</code> e <code>Recife</code>, mas o programa lê só o primeiro valor e imprime <code>Recado para Ana em nulo</code>. Acrescente a leitura que falta para sair <code>Recado para Ana em Recife</code>.</p>
+<pre class="script" data-file="programa.alg">nome = ""
+cidade = ""
+leia(nome)
+escreval("Recado para ", nome, " em ", cidade)</pre>
+<pre class="solucao" data-file="programa.alg">nome = ""
+cidade = ""
+leia(nome)
+leia(cidade)
+escreval("Recado para ", nome, " em ", cidade)</pre>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>nome = ""</code></td><td>cria a caixa como texto vazio, antes de ler</td></tr>
+<tr><td><code>n = 0</code></td><td>cria a caixa como número, antes de ler</td></tr>
+<tr><td><code>escreva("Nome: ")</code></td><td>mostra o pedido e deixa o cursor na mesma linha</td></tr>
+<tr><td><code>escreval("Nome: ")</code></td><td>mostra o pedido e pula a linha</td></tr>
+<tr><td><code>leia(nome)</code></td><td>lê a próxima linha da entrada e guarda em <code>nome</code></td></tr>
+<tr><td><code>leia(nome)</code> sem linha sobrando</td><td>guarda <code>nulo</code>, sem mensagem de erro</td></tr>
+<tr><td><code>leia("nome")</code></td><td>erro de sintaxe: o <code>leia</code> espera uma variável</td></tr>
+<tr><td><code>nome = leia()</code></td><td>erro de sintaxe: <code>leia</code> é comando, não valor</td></tr>
+<tr><td><code>tamanho(nome)</code></td><td>quantos caracteres tem o texto lido (espaços contam)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O programa tem <code>nome = ""</code>, <code>escreva("Nome: ")</code> e <code>leia(nome)</code>. O que <code>leia(nome)</code> faz?</p><label><input type="radio" name="q1"> mostra na tela o que a pessoa digitar</label><label><input type="radio" name="q1"> apaga o conteúdo anterior da variável e deixa vazia</label><label><input type="radio" name="q1"> pega a próxima linha da entrada e guarda dentro de <code>nome</code></label><label><input type="radio" name="q1"> pergunta o nome na tela, sozinho</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. A entrada tem uma linha só, <code>Ana</code>, e o programa faz dois <code>leia()</code>. O que fica na segunda variável?</p><label><input type="radio" name="q2"> o mesmo <code>Ana</code>, repetido</label><label><input type="radio" name="q2"> <code>nulo</code></label><label><input type="radio" name="q2"> texto vazio</label><label><input type="radio" name="q2"> o programa para com erro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que o guia cria a variável antes de ler (<code>n = 0</code>) em vez de só escrever <code>leia(n)</code>?</p><label><input type="radio" name="q3"> porque a linha <code>n = 0</code> define o tipo da caixa, e o texto lido é convertido em número</label><label><input type="radio" name="q3"> porque o <code>leia()</code> só funciona com variáveis que já valem zero</label><label><input type="radio" name="q3"> porque o interpretador proíbe ler sem declarar, senão dá erro</label><label><input type="radio" name="q3"> é só estilo, o resultado é sempre o mesmo</label></div>
+
+<div class="exercise">
+<h3>Complete o código</h3>
+<p>O programa precisa ler a idade digitada e guardá-la na variável <code>idade</code>, que já foi criada como número:</p>
+<div class="ex-code">escreva("Idade: ")<br>idade = 0<br><input data-answer="leia(idade)" aria-label="comando de leitura"><br>escreval("Você tem ", idade, " anos")</div>
+</div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>leia()</code> é o <strong>ouvido</strong> do programa: ele pega uma linha da <strong>entrada</strong> e guarda na variável indicada, sem aspas: <code>leia(nome)</code>.</li>
+  <li>Peça antes de ler, com <code>escreva("Nome: ")</code> — o <code>escreva</code> sem <strong>l</strong> mantém o cursor na linha do pedido.</li>
+  <li>Cada <code>leia()</code> consome <strong>uma linha</strong>, na ordem do arquivo. Faltou linha? A variável recebe <code>nulo</code>.</li>
+  <li>O texto volta como foi digitado: espaços, acentos e maiúsculas são preservados.</li>
+  <li>Quem decide se o valor é texto ou número é a <strong>variável</strong>: crie com <code>""</code> para texto e <code>0</code> para número, antes do <code>leia()</code>.</li>
+  <li><code>nulo</code> é "não veio nada" — diferente de zero e de texto vazio (a linha em branco).</li>
+  <li><code>leia</code> não devolve valor, não adivinha tipo e não confere nada: <code>nome = leia()</code> é erro.</li>
+  <li>Os tropeços comuns: aspas em volta da variável, parêntese faltando, variável que nunca foi criada e o <code>;</code> de outra linguagem.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

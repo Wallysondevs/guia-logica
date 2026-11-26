@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juntando Textos — o operador + e a concatenação | Guia Lógica</title>
+<meta name="description" content="Juntar textos para quem nunca programou: o + que cola em vez de somar, texto com número, a ordem da esquerda para a direita, texto() e numero() e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Juntando Textos</span></h1>
+
+<p class="intro">A <strong>Ana</strong> escreve o recado da encomenda em três pedaços de papel: o nome do cliente, o que ele pediu e o preço. Na hora de entregar, ela cola os três numa fita só, porque um recado partido em três não serve para ninguém. No programa acontece o mesmo: o nome está numa variável, o produto em outra, o preço numa terceira, e a frase final precisa ser <strong>uma coisa só</strong> — para ir para a tela ou para ser guardada. Colar pedaços de texto chama-se <strong>concatenação</strong>, e nesta linguagem quem faz isso é o mesmo sinal de mais que soma números. Esta aula é sobre esse sinal com dois empregos.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é <strong>concatenação</strong> e por que ela é diferente de soma.</li>
+  <li>Como o <code>+</code> cola dois textos, e onde ficam as aspas de cada pedaço.</li>
+  <li>O que acontece quando um dos lados é número, lógico ou <code>nulo</code>.</li>
+  <li>Por que o espaço entre as palavras não vem de graça e como colocá-lo.</li>
+  <li>A ordem da esquerda para a direita: por que <code>"a" + 1 + 2</code> dá <code>a12</code> e <code>1 + 2 + "a"</code> dá <code>3a</code>.</li>
+  <li>O acidente mais comum do começo: o número que virou texto e passou a colar em vez de somar.</li>
+  <li>As conversões explícitas com <code>texto()</code> e <code>numero()</code>.</li>
+  <li>Guardar uma frase montada numa variável — o que a vírgula do <code>escreval</code> não faz.</li>
+  <li>Quando usar <code>+</code> e quando usar vírgula, com o custo de cada um.</li>
+  <li>Os erros reais: subtrair textos, multiplicar textos, variável que não existe e aspas dentro de aspas.</li>
+</ul>
+</div>
+
+<p>Todas as saídas desta aula foram colhidas no <strong>interpretador do guia</strong> — o mesmo motor das caixas "Experimente". A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>. O que aparece depois de <code>$</code> é o comando; o resto é o que o programa imprimiu.</p>
+
+<hr>
+
+<h2>1. A ideia: colar pedaços numa fita só</h2>
+
+<p>Pense na fita de recados da padaria. Ela não tem "campos": é uma tira contínua de papel onde a Ana escreve <em>Cliente: Ana — 3 pães — R$ 12,00</em>. Cada informação foi pensada separada, mas o recado final é uma tira única. Se a Ana colar os papéis sem cuidado, sai <em>Cliente:Ana3 pãesR$ 12,00</em> — tudo certo e tudo ilegível.</p>
+
+<p>Concatenar é exatamente isso: pegar duas coisas e devolver <strong>uma</strong> coisa. No programa, o resultado da cola é sempre um texto — não importa que pedaços entraram. Texto com texto dá texto; texto com número dá texto; texto com <code>verdadeiro</code> dá texto. É uma operação que engole tudo e devolve uma tira de letras.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na fita da padaria</th><th>No programa</th></tr>
+<tr><td>O papel com o nome</td><td>A variável <code>nome</code>, com <code>"Ana"</code> dentro</td></tr>
+<tr><td>O papel com o preço</td><td>A variável <code>preco</code>, com <code>12</code> dentro</td></tr>
+<tr><td>A cola entre os papéis</td><td>O operador <code>+</code></td></tr>
+<tr><td>O espaço entre uma palavra e outra</td><td>Um espaço dentro das aspas: <code>" "</code></td></tr>
+<tr><td>A fita pronta, com tudo junto</td><td>Uma variável nova: <code>recado = nome + " deve " + preco</code></td></tr>
+</table>
+</div>
+
+<p>Uma diferença importante em relação a somar: a soma tem uma resposta certa e única (2 + 3 é 5, sempre), enquanto a cola depende da ordem e dos espaços que você escolher. <code>"Ana" + "Silva"</code> e <code>"Silva" + "Ana"</code> são os dois válidos, e só um deles é o nome da cliente. Isso significa que concatenar exige mais atenção do que somar — e explica por que a maior parte dos defeitos desta aula não gera mensagem de erro.</p>
+
+<hr>
+
+<h2>2. O <code>+</code> entre textos</h2>
+
+<p>Comece pelo caso mais simples: dois textos literais, escritos direto no programa.</p>
+
+<pre class="file" data-file="cola.alg">escreval("Olá, " + "Ana")
+saudacao = "Bom dia, " + "dona Ana"
+escreval(saudacao)</pre>
+
+<dl class="anatomy">
+  <dt>"Olá, "</dt><dd>O primeiro texto. Note o <strong>espaço no fim</strong>, dentro das aspas: sem ele, o resultado seria <code>Olá,Ana</code>.</dd>
+  <dt>+</dt><dd>O operador de <strong>concatenação</strong> ("encadear", "colar"). Com dois textos dos lados, ele não soma nada: ele devolve um texto maior.</dd>
+  <dt>"Ana"</dt><dd>O segundo texto. As aspas marcam onde cada pedaço começa e termina; elas não aparecem na tela.</dd>
+  <dt>saudacao =</dt><dd>Guarda o resultado da cola numa variável nova. O <code>+</code> é calculado primeiro, e o texto pronto entra na caixa.</dd>
+  <dt>escreval(saudacao)</dt><dd>Mostra a caixa. Como o conteúdo já é um texto só, não há nada para colar na hora de imprimir.</dd>
+</dl>
+
+<pre class="term">$ logica cola.alg
+Olá, Ana
+Bom dia, dona Ana</pre>
+
+<p>Funciona, mas repare que esse exemplo é meio bobo: colar dois textos fixos é o mesmo que escrever o resultado de uma vez. A concatenação ganha sentido quando um dos lados vem de uma <strong>variável</strong> — porque aí o texto final muda conforme o que estiver guardado:</p>
+
+<pre class="file" data-file="cumprimento.alg">nome = "Ana"
+escreval("Olá, " + nome)</pre>
+
+<pre class="term">$ logica cumprimento.alg
+Olá, Ana</pre>
+
+<div class="trylogica" data-goal="out:Olá, Ana cmd:\+">
+<p class="try-task"><strong>Missão:</strong> o programa tem a Ana guardada na variável <code>nome</code>, mas cumprimenta o mundo. Monte o cumprimento com <code>+</code> e a variável, para a saída ser <code>Olá, Ana</code>.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana"
+escreval("Olá, mundo")</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana"
+escreval("Olá, " + nome)</pre>
+</div>
+
+<hr>
+
+<h2>3. Texto com número: o programa converte sozinho</h2>
+
+<p>Aqui está a conveniência que faz o <code>+</code> valer a pena. Quando um dos lados é texto, o outro lado é convertido em texto automaticamente e colado. Você não precisa fazer nada.</p>
+
+<pre class="file" data-file="numero.alg">preco = 12
+escreval("Total: " + preco)
+escreval(preco + " reais")
+escreval("Dobro: " + preco * 2)</pre>
+
+<pre class="term">$ logica numero.alg
+Total: 12
+12 reais
+Dobro: 24</pre>
+
+<p>Na terceira linha aconteceu uma coisa que vale entender: a multiplicação foi resolvida <strong>antes</strong> da cola, porque <code>*</code> tem prioridade sobre <code>+</code>. O programa calculou <code>12 * 2 = 24</code> e só depois colou. Se você quisesse colar primeiro, teria de usar parênteses para forçar a ordem — e o resultado seria bem diferente: <code>preco + " reais"</code> primeiro viraria <code>"12 reais"</code>, e multiplicar esse texto por 2 daria erro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Aparece</th><th>O que aconteceu</th></tr>
+<tr><td><code>"Total: " + 5</code></td><td><code>Total: 5</code></td><td>o número virou texto e foi colado</td></tr>
+<tr><td><code>5 + " reais"</code></td><td><code>5 reais</code></td><td>a ordem dos lados não muda o tipo</td></tr>
+<tr><td><code>"pronto: " + verdadeiro</code></td><td><code>pronto: verdadeiro</code></td><td>lógico também é convertido</td></tr>
+<tr><td><code>"nome: " + nulo</code></td><td><code>nome: nulo</code></td><td>e <code>nulo</code> vira a palavra "nulo"</td></tr>
+<tr><td><code>5 + 5</code></td><td><code>10</code></td><td>dois números: soma de verdade</td></tr>
+</table>
+</div>
+
+<p>A última linha é a chave da aula. O sinal é o mesmo, mas o trabalho é decidido pelos <strong>tipos</strong> dos dois lados: número com número soma; qualquer lado texto, cola. Guarde a regra nessa forma, porque ela vale em quase toda linguagem de programação — e é a origem do defeito mais chato do começo (seção 6).</p>
+
+<hr>
+
+<h2>4. O espaço não vem de graça</h2>
+
+<p>O <code>+</code> não coloca nada entre os pedaços. Nada mesmo: nem espaço, nem vírgula. Se as pontas não tiverem espaço, as palavras se encostam.</p>
+
+<pre class="file" data-file="espaco.alg">escreval("Ana" + "Silva")
+escreval("Ana" + " " + "Silva")</pre>
+
+<pre class="term">$ logica espaco.alg
+AnaSilva
+Ana Silva</pre>
+
+<p>A diferença entre as duas linhas é um pedaço a mais: <code>" "</code>, um texto feito de um único espaço. Parece exagero escrever três coisas para juntar duas — até você contar quantas vezes vai errar isso numa tarde. Duas saídas práticas resolvem a maior parte dos casos:</p>
+
+<ul>
+  <li><strong>Espaço na ponta do texto fixo.</strong> <code>"Olá, " + nome</code> — o espaço mora no texto que você já ia escrever, e a linha fica curta.</li>
+  <li><strong>Espaço como pedaço próprio</strong> quando os dois lados são variáveis: <code>nome + " " + sobrenome</code>.</li>
+</ul>
+
+<p>O custo da segunda forma é visível; o da primeira é invisível, e é aí que mora o perigo: quem lê <code>"Olá," + nome</code> não vê que falta o espaço. Regra do guia: <strong>todo texto que encosta num valor deve terminar ou começar com espaço</strong>, e nunca dos dois lados.</p>
+
+<div class="trylogica" data-goal="out:Ana Silva">
+<p class="try-task"><strong>Missão:</strong> o nome saiu grudado: <code>AnaSilva</code>. Acrescente o que falta na cola para a saída ser <code>Ana Silva</code>, com um espaço entre as duas partes.</p>
+<pre class="script" data-file="programa.alg">escreval("Ana" + "Silva")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Ana" + " " + "Silva")</pre>
+</div>
+
+<hr>
+
+<h2>5. Da esquerda para a direita: a corrente</h2>
+
+<p>Quando há mais de um <code>+</code> na mesma linha, o programa resolve da <strong>esquerda para a direita</strong>, um de cada vez. Não é "some tudo primeiro": cada <code>+</code> é resolvido com o que está à sua volta naquele momento, e o resultado entra na conta seguinte.</p>
+
+<pre class="file" data-file="corrente.alg">escreval("a" + 1 + 2)
+escreval(1 + 2 + "a")
+escreval("Total: " + 5 + " reais")</pre>
+
+<pre class="term">$ logica corrente.alg
+a12
+3a
+Total: 5 reais</pre>
+
+<p>Veja o passo a passo das duas primeiras linhas, porque a diferença assusta:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th>Primeiro <code>+</code></th><th>Depois</th><th>Resultado</th></tr>
+<tr><td><code>"a" + 1 + 2</code></td><td><code>"a" + 1</code> = <code>"a1"</code></td><td><code>"a1" + 2</code> = <code>"a12"</code></td><td><code>a12</code></td></tr>
+<tr><td><code>1 + 2 + "a"</code></td><td><code>1 + 2</code> = <code>3</code></td><td><code>3 + "a"</code> = <code>"3a"</code></td><td><code>3a</code></td></tr>
+<tr><td><code>"Total: " + 5 + " reais"</code></td><td><code>"Total: " + 5</code> = <code>"Total: 5"</code></td><td><code>"Total: 5" + " reais"</code></td><td><code>Total: 5 reais</code></td></tr>
+</table>
+</div>
+
+<p>A regra que sai daí: <strong>o primeiro <code>+</code> decide o resto da linha</strong>. Se o primeiro par tem um texto, tudo o que vem depois vira texto; se o primeiro par é de números, eles somam de verdade até aparecer um texto. É por isso que a posição das aspas muda o resultado, e não só a aparência do código.</p>
+
+<div class="tip">
+<strong>Na dúvida, parênteses</strong>
+<p>Você pode mandar o programa resolver uma parte antes com parênteses: <code>escreval("Soma: " + (1 + 2))</code> mostra <code>Soma: 3</code>. O parêntese é a única forma de furar a ordem da esquerda para a direita, e ele também serve para quem lê o código entender a sua intenção.</p>
+</div>
+
+<hr>
+
+<h2>6. O acidente: o número que virou texto</h2>
+
+<p>Este é o defeito que mais aparece quando se mistura <code>leia()</code> com contas. O programa parece certo, roda sem erro e entrega um resultado absurdo.</p>
+
+<pre class="file" data-file="acidente.alg">preco = ""
+leia(preco)
+escreval(preco + 5)</pre>
+
+<pre class="term">$ logica acidente.alg
+12
+125</pre>
+
+<p>A Ana digitou <code>12</code> e o programa respondeu <code>125</code>. O motivo está na primeira linha: <code>preco = ""</code> criou a caixa como <strong>texto</strong>, então o <code>leia()</code> guardou o texto <code>"12"</code>. Depois, <code>"12" + 5</code> colou em vez de somar. Nenhuma mensagem, nenhum aviso — só um número errado, do tipo que vai parar no caixa.</p>
+
+<p>Há dois consertos, e eles ensinam a diferença entre os caminhos:</p>
+
+<pre class="file" data-file="conserto.alg">// jeito 1: a caixa já nasce número
+preco = 0
+leia(preco)
+escreval(preco + 5)
+
+// jeito 2: converter na hora de usar
+outro = ""
+leia(outro)
+escreval(numero(outro) + 5)</pre>
+
+<p>O primeiro é o que o guia recomenda: crie a variável com o tipo certo e o <code>leia()</code> faz a conversão (a aula <a href="ler-numeros.html">Lendo Números</a> é toda sobre isso). O segundo converte explicitamente com <code>numero()</code>, que transforma texto em número — e dá erro se o texto não for número, o que é melhor do que colar em silêncio.</p>
+
+<pre class="file" data-file="texto-numero.alg">escreval("7" + 3)
+escreval(7 + 3)
+escreval(texto(7) + 3)
+escreval(numero("7") + 3)</pre>
+
+<pre class="term">$ logica texto-numero.alg
+73
+10
+73
+10</pre>
+
+<dl class="anatomy">
+  <dt>"7" + 3</dt><dd>Aspas: é <strong>texto</strong>. O <code>+</code> cola e sai <code>73</code>. Não é erro — é cola.</dd>
+  <dt>7 + 3</dt><dd>Sem aspas: são números. Soma de verdade, <code>10</code>.</dd>
+  <dt>texto(7) + 3</dt><dd>A função <code>texto()</code> transforma o número em texto de propósito. Sai <code>73</code>, e agora está claro no código que era isso que você queria.</dd>
+  <dt>numero("7") + 3</dt><dd>O caminho inverso: <code>numero()</code> transforma o texto em número. Sai <code>10</code>. Se o texto não for número, o programa para com erro em vez de colar.</dd>
+</dl>
+
+<p>As duas funções são o cinto de segurança da concatenação. Use <code>texto()</code> quando você <em>quer</em> colar um número dentro de uma frase, e <code>numero()</code> quando precisa fazer conta com algo que veio de fora. O custo é pequeno (duas palavras) e o benefício é que o próximo leitor — inclusive você, semana que vem — entende a intenção sem adivinhar.</p>
+
+<hr>
+
+<h2>7. Guardar a frase pronta numa variável</h2>
+
+<p>Aqui está o motivo pelo qual a concatenação existe, e a vírgula do <code>escreval</code> não resolve: só o <code>+</code> produz <strong>uma coisa só</strong>, que pode ser guardada.</p>
+
+<pre class="file" data-file="recado.alg">cliente = "Ana"
+itens = 3
+total = 27.5
+recado = "Cliente: " + cliente + "\nItens: " + itens + "\nTotal: R$ " + total
+escreval(recado)</pre>
+
+<pre class="term">$ logica recado.alg
+Cliente: Ana
+Itens: 3
+Total: R$ 27.5</pre>
+
+<p>Repare no que a variável <code>recado</code> guarda: um texto de várias linhas, montado com os <code>\n</code> no meio (a aula <a href="formatar-saida.html">Formatando a Saída</a> explica a barra invertida). Se você tivesse usado vírgulas, o <code>escreval</code> imprimiria os pedaços e esqueceria tudo em seguida — não haveria "recado" nenhum para guardar, comparar ou mostrar duas vezes.</p>
+
+<p>Esse é o critério prático da escolha. Pergunte: <em>preciso usar essa frase em outro lugar?</em> Se sim, monte com <code>+</code> e guarde numa variável. Se é só para aparecer na tela, a vírgula é mais curta e mais difícil de errar.</p>
+
+<hr>
+
+<h2>8. <code>+</code> ou vírgula: o custo de cada um</h2>
+
+<p>As duas linhas abaixo mostram a mesma frase. A diferença não está na tela: está no que você consegue fazer depois.</p>
+
+<pre class="file" data-file="duas-formas.alg">nome = "Ana"
+produto = "pão"
+preco = 12
+escreval(nome, " comprou ", produto, " por ", preco, " reais")
+escreval(nome + " comprou " + produto + " por " + preco + " reais")</pre>
+
+<pre class="term">$ logica duas-formas.alg
+Ana comprou pão por 12 reais
+Ana comprou pão por 12 reais</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>O que ganha</th><th>O que custa</th></tr>
+<tr><td>vírgula: <code>escreval(a, " e ", b)</code></td><td>curta, sem conversão, aceita qualquer tipo, inclusive <code>nulo</code></td><td>só serve para imprimir; não gera um valor guardável</td></tr>
+<tr><td>mais: <code>a + " e " + b</code></td><td>gera um texto só, que pode ir para uma variável, lista ou arquivo</td><td>mais longa, exige cuidado com espaços e tipos</td></tr>
+<tr><td><code>texto(x)</code> dentro do mais</td><td>deixa a conversão explícita para quem lê</td><td>mais uma palavra por valor</td></tr>
+</table>
+</div>
+
+<p>Existe ainda um terceiro caminho, o <code>escreva</code> em sequência: imprimir pedaço por pedaço sem pular linha. Funciona para montar uma linha longa na tela, mas também não guarda nada.</p>
+
+<div class="trylogica" data-goal="out:Ana comprou pão por 12 reais cmd:\+">
+<p class="try-task"><strong>Missão:</strong> a frase já sai certa, mas é montada com vírgulas e não existe como texto guardável. Troque as vírgulas por <code>+</code> (cuidando dos espaços dentro das aspas) para a mesma frase ser <strong>um texto só</strong>.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana"
+produto = "pão"
+preco = 12
+escreval(nome, " comprou ", produto, " por ", preco, " reais")</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana"
+produto = "pão"
+preco = 12
+escreval(nome + " comprou " + produto + " por " + preco + " reais")</pre>
+</div>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>A concatenação só aceita o <code>+</code>. Os outros operadores não colam nada — e é bom que não colem, porque <code>"Ana" - "Silva"</code> não quer dizer nada. As quatro mensagens abaixo foram copiadas do interpretador.</p>
+
+<div class="cenario">
+<strong>Erro 1 — subtrair textos</strong>
+<p>O <code>-</code> é só para números. Não existe "descolar" um texto de outro.</p>
+<pre class="file" data-file="subtrair.alg">escreval("Ana" - "Silva")</pre>
+<pre class="out">Erro na linha 1: não dá para subtrair "Ana" com "Silva"</pre>
+<p>A mensagem mostra os dois valores entre aspas, o que é a dica de que eles são textos. Para juntar, use <code>+</code>. Para separar, a parte de textos do guia mostra as funções de pedaço.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — multiplicar texto</strong>
+<p>Parece que "repetir duas vezes" deveria funcionar. Não funciona aqui:</p>
+<pre class="file" data-file="multiplicar.alg">escreval("Total: " * 2)</pre>
+<pre class="out">Erro na linha 1: não dá para multiplicar "Total: " com 2</pre>
+<p>Repare que o erro não fala em "texto inválido": fala que <em>não dá para multiplicar</em>. É o motor dizendo exatamente qual operação ele não conseguiu fazer com aqueles dois tipos. Para repetir, use um laço de repetição — assunto da parte de repetições.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a variável que você achou que existia</strong>
+<p>Sem aspas, um nome é sempre uma caixa. Se a caixa não existe, o programa para:</p>
+<pre class="file" data-file="sem-aspas.alg">escreval("Olá, " + Ana)</pre>
+<pre class="out">Erro na linha 1: a variável "Ana" não existe</pre>
+<p>O conserto pode ser criar a variável (<code>Ana = "Ana"</code>, nome esquisito) ou usar aspas (<code>"Olá, " + "Ana"</code>). O erro mostra o nome procurado, então dá para conferir letra por letra: <code>nome</code> e <code>Nome</code> são caixas diferentes.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — aspas dentro de aspas</strong>
+<p>Se o texto precisa ter aspas, elas têm de ser escapadas com barra invertida:</p>
+<pre class="file" data-file="aspas.alg">escreval("Ela disse "oi"")</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+<p>O programa entendeu que o texto acabava antes do <code>oi</code>, e depois não soube o que fazer com o resto. A forma certa é <code>escreval("Ela disse \"oi\"")</code>, que imprime <code>Ela disse "oi"</code>. Note que a mensagem fala do parêntese, e não da aspa: nem sempre a mensagem aponta a causa, mas sempre aponta a linha onde o programa travou.</p>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th></tr>
+<tr><td><code>"Olá, " + "Ana"</code></td><td><code>Olá, Ana</code></td></tr>
+<tr><td><code>"Ana" + "Silva"</code></td><td><code>AnaSilva</code> (sem espaço)</td></tr>
+<tr><td><code>"Total: " + 5</code></td><td><code>Total: 5</code></td></tr>
+<tr><td><code>5 + " reais"</code></td><td><code>5 reais</code></td></tr>
+<tr><td><code>"a" + 1 + 2</code></td><td><code>a12</code></td></tr>
+<tr><td><code>1 + 2 + "a"</code></td><td><code>3a</code></td></tr>
+<tr><td><code>"7" + 3</code></td><td><code>73</code> (cola)</td></tr>
+<tr><td><code>7 + 3</code></td><td><code>10</code> (soma)</td></tr>
+<tr><td><code>texto(7) + 3</code></td><td><code>73</code> (conversão explícita)</td></tr>
+<tr><td><code>numero("7") + 3</code></td><td><code>10</code> (conversão explícita)</td></tr>
+<tr><td><code>"pronto: " + verdadeiro</code></td><td><code>pronto: verdadeiro</code></td></tr>
+<tr><td><code>"nome: " + nulo</code></td><td><code>nome: nulo</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Causa provável</th></tr>
+<tr><td><code>não dá para subtrair "Ana" com "Silva"</code></td><td>usou <code>-</code> entre textos: só o <code>+</code> cola</td></tr>
+<tr><td><code>não dá para multiplicar "Total: " com 2</code></td><td>usou <code>*</code> entre texto e número</td></tr>
+<tr><td><code>a variável "Ana" não existe</code></td><td>nome sem aspas que ninguém criou</td></tr>
+<tr><td><code>falta ")" no fim de "escreval"</code></td><td>aspas dentro de aspas sem escape <code>\"</code></td></tr>
+<tr><td>Saiu <code>125</code> no lugar de <code>17</code></td><td>o número estava guardado como texto e o <code>+</code> colou</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que aparece com <code>escreval("Pão" + "Doce")</code>?</p><label><input type="radio" name="q1"> <code>Pão Doce</code></label><label><input type="radio" name="q1"> <code>PãoDoce</code></label><label><input type="radio" name="q1"> <code>Pão+Doce</code></label><label><input type="radio" name="q1"> dá erro, porque dois textos não podem ser somados</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é o resultado de <code>"Total: " + 2 + 3</code>?</p><label><input type="radio" name="q2"> <code>Total: 5</code></label><label><input type="radio" name="q2"> <code>Total: 2 3</code></label><label><input type="radio" name="q2"> <code>Total: 23</code>, porque o primeiro <code>+</code> transforma o resto da linha em texto</label><label><input type="radio" name="q2"> dá erro, porque mistura texto e número</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. <code>n</code> vale o texto <code>"7"</code>. O que <code>numero(n) + 3</code> devolve?</p><label><input type="radio" name="q3"> <code>10</code>, porque <code>numero()</code> transforma o texto em número</label><label><input type="radio" name="q3"> <code>73</code>, porque o <code>+</code> cola</label><label><input type="radio" name="q3"> <code>"73"</code>, com aspas na tela</label><label><input type="radio" name="q3"> erro, porque <code>numero()</code> só aceita números</label></div>
+
+<div class="exercise">
+<h3>Complete o código</h3>
+<p>Complete a linha para montar a frase <code>Bom dia, Ana</code> usando a variável <code>nome</code> (repare no espaço que já está dentro das aspas):</p>
+<div class="ex-code">nome = "Ana"<br>escreval("Bom dia, " <input data-answer="+" aria-label="operador de concatenação"> nome)</div>
+</div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Concatenar</strong> é colar pedaços e obter <strong>um</strong> texto. O operador é o <code>+</code>, o mesmo da soma.</li>
+  <li>Quem decide o trabalho é o <strong>tipo</strong> dos lados: número com número soma; se um dos lados é texto, cola.</li>
+  <li>O <code>+</code> não coloca separador: espaço, vírgula e pontuação vão dentro das aspas, de propósito.</li>
+  <li>A conta é feita da <strong>esquerda para a direita</strong>: <code>"a" + 1 + 2</code> dá <code>a12</code>; <code>1 + 2 + "a"</code> dá <code>3a</code>.</li>
+  <li><code>texto()</code> e <code>numero()</code> deixam a conversão explícita e evitam surpresas.</li>
+  <li>Só o <code>+</code> gera um valor guardável — a vírgula do <code>escreval</code> só imprime.</li>
+  <li>O acidente clássico: número guardado como texto (<code>"12"</code>) cola em vez de somar e o resultado sai absurdo, sem erro.</li>
+  <li><code>-</code>, <code>*</code> e <code>/</code> não funcionam com texto: dão erro com a mensagem <code>não dá para …</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
