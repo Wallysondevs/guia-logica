@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Editor do Guia — a caixa Experimente e o terminal | Guia Lógica</title>
+<meta name="description" content="Como usar o editor do Guia Lógica: os botões Rodar, Reiniciar e Verificar missão, o painel de saída e de entrada, os atalhos de teclado e a diferença para o terminal.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">O Editor do Guia</span></h1>
+
+<p class="intro">A <strong>Ana</strong> aprendeu a fazer pão na cozinha de casa, mas antes de vender o primeiro bolo ela testou a receita três vezes na cozinha de teste da escola: errou o ponto, queimou uma fornada, ajustou. Ninguém pagou por esses erros. O editor deste guia é a cozinha de teste da programação: um lugar onde você pode escrever, apagar, rodar e errar sem consequência nenhuma. Nesta aula você conhece cada botão da caixa <strong>Experimente</strong>, aprende os dois atalhos de teclado que economizam cliques e vê a diferença entre essa caixa e o terminal de verdade da Ana.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é a caixa <strong>Experimente</strong> e por que ela não estraga nada.</li>
+  <li>A anatomia da caixa: título, missão, nome do arquivo, botões, editor e saída.</li>
+  <li>O que os quatro botões fazem: <strong>Rodar</strong>, <strong>Reiniciar</strong>, <strong>Verificar missão</strong> e <strong>Ver solução</strong>.</li>
+  <li>Os atalhos <strong>Ctrl+Enter</strong> (rodar) e <strong>Tab</strong> (indentar dois espaços).</li>
+  <li>Como ler a saída: programa que escreve, programa que dá erro e programa que não escreve nada.</li>
+  <li>Para que serve o painel de <strong>entrada</strong>, com as linhas que o <code>leia</code> vai receber.</li>
+  <li>O caminho do arquivo <code>.alg</code> e os comandos <code>logica</code> no terminal da Ana.</li>
+  <li>O que a caixa <strong>não</strong> faz: não salva, não instala nada, não mexe na sua máquina.</li>
+  <li>Como agir quando o programa dá erro dentro da caixa.</li>
+</ul>
+</div>
+
+<p>Esta aula é sobre a ferramenta, e não sobre a linguagem — mas tudo o que aparece aqui foi executado no interpretador do guia, o mesmo que roda dentro da caixa. A máquina da Ana continua sendo a referência: usuária <code>ana</code>, pasta <code>/home/ana</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: uma cozinha de teste</h2>
+
+<p>Programar exige errar. Não existe programa escrito de primeira, e quem tenta escrever sem errar trava na primeira dúvida. O problema é que errar num sistema de verdade custa caro: uma padaria não pode fechar o caixa por uma hora para testar uma conta nova.</p>
+
+<p>É por isso que existe ambiente de teste. Num sistema de verdade, você duplica os dados e faz as bobagens ali. Aqui no guia, a caixa <strong>Experimente</strong> é esse lugar: um programa de mentira, com dados de mentira, que roda no seu navegador e desaparece quando você fecha a página.</p>
+
+<p>Três coisas tornam essa caixa segura. Ela não tem acesso aos seus arquivos — só ao texto que você digita. Ela não instala nada: o interpretador vem junto com a página. E ela é descartável: se você apagar tudo e escrever bobagem, basta recarregar a página para voltar ao estado original. O custo é que ela também <strong>não salva</strong> o que você escreveu; guardar o programa é assunto do terminal, na seção 8.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na cozinha de teste</th><th>Na caixa Experimente</th></tr>
+<tr><td>você pode queimar a massa sem prejuízo</td><td>você pode errar o programa sem medo</td></tr>
+<tr><td>a receita fica na bancada, à mão</td><td>o código fica no editor, à mão</td></tr>
+<tr><td>o resultado sai na bancada</td><td>o resultado sai no painel escuro embaixo</td></tr>
+<tr><td>no fim, limpa a bancada</td><td>ao fechar a página, o código some</td></tr>
+<tr><td>a cozinha de produção é outra</td><td>o terminal da Ana é o lugar de guardar e rodar de verdade</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A anatomia da caixa</h2>
+
+<p>Antes de clicar em qualquer coisa, vale reconhecer as partes. Toda caixa <strong>Experimente</strong> do guia tem os mesmos seis pedaços, sempre na mesma ordem:</p>
+
+<dl class="anatomy">
+  <dt>Experimente: edite o programa e clique em Rodar</dt><dd>o <strong>título</strong> da caixa, em letra de destaque. Ele avisa que ali dentro você pode mexer.</dd>
+  <dt>Missão</dt><dd>o enunciado do que você precisa fazer. Cada caixa tem uma tarefa e uma forma de conferir se você acertou.</dd>
+  <dt>programa.alg</dt><dd>o <strong>nome do arquivo</strong>, escrito em letra pequena logo acima do código. É o mesmo nome que você usaria no terminal.</dd>
+  <dt>▶ Rodar &nbsp; ↺ Reiniciar &nbsp; ✔ Verificar missão &nbsp; Ver solução</dt><dd>a <strong>barra de botões</strong>. Cada um faz uma coisa só, e você vai ver as quatro na seção 4.</dd>
+  <dt>a área do código</dt><dd>o <strong>editor</strong>: um quadro escuro onde o programa aparece. Você pode clicar nele e digitar como num editor de texto comum.</dd>
+  <dt>a área de saída</dt><dd>o painel embaixo, também escuro, onde aparece o que o programa escreveu — ou a mensagem de erro.</dd>
+</dl>
+
+<p>Quando o editor está vazio, ele mostra uma dica em cinza: "escreva aqui o seu programa…". É só um aviso, não faz parte do programa. E a caixa inteira tem uma borda tracejada, que serve para você reconhecer de longe onde começa e onde termina.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Parte</th><th>Para que serve</th><th>O que você faz ali</th></tr>
+<tr><td>Título</td><td>dizer que a caixa é editável</td><td>nada: é só um aviso</td></tr>
+<tr><td>Missão</td><td>dizer o que a caixa pede</td><td>ler antes de mexer no código</td></tr>
+<tr><td>Nome do arquivo</td><td>ligar a caixa ao mundo dos arquivos <code>.alg</code></td><td>nada: é informativo</td></tr>
+<tr><td>Editor</td><td>guardar o programa</td><td>digitar, apagar, colar</td></tr>
+<tr><td>Saída</td><td>mostrar o resultado</td><td>ler o que apareceu</td></tr>
+<tr><td>Entrada</td><td>dar respostas ao <code>leia</code></td><td>nada: as linhas já vêm prontas</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. O primeiro Rodar</h2>
+
+<p>Cada caixa já vem com um programa pronto, e ele <strong>já foi executado</strong> quando a página abriu: a saída está ali antes de você clicar em nada. Isso é de propósito — você chega e vê o que aquele programa faz, sem precisar descobrir o botão primeiro.</p>
+
+<pre class="file" data-file="ola.alg">escreval("Bom dia, mundo")</pre>
+
+<p>Ao abrir a página, o painel de saída mostra:</p>
+
+<pre class="term">$ logica ola.alg
+Bom dia, mundo</pre>
+
+<p>Agora mude o texto e clique em <strong>▶ Rodar</strong>. A saída é substituída pela nova, sempre do zero: a caixa não acumula saídas de execuções anteriores, então você nunca fica na dúvida se está vendo o resultado antigo ou o novo. Se quiser voltar ao programa original, use <strong>↺ Reiniciar</strong>.</p>
+
+<div class="trylogica" data-goal="outre:^Bom dia, Ana\n?$">
+<p class="try-task"><strong>Missão:</strong> troque o texto para que o programa cumprimente a Ana: a saída tem de ser exatamente <code>Bom dia, Ana</code>. Clique em <strong>▶ Rodar</strong> e depois em <strong>✔ Verificar missão</strong> para conferir.</p>
+<pre class="script" data-file="programa.alg">escreval("Bom dia, mundo")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Bom dia, Ana")</pre>
+</div>
+
+<hr>
+
+<h2>4. Os quatro botões</h2>
+
+<p>Quatro botões resolvem tudo o que você precisa fazer numa caixa. A diferença entre eles é pequena, mas importante: um executa, um desfaz, um confere e um mostra a resposta.</p>
+
+<dl class="anatomy">
+  <dt>▶ Rodar</dt><dd>executa o código que está no editor e mostra a saída. É o botão do dia a dia: mexa no código, rode, leia, mexa de novo.</dd>
+  <dt>↺ Reiniciar</dt><dd>devolve o editor ao programa original da caixa e roda esse programa de novo. Serve quando você se perdeu nas edições e quer recomeçar do zero.</dd>
+  <dt>✔ Verificar missão</dt><dd>roda o código e compara a saída com a meta da missão. Dá <strong>✅ Missão cumprida!</strong> ou <strong>❌ Ainda não</strong>, com o motivo ao lado.</dd>
+  <dt>Ver solução</dt><dd>mostra, embaixo do editor, o programa que cumpre a missão. Depois de ver, o botão vira <strong>Esconder solução</strong>. Use só depois de tentar: a resposta pronta ensina bem menos do que a tentativa.</dd>
+</dl>
+
+<p>Repare que <strong>Rodar</strong> e <strong>Verificar missão</strong> executam o mesmo programa — a diferença é o que fazem com o resultado. Rodar só mostra a saída; Verificar compara a saída com a meta e responde se você chegou lá. Se a missão pede três linhas na ordem certa e você escreveu duas, Rodar mostra as duas sem reclamar; Verificar diz que ainda não.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Botão</th><th>Quando usar</th><th>O que você ganha</th></tr>
+<tr><td><strong>▶ Rodar</strong></td><td>a todo momento, enquanto experimenta</td><td>a saída na tela, sem julgamento</td></tr>
+<tr><td><strong>↺ Reiniciar</strong></td><td>quando o código ficou bagunçado</td><td>o programa original de volta</td></tr>
+<tr><td><strong>✔ Verificar missão</strong></td><td>quando acha que terminou</td><td>a confirmação (ou o motivo da recusa)</td></tr>
+<tr><td><strong>Ver solução</strong></td><td>só depois de tentar de verdade</td><td>um programa pronto para comparar com o seu</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. O teclado: dois atalhos que economizam cliques</h2>
+
+<p>Duas teclas fazem diferença no uso da caixa, e as duas evitam que você saia do lugar onde está digitando.</p>
+
+<p><strong>Ctrl+Enter</strong> (no Mac, Cmd+Enter) roda o programa sem clicar em nada. Você digita a última linha, aperta a combinação e a saída aparece. Como programar é um ciclo de tentar e conferir, esse atalho é usado dezenas de vezes por aula.</p>
+
+<p><strong>Tab</strong>, dentro do editor, não muda o foco do teclado: insere <strong>dois espaços</strong> na posição do cursor. É o que permite indentar um bloco sem sair da caixa. Fora do editor, a tecla Tab pula para o próximo campo da página — por isso a caixa intercepta a tecla e faz outra coisa com ela.</p>
+
+<p>Vale lembrar que a indentação não muda o resultado do programa (aula <a href="como-o-computador-le.html">Como o Computador Lê o Programa</a>). Ela existe para os seus olhos: quando o programa tiver decisões e repetições, os dois espaços vão mostrar onde cada bloco começa e termina.</p>
+
+<hr>
+
+<h2>6. A saída: certo, errado e vazio</h2>
+
+<p>O painel de saída tem três estados, e reconhecer cada um economiza muito tempo de dúvida.</p>
+
+<p><strong>Programa que escreve:</strong> aparece o texto que o <code>escreval</code> mandou, na ordem, com as quebras de linha. É o estado normal.</p>
+
+<p><strong>Programa que dá erro:</strong> o que já tinha sido escrito aparece, e a mensagem vem logo abaixo, em <strong>vermelho claro</strong>, com o número da linha. Erro de sintaxe não deixa nada aparecer; erro de execução deixa o que veio antes.</p>
+
+<pre class="file" data-file="erro.alg">escreval("primeira")
+escreval(total)</pre>
+
+<pre class="term">$ logica erro.alg
+primeira
+Erro na linha 2: a variável "total" não existe</pre>
+
+<p><strong>Programa que não escreve nada:</strong> se o código roda sem erro mas não tem nenhum <code>escreval</code>, o painel mostra em itálico <em>(o programa não escreveu nada)</em>. Isso não é erro: um programa pode calcular e guardar valores sem mostrar. Mas, no começo, saída vazia quase sempre quer dizer que faltou o comando de mostrar.</p>
+
+<pre class="file" data-file="mudo.alg">total = 12</pre>
+
+<p>Esse programa roda com sucesso e não escreve nada. A caixa avisa com a frase em itálico, em vez de deixar um painel vazio e a dúvida de se o botão funcionou.</p>
+
+<div class="trylogica" data-goal="outre:^Total: 12\n?$;;cmd:escreval">
+<p class="try-task"><strong>Missão:</strong> este programa calcula o total mas não mostra nada, e o painel avisa <em>(o programa não escreveu nada)</em>. Acrescente uma linha com <code>escreval</code> para a saída ser exatamente <code>Total: 12</code>.</p>
+<pre class="script" data-file="programa.alg">total = 12</pre>
+<pre class="solucao" data-file="programa.alg">total = 12
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>7. O painel de entrada: as respostas do leia</h2>
+
+<p>Existe um pedaço da caixa que só aparece em algumas aulas: o painel de <strong>entrada</strong>, entre o editor e a saída. Ele mostra as linhas de texto que o comando <code>leia</code> vai receber, uma por vez, e o rótulo explica: "entrada — o leia lê uma linha por vez".</p>
+
+<p>Quando o programa consome uma linha, ela fica <strong>riscada</strong> no painel. É um retrato de quanto da entrada já foi usado: se o programa pediu duas linhas e só uma está riscada, ele parou no meio. Numa caixa sem linhas de entrada, mas com <code>leia</code> no código, o painel avisa que cada leitura vai devolver nulo — um jeito de você perceber que a caixa não foi preparada para aquele programa.</p>
+
+<p>O <code>leia</code> tem aula própria mais para frente, na parte de entrada e saída. Aqui basta reconhecer o painel e saber que aquelas linhas não são digitadas por você na hora: elas já vêm prontas, para que a missão seja sempre a mesma para todo mundo.</p>
+
+<hr>
+
+<h2>8. Do editor ao terminal: o arquivo <code>.alg</code></h2>
+
+<p>A caixa é ótima para aprender e não serve para guardar. Programa que você quer manter vai para um arquivo <code>.alg</code>, numa pasta do computador. Na máquina da Ana, os programas ficam em <code>/home/ana/padaria</code>, e o comando <code>logica</code> executa qualquer um deles:</p>
+
+<pre class="term">$ logica ola.alg
+Bom dia, Ana</pre>
+
+<p>O <code>$</code> é o convite do terminal, não é para digitar. O que você escreve é <code>logica ola.alg</code>: o nome do interpretador, um espaço, o nome do arquivo. A resposta vem na linha de baixo.</p>
+
+<p>Existe ainda um jeito de rodar sem arquivo nenhum, escrevendo o programa direto na linha de comando. Serve para testar uma ideia de uma linha só:</p>
+
+<pre class="term">$ logica -e 'escreval("oi")'
+oi</pre>
+
+<p>E existe o modo que mostra também se o programa chegou ao fim, com o código de saída:</p>
+
+<pre class="term">$ logica --testar ola.alg
+Bom dia, Ana
+
+---
+código de saída: 0</pre>
+
+<p>Três formas de executar, três custos diferentes. A caixa não exige instalação e não guarda nada; o arquivo guarda e exige que você saiba onde ele está; o <code>-e</code> é rápido e não guarda nada. Para estudar, a caixa; para trabalho, o arquivo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caminho</th><th>Bom para</th><th>Custo</th></tr>
+<tr><td>Caixa Experimente</td><td>aprender, testar ideia, fazer exercício</td><td>não salva; some ao fechar a página</td></tr>
+<tr><td><code>logica arquivo.alg</code></td><td>guardar o programa e rodar de novo depois</td><td>precisa saber em que pasta o arquivo está</td></tr>
+<tr><td><code>logica -e '...'</code></td><td>testar uma linha, tirar uma dúvida rápida</td><td>não guarda; linhas longas ficam difíceis de ler</td></tr>
+<tr><td><code>logica --testar arquivo.alg</code></td><td>ter certeza de que o programa terminou sem erro</td><td>mostra informação a mais no meio da saída</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. O que a caixa não faz</h2>
+
+<p>Conhecer os limites evita frustração. A caixa <strong>Experimente</strong> não salva o seu código: se você recarregar a página ou fechar a aba, o programa volta ao original. Ela também não lê nem escreve arquivos: um <code>leia</code> só recebe as linhas que o painel de entrada oferece. E ela não conversa com outros programas: cada execução é isolada, começa do zero.</p>
+
+<p>Há limites de segurança também, para a página não travar. Programa que escreve demais, ou que repete sem parar, é interrompido com uma mensagem em vez de congelar o navegador. Se isso acontecer, o problema é o programa: procure uma repetição que nunca termina (assunto das aulas de repetição) ou um <code>escreval</code> dentro de um laço muito grande.</p>
+
+<p>Por fim, a caixa não substitui o hábito de guardar o que vale a pena. Quando um programa seu ficar bom — resolver a conta da padaria, por exemplo — copie o texto para um arquivo <code>.alg</code> na sua pasta. Este guia não faz isso por você, e é de propósito: quem guarda é dono.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Dentro da caixa, os erros aparecem no próprio painel de saída, em vermelho. As três situações abaixo são as que mais confundem quem está começando a usar o editor.</p>
+
+<div class="cenario">
+<strong>Erro 1 — aspas "curvas" coladas de outro site</strong>
+<p>Você copia um programa de um blog e ele não roda dentro da caixa. O motivo costuma ser invisível: as aspas vieram tortas.</p>
+<pre class="file" data-file="curvas.alg">escreval(“Bom dia, Ana”)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi o símbolo "“"</pre>
+<p>O painel mostra o símbolo exato entre aspas. Apague as duas aspas tortas e digite as retas do teclado. Ao colar código de fora, confira sempre aspas, traços e sinais de menos — é o primeiro lugar onde o texto “bonito” quebra.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a caixa mostra <em>(o programa não escreveu nada)</em></strong>
+<p>Não é erro: o programa rodou e não tinha nada para mostrar. Quase sempre falta o <code>escreval</code>, ou ele está dentro de um bloco que não foi executado.</p>
+<pre class="file" data-file="mudo2.alg">total = 12
+desconto = 2</pre>
+<pre class="out">(o programa não escreveu nada)</pre>
+<p>O conserto é acrescentar a linha que mostra o resultado: <code>escreval("Total: ", total)</code>. Enquanto o programa não escreve nada, você não tem como saber se as contas estão certas — e a caixa também não.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a mensagem cita uma linha que não existe no editor</strong>
+<p>Você apagou uma linha, rodou de novo e a mensagem fala de uma linha que já não está lá. Isso acontece quando o editor tem uma linha vazia no fim, ou quando o texto foi colado com quebras a mais.</p>
+<pre class="file" data-file="linhas.alg">escreval("a")
+
+escreval(total)</pre>
+<pre class="out">Erro na linha 3: a variável "total" não existe</pre>
+<p>O interpretador conta <strong>todas</strong> as linhas do arquivo, inclusive as em branco. A linha em branco da posição 2 fez o erro aparecer como linha 3. Na dúvida, conte a partir da primeira linha do editor, sem ignorar as vazias.</p>
+</div>
+
+<hr>
+
+<h2>Missão final: o nome de quem chegou</h2>
+
+<p>Este é um exemplo com <code>leia</code>, que você vai estudar com calma mais para frente. Repare no painel de <strong>entrada</strong> logo abaixo do editor: ele traz o nome <code>Ana</code>. O programa lê esse nome, mas cumprimenta o mundo em vez de cumprimentar quem chegou.</p>
+
+<div class="trylogica" data-goal="outre:^Olá, Ana\n?$" data-entrada="Ana">
+<p class="try-task"><strong>Missão:</strong> a linha <code>leia(nome)</code> pega a primeira linha do painel de entrada e guarda na variável <code>nome</code>. Use essa variável na saudação para sair exatamente <code>Olá, Ana</code>. Depois de rodar, veja a linha da entrada riscada.</p>
+<pre class="script" data-file="programa.alg">leia(nome)
+escreval("Olá, mundo")</pre>
+<pre class="solucao" data-file="programa.alg">leia(nome)
+escreval("Olá, ", nome)</pre>
+</div>
+
+<p>Ao rodar, o painel de entrada mostra a linha <code>Ana</code> riscada: ela foi usada pela leitura. Se o programa tivesse dois <code>leia</code> e você só visse um risco, significaria que a segunda leitura não aconteceu.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na caixa</th><th>O que faz</th></tr>
+<tr><td><strong>▶ Rodar</strong></td><td>executa o código do editor e mostra a saída</td></tr>
+<tr><td><strong>↺ Reiniciar</strong></td><td>volta ao programa original da caixa</td></tr>
+<tr><td><strong>✔ Verificar missão</strong></td><td>roda e compara com a meta; responde ✅ ou ❌</td></tr>
+<tr><td><strong>Ver solução</strong></td><td>mostra (e esconde) o programa que cumpre a missão</td></tr>
+<tr><td><strong>Ctrl+Enter</strong></td><td>roda sem clicar no botão (Cmd+Enter no Mac)</td></tr>
+<tr><td><strong>Tab</strong></td><td>insere dois espaços, em vez de sair do editor</td></tr>
+<tr><td>painel de saída</td><td>mostra a saída, o erro em vermelho ou o aviso de saída vazia</td></tr>
+<tr><td>painel de entrada</td><td>as linhas que o <code>leia</code> vai receber; riscadas quando usadas</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No terminal da Ana</th><th>O que faz</th></tr>
+<tr><td><code>logica ola.alg</code></td><td>executa o arquivo e mostra a saída</td></tr>
+<tr><td><code>logica -e 'escreval("oi")'</code></td><td>executa um programa escrito na própria linha</td></tr>
+<tr><td><code>logica --testar ola.alg</code></td><td>mostra a saída e o código de saída (0 = certo, 1 = erro)</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual botão devolve o editor ao programa original da caixa?</p><label><input type="radio" name="q1"> ▶ Rodar</label><label><input type="radio" name="q1"> ✔ Verificar missão</label><label><input type="radio" name="q1"> ↺ Reiniciar</label><label><input type="radio" name="q1"> Ver solução</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que significa <em>(o programa não escreveu nada)</em> no painel de saída?</p><label><input type="radio" name="q2"> que o programa deu erro de sintaxe</label><label><input type="radio" name="q2"> que o programa rodou sem erro, mas nenhum comando mostrou nada</label><label><input type="radio" name="q2"> que a caixa está quebrada</label><label><input type="radio" name="q2"> que a missão foi cumprida</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Qual destas coisas a caixa Experimente <strong>não</strong> faz?</p><label><input type="radio" name="q3"> executar o programa que você digitou</label><label><input type="radio" name="q3"> mostrar a mensagem de erro com a linha</label><label><input type="radio" name="q3"> comparar a saída com a meta da missão</label><label><input type="radio" name="q3"> guardar o seu programa depois que você fecha a página</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">print <input data-answer="&quot;oi&quot;" aria-label="texto"> &nbsp;// mostra oi na tela, aqui</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A caixa <strong>Experimente</strong> é a cozinha de teste: rodar ali não estraga nada e não salva nada.</li>
+  <li>Toda caixa tem título, missão, nome do arquivo, barra de botões, editor e painel de saída — e algumas têm painel de entrada.</li>
+  <li><strong>▶ Rodar</strong> executa; <strong>↺ Reiniciar</strong> volta ao original; <strong>✔ Verificar missão</strong> confere a meta; <strong>Ver solução</strong> mostra a resposta.</li>
+  <li><strong>Ctrl+Enter</strong> roda sem clicar; <strong>Tab</strong> insere dois espaços dentro do editor.</li>
+  <li>A saída tem três estados: texto, erro em vermelho com a linha, ou o aviso de que o programa não escreveu nada.</li>
+  <li>O painel de entrada mostra as linhas que o <code>leia</code> vai receber e risca as que já foram usadas.</li>
+  <li>Para guardar o programa, use um arquivo <code>.alg</code> e o comando <code>logica arquivo.alg</code> no terminal.</li>
+  <li><code>logica -e '...'</code> roda uma linha só; <code>logica --testar</code> mostra a saída e o código de saída.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

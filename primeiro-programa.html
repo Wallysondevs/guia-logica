@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seu Primeiro Programa — escreval, aspas e números na tela | Guia Lógica</title>
+<meta name="description" content="O primeiro programa em lógica de programação: escreval com texto entre aspas, números e contas, vários pedaços separados por vírgula, escreva sem pular linha e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Seu Primeiro Programa</span></h1>
+
+<p class="intro">A <strong>Ana</strong> pendurou um quadro na porta da padaria e escreveu nele, com giz, o recado do dia. O quadro não decide nada, não calcula nada: ele só <strong>mostra</strong> o que alguém escreveu. O primeiro comando que você vai aprender faz o mesmo — <code>escreval</code> põe na tela exatamente o que você mandar, e depois pula para a linha de baixo. Parece pouco, e é o suficiente para começar: com ele você vê o que o programa está pensando, e sem ele não veria nada. Nesta aula você escreve o seu primeiro programa de verdade, entende cada símbolo da linha e conhece os erros que aparecem na primeira semana.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A escrever um programa de uma linha e a ler a saída que ele produz.</li>
+  <li>A anatomia do <code>escreval</code>: o nome, os parênteses, as aspas e a vírgula.</li>
+  <li>Onde o texto começa e termina, e o que fazer quando o texto tem aspas dentro.</li>
+  <li>Números sem aspas: inteiros, com casas decimais e contas.</li>
+  <li>A diferença entre <code>2 + 3</code> e <code>"2 + 3"</code> — a mais importante da aula.</li>
+  <li>Vários pedaços numa linha só, separados por vírgula, sem separador automático.</li>
+  <li><code>escreva</code> sem o "l": escrever sem pular a linha.</li>
+  <li><code>escreval()</code> vazio: pular uma linha de propósito.</li>
+  <li>Os quatro primeiros erros: aspas abertas, <code>print</code>, texto sem aspas e a vírgula decimal.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no interpretador do guia, o mesmo da caixa "Experimente" logo abaixo. A máquina é a da Ana: usuária <code>ana</code>, arquivos <code>.alg</code>, comando <code>logica</code>. As saídas são cópias do que apareceu na tela.</p>
+
+<hr>
+
+<h2>1. A ideia: o alto-falante da padaria</h2>
+
+<p>Pense no alto-falante da padaria: "Senha 42, seu pão está pronto". Quem está no balcão escreve o recado num papel e o alto-falante anuncia exatamente o que está escrito — nem uma palavra a mais, nem uma a menos. Se o papel tiver um erro de digitação, o alto-falante anuncia o erro com a mesma voz tranquila.</p>
+
+<p>O <code>escreval</code> é esse alto-falante. Você entrega a ele um pedaço de texto, ou um número, ou uma conta, e ele mostra na tela aquilo e pula para a linha de baixo, pronto para o próximo recado. É o comando que você mais vai usar no começo, porque é com ele que o programa fala com você: sem <code>escreval</code>, o programa trabalha em silêncio e você não tem ideia do que aconteceu.</p>
+
+<p>Repare no nome: <strong>escreva</strong> é a parte que mostra, e o <strong>l</strong> do fim é a inicial de "linha". Ou seja: mostra e pula a linha. Existe também a versão sem o "l", que mostra e <em>não</em> pula — você vai ver a diferença na seção 6, e ela é bem menor do que parece.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No alto-falante</th><th>No programa</th></tr>
+<tr><td>o alto-falante em si</td><td>o comando <code>escreval</code></td></tr>
+<tr><td>o papel com o recado</td><td>o que vai entre parênteses: <code>("Senha 42")</code></td></tr>
+<tr><td>o anúncio que todos ouvem</td><td>a linha que aparece na tela (a <strong>saída</strong>)</td></tr>
+<tr><td>a pausa para o próximo anúncio</td><td>o pulo de linha no fim do <code>escreval</code></td></tr>
+<tr><td>dois anúncios seguidos, sem pausa</td><td><code>escreva</code>, sem o "l"</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O programa mínimo</h2>
+
+<p>Um programa completo, com uma linha só:</p>
+
+<pre class="file" data-file="ola.alg">escreval("Olá, mundo!")</pre>
+
+<p>Rodando, aparece isto:</p>
+
+<pre class="term">$ logica ola.alg
+Olá, mundo!</pre>
+
+<p>Saiu só o que estava <strong>entre</strong> as aspas. As aspas não aparecem na tela: elas marcam, para o interpretador, onde o texto começa e onde termina. Tudo o que está entre elas — inclusive espaços, vírgulas, pontos e acentos — sai igualzinho.</p>
+
+<p>Repare também no que <strong>não</strong> foi preciso: nenhum ponto e vírgula no fim, nenhuma linha de "início do programa", nenhuma declaração antes. Um arquivo com uma linha só já é um programa completo, e o interpretador lê a linha, executa e termina.</p>
+
+<dl class="anatomy">
+  <dt>escreval</dt><dd>o <strong>nome do comando</strong>: "mostre na tela e pule uma linha". Escreve-se em minúsculas, e ele já vem pronto no interpretador — você não precisa criá-lo.</dd>
+  <dt>( )</dt><dd>os <strong>parênteses</strong> são o jeito de pedir ao comando que ele faça o trabalho agora. O que vai dentro deles é o que você entrega a ele.</dd>
+  <dt>"Olá, mundo!"</dt><dd>um <strong>texto</strong>, também chamado de <em>string</em>. As aspas duplas marcam o começo e o fim. A vírgula aqui dentro é só uma letra como outra qualquer: faz parte do texto.</dd>
+  <dt>!</dt><dd>só mais um caractere do texto. Não tem significado especial, e o programa não se assusta com ele.</dd>
+</dl>
+
+<div class="trylogica" data-goal="outre:^Olá, Ana\n?$">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>Olá, mundo!</code>. Troque o texto para que ele mostre exatamente <code>Olá, Ana</code> — sem o ponto de exclamação, e com a vírgula no lugar. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("Olá, mundo!")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Olá, Ana")</pre>
+</div>
+
+<hr>
+
+<h2>3. Aspas: onde o texto começa e termina</h2>
+
+<p>Aqui o guia usa <strong>aspas duplas</strong>, sempre. Aspas simples, que funcionam em outras linguagens, aqui não existem:</p>
+
+<pre class="file" data-file="simples.alg">escreval('oi')</pre>
+
+<pre class="term">$ logica simples.alg
+Erro de sintaxe na linha 1: não entendi o símbolo "'"</pre>
+
+<p>Uma regra a menos para lembrar, e uma mensagem clara quando você esquecer. O que fazer, então, quando o texto que você quer mostrar <em>tem</em> aspas dentro? Existe uma marca de escape: a barra invertida antes da aspa, escrita <code>\"</code>. Ela diz "a aspa que vem agora é parte do texto, não o fim dele".</p>
+
+<pre class="file" data-file="aspas.alg">escreval("Ela disse \"oi\"")
+escreval("linha de cima\nlinha de baixo")</pre>
+
+<pre class="term">$ logica aspas.alg
+Ela disse "oi"
+linha de cima
+linha de baixo</pre>
+
+<p>Duas linhas de programa produziram três linhas de saída, porque <code>\n</code> dentro do texto vira uma <strong>quebra de linha</strong>. É literalmente a letra <code>n</code> precedida de barra. Com isso você consegue montar um recado de várias linhas numa linha de código só — útil, e fácil de exagerar: texto comprido com muitas quebras fica difícil de ler no código.</p>
+
+<p>Acentos e sinais de pontuação não precisam de escape nenhum, desde que estejam entre as aspas: <code>escreval("São Paulo, 7h")</code> funciona. O problema de acento aparece fora das aspas, quando ele entra em nome de variável — assunto das próximas aulas.</p>
+
+<hr>
+
+<h2>4. Números e contas: sem aspas</h2>
+
+<p>Número se escreve sem aspas, do jeito que você escreveria no papel. E, quando a conta vai dentro do <code>escreval</code>, o programa calcula <strong>antes</strong> de mostrar:</p>
+
+<pre class="file" data-file="numeros.alg">escreval(42)
+escreval(3.5)
+escreval(2 + 3)
+escreval("2 + 3")
+escreval(7 / 2)</pre>
+
+<pre class="term">$ logica numeros.alg
+42
+3.5
+5
+2 + 3
+3.5</pre>
+
+<p>Cinco resultados diferentes para cinco ideias diferentes:</p>
+
+<dl class="anatomy">
+  <dt>42</dt><dd>um número inteiro. Sai como está, sem aspas, porque não havia aspas.</dd>
+  <dt>3.5</dt><dd>número com casas decimais. O separador é o <strong>ponto</strong>, nunca a vírgula — a vírgula tem outro trabalho, que você vê na seção 5.</dd>
+  <dt>2 + 3</dt><dd>uma conta. O programa soma e entrega <code>5</code> para o <code>escreval</code> mostrar.</dd>
+  <dt>"2 + 3"</dt><dd>entre aspas, <code>2 + 3</code> não é conta: é um texto de cinco caracteres. Sai exatamente como foi escrito.</dd>
+  <dt>7 / 2</dt><dd>o <code>/</code> divide, e o resultado é sempre um número com casas: <code>3.5</code>. Não existe "divisão que sobra" automática aqui.</dd>
+</dl>
+
+<p>Essa distinção — com aspas é texto, sem aspas é valor — é a mais importante da aula, e vai voltar em todo o resto do guia. Texto e número são <strong>tipos</strong> diferentes: o programa guarda os dois, mas trata cada um do seu jeito. Com número, o <code>+</code> soma; com texto, o <code>+</code> junta. Veja o estrago quando os dois se misturam sem querer:</p>
+
+<pre class="file" data-file="mistura.alg">escreval("28" + 2)
+escreval(28 + 2)</pre>
+
+<pre class="term">$ logica mistura.alg
+282
+30</pre>
+
+<p>Na primeira linha, <code>"28"</code> é texto, então o programa juntou o 2 no fim e mostrou <code>282</code>. Nenhum erro, nenhum aviso — só um resultado sem sentido. Na segunda, com número de verdade, somou certo. É exatamente o tipo de erro que não aparece na tela como erro, e por isso é o mais difícil de achar.</p>
+
+<div class="trylogica" data-goal="outre:^5\n?$">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>2 + 3</code> na tela porque a conta está entre aspas. Faça ele mostrar o <strong>resultado</strong>, <code>5</code>: tire as aspas e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("2 + 3")</pre>
+<pre class="solucao" data-file="programa.alg">escreval(2 + 3)</pre>
+</div>
+
+<hr>
+
+<h2>5. Vários pedaços na mesma linha</h2>
+
+<p>Dentro dos parênteses cabe mais de um pedaço: separe cada um com uma <strong>vírgula</strong>. O <code>escreval</code> mostra todos na mesma linha, um atrás do outro, <strong>sem separador nenhum</strong> — e sem acrescentar espaço.</p>
+
+<pre class="file" data-file="virgula.alg">escreval("Pão: ", 12, " unidades")
+escreval("Total: ", 9)
+escreval("Total:", 9)</pre>
+
+<pre class="term">$ logica virgula.alg
+Pão: 12 unidades
+Total: 9
+Total:9</pre>
+
+<p>A primeira linha tem três pedaços e saiu com espaço entre eles porque os espaços estavam <strong>dentro das aspas</strong>: um depois dos dois-pontos de <code>"Pão: "</code> e outro antes de <code>" unidades"</code>. A segunda linha também tem espaço, escrito dentro do texto. A terceira não tem, e o resultado saiu grudado: <code>Total:9</code>.</p>
+
+<p>Essa é a diferença em relação ao separador automático de outras linguagens: aqui a vírgula só separa os pedaços no código, não aparece na tela e não vira espaço. Quem decide o espaçamento é você, escrevendo o espaço dentro das aspas. No começo parece trabalho a mais; depois você percebe que é controle: sai exatamente o que você quis.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Sai na tela</th><th>Por quê</th></tr>
+<tr><td><code>escreval("Total: ", 9)</code></td><td><code>Total: 9</code></td><td>o espaço está dentro do texto</td></tr>
+<tr><td><code>escreval("Total:", 9)</code></td><td><code>Total:9</code></td><td>a vírgula não acrescenta espaço</td></tr>
+<tr><td><code>escreval("Pão: ", 12, " unidades")</code></td><td><code>Pão: 12 unidades</code></td><td>um espaço em cada texto</td></tr>
+<tr><td><code>escreval(12, 9)</code></td><td><code>129</code></td><td>dois números grudados: <strong>não</strong> é dezoito e noventa</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. <code>escreva</code> sem o "l": continuar na mesma linha</h2>
+
+<p>Tirando o "l" do fim, o comando mostra e <strong>não</strong> pula a linha. O próximo <code>escreva</code> ou <code>escreval</code> continua de onde o anterior parou. Isso serve para montar uma linha em pedaços, como as colunas de uma tabela:</p>
+
+<pre class="file" data-file="tabela.alg">escreva("Pão")
+escreva("  ")
+escreval("0.75")
+escreva("Bolo")
+escreva(" ")
+escreval("12.9")</pre>
+
+<pre class="term">$ logica tabela.alg
+Pão  0.75
+Bolo 12.9</pre>
+
+<p>Seis linhas de programa, duas linhas de saída. Cada <code>escreva</code> acrescentou um pedaço à linha atual; o <code>escreval</code> fechou a linha e pulou. Os espaços vieram de textos escritos de propósito — <code>"  "</code> são dois espaços, <code>" "</code> é um só. Assim dá para alinhar colunas mesmo com palavras de tamanhos diferentes.</p>
+
+<p>O custo dessa forma é que ela fica difícil de ler quando exagera: seis linhas para duas linhas de saída. Numa tabela pequena, tudo bem. Num relatório grande, o programa vira um quebra-cabeça de pedacinhos, e qualquer mudança exige contar espaços. O guia prefere o <code>escreval</code> com vírgulas, e usa o <code>escreva</code> quando a linha precisa mesmo ser montada em partes.</p>
+
+<hr>
+
+<h2>7. <code>escreval()</code> sozinho: pular uma linha</h2>
+
+<p>Um <code>escreval</code> sem nada dentro dos parênteses não mostra texto nenhum, mas faz a outra metade do trabalho: <strong>pula a linha</strong>. O resultado é uma linha em branco, ótima para separar partes da saída.</p>
+
+<pre class="file" data-file="branco.alg">escreval("Padaria do Bairro")
+escreval()
+escreval("Pão francês")
+escreval("Bolo de fubá")</pre>
+
+<pre class="term">$ logica branco.alg
+Padaria do Bairro
+
+Pão francês
+Bolo de fubá</pre>
+
+<p>Os parênteses continuam obrigatórios, mesmo vazios: é o que diz ao interpretador "use o comando agora". Sem eles, <code>escreval</code> sozinho na linha seria só um nome largado, e a fase de conferência reprovaria.</p>
+
+<hr>
+
+<h2>8. O programa de boas-vindas da Ana</h2>
+
+<p>Juntando tudo, aqui está o quadro de entrada da padaria em forma de programa: o nome, uma linha em branco, os preços com um espaço depois dos dois-pontos e o horário montado com <code>escreva</code> mais <code>escreval</code>.</p>
+
+<pre class="file" data-file="vitrine.alg">// vitrine da padaria
+escreval("Padaria do Bairro")
+escreval()
+escreval("Pão francês: ", 0.75)
+escreval("Bolo de fubá: ", 12.9)
+escreval()
+escreva("Aberto até ")
+escreval("18h")</pre>
+
+<pre class="term">$ logica vitrine.alg
+Padaria do Bairro
+
+Pão francês: 0.75
+Bolo de fubá: 12.9
+
+Aberto até 18h</pre>
+
+<p>A primeira linha é um <strong>comentário</strong>: começa com <code>//</code> e o interpretador a ignora por completo. Ela existe para quem lê o código saber do que se trata. As outras sete produziram seis linhas de saída, duas delas em branco, por causa dos <code>escreval()</code> vazios.</p>
+
+<p>Repare também nos preços: <code>0.75</code> saiu <code>0.75</code> e <code>12.9</code> saiu <code>12.9</code>. Se você escrevesse <code>12.90</code>, sairia <code>12.9</code> — o zero à direita não muda o número, e o programa não guarda enfeite. Quando for preciso mostrar duas casas sempre, você vai usar formatação, numa aula mais para frente.</p>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>Estas quatro mensagens são as primeiras que todo mundo vê. Todas foram copiadas do interpretador, com o número da linha.</p>
+
+<div class="cenario">
+<strong>Erro 1 — aspas que não fecham</strong>
+<p>O texto começa com aspas e termina sem elas. O interpretador não tem como saber onde o texto acaba.</p>
+<pre class="file" data-file="abertas.alg">escreval("Olá, mundo!)</pre>
+<pre class="out">Erro de sintaxe na linha 1: faltou fechar as aspas</pre>
+<p>"De sintaxe" quer dizer erro de forma: o programa nem chegou a rodar. A correção é fechar as aspas no fim. Repare que o <code>)</code> que estava depois do texto foi engolido como parte dele — quando a aspa não fecha, tudo o que vem depois vira texto.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — usar o comando de outra linguagem</strong>
+<p>Quem já viu um tutorial de Python tenta <code>print</code>. Aqui a palavra é portuguesa.</p>
+<pre class="file" data-file="print.alg">print("Olá, mundo!")</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</pre>
+<p>A mensagem já entrega o conserto, de propósito. Isso não é sorte: o interpretador do guia foi escrito para dizer o que fazer, em vez de só apontar o dedo. Leia a mensagem inteira antes de mexer no código.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — texto sem aspas</strong>
+<p>Sem aspas, o que parece texto é interpretado como <strong>nome</strong>. E o que acontece depois depende de o nome ter acento ou não.</p>
+<pre class="file" data-file="sem_aspas.alg">escreval(Ana)</pre>
+<pre class="out">Erro na linha 1: a variável "Ana" não existe</pre>
+<p>O interpretador achou que <code>Ana</code> era o nome de uma caixa onde deveria haver um valor, e essa caixa não existe. Note que a mensagem é "Erro na linha", e não "Erro de sintaxe": a forma está certa, o que falta é o conteúdo. E se o nome tiver acento, o erro vem antes, na conferência da forma:</p>
+<pre class="file" data-file="sem_aspas2.alg">escreval(Olá)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "á" — nome de variável aqui é sem acento (use "preco", não "preço")</pre>
+<p>Os dois casos se consertam do mesmo jeito: pondo o texto entre aspas. <strong>Dentro das aspas, acento é permitido</strong> e não há confusão possível.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a vírgula decimal que não dá erro</strong>
+<p>Este é o mais traiçoeiro, porque o programa roda e mostra um número esquisito, sem reclamar.</p>
+<pre class="file" data-file="preco.alg">escreval(18,90)</pre>
+<pre class="out">1890</pre>
+<p>A Ana queria mostrar dezoito e noventa. Como a vírgula separa pedaços, o programa entendeu <strong>dois</strong> números — 18 e 90 — e mostrou os dois grudados, na mesma linha, sem espaço. O conserto é usar ponto: <code>escreval(18.90)</code>, que sai <code>18.9</code>. Guarde a regra: no código, decimal é com ponto; a vírgula é separadora de pedaços.</p>
+</div>
+
+<div class="trylogica" data-goal="outre:^Padaria do Bairro\n\nPão francês: 0.75\nBolo de fubá: 12.9\n?$;;semerro">
+<p class="try-task"><strong>Missão:</strong> o quadro da padaria precisa de uma <strong>linha em branco</strong> entre o nome e a lista de preços. Use <code>escreval()</code> vazio no lugar certo, para a saída ter quatro linhas: <code>Padaria do Bairro</code>, uma linha vazia, <code>Pão francês: 0.75</code> e <code>Bolo de fubá: 12.9</code>.</p>
+<pre class="script" data-file="programa.alg">escreval("Padaria do Bairro")
+escreval("Pão francês: ", 0.75)
+escreval("Bolo de fubá: ", 12.9)</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Padaria do Bairro")
+escreval()
+escreval("Pão francês: ", 0.75)
+escreval("Bolo de fubá: ", 12.9)</pre>
+</div>
+
+<hr>
+
+<h2>10. O que já dá para fazer (e o que vem depois)</h2>
+
+<p>Com um comando só, você já consegue mostrar recados, preços e o resultado de contas prontas. O que falta é justamente o que torna o programa útil de verdade: <strong>guardar</strong> valores com nome, <strong>receber</strong> dados de quem usa e <strong>decidir</strong> o que fazer com eles.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você quer</th><th>O que falta aprender</th><th>Como fica, mais para frente</th></tr>
+<tr><td>guardar o total para usar depois</td><td>variáveis</td><td><code>total = 12 * 0.75</code></td></tr>
+<tr><td>pedir a quantidade ao cliente</td><td><code>leia</code></td><td><code>leia(quantidade)</code></td></tr>
+<tr><td>dar desconto só acima de 50 reais</td><td>decisão</td><td><code>se total &gt; 50 entao</code></td></tr>
+<tr><td>somar as 80 vendas do dia</td><td>repetição</td><td><code>enquanto</code> e <code>para</code></td></tr>
+</table>
+</div>
+
+<p>Nada disso substitui o <code>escreval</code>: ele continua sendo o seu jeito de ver o que está acontecendo. Programa que calcula e não mostra é programa que você não consegue conferir. Por isso, em todos os exemplos deste guia, o resultado aparece na tela — e o seu dever de casa é sempre o mesmo: prever a saída antes de rodar.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Sai na tela</th></tr>
+<tr><td><code>escreval("Olá")</code></td><td><code>Olá</code> e pula a linha</td></tr>
+<tr><td><code>escreva("Olá")</code></td><td><code>Olá</code>, sem pular a linha</td></tr>
+<tr><td><code>escreval()</code></td><td>uma linha em branco</td></tr>
+<tr><td><code>escreval(42)</code></td><td><code>42</code></td></tr>
+<tr><td><code>escreval(2 + 3)</code></td><td><code>5</code> (o programa calcula antes)</td></tr>
+<tr><td><code>escreval("2 + 3")</code></td><td><code>2 + 3</code> (é texto, não conta)</td></tr>
+<tr><td><code>escreval(7 / 2)</code></td><td><code>3.5</code> (divisão sempre com casas, quando não é exata)</td></tr>
+<tr><td><code>escreval("Total: ", 9)</code></td><td><code>Total: 9</code></td></tr>
+<tr><td><code>escreval("Total:", 9)</code></td><td><code>Total:9</code> (a vírgula não vira espaço)</td></tr>
+<tr><td><code>escreval("Ela disse \"oi\"")</code></td><td><code>Ela disse "oi"</code></td></tr>
+<tr><td><code>escreval("a\nb")</code></td><td><code>a</code> e <code>b</code> em duas linhas</td></tr>
+<tr><td><code>escreval(18,90)</code></td><td><code>1890</code> (dois pedaços grudados, sem erro)</td></tr>
+<tr><td><code>// comentário</code></td><td>nada: o interpretador ignora a linha</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Causa provável</th></tr>
+<tr><td><code>faltou fechar as aspas</code></td><td>o texto começou entre aspas e terminou sem elas</td></tr>
+<tr><td><code>não entendi "print" ...</code></td><td>comando de outra linguagem: use <code>escreva</code> ou <code>escreval</code></td></tr>
+<tr><td><code>a variável "Ana" não existe</code></td><td>texto sem aspas, lido como nome de variável</td></tr>
+<tr><td><code>não entendi o símbolo "'"</code></td><td>aspas simples: aqui só valem as duplas</td></tr>
+<tr><td><code>falta ")" no fim de "escreval"</code></td><td>parêntese aberto que não fechou, ou vírgula que faltou entre pedaços</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que o programa mostra?<br><code>escreval("Total: ", 7)</code></p><label><input type="radio" name="q1"> <code>Total:7</code></label><label><input type="radio" name="q1"> <code>Total: 7</code></label><label><input type="radio" name="q1"> <code>"Total: " 7</code></label><label><input type="radio" name="q1"> um erro, porque mistura texto e número</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. Qual é a diferença entre <code>escreval(2 + 3)</code> e <code>escreval("2 + 3")</code>?</p><label><input type="radio" name="q2"> nenhuma, as duas mostram <code>5</code></label><label><input type="radio" name="q2"> a primeira dá erro</label><label><input type="radio" name="q2"> a segunda soma e a primeira não</label><label><input type="radio" name="q2"> a primeira calcula e mostra <code>5</code>; a segunda mostra o texto <code>2 + 3</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual comando mostra o texto e <strong>não</strong> pula a linha no fim?</p><label><input type="radio" name="q3"> <code>escreva("oi")</code></label><label><input type="radio" name="q3"> <code>escreval("oi")</code></label><label><input type="radio" name="q3"> <code>escreval()</code></label><label><input type="radio" name="q3"> <code>print("oi")</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">escreval(<input data-answer="&quot;Pão&quot;" aria-label="texto entre aspas">)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>escreval(...)</code> mostra o que está entre parênteses e <strong>pula a linha</strong>; <code>escreva(...)</code> mostra e continua na mesma linha.</li>
+  <li>Texto vai entre <strong>aspas duplas</strong>, e as aspas não aparecem na tela. Aspas simples não existem aqui.</li>
+  <li>Para pôr aspas dentro do texto, use <code>\"</code>; para quebrar linha dentro do texto, use <code>\n</code>.</li>
+  <li>Número vai <strong>sem aspas</strong>, e o decimal é com <strong>ponto</strong>: <code>3.5</code>, nunca <code>3,5</code>.</li>
+  <li><code>2 + 3</code> é conta (sai <code>5</code>); <code>"2 + 3"</code> é texto (sai <code>2 + 3</code>).</li>
+  <li>Vários pedaços separados por vírgula saem na mesma linha, <strong>sem espaço automático</strong>: o espaço é você quem escreve, dentro das aspas.</li>
+  <li><code>escreval()</code> vazio pula uma linha — bom para separar partes da saída.</li>
+  <li>Erros comuns: aspas abertas (sintaxe, nada roda), <code>print</code> (não existe), texto sem aspas (vira nome) e vírgula decimal (não dá erro, dá <code>1890</code>).</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
