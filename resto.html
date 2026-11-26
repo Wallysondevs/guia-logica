@@ -361,7 +361,8 @@ escreval(codigo % 2)</pre>
 escreval(50 % 100)</pre>
 <pre class="out">10
 50</pre>
-<p>Quem queria “10%” ficou com o número 10 na tela e pode até achar que acertou por coincidência. A conta de porcentagem é multiplicação: 10% de 100 é <code>100 * 0.1</code>, que dá 10 — o mesmo resultado, por um caminho completamente diferente. Com 50 a diferença aparece: <code>50 % 100</code> dá 50, enquanto 50% de 100 dá 50... e aí a confusão fica completa. Teste com valores diferentes de 100 sempre que estiver em dúvida.</p>
+<p>Quem queria “10% de 100” ficou com o número 10 na tela e pode até achar que acertou. Não acertou: acertou por coincidência. Sempre que o número da esquerda é menor que 100, o resto por 100 devolve o próprio número — <code>37 % 100</code> dá <code>37</code>, e 37% de 100 também dá 37. É essa coincidência que engana.</p>
+<p>O teste que revela a diferença usa um valor maior que 100: <code>250 % 100</code> dá <code>50</code>, porque sobram 50 depois de encaixar dois grupos de 100. Já “250% de 100” seria uma multiplicação, <code>100 * 2.5</code>, que dá 250. Números diferentes, contas diferentes, símbolo parecido. Porcentagem se faz com multiplicação: 10% é <code>* 0.1</code>, 50% é <code>* 0.5</code>.</p>
 </div>
 
 <hr>

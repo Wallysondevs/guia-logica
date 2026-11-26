@@ -212,7 +212,7 @@ escreval(inteiro(-7 / 2))</pre>
 -3.5
 -3</pre>
 
-<p>A divisão deu −3,5, que é o valor correto. O <code>inteiro()</code> devolveu −3, e não −4. Se ele “arredondasse para baixo”, iria para −4, porque −4 é menor que −3,5. Ele não faz isso: ele simplesmente apaga o que vem depois do ponto, andando em direção ao zero.</p>
+<p>A divisão deu −3,5, que é o valor correto. O <code>inteiro()</code> devolveu −3, e não −4. Se ele “arredondasse para baixo”, iria para −4, porque −4 é menor que −3,5. Ele não faz isso: ele apaga o que vem depois do ponto e anda em direção ao zero.</p>
 
 <p>Isso importa quando a conta envolve dívidas, temperaturas abaixo de zero ou saldos negativos. Se o seu programa precisa do “menor inteiro que ainda é maior ou igual”, você vai ter de tratar o caso negativo na mão. E se precisa arredondar de verdade, a função é outra: <code>arredonde()</code>, que tem aula própria em <a href="arredondamento.html">Arredondando</a>.</p>
 
