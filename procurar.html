@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procurando um Item — a busca linear | Guia Lógica</title>
+<meta name="description" content="Buscar um item numa lista em lógica de programação: a bandeira de não encontrado, primeira e última ocorrência, parar cedo com enquanto e os erros reais da busca.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Procurando um Item</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem a lista de presença da turma e um nome na mão: "o Caio veio?". Ela não lê a lista inteira de uma vez; ela desce o dedo, linha por linha, comparando cada nome com o que procura. Se chegar ao fim sem achar, a resposta é "não veio" — e essa resposta também precisa existir no programa. Esta aula ensina a <strong>busca linear</strong>: olhar um a um, do começo, guardando a posição quando encontra. É o primeiro algoritmo desta série com uma decisão dentro de outro algoritmo, e ele mostra por que <code>-1</code> costuma significar "não achei".</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é <strong>busca linear</strong> e por que ela funciona com qualquer lista.</li>
+  <li>Como usar uma variável de posição começando em <code>-1</code> ("ainda não achei").</li>
+  <li>O programa completo da busca, com a saída real.</li>
+  <li>A diferença entre achar a <strong>primeira</strong> e a <strong>última</strong> ocorrência.</li>
+  <li>Como usar uma <strong>bandeira</strong> lógica (<code>achou</code>) e o que se perde com ela.</li>
+  <li>Como <strong>parar cedo</strong> com <code>enquanto</code> e economizar comparações.</li>
+  <li>Buscar texto: por que <code>"ana"</code> não encontra <code>"Ana"</code>.</li>
+  <li>O que responder quando o item não está na lista.</li>
+  <li>O custo da busca e o motivo de ordenar a lista antes (às vezes).</li>
+  <li>Os erros reais: <code>pare</code> que não existe, <code>=</code> no lugar de <code>==</code> e o índice <code>-1</code> usado como casa.</li>
+</ul>
+</div>
+
+<p>Programas executados no <strong>interpretador do guia</strong>. Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: descer o dedo pela lista</h2>
+
+<p>Buscar linearmente é o que a Ana faz no papel: começa na primeira linha, compara com o nome procurado, passa para a segunda, e assim por diante. Não há atalho, não há "pulo" — e é justamente por isso que a busca funciona com <strong>qualquer</strong> lista, esteja ordenada ou não.</p>
+
+<p>O ponto delicado não é achar: é <strong>não achar</strong>. Se o nome não estiver na lista, o programa precisa de uma resposta, e essa resposta não pode ser confundida com uma posição real. A convenção que quase toda linguagem usa é <code>-1</code>: como não existe casa <code>-1</code>, ela nunca é confundida com "achei na casa 0".</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na lista de presença</th><th>No programa</th></tr>
+<tr><td>O nome que a Ana procura</td><td><code>procurado = "Caio"</code></td></tr>
+<tr><td>O dedo descendo linha por linha</td><td>o laço com <code>i</code> de 0 até o fim</td></tr>
+<tr><td>"É este?" a cada linha</td><td><code>se nomes[i] == procurado entao</code></td></tr>
+<tr><td>Anotar a linha onde achou</td><td><code>posicao = i</code></td></tr>
+<tr><td>"Não está na lista"</td><td><code>posicao</code> continua <code>-1</code></td></tr>
+</table>
+</div>
+
+<p>Repare que a busca não altera a lista. Ela só lê e produz duas informações: se achou e onde. Toda a dificuldade está em manter essas duas informações coerentes — e é aí que entram a posição inicial e a condição de parada.</p>
+
+<hr>
+
+<h2>2. A bandeira: <code>posicao = -1</code></h2>
+
+<p>Antes de entrar no laço, o programa assume que <strong>não achou</strong>. Essa suposição é uma bandeira: um valor que marca um estado. Se o item aparecer, a bandeira muda para a casa onde ele está. Se o laço terminar e a bandeira continuar em <code>-1</code>, a resposta é "não está na lista".</p>
+
+<p>Por que <code>-1</code> e não <code>0</code>? Porque <code>0</code> é uma posição válida — a primeira casa. Usar zero como "não achei" tornaria impossível distinguir "achei na primeira posição" de "não achei". Esse é o tipo de decisão pequena que evita um defeito grande.</p>
+
+<p>Por que não usar uma variável lógica (<code>achou = falso</code>)? Também funciona, e você vai ver as duas formas nesta aula. A diferença é que a posição carrega <strong>duas</strong> informações de uma vez: se achou (posição diferente de -1) e onde achou. A bandeira lógica carrega só a primeira.</p>
+
+<hr>
+
+<h2>3. O programa da busca</h2>
+
+<pre class="file" data-file="busca.alg">nomes = ["Ana", "Bia", "Caio", "Duda"]
+procurado = "Caio"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " está na casa ", posicao)
+senao
+  escreval(procurado, " não está na lista")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>procurado = "Caio"</dt><dd>o <strong>alvo</strong>. Pode vir do teclado, de outra parte do programa ou estar escrito na mão. Guardar numa variável deixa o código legível e facilita trocar o alvo.</dd>
+  <dt>posicao = -1</dt><dd>a <strong>bandeira de "não achei"</strong>. Precisa ser -1 porque 0 é uma casa válida.</dd>
+  <dt>para i de 0 ate tamanho(nomes) - 1</dt><dd>a visita a todas as casas, na ordem — a busca linear não pula nenhuma.</dd>
+  <dt>se nomes[i] == procurado</dt><dd>a <strong>comparação</strong>. Dois sinais de igual: é pergunta, não atribuição.</dd>
+  <dt>posicao = i</dt><dd>achou: guarde <strong>onde</strong>. Se outra casa também tiver o mesmo valor, ela sobrescreve esta — por isso o resultado é a última ocorrência (seção 4).</dd>
+  <dt>se posicao &gt;= 0</dt><dd>depois do laço, a bandeira decide qual mensagem mostrar. Note que o teste é <code>&gt;= 0</code>, não <code>!= -1</code>: os dois funcionam, mas o primeiro também barra qualquer negativo.</dd>
+</dl>
+
+<pre class="term">$ logica busca.alg
+Caio está na casa 2</pre>
+
+<p>O programa funciona em três tempos: prepara (alvo e bandeira), procura (laço com comparação) e responde (o <code>se</code> final). Esse formato — <strong>preparar, processar, responder</strong> — vale para praticamente todo algoritmo deste guia. Reconhecer os três tempos ajuda a saber onde está o defeito quando algo dá errado.</p>
+
+<div class="trylogica" data-goal="out:café está na casa 2">
+<p class="try-task"><strong>Missão:</strong> o programa compara o <strong>índice</strong> com o nome procurado, então nunca acha. Compare o item da lista e faça a saída ser <code>café está na casa 2</code>.</p>
+<pre class="script" data-file="programa.alg">nomes = ["pão", "leite", "café"]
+procurado = "café"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se i == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " está na casa ", posicao)
+senao
+  escreval(procurado, " não está na lista")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["pão", "leite", "café"]
+procurado = "café"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " está na casa ", posicao)
+senao
+  escreval(procurado, " não está na lista")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>4. Primeira ou última ocorrência?</h2>
+
+<p>Uma lista pode ter o mesmo valor em várias casas. O programa da seção 3 guarda <strong>todas</strong> as posições que casam, e a última sobrescreve as anteriores. Se você quer a primeira, precisa de uma condição a mais: só guarde se ainda não guardou.</p>
+
+<pre class="file" data-file="ocorrencias.alg">nomes = ["Ana", "Bia", "Ana"]
+procurado = "Ana"
+
+// sem proteção: a última ocorrência vence
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+escreval("última: casa ", posicao)
+
+// com a proteção: a primeira fica
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se posicao == -1 e nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+escreval("primeira: casa ", posicao)</pre>
+
+<pre class="term">$ logica ocorrencias.alg
+última: casa 2
+primeira: casa 0</pre>
+
+<p>A condição <code>posicao == -1</code> é a chave: significa "ainda não achei". Depois da primeira descoberta, ela fica falsa e as próximas ocorrências não sobrescrevem mais nada. O custo é uma comparação a mais por item; o benefício é a resposta certa para a pergunta "onde está a <em>primeira</em>?".</p>
+
+<p>Há ainda uma terceira pergunta possível: "quantas vezes aparece?". Essa não precisa de bandeira nenhuma — é o acumulador da aula anterior contando as ocorrências. As três perguntas usam o mesmo laço; o que muda é o que fica dentro do <code>se</code>.</p>
+
+<hr>
+
+<h2>5. A bandeira lógica: <code>achou</code></h2>
+
+<p>Em vez de guardar a posição, você pode guardar só o sim/não. O tipo <strong>lógico</strong> existe para isso: <code>verdadeiro</code> e <code>falso</code>.</p>
+
+<pre class="file" data-file="bandeira.alg">nomes = ["Ana", "Bia", "Caio"]
+procurado = "Caio"
+achou = falso
+i = 0
+enquanto i &lt; tamanho(nomes) e nao achou faca
+  se nomes[i] == procurado entao
+    achou = verdadeiro
+  fimse
+  i = i + 1
+fimenquanto
+escreval("achou: ", achou)
+escreval("i terminou em: ", i)</pre>
+
+<pre class="term">$ logica bandeira.alg
+achou: verdadeiro
+i terminou em: 3</pre>
+
+<p>Funciona, mas repare no segundo número: <code>i</code> terminou em 3, não em 2. O contador foi incrementado depois de encontrar, então ele aponta para a casa <strong>seguinte</strong>. A bandeira disse "sim", mas perdeu o "onde". Se o programa precisa da posição, use a variável de posição; se precisa só do sim/não, a bandeira é mais direta e mais legível.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Responde</th><th>Cuidado</th></tr>
+<tr><td><code>posicao = -1</code> + <code>posicao = i</code></td><td>se achou <strong>e</strong> onde</td><td>sem proteção, guarda a última ocorrência</td></tr>
+<tr><td><code>achou = falso</code> + <code>achou = verdadeiro</code></td><td>só se achou</td><td>o contador termina na casa seguinte</td></tr>
+<tr><td>contador de ocorrências</td><td>quantas vezes aparece</td><td>não guarda posição nenhuma</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Parar cedo: o <code>enquanto</code> que economiza</h2>
+
+<p>A busca da seção 3 continua visitando a lista <strong>depois</strong> de achar. Numa lista de mil nomes com o alvo na primeira casa, são mil comparações para responder algo que já se sabia na primeira. O <code>enquanto</code> permite parar assim que encontra:</p>
+
+<pre class="file" data-file="cedo.alg">nomes = ["Ana", "Bia", "Caio", "Duda"]
+procurado = "Caio"
+i = 0
+comparacoes = 0
+enquanto i &lt; tamanho(nomes) e nomes[i] != procurado faca
+  comparacoes = comparacoes + 1
+  i = i + 1
+fimenquanto
+se i &lt; tamanho(nomes) entao
+  escreval("achou na casa ", i, " com ", comparacoes + 1, " comparações")
+senao
+  escreval("não achou")
+fimse</pre>
+
+<pre class="term">$ logica cedo.alg
+achou na casa 2 com 3 comparações</pre>
+
+<p>Três comparações em vez de quatro: o laço parou na casa 2, sem visitar a 3. Com o alvo na primeira casa, seria uma comparação só. O ganho é grande quando a lista é grande e o item costuma estar no começo.</p>
+
+<p>A condição tem duas partes ligadas por <code>e</code>: <code>i &lt; tamanho(nomes)</code> impede o índice de passar do fim, e <code>nomes[i] != procurado</code> mantém o laço enquanto não achar. A ordem importa: se você inverter, o programa tenta <code>nomes[i]</code> antes de conferir se a casa existe, e quebra no fim da lista. O <code>e</code> desta linguagem é de curto-circuito — ele para de avaliar assim que o primeiro lado é falso —, e é isso que torna a ordem segura.</p>
+
+<div class="trylogica" data-goal="out:café custa 18.9">
+<p class="try-task"><strong>Missão:</strong> a busca acha o café na casa 2, mas o preço está fixo na casa 1. Use a posição encontrada para mostrar <code>café custa 18.9</code>.</p>
+<pre class="script" data-file="programa.alg">itens = ["pão", "leite", "café"]
+precos = [0.5, 4.2, 18.9]
+procurado = "café"
+posicao = -1
+para i de 0 ate tamanho(itens) - 1 faca
+  se itens[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " custa ", precos[1])
+senao
+  escreval("não temos ", procurado)
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">itens = ["pão", "leite", "café"]
+precos = [0.5, 4.2, 18.9]
+procurado = "café"
+posicao = -1
+para i de 0 ate tamanho(itens) - 1 faca
+  se itens[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " custa ", precos[posicao])
+senao
+  escreval("não temos ", procurado)
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Procurar texto: maiúscula importa</h2>
+
+<p>A comparação <code>==</code> em texto é <strong>exata</strong>: letra por letra, incluindo maiúsculas e minúsculas. <code>"ana"</code> não é igual a <code>"Ana"</code>.</p>
+
+<pre class="file" data-file="maiuscula.alg">nomes = ["Ana", "Bia"]
+procurado = "ana"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval("achou na casa ", posicao)
+senao
+  escreval("não achou: ", procurado)
+fimse</pre>
+
+<pre class="term">$ logica maiuscula.alg
+não achou: ana</pre>
+
+<p>Para uma busca que não ligue para maiúsculas, compare as duas versões em minúsculas: <code>se minusculo(nomes[i]) == minusculo(procurado) entao</code>. A função <code>minusculo()</code> é da aula <strong>Listas de Texto</strong>, e resolve o caso de o usuário digitar "ANA" ou "ana". Cuidado com acentos: a comparação é exata também neles, então "café" e "cafe" são diferentes.</p>
+
+<p>Espaços contam do mesmo jeito. Um nome lido do teclado pode vir com espaço no fim, e aí a comparação falha por um caractere invisível. Quando a busca "não acha" um valor que você vê na lista, desconfie de espaço, acento ou maiúscula — nessa ordem.</p>
+
+<hr>
+
+<h2>8. Quando não acha: a resposta também importa</h2>
+
+<p>Um programa que só sabe responder "achei" está pela metade. A lista vazia é o caso extremo: o laço não roda, a bandeira continua em <code>-1</code> e a resposta é "não está".</p>
+
+<pre class="file" data-file="vazia.alg">nomes = []
+procurado = "Ana"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " está na casa ", posicao)
+senao
+  escreval(procurado, " não está na lista")
+fimse</pre>
+
+<pre class="term">$ logica vazia.alg
+Ana não está na lista</pre>
+
+<p>Sem erro, sem exceção: a resposta certa. Isso é consequência de a bandeira começar em <code>-1</code> e de o laço não rodar em lista vazia. Compare com o programa da aula <strong>Maior e Menor</strong>, que quebrava na lista vazia porque começava lendo <code>v[0]</code> — a diferença é que a busca não precisa de nenhum item para começar.</p>
+
+<p>Quando o item não está, o que mostrar depende do programa. Num caixa de padaria, "não temos café" e um botão para cadastrar. Num sistema de ponto, "funcionário não encontrado" e nada mais. O que não pode acontecer é seguir adiante como se tivesse achado — o assunto dos erros da seção 11.</p>
+
+<hr>
+
+<h2>9. O custo da busca</h2>
+
+<p>A busca linear compara, no pior caso, com <strong>todos</strong> os itens: o alvo pode ser o último, ou não existir. No caso médio, compara com metade. Numa lista de mil itens, até mil comparações; num milhão, até um milhão.</p>
+
+<p>Isso é aceitável em quase todo programa de padaria. Mas se você procura muitas vezes na mesma lista, o custo se multiplica: mil buscas em mil itens são um milhão de comparações. A saída clássica é <strong>ordenar</strong> a lista uma vez e usar busca binária, que descarta metade a cada passo (aula <strong>Busca Binária</strong>, no nível 3). Ordenar custa; buscar ordenado custa muito menos. A conta de quando vale a pena é o assunto de <strong>Comparando os Dois</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Custo</th><th>Quando usar</th></tr>
+<tr><td>busca linear, lista pequena</td><td>até n comparações</td><td>o caso normal — simples e suficiente</td></tr>
+<tr><td>busca linear com parada cedo</td><td>até a posição do item</td><td>item costuma estar no começo</td></tr>
+<tr><td>busca binária (lista ordenada)</td><td>até log₂ n</td><td>lista grande e muitas buscas</td></tr>
+<tr><td>guardar a posição junto do dado</td><td>1 acesso</td><td>quando você já sabe onde está</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Buscar em duas listas: o preço do produto</h2>
+
+<p>A busca resolve o problema das listas paralelas: você conhece o nome e quer o preço. Procura o nome na primeira lista, guarda a posição e usa a mesma posição na segunda.</p>
+
+<pre class="file" data-file="preco.alg">itens = ["pão", "leite", "café"]
+precos = [0.5, 4.2, 18.9]
+procurado = "café"
+posicao = -1
+para i de 0 ate tamanho(itens) - 1 faca
+  se itens[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " custa ", precos[posicao])
+senao
+  escreval("não temos ", procurado)
+fimse</pre>
+
+<pre class="term">$ logica preco.alg
+café custa 18.9</pre>
+
+<p>A linha <code>precos[posicao]</code> é o coração do programa: a posição achada na primeira lista é usada como índice na segunda. Note que o teste <code>posicao &gt;= 0</code> protege <strong>as duas</strong> listas — se o produto não existe, o programa nem tenta ler o preço.</p>
+
+<p>Se as listas tiverem tamanhos diferentes, a proteção não basta: <code>precos[posicao]</code> pode estar além do fim. Conferir os tamanhos no começo do programa é barato e evita uma família de erros.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — tentar parar com <code>pare</code></strong>
+<p>Quem vem de outra linguagem procura um comando de interromper o laço. Nesta linguagem não existe: o jeito é pedir a parada na condição do <code>enquanto</code>.</p>
+<pre class="file" data-file="pare.alg">para i de 0 ate 1 faca
+  se nomes[i] == "Bia" entao
+    pare
+  fimse
+fimpara</pre>
+<pre class="out">Erro de sintaxe na linha 4: não entendi "pare" — para guardar um valor use nome = valor</pre>
+<p>O erro é de sintaxe: o programa nem rodou. Troque o <code>para</code> por <code>enquanto i &lt; tamanho(nomes) e nomes[i] != procurado faca</code>, como na seção 6.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — um sinal de igual na comparação</strong>
+<p><code>=</code> guarda; <code>==</code> pergunta. Trocar um pelo outro é um dos erros de digitação mais comuns.</p>
+<pre class="file" data-file="iguais.alg">para i de 0 ate 1 faca
+  se nomes[i] = procurado entao
+    escreval("achou")
+  fimse
+fimpara</pre>
+<pre class="out">Erro de sintaxe na linha 4: não entendi "= procurado entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem fala em <code>entao</code>, o que confunde: o problema real é o <code>=</code> solto dentro da condição. Sempre que a mensagem citar "falta entao", confira se não há atribuição no meio da pergunta.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — usar <code>-1</code> como casa</strong>
+<p>A busca não achou, a posição ficou em -1, e o programa segue adiante e tenta acessar a lista com ela.</p>
+<pre class="file" data-file="menos-um.alg">nomes = ["Ana", "Bia"]
+posicao = -1
+escreval(nomes[posicao])</pre>
+<pre class="out">Erro na linha 3: índice -1 fora da lista (tamanho 2)</pre>
+<p>A mensagem é clara, mas o defeito está na lógica: faltou o <code>se posicao &gt;= 0</code> antes de usar a posição. Todo valor que pode ser <code>-1</code> precisa ser testado antes de virar índice.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Código</th></tr>
+<tr><td>preparar a busca</td><td><code>posicao = -1</code></td></tr>
+<tr><td>visitar a lista toda</td><td><code>para i de 0 ate tamanho(v) - 1 faca</code></td></tr>
+<tr><td>comparar</td><td><code>se v[i] == procurado entao</code></td></tr>
+<tr><td>guardar onde achou</td><td><code>posicao = i</code></td></tr>
+<tr><td>achar a primeira</td><td><code>se posicao == -1 e v[i] == procurado entao</code></td></tr>
+<tr><td>parar cedo</td><td><code>enquanto i &lt; tamanho(v) e v[i] != procurado faca</code></td></tr>
+<tr><td>usar a posição</td><td><code>se posicao &gt;= 0 entao</code> antes de <code>v[posicao]</code></td></tr>
+<tr><td>busca sem maiúsculas</td><td><code>minusculo(v[i]) == minusculo(procurado)</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:Zeca não está na lista">
+<p class="try-task"><strong>Missão final:</strong> o programa mostra a posição <code>-1</code> como se fosse uma casa. Trate o caso "não achei" e mostre <code>Zeca não está na lista</code>.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Ana", "Bia", "Caio"]
+procurado = "Zeca"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+escreval(procurado, " está na casa ", posicao)</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Ana", "Bia", "Caio"]
+procurado = "Zeca"
+posicao = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == procurado entao
+    posicao = i
+  fimse
+fimpara
+se posicao &gt;= 0 entao
+  escreval(procurado, " está na casa ", posicao)
+senao
+  escreval(procurado, " não está na lista")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a bandeira começa em <code>-1</code>?</p><label><input type="radio" name="q1"> porque o primeiro item é o -1</label><label><input type="radio" name="q1"> porque -1 não é uma casa válida, então nunca se confunde com uma posição real</label><label><input type="radio" name="q1"> porque a lista começa em -1</label><label><input type="radio" name="q1"> porque é mais rápido que 0</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que o programa da seção 3 devolve quando o valor aparece duas vezes?</p><label><input type="radio" name="q2"> a primeira ocorrência</label><label><input type="radio" name="q2"> a soma das duas posições</label><label><input type="radio" name="q2"> a última ocorrência</label><label><input type="radio" name="q2"> dá erro por causa da repetição</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que a condição do <code>enquanto</code> põe <code>i &lt; tamanho(nomes)</code> antes de <code>nomes[i] != procurado</code>?</p><label><input type="radio" name="q3"> para não acessar <code>nomes[i]</code> quando o índice passou do fim</label><label><input type="radio" name="q3"> porque o <code>e</code> exige a ordem alfabética</label><label><input type="radio" name="q3"> para o laço rodar mais rápido</label><label><input type="radio" name="q3"> não importa a ordem</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">posicao = <input data-answer="-1"> &nbsp;// ainda não achei<br>para i de 0 ate tamanho(nomes) - 1 faca<br>&nbsp;&nbsp;se nomes[i] <input data-answer="=="> procurado entao<br>&nbsp;&nbsp;&nbsp;&nbsp;posicao = i<br>&nbsp;&nbsp;fimse<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Busca linear</strong> é comparar o alvo com cada item, do começo ao fim.</li>
+  <li>A bandeira começa em <code>-1</code> ("não achei") porque <code>0</code> é uma casa válida.</li>
+  <li>O programa tem três tempos: <strong>preparar</strong> (alvo e bandeira), <strong>procurar</strong> (laço + comparação), <strong>responder</strong> (<code>se posicao &gt;= 0</code>).</li>
+  <li>Sem proteção, a última ocorrência sobrescreve as anteriores; com <code>posicao == -1</code> na condição, fica a primeira.</li>
+  <li>A bandeira lógica <code>achou</code> responde só "sim/não" — e o contador termina na casa seguinte.</li>
+  <li><code>enquanto i &lt; tamanho(v) e v[i] != procurado</code> para cedo e economiza comparações; o <code>e</code> é de curto-circuito.</li>
+  <li>A comparação de textos é exata: maiúsculas, acentos e espaços contam.</li>
+  <li>Lista vazia devolve "não está", sem erro — porque a busca não começa lendo <code>v[0]</code>.</li>
+  <li>Nunca use <code>posicao</code> como índice sem antes testar <code>posicao &gt;= 0</code>.</li>
+  <li>Custo: até <code>n</code> comparações; listas ordenadas permitem busca binária.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

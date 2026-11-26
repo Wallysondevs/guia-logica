@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somando uma Lista — o acumulador e a média | Guia Lógica</title>
+<meta name="description" content="Somar os itens de uma lista em lógica de programação: o acumulador começando em zero, a média, contagem, soma condicional e os erros reais de divisão por zero.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Somando uma Lista</span></h1>
+
+<p class="intro">A <strong>Ana</strong> fecha o caixa da padaria com um cofrinho de metal. Cada venda que entra, ela põe a moeda dentro. No fim do dia, abre o cofrinho e conta: o total é a soma de tudo o que passou por ali. Ela não guarda as moedas separadas por horário nem refaz a conta de trás para frente — ela <strong>acumula</strong>. Programar a soma de uma lista é exatamente isso: uma variável que começa em zero e recebe, uma por uma, cada valor da lista. É o padrão mais usado da programação toda, e ele serve para somar, contar, multiplicar e até juntar textos.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>acumulador</strong> e por que ele começa em zero.</li>
+  <li>Por que o zero tem de ficar <strong>antes</strong> do laço, não dentro.</li>
+  <li>O programa da soma, linha por linha, com a saída real.</li>
+  <li>Como calcular a <strong>média</strong> dividindo pelo tamanho da lista.</li>
+  <li>Que a divisão desta linguagem é sempre real: <code>7 / 2</code> é <code>3.5</code>.</li>
+  <li>Como <strong>contar</strong> itens com <code>+ 1</code> em vez de somar valores.</li>
+  <li>Como somar só uma parte, com um <code>se</code> dentro do laço.</li>
+  <li>O que fazer com números de muitas casas decimais e com dinheiro.</li>
+  <li>Por que lista vazia quebra a média (divisão por zero) e como proteger.</li>
+  <li>Os erros reais: total zerado no laço, variável que não existe e soma de textos.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram executados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: o cofrinho</h2>
+
+<p>Um acumulador é uma variável que guarda <strong>o resultado parcial</strong> de uma conta que ainda não terminou. No começo ela está vazia (zero). A cada volta do laço, você pega o que já tinha e soma o item da vez, guardando o resultado no mesmo lugar: <code>total = total + item</code>.</p>
+
+<p>Essa linha parece impossível na primeira vez que se lê: como <code>total</code> pode ser igual a ele mesmo mais alguma coisa? A resposta é a ordem de execução. O programa <strong>primeiro</strong> calcula o lado direito (o total de agora mais o item) e <strong>depois</strong> guarda o resultado na variável da esquerda, substituindo o valor antigo. Não é uma equação; é uma ordem: "some e guarde por cima".</p>
+
+<p>O que torna o padrão tão útil é que ele não se importa com o tamanho da lista. Três itens ou três mil, o código é o mesmo, e o custo é uma soma por item. Sem o acumulador, você teria de escrever <code>notas[0] + notas[1] + notas[2] + …</code> e mudar o programa a cada item novo.</p>
+
+<p>O mesmo esqueleto serve para outras contas, e o que muda é o <strong>valor inicial</strong> e o <strong>operador</strong>. Para somar, começa em 0 e usa <code>+</code>. Para multiplicar (fazer o fatorial, por exemplo), começa em 1 e usa <code>*</code> — começando em 0, todo produto dá zero, porque zero vezes qualquer coisa é zero. Para juntar textos numa linha só, começa em <code>""</code> (texto vazio) e usa <code>+</code>. Três padrões, uma ideia: guardar o parcial e ir atualizando.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No cofrinho</th><th>No programa</th></tr>
+<tr><td>Cofrinho vazio no começo do dia</td><td><code>total = 0</code></td></tr>
+<tr><td>Cada moeda que entra</td><td><code>total = total + notas[i]</code></td></tr>
+<tr><td>O cofrinho no meio do dia</td><td>o valor parcial, mostrado dentro do laço</td></tr>
+<tr><td>Abrir e contar no fim</td><td><code>escreval(total)</code> depois do laço</td></tr>
+<tr><td>Esvaziar o cofrinho sem querer</td><td><code>total = 0</code> dentro do laço</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Zero antes do laço, nunca dentro</h2>
+
+<p>A posição do zero é a decisão mais importante do programa. Ele precisa acontecer <strong>uma vez</strong>, antes do laço, para preparar o cofrinho. Se estiver dentro do bloco, ele roda a cada volta e apaga o que foi somado — o acumulador nunca acumula.</p>
+
+<pre class="file" data-file="soma.alg">notas = [7, 9, 5, 10]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica soma.alg
+total: 31</pre>
+
+<p>A leitura linha a linha: a lista nasce com quatro notas; o cofrinho nasce com zero; o laço visita as casas 0 a 3; em cada uma, o valor é somado ao que já estava no cofrinho. Ao fim, 7 + 9 + 5 + 10 = 31.</p>
+
+<p>Repare que a variável aparece <strong>duas vezes na mesma linha</strong>, dos dois lados do <code>=</code>. À direita, ela é o valor de agora; à esquerda, é a caixa que vai receber o resultado. É a única construção da linguagem em que o mesmo nome tem dois papéis, e é justamente ela que faz o acumulador funcionar.</p>
+
+<hr>
+
+<h2>3. O programa da média</h2>
+
+<p>A média é a soma dividida pela quantidade. Como você já tem a soma, basta dividir por <code>tamanho(notas)</code> — e essa é a razão de a média funcionar com qualquer lista: o divisor vem do dado, não de um número escrito à mão.</p>
+
+<pre class="file" data-file="media.alg">notas = [7, 9, 5, 10]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+escreval("total: ", total)
+escreval("média: ", total / tamanho(notas))</pre>
+
+<dl class="anatomy">
+  <dt>total</dt><dd>o <strong>acumulador</strong>. Guarda a soma parcial e, no fim, a soma de tudo.</dd>
+  <dt>= 0</dt><dd>o <strong>ponto de partida</strong>. Sem ele, a variável não existe e o programa para na primeira soma.</dd>
+  <dt>total + notas[i]</dt><dd>a conta da volta: o que já foi somado mais o item da vez. É sempre o valor <strong>atualizado</strong> do total que entra na conta.</dd>
+  <dt>total / tamanho(notas)</dt><dd>a <strong>média</strong>. O divisor é a quantidade de itens, não um número fixo — por isso a linha continua certa quando a lista cresce.</dd>
+  <dt>/</dt><dd>divisão <strong>real</strong>: 31 / 4 dá 7.75, não 7. Não há divisão inteira escondida nesta linguagem.</dd>
+</dl>
+
+<pre class="term">$ logica media.alg
+total: 31
+média: 7.75</pre>
+
+<p>Quando a divisão é exata, o programa mostra o número inteiro sem casas: uma lista <code>[4, 5, 6, 7, 8, 9, 10]</code> soma 49 e a média de 7 itens é 7 — a saída é <code>7</code>, não <code>7.0</code>. Isso é só a forma de mostrar; o valor continua sendo um número real.</p>
+
+<div class="trylogica" data-goal="out:Média: 7.75">
+<p class="try-task"><strong>Missão:</strong> a soma está certa (31), mas a média está sendo dividida por 5. Divida pela <strong>quantidade de notas</strong> para obter <code>Média: 7.75</code>.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 9, 5, 10]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+escreval("Média: ", total / 5)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 9, 5, 10]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+escreval("Média: ", total / tamanho(notas))</pre>
+</div>
+
+<hr>
+
+<h2>4. Teste de mesa do acumulador</h2>
+
+<p>O acumulador é fácil de simular no papel: uma coluna para <code>i</code>, uma para <code>notas[i]</code> e uma para <code>total</code>. A coluna do total é a que conta a história.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Momento</th><th><code>i</code></th><th><code>notas[i]</code></th><th><code>total</code> depois</th></tr>
+<tr><td>antes do laço</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><td>1ª volta</td><td>0</td><td>7</td><td>7</td></tr>
+<tr><td>2ª volta</td><td>1</td><td>9</td><td>16</td></tr>
+<tr><td>3ª volta</td><td>2</td><td>5</td><td>21</td></tr>
+<tr><td>4ª volta</td><td>3</td><td>10</td><td>31</td></tr>
+</table>
+</div>
+
+<p>Se a sua tabela terminar em outro número, o ponto onde ela divergiu do programa é o defeito. E note uma coisa: o total <strong>nunca diminui</strong> quando todos os valores são positivos. Se você vir o total caindo, ou há número negativo na lista, ou o acumulador está sendo zerado no meio do caminho.</p>
+
+<p>Mostrar o parcial dentro do laço é um recurso didático e de depuração: <code>escreval("parcial: ", total)</code> imprime 7, 16, 21, 31. Em um programa de verdade, isso atrapalha a saída; use durante o desenvolvimento e apague depois.</p>
+
+<hr>
+
+<h2>5. O erro clássico: zerar dentro do laço</h2>
+
+<p>Este defeito não dá mensagem de erro, e a saída parece plausível. A linha <code>total = 0</code> escorregou para dentro do bloco:</p>
+
+<pre class="file" data-file="zerado.alg">notas = [7, 9, 5]
+para i de 0 ate tamanho(notas) - 1 faca
+  total = 0
+  total = total + notas[i]
+  escreval("parcial: ", total)
+fimpara
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica zerado.alg
+parcial: 7
+parcial: 9
+parcial: 5
+total: 5</pre>
+
+<p>Os parciais parecem certos, um por um. O total, não: 5, o último item. Cada volta começou do zero, então a soma nunca passou de um item. É o tipo de erro que passa num teste com um item só e falha com dois.</p>
+
+<p>A regra, escrita de outro jeito: <strong>o que é preparação fica antes; o que é repetição fica dentro</strong>. Criar a lista, criar o acumulador e definir o contador são preparações. Somar, comparar e mostrar cada item são repetições. Quando uma linha parece estar no lugar errado, pergunte: "isso deve acontecer uma vez ou a cada item?".</p>
+
+<div class="cenario">
+<strong>Erro real — o acumulador que nunca nasceu</strong>
+<p>Sem a linha <code>total = 0</code>, a variável não existe na primeira volta.</p>
+<pre class="file" data-file="sem-zero.alg">notas = [7, 9, 5]
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+escreval(total)</pre>
+<pre class="out">Erro na linha 3: a variável "total" não existe</pre>
+<p>A mensagem aponta a linha da soma, mas o problema está na linha que falta — antes do laço. "Não existe" quase sempre significa "esqueci de criar", não "digitei errado".</p>
+</div>
+
+<hr>
+
+<h2>6. Contar também é acumular</h2>
+
+<p>Contar é somar <strong>1</strong> por item que passa no teste. O padrão é o mesmo; muda o que se soma:</p>
+
+<pre class="file" data-file="contar.alg">notas = [7, 9, 5, 10]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("aprovados: ", aprovados)</pre>
+
+<pre class="term">$ logica contar.alg
+aprovados: 3</pre>
+
+<p>Três alunos com nota 7 ou mais. O contador começa em zero (nenhum aprovado ainda) e cresce de um em um. Note que o <code>se</code> fica <strong>dentro</strong> do laço: é a cada item que a pergunta é feita.</p>
+
+<p>A mesma estrutura responde "quantos itens tem a lista?" — mas para isso já existe <code>tamanho()</code>, que é mais direto. Use contador quando a pergunta tem condição: quantos acima da média, quantos negativos, quantos começam com "A".</p>
+
+<p>E dá para ter os dois ao mesmo tempo: <code>total</code> para a soma e <code>quantos</code> para a contagem, cada um com seu <code>+</code>. É comum precisar da média só dos aprovados — e aí a divisão é por <code>quantos</code>, não por <code>tamanho</code>.</p>
+
+<hr>
+
+<h2>7. Somar só uma parte</h2>
+
+<p>O <code>se</code> dentro do laço permite somar um subconjunto. O acumulador só recebe o que passa no teste:</p>
+
+<pre class="file" data-file="positivos.alg">valores = [5, -3, 8, -1, 2]
+total = 0
+para i de 0 ate tamanho(valores) - 1 faca
+  se valores[i] &gt; 0 entao
+    total = total + valores[i]
+  fimse
+fimpara
+escreval("soma dos positivos: ", total)</pre>
+
+<pre class="term">$ logica positivos.alg
+soma dos positivos: 15</pre>
+
+<p>5 + 8 + 2 = 15; os negativos ficaram de fora. A estrutura "laço + condição + acumulador" é a base de quase todo relatório: total de vendas por vendedor, gastos por categoria, notas acima da média.</p>
+
+<p>O cuidado é com o que <strong>não</strong> entra: se a condição estiver errada, o total muda sem aviso. Um jeito de conferir é contar junto — <code>quantos = quantos + 1</code> dentro do mesmo <code>se</code> — e comparar a quantidade com o que você esperava.</p>
+
+<p>O <code>se</code> dentro do laço também serve para <strong>juntar textos</strong>. Em vez de somar números, o acumulador vira uma linha de texto que cresce a cada item — o começo de qualquer relatório:</p>
+
+<pre class="file" data-file="linha.alg">nomes = ["Ana", "Bia", "Caio"]
+linha = ""
+para i de 0 ate tamanho(nomes) - 1 faca
+  linha = linha + nomes[i] + " | "
+fimpara
+escreval(linha)</pre>
+
+<pre class="term">$ logica linha.alg
+Ana | Bia | Caio | </pre>
+
+<p>O texto vazio <code>""</code> é o "zero" do texto: juntar qualquer coisa com ele devolve a própria coisa. Note o separador sobrando no fim (<code>Caio | </code>) — é o preço de juntar sempre, sem saber quem é o último. Dá para evitar com um <code>se i &gt; 0 entao</code> que põe o separador antes, menos no primeiro item; e a aula <strong>Listas de Texto</strong> mostra o atalho <code>junta()</code>, que faz isso pronto.</p>
+
+<div class="trylogica" data-goal="out:Aprovados: 3">
+<p class="try-task"><strong>Missão:</strong> o programa está somando as notas aprovadas em vez de <strong>contá-las</strong>. Faça a saída ser <code>Aprovados: 3</code>.</p>
+<pre class="script" data-file="programa.alg">notas = [7, 9, 5, 10]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + notas[i]
+  fimse
+fimpara
+escreval("Aprovados: ", aprovados)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [7, 9, 5, 10]
+aprovados = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("Aprovados: ", aprovados)</pre>
+</div>
+
+<hr>
+
+<h2>8. Números com casas decimais</h2>
+
+<p>Dinheiro e medidas vêm com casas decimais, e a soma funciona igual. O que muda é a <strong>hora de mostrar</strong>: o programa guarda o número com precisão e imprime o que der, sem arredondar para dois decimais por conta própria.</p>
+
+<pre class="file" data-file="precos.alg">precos = [4.5, 2.25, 10, 1.25]
+total = 0
+para i de 0 ate tamanho(precos) - 1 faca
+  total = total + precos[i]
+fimpara
+escreval("total: ", total)
+escreval("média: ", total / tamanho(precos))</pre>
+
+<pre class="term">$ logica precos.alg
+total: 18
+média: 4.5</pre>
+
+<p>Quando a divisão não é exata, aparecem muitas casas. <code>10 / 3</code> é impresso como <code>3.33333333333333</code>. Para mostrar duas casas, arredonde antes: <code>arredonde(x * 100) / 100</code> — multiplica por 100, arredonda para inteiro, divide por 100 de volta.</p>
+
+<pre class="file" data-file="casas.alg">media = 10 / 3
+escreval(media)
+escreval(arredonde(media * 100) / 100)
+escreval("R$ ", media)</pre>
+
+<pre class="term">$ logica casas.alg
+3.33333333333333
+3.33
+R$ 3.33333333333333</pre>
+
+<p>Duas observações de custo. A primeira: este guia mostra o número "cru"; formatar com vírgula decimal e sempre dois dígitos exigiria uma função de formatação, que a linguagem não tem — é o tipo de coisa que a linguagem real (Python, JavaScript) resolve com biblioteca. A segunda: para dinheiro de verdade, o mais seguro é guardar <strong>centavos inteiros</strong> (R$ 4,50 → 450) e dividir só na hora de mostrar. Assim não existe a menor chance de um meio centavo aparecer do nada.</p>
+
+<hr>
+
+<h2>9. Somar com lista × somar sem lista</h2>
+
+<p>Sem lista, o acumulador só funciona se você somar <strong>na hora em que lê</strong> cada valor — e o programa não pode voltar atrás para recalcular nada:</p>
+
+<pre class="file" data-file="sem-lista.alg">v1 = 7
+v2 = 9
+v3 = 5
+total = 0
+total = total + v1
+total = total + v2
+total = total + v3
+escreval("total: ", total)
+escreval("média: ", total / 3)</pre>
+
+<pre class="term">$ logica sem-lista.alg
+total: 21
+média: 7</pre>
+
+<p>Três linhas de soma e um divisor escrito à mão. A lista troca as três linhas por uma, e o divisor escrito à mão por <code>tamanho()</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Sem lista</th><th>Com lista</th></tr>
+<tr><td>Guardar</td><td>uma variável por valor</td><td>uma lista</td></tr>
+<tr><td>Somar</td><td>uma linha por valor</td><td>uma linha dentro do laço</td></tr>
+<tr><td>Média</td><td>divisor escrito à mão</td><td><code>tamanho(lista)</code></td></tr>
+<tr><td>Recalcular depois</td><td>impossível: os valores se perderam</td><td>percorrer de novo</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Lista vazia: a divisão por zero</h2>
+
+<p>Somar uma lista vazia é seguro: o laço não roda e o total fica zero. Dividir pela quantidade, não:</p>
+
+<pre class="file" data-file="vazia.alg">notas = []
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+escreval("média: ", total / tamanho(notas))</pre>
+
+<pre class="term">$ logica vazia.alg
+Erro na linha 6: divisão por zero</pre>
+
+<p>A mensagem aponta a linha da divisão. O motivo é <code>tamanho(notas) == 0</code>: não existe média de zero notas. A proteção é perguntar antes:</p>
+
+<pre class="file" data-file="media-protegida.alg">notas = []
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+se tamanho(notas) == 0 entao
+  escreval("sem notas, sem média")
+senao
+  escreval("média: ", total / tamanho(notas))
+fimse</pre>
+
+<pre class="term">$ logica media-protegida.alg
+sem notas, sem média</pre>
+
+<p>A mesma proteção vale para qualquer divisão cujo divisor venha dos dados: quantidade de aprovados, número de vendas, dias com movimento. Divisão por zero é o erro mais fácil de prever e o mais fácil de esquecer.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — somar textos com número</strong>
+<p>A lista de compras guarda textos. Somar com zero não dá erro: o <code>+</code> junta.</p>
+<pre class="file" data-file="textos.alg">compras = ["pão", "leite"]
+total = 0
+para i de 0 ate tamanho(compras) - 1 faca
+  total = total + compras[i]
+fimpara
+escreval(total)</pre>
+<pre class="out">0pãoleite</pre>
+<p>Nenhuma mensagem, um resultado sem sentido. Se a saída começa com <code>0</code> e tem palavras coladas, você somou textos. O conserto é somar a lista de <strong>preços</strong>, não a de nomes.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — acumulador zerado dentro do laço</strong>
+<p>A saída mostra um total igual ao último item, e os parciais parecem certos.</p>
+<pre class="file" data-file="zerar.alg">notas = [7, 9, 5]
+para i de 0 ate tamanho(notas) - 1 faca
+  total = 0
+  total = total + notas[i]
+fimpara
+escreval("total: ", total)</pre>
+<pre class="out">total: 5</pre>
+<p>O zero tem de ficar uma vez, antes do laço. Se o total é sempre igual ao último item, é esse o defeito.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a variável que não existe</strong>
+<p>Esqueceu o <code>total = 0</code> e o programa parou na primeira soma.</p>
+<pre class="file" data-file="sem-total.alg">notas = [7, 9, 5]
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara</pre>
+<pre class="out">Erro na linha 3: a variável "total" não existe</pre>
+<p>O erro aponta a linha da soma, mas a correção está na linha que falta. Quando a mensagem é "não existe", procure a criação da variável antes do laço.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Código</th></tr>
+<tr><td>preparar a soma</td><td><code>total = 0</code> (antes do laço)</td></tr>
+<tr><td>somar cada item</td><td><code>total = total + v[i]</code> (dentro do laço)</td></tr>
+<tr><td>média</td><td><code>total / tamanho(v)</code></td></tr>
+<tr><td>contar</td><td><code>quantos = quantos + 1</code> dentro de um <code>se</code></td></tr>
+<tr><td>somar só parte</td><td><code>se v[i] &gt; 0 entao</code> + acumulador</td></tr>
+<tr><td>duas casas decimais</td><td><code>arredonde(x * 100) / 100</code></td></tr>
+<tr><td>evitar divisão por zero</td><td><code>se tamanho(v) &gt; 0 entao</code></td></tr>
+<tr><td>ver o parcial</td><td><code>escreval("parcial: ", total)</code> dentro do laço</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:Total: 18">
+<p class="try-task"><strong>Missão final:</strong> o programa está somando os <strong>índices</strong> em vez dos valores. Faça a saída ser <code>Total: 18</code>.</p>
+<pre class="script" data-file="programa.alg">notas = [4, 6, 8]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + i
+fimpara
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [4, 6, 8]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  total = total + notas[i]
+fimpara
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Onde fica o <code>total = 0</code>?</p><label><input type="radio" name="q1"> dentro do laço, na primeira linha</label><label><input type="radio" name="q1"> antes do laço, uma vez só</label><label><input type="radio" name="q1"> depois do laço, antes do <code>escreval</code></label><label><input type="radio" name="q1"> em qualquer lugar, tanto faz</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Quanto é <code>7 / 2</code> nesta linguagem?</p><label><input type="radio" name="q2"> 3</label><label><input type="radio" name="q2"> 3,5 com vírgula</label><label><input type="radio" name="q2"> 3.5</label><label><input type="radio" name="q2"> dá erro, porque 7 não é par</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que acontece ao calcular a média de uma lista vazia?</p><label><input type="radio" name="q3"> a média é 0</label><label><input type="radio" name="q3"> a média é nulo</label><label><input type="radio" name="q3"> o laço dá erro antes</label><label><input type="radio" name="q3"> erro de divisão por zero</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [7, 9, 5]<br>total = <input data-answer="0"><br>para i de 0 ate tamanho(notas) - 1 faca<br>&nbsp;&nbsp;total = total + <input data-answer="notas[i]"><br>fimpara<br>escreval(total / <input data-answer="tamanho(notas)">)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Acumulador</strong> é uma variável que guarda o resultado parcial; começa em zero e cresce a cada item.</li>
+  <li><code>total = total + v[i]</code> calcula a direita e guarda na esquerda — o mesmo nome tem dois papéis.</li>
+  <li>O zero fica <strong>antes</strong> do laço; dentro dele, apaga o que já foi somado.</li>
+  <li>A média é <code>total / tamanho(v)</code>; a divisão é sempre real (<code>7 / 2</code> = <code>3.5</code>).</li>
+  <li>Contar é acumular <code>+ 1</code> dentro de um <code>se</code>.</li>
+  <li>Somar só uma parte é colocar o acumulador dentro do <code>se</code>.</li>
+  <li>Números decimais somam normalmente; para duas casas, <code>arredonde(x * 100) / 100</code>.</li>
+  <li>Lista vazia: a soma é zero, mas a média para o programa com <code>divisão por zero</code>.</li>
+  <li>Somar textos não dá erro — dá <code>0pãoleite</code>. Confira o tipo da lista.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
