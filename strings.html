@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textos por Dentro — letras, pedaços e buscas | Guia Lógica</title>
+<meta name="description" content="O que existe dentro de um texto na lógica de programação: contar letras com tamanho, cortar pedaços com pedaco, procurar com contem e por que texto não aceita índice de lista.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Textos por Dentro</span></h1>
+
+<p class="intro">A <strong>Ana</strong> digitou o nome do cliente no sistema da padaria e o programa precisa de três coisas: só o primeiro nome, para chamar a pessoa pelo nome; o sobrenome, para procurar a ficha; e saber se o nome tem "Silva" em algum lugar, para aplicar um desconto de família. Até agora o texto era uma caixa fechada: você guardava <code>"Ana Paula"</code> e mostrava inteiro. Nesta aula você abre a caixa. Vai descobrir que um texto é uma <strong>fila de letras</strong>, que dá para contar quantas são, cortar um pedaço e procurar um trecho — e vai esbarrar numa regra do motor que surpreende todo mundo: texto <strong>não</strong> aceita colchete de índice como as listas.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um texto por dentro: uma sequência de caracteres, do primeiro ao último.</li>
+  <li>Por que <code>nome[0]</code> dá erro neste motor — e o que usar no lugar.</li>
+  <li>Como contar letras com <code>tamanho()</code>, inclusive em texto com acento.</li>
+  <li>Como cortar um pedaço com <code>pedaco(texto, início, fim)</code> e a regra do "fim não entra".</li>
+  <li>Como pegar a primeira letra, a última letra e o primeiro nome de alguém.</li>
+  <li>Como percorrer um texto letra por letra com um laço.</li>
+  <li>Como procurar um trecho com <code>contem()</code> — e por que maiúscula muda a resposta.</li>
+  <li>Como juntar textos com <code>+</code> e comparar com <code>==</code>.</li>
+  <li>O que é o texto vazio e por que ele tem tamanho 0.</li>
+  <li>Os erros reais: índice em texto, pedaço fora do tamanho e busca com número.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). A aula <a href="variavel.html">Variáveis</a> ensinou a guardar texto; aqui você aprende a olhar para dentro do que guardou.</p>
+
+<hr>
+
+<h2>1. A ideia: um texto é uma fila de letras</h2>
+
+<p>Quando você vê <code>"Ana"</code> na tela, vê uma coisa só. Mas o programa guarda três coisas em fila: <code>A</code>, <code>n</code>, <code>a</code>. Cada posição tem um número, começando em zero — igualzinho à lista de compras da Ana, em que o <code>"pão"</code> era o item 0.</p>
+
+<p>Essa é a primeira virada de chave da aula: <strong>texto é uma coleção de caracteres na ordem</strong>. "Caractere" é o nome técnico de uma letra, um número, um espaço, uma vírgula, um ponto de exclamação. O espaço conta: em <code>"Ana Paula"</code> existem nove caracteres, e o quinto é o espaço.</p>
+
+<p>Por que isso importa? Porque quase todo problema real com texto é um problema de posição: pegar as três primeiras letras de um código, verificar se o nome termina com "filho", cortar o DDD de um telefone, esconder o meio de um cartão. Nada disso é possível se você só enxerga o texto como um bloco fechado.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>A ficha com o nome escrito à mão</td><td><code>nome = "Ana Paula"</code></td></tr>
+<tr><td>Contar as letras para caber na etiqueta</td><td><code>tamanho(nome)</code> → <code>9</code></td></tr>
+<tr><td>Recortar só o primeiro nome para chamar a pessoa</td><td><code>pedaco(nome, 0, 3)</code> → <code>"Ana"</code></td></tr>
+<tr><td>Procurar "Silva" na ficha da família</td><td><code>contem(nome, "Silva")</code> → <code>verdadeiro</code> ou <code>falso</code></td></tr>
+<tr><td>Colar etiqueta e nome numa linha só</td><td><code>"Cliente: " + nome</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Texto não é lista — a primeira surpresa</h2>
+
+<p>Se texto é uma fila de letras, o jeito natural de pegar a primeira letra seria <code>nome[0]</code>, como se faz com listas. O motor recusa. E recusa com uma mensagem curiosa, que vale ler antes de tentar:</p>
+
+<pre class="file" data-file="colchete.alg">nome = "Ana"
+escreval(nome[0])</pre>
+
+<pre class="out">Erro na linha 2: "Ana" é texto, não lista — não dá para usar índice</pre>
+
+<p>Por que essa regra existe? Porque texto e lista são coisas diferentes na cabeça do interpretador. A lista é uma caixa de valores que você pode trocar, aumentar e diminuir. O texto é um valor <strong>fechado</strong>: você não altera a terceira letra de <code>"Ana"</code>, você cria outro texto. Em vez de deixar você escrever algo que às vezes funcionaria, o motor obriga um caminho único — e o caminho único é a função <code>pedaco()</code>.</p>
+
+<p>Isso não é limitação "do guia": é uma escolha de projeto, e escolhas de projeto custam. O custo aqui é escrever <code>pedaco(nome, 0, 1)</code> onde, em outras linguagens, se escreveria <code>nome[0]</code>. O benefício é que existe <em>um</em> jeito de cortar texto, e ele sempre deixa claro onde o pedaço começa e onde termina.</p>
+
+<div class="warning">
+<strong>Se você viu <code>nome[0]</code> num tutorial de Python</strong>
+<p>Em Python, <code>nome[0]</code> funciona e devolve <code>"A"</code>. Aqui não. Cada linguagem tem suas regras, e quem está começando precisa de uma régua só: neste guia, texto se lê com <code>pedaco()</code> e se mede com <code>tamanho()</code>. Quando você for para uma linguagem de verdade, o conceito é o mesmo — muda só a forma de escrever.</p>
+</div>
+
+<hr>
+
+<h2>3. <code>tamanho()</code>: quantos caracteres</h2>
+
+<p><code>tamanho()</code> serve para lista e para texto. Com lista, conta os itens; com texto, conta os caracteres. Os espaços entram na conta, e cada acento conta como <strong>um</strong> caractere — não dois.</p>
+
+<pre class="file" data-file="medir.alg">nome = "Ana Paula"
+escreval("nome: ", nome)
+escreval("letras: ", tamanho(nome))
+escreval("coração: ", tamanho("coração"))
+escreval("vazio: ", tamanho(""))
+escreval("um espaço: ", tamanho(" "))</pre>
+
+<pre class="term">$ logica medir.alg
+nome: Ana Paula
+letras: 9
+coração: 7
+vazio: 0
+um espaço: 1</pre>
+
+<p>Duas linhas para comentar. <code>"coração"</code> tem 7 letras — <code>c</code>, <code>o</code>, <code>r</code>, <code>a</code>, <code>ç</code>, <code>ã</code>, <code>o</code>. O <code>ç</code> e o <code>ã</code> contam como um cada, e isso é uma boa notícia: o motor trabalha com o texto como você o lê, não como uma sequência de bytes.</p>
+
+<p>A outra linha é <code>tamanho("")</code>, o texto vazio: zero. Parece bobo, mas é a base de um teste que você vai usar muito — "a pessoa não digitou nada?" se escreve <code>se tamanho(resposta) == 0 entao</code>. Se o programa tentasse cortar um pedaço de um texto vazio sem testar, o erro viria depois, mais longe da causa.</p>
+
+<hr>
+
+<h2>4. <code>pedaco()</code>: o corte com início e fim</h2>
+
+<p>A função recebe três coisas: o texto, a posição inicial e a posição final. E aqui está o detalhe que decide se você acerta ou erra: <strong>o início entra no pedaço, o fim não</strong>. Ou seja, <code>pedaco(nome, 0, 3)</code> devolve os caracteres das posições 0, 1 e 2 — três caracteres, e não quatro.</p>
+
+<pre class="file" data-file="cortar.alg">nome = "Ana Paula"
+escreval("primeira letra: ", pedaco(nome, 0, 1))
+escreval("primeiro nome: ", pedaco(nome, 0, 3))
+escreval("sobrenome: ", pedaco(nome, 4, 9))
+escreval("só o espaço: [", pedaco(nome, 3, 4), "]")</pre>
+
+<dl class="anatomy">
+  <dt>pedaco(</dt><dd>a função que <strong>corta</strong> um texto. Ela não altera o original: devolve um texto novo, do tamanho que você pediu.</dd>
+  <dt>nome</dt><dd>o texto de onde sair o pedaço. Pode ser uma variável (sem aspas) ou um texto escrito na hora (<code>pedaco("Ana Paula", 0, 3)</code>).</dd>
+  <dt>4</dt><dd>a <strong>posição inicial</strong>, contando de 0. Esta posição <em>entra</em> no resultado. No caso, o <code>P</code> está na posição 4.</dd>
+  <dt>9</dt><dd>a <strong>posição final</strong>, que <em>não</em> entra. Como o texto tem 9 caracteres (posições 0 a 8), pedir 9 significa "até o fim".</dd>
+  <dt>pedaco(nome, 4, 9)</dt><dd>o resultado: <code>"Paula"</code>. São 9 − 4 = 5 caracteres — o fim menos o início dá o tamanho do pedaço.</dd>
+</dl>
+
+<pre class="term">$ logica cortar.alg
+primeira letra: A
+primeiro nome: Ana
+sobrenome: Paula
+só o espaço: [ ]</pre>
+
+<p>A conta "fim menos início" é o melhor jeito de conferir um corte antes de rodar. Se você quer três letras a partir da posição 4, o fim é 7. Se pediu 4 e 8, vêm quatro. Essa aritmética simples resolve a maior parte dos pedaços errados.</p>
+
+<p>Repare na última linha do programa: <code>pedaco(nome, 3, 4)</code> devolve o espaço, e o programa o mostra entre colchetes para você <em>ver</em> que ele existe. Espaço é caractere, conta em <code>tamanho()</code> e entra nos cortes. Quem esquece disso erra o sobrenome por uma posição.</p>
+
+<hr>
+
+<h2>5. Um mapa de posições</h2>
+
+<p>Para não contar no dedo, vale desenhar o texto com as posições embaixo. É o mesmo teste de mesa das outras aulas, aplicado a uma fila de caracteres:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Texto</th><th>A</th><th>n</th><th>a</th><th>&nbsp;</th><th>P</th><th>a</th><th>u</th><th>l</th><th>a</th></tr>
+<tr><td><strong>posição</strong></td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+<tr><td><strong><code>pedaco(nome, 0, 3)</code></strong></td><td colspan="3">0, 1, 2 → <code>"Ana"</code></td><td colspan="6">o 3 (o espaço) fica de fora</td></tr>
+<tr><td><strong><code>pedaco(nome, 4, 9)</code></strong></td><td colspan="4">0 a 3 ficam de fora</td><td colspan="5">4 a 8 → <code>"Paula"</code></td></tr>
+<tr><td><strong><code>pedaco(nome, 5, 6)</code></strong></td><td colspan="5">—</td><td colspan="1">5 → <code>"a"</code></td><td colspan="3">—</td></tr>
+</table>
+</div>
+
+<p>Com esse mapa, três perguntas ficam fáceis. "Qual é a última letra?" A posição <code>tamanho(nome) - 1</code>, que é 8. "Como pego a última letra?" <code>pedaco(nome, 8, 9)</code>, ou, de forma genérica, <code>pedaco(nome, tamanho(nome) - 1, tamanho(nome))</code>. "Como pego as três últimas?" <code>pedaco(nome, tamanho(nome) - 3, tamanho(nome))</code>. A fórmula genérica é sempre melhor que o número fixo: continua funcionando quando o nome muda.</p>
+
+<div class="trylogica" data-goal="outre:primeiro:\s*Ana\b">
+<p class="try-task"><strong>Missão:</strong> o programa deveria mostrar <code>primeiro: Ana</code>, mas mostra <code>An</code>. Conserte o corte e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana Paula"
+escreval("primeiro: ", pedaco(nome, 0, 2))</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana Paula"
+escreval("primeiro: ", pedaco(nome, 0, 3))</pre>
+</div>
+
+<hr>
+
+<h2>6. Percorrer um texto letra por letra</h2>
+
+<p>Com <code>tamanho()</code> e <code>pedaco()</code> juntos, você percorre um texto do mesmo jeito que percorre uma lista: um laço de 0 até o tamanho menos um, pegando sempre um caractere. O pedaço de cada letra é <code>pedaco(texto, i, i + 1)</code> — início <code>i</code>, fim <code>i + 1</code>, exatamente um caractere.</p>
+
+<pre class="file" data-file="letra-a-letra.alg">palavra = "pão"
+para i de 0 ate tamanho(palavra) - 1 faca
+  escreval(i, " -&gt; ", pedaco(palavra, i, i + 1))
+fimpara</pre>
+
+<pre class="term">$ logica letra-a-letra.alg
+0 -&gt; p
+1 -&gt; ã
+2 -&gt; o</pre>
+
+<p>Esse padrão — <code>i</code> e <code>i + 1</code> — é a assinatura do percurso de texto. Ele vai reaparecer em quatro aulas desta sequência: em <a href="tamanho-texto.html">Tamanho e Posições</a> para contar letras específicas, em <a href="maiusculas.html">Maiúsculas e Minúsculas</a> para normalizar, em <a href="palindromo.html">Palíndromo</a> para inverter e em <a href="validar-senha.html">Validando uma Senha</a> para conferir regra por regra. Decore a forma; o resto é criatividade.</p>
+
+<p>O custo desse percurso é que ele é lento por natureza: cada letra exige uma chamada de função. Para um nome, irrelevante. Para um texto de 100.000 caracteres, começa a pesar — e é por isso que linguagens de verdade têm atalhos. Aqui, o importante é o conceito: <strong>um laço, um caractere por vez</strong>.</p>
+
+<hr>
+
+<h2>7. <code>contem()</code>: procurar um trecho</h2>
+
+<p>Procurar é diferente de cortar. Em vez de pedir posições, você pergunta se um trecho aparece em algum lugar do texto — e a resposta é <code>verdadeiro</code> ou <code>falso</code>. É a pergunta que o programa da padaria faz para aplicar o desconto de família.</p>
+
+<pre class="file" data-file="procurar.alg">frase = "a padaria abre às seis"
+escreval("tem padaria? ", contem(frase, "padaria"))
+escreval("tem seis?    ", contem(frase, "seis"))
+escreval("tem Padaria? ", contem(frase, "Padaria"))
+escreval("tem bolo?    ", contem(frase, "bolo"))</pre>
+
+<pre class="term">$ logica procura.alg
+tem padaria? verdadeiro
+tem seis?    verdadeiro
+tem Padaria? falso
+tem bolo?    falso</pre>
+
+<p>A terceira linha é a que ensina: <code>"padaria"</code> está lá, mas <code>"Padaria"</code> com P maiúsculo <strong>não</strong>. A busca diferencia maiúscula de minúscula, e também diferencia acento. Isso é ao mesmo tempo uma proteção e uma armadilha: protege porque "SEIS" não casa com "seis" por acidente; é armadilha porque a pessoa que digita "Padaria" no formulário espera encontrar a mesma coisa.</p>
+
+<p>A solução é normalizar antes de comparar — <code>minusculo(frase)</code> dos dois lados —, e é exatamente o assunto da aula <a href="maiusculas.html">Maiúsculas e Minúsculas</a>. Por enquanto, guarde a regra: <strong>busca em texto é literal</strong>, letra por letra.</p>
+
+<div class="trylogica" data-goal="out:verdadeiro">
+<p class="try-task"><strong>Missão:</strong> o programa pergunta se a frase fala de <code>bolo</code>, e a frase é "hoje tem bolo de cenoura". Corrija o trecho procurado e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">frase = "hoje tem bolo de cenoura"
+escreval(contem(frase, "pao"))</pre>
+<pre class="solucao" data-file="programa.alg">frase = "hoje tem bolo de cenoura"
+escreval(contem(frase, "bolo"))</pre>
+</div>
+
+<hr>
+
+<h2>8. Juntar com <code>+</code> e comparar com <code>==</code></h2>
+
+<p>Texto com texto, o <code>+</code> <strong>cola</strong>. Não soma, não separa: cola exatamente na ordem, e o resultado é um texto novo. Você já viu isso na aula de variáveis; aqui vale a pena olhar o efeito no tamanho.</p>
+
+<pre class="file" data-file="colar.alg">nome = "Ana"
+sobrenome = "Paula"
+completo = nome + " " + sobrenome
+escreval(completo)
+escreval("letras: ", tamanho(completo))
+escreval("é igual? ", completo == "Ana Paula")
+escreval("com dois espaços? ", completo == "Ana  Paula")</pre>
+
+<pre class="term">$ logica colar.alg
+Ana Paula
+letras: 9
+é igual? verdadeiro
+com dois espaços? falso</pre>
+
+<p>O espaço entre as aspas <code>" "</code> não é enfeite: sem ele, o resultado seria <code>"AnaPaula"</code>, com 8 letras. É um erro que passa despercebido a olho nu e aparece na hora de comparar — como mostra a última linha. Duas strings parecidas podem ser diferentes, e o <code>==</code> não perdoa: espaço a mais, letra maiúscula, acento, tudo conta.</p>
+
+<p>A comparação devolve um lógico, então ela serve dentro de <code>se</code>:</p>
+
+<pre class="file" data-file="comparar.alg">resposta = "sim"
+se resposta == "sim" entao
+  escreval("confirmado")
+senao
+  escreval("não confirmado")
+fimse
+se resposta == "Sim" entao
+  escreval("com maiúscula também confirma")
+senao
+  escreval("com maiúscula NÃO confirma")
+fimse</pre>
+
+<pre class="term">$ logica comparar.alg
+confirmado
+com maiúscula NÃO confirma</pre>
+
+<p>Esse par de saídas é a origem de uma reclamação clássica de quem usa programa: "eu digitei sim e ele não aceitou". Digitou <code>Sim</code>, com maiúscula, e o programa comparava com <code>"sim"</code>. Guarde essa cena — ela volta na aula de maiúsculas, com a solução.</p>
+
+<hr>
+
+<h2>9. Casos de borda: texto vazio e texto de uma letra</h2>
+
+<p>Todo programa que mexe com texto de verdade precisa pensar nos extremos. Os dois mais comuns são o texto vazio e o texto de um caractere. Nenhum dos dois é erro, mas os dois quebram código escrito sem cuidado.</p>
+
+<pre class="file" data-file="borda.alg">vazio = ""
+uma = "A"
+
+escreval("tamanho do vazio: ", tamanho(vazio))
+escreval("pedaço do vazio: [", pedaco(vazio, 0, 0), "]")
+escreval("pedaço de uma: [", pedaco(uma, 0, 1), "]")
+escreval("fim de uma: [", pedaco(uma, 1, 1), "]")</pre>
+
+<pre class="term">$ logica borda.alg
+tamanho do vazio: 0
+pedaço do vazio: []
+pedaço de uma: [A]
+fim de uma: []</pre>
+
+<p><code>pedaco(vazio, 0, 0)</code> é permitido e devolve texto vazio: início igual ao fim, zero caracteres. <code>pedaco(uma, 1, 1)</code> também: a posição 1 é o fim do texto, e cortar dali até dali dá nada. Esses casos existem porque <strong>início e fim podem ser iguais ao tamanho</strong> — o que não pode é passar disso. É o assunto do próximo bloco, que é onde os erros aparecem.</p>
+
+<p>A regra prática: um programa que percorre texto deve sempre usar <code>tamanho(t) - 1</code> como último índice válido e <code>tamanho(t)</code> como último fim válido. Se você vir um número fixo maior que 9 num texto de 9 letras, é erro na certa.</p>
+
+<hr>
+
+<h2>10. Quebras de linha e aspas dentro do texto</h2>
+
+<p>Um texto começa e termina com aspas, e o programa lê <strong>uma linha de código por vez</strong>. Isso levanta duas perguntas que todo mundo faz na segunda semana: como colocar aspas dentro de um texto? e como quebrar uma linha no meio da mensagem? As duas respostas usam a barra invertida.</p>
+
+<pre class="file" data-file="recado.alg">recado = "primeira linha\nsegunda linha"
+escreval(recado)
+escreval("tamanho: ", tamanho(recado))
+escreval("ele disse: \"bom dia\"")
+escreval("uma barra: \\ e um dois-pontos: :")</pre>
+
+<pre class="term">$ logica recado.alg
+primeira linha
+segunda linha
+tamanho: 28
+ele disse: "bom dia"
+uma barra: \ e um dois-pontos: :</pre>
+
+<p>A primeira linha mostra o <code>\n</code>: duas letras no código, uma quebra de linha de verdade na saída. E o <code>tamanho</code> confirma: 28 caracteres, contando <strong>um</strong> pela quebra — <code>"primeira linha"</code> tem 14, a quebra 1, <code>"segunda linha"</code> tem 13. Se a barra invertida contasse como caractere, o número seria 29, e você ficaria procurando um erro que não existe.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Sai na tela</th><th>Quando serve</th></tr>
+<tr><td><code>\n</code></td><td>uma quebra de linha</td><td>mensagens de duas linhas, recibos, listas</td></tr>
+<tr><td><code>\"</code></td><td>uma aspa dupla</td><td>citar a fala de alguém, mostrar polegadas</td></tr>
+<tr><td><code>\\</code></td><td>uma barra invertida</td><td>caminhos de arquivo, códigos com barra</td></tr>
+<tr><td><code>:</code> e <code>,</code></td><td>eles mesmos</td><td>não precisam de nada especial</td></tr>
+</table>
+</div>
+
+<p>O custo dessa escolha é que a barra invertida é um caractere "que não aparece sozinho": para mostrar uma, você escreve duas. Se você esquecer, o programa entende que a próxima letra é especial e faz algo estranho — ou para com erro de sintaxe, se a aspa ficar aberta. A regra é simples: <strong>antes de digitar uma aspa ou uma barra dentro de um texto, coloque outra barra</strong>.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Três mensagens reais desta aula. As duas primeiras são de limite; a terceira é de tipo, e é a que mais confunde porque o programa parece correto.</p>
+
+<div class="cenario">
+<strong>Erro 1 — usar colchete em texto</strong>
+<p>O hábito das listas não funciona aqui. A mensagem é clara e diz o que o valor é.</p>
+<pre class="file" data-file="indice.alg">nome = "Ana"
+escreval(nome[0])</pre>
+<pre class="out">Erro na linha 2: "Ana" é texto, não lista — não dá para usar índice</pre>
+<p>Note que a mensagem mostra o <strong>conteúdo</strong> da variável, não o nome dela. Se aparecer um texto enorme ali, é sinal de que você indexou a variável errada. A correção é <code>pedaco(nome, 0, 1)</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — pedir um pedaço maior que o texto</strong>
+<p>O fim passou do tamanho. A mensagem informa o tamanho real, que é a informação que você precisa para corrigir.</p>
+<pre class="file" data-file="passou.alg">nome = "Ana Paula"
+escreval(pedaco(nome, 0, 20))</pre>
+<pre class="out">Erro na linha 2: pedaco: o fim (20) passou do tamanho do texto (9)</pre>
+<p>Aqui a tentação é "colocar um número grande e deixar o programa cortar até o fim". Não funciona: o motor exige exatidão. O jeito genérico é <code>pedaco(nome, 0, tamanho(nome))</code>, que sempre cabe.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — buscar com número no lugar do texto</strong>
+<p><code>contem()</code> compara texto com texto. Um número no primeiro argumento para o programa antes de qualquer busca.</p>
+<pre class="file" data-file="numero.alg">escreval(contem(5, "a"))</pre>
+<pre class="out">Erro na linha 1: contem espera um texto, e recebeu 5</pre>
+<p>Se o valor veio de uma conta ou de um <code>leia()</code> em variável numérica, converta com <code>texto(5)</code> antes de buscar. E cuidado com a ordem: <code>contem(texto, pedaço)</code> — inverter os dois é o erro silencioso mais comum, porque não dá erro nenhum e só devolve <code>falso</code> sempre.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado com <code>nome = "Ana Paula"</code></th><th>Para que serve</th></tr>
+<tr><td><code>tamanho(nome)</code></td><td><code>9</code></td><td>contar caracteres, inclusive espaços</td></tr>
+<tr><td><code>pedaco(nome, 0, 3)</code></td><td><code>"Ana"</code></td><td>cortar do início até antes da posição 3</td></tr>
+<tr><td><code>pedaco(nome, 4, 9)</code></td><td><code>"Paula"</code></td><td>cortar do 4 até o fim</td></tr>
+<tr><td><code>pedaco(nome, 0, 1)</code></td><td><code>"A"</code></td><td>a primeira letra</td></tr>
+<tr><td><code>pedaco(nome, tamanho(nome) - 1, tamanho(nome))</code></td><td><code>"a"</code></td><td>a última letra, sem número fixo</td></tr>
+<tr><td><code>contem(nome, "Paula")</code></td><td><code>verdadeiro</code></td><td>procurar um trecho, diferenciando maiúscula</td></tr>
+<tr><td><code>nome + " Silva"</code></td><td><code>"Ana Paula Silva"</code></td><td>colar textos</td></tr>
+<tr><td><code>nome == "Ana Paula"</code></td><td><code>verdadeiro</code></td><td>comparar conteúdo, caractere por caractere</td></tr>
+<tr><td><code>nome[0]</code></td><td>erro</td><td>não existe: texto não aceita índice</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:ultima:\s*a">
+<p class="try-task"><strong>Missão final:</strong> o programa mostra a primeira letra. Faça ele mostrar a <strong>última</strong> letra de <code>nome</code> (a letra a), sem escrever o número 8 no código, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana Paula"
+escreval("ultima: ", pedaco(nome, 0, 1))</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana Paula"
+escreval("ultima: ", pedaco(nome, tamanho(nome) - 1, tamanho(nome)))</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Quanto vale <code>tamanho("coração")</code>?</p><label><input type="radio" name="q1"> 9, porque cada acento ocupa duas posições</label><label><input type="radio" name="q1"> 5, contando só as letras sem acento</label><label><input type="radio" name="q1"> 7</label><label><input type="radio" name="q1"> dá erro, porque o texto tem acento</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que <code>pedaco("Ana Paula", 0, 3)</code> devolve?</p><label><input type="radio" name="q2"> <code>"Ana P"</code></label><label><input type="radio" name="q2"> <code>"Ana"</code></label><label><input type="radio" name="q2"> <code>"An"</code></label><label><input type="radio" name="q2"> <code>"na"</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. <code>contem("a padaria abre", "Padaria")</code> devolve o quê?</p><label><input type="radio" name="q3"> <code>falso</code>, porque a busca diferencia maiúscula de minúscula</label><label><input type="radio" name="q3"> <code>verdadeiro</code>, porque a palavra está lá</label><label><input type="radio" name="q3"> erro, porque o texto tem espaços</label><label><input type="radio" name="q3"> o número da posição onde a palavra começa</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nome = "Ana Paula"<br>escreval("as três primeiras: ", pedaco(nome, <input data-answer="0">, <input data-answer="3">))<br>escreval("o sobrenome: ", pedaco(nome, <input data-answer="4">, tamanho(nome)))</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Um texto é uma <strong>fila de caracteres</strong> com posições que começam em 0 — espaços e acentos contam.</li>
+  <li>Texto <strong>não</strong> aceita colchete de índice: <code>nome[0]</code> é erro, e a mensagem diz que o valor é texto.</li>
+  <li><code>tamanho(texto)</code> conta caracteres; o texto vazio tem tamanho <code>0</code>.</li>
+  <li><code>pedaco(texto, início, fim)</code> corta do início até <strong>antes</strong> do fim; o tamanho do pedaço é <code>fim - início</code>.</li>
+  <li>Para pegar uma letra: <code>pedaco(t, i, i + 1)</code>; do início ao fim: <code>pedaco(t, 0, tamanho(t))</code>.</li>
+  <li><code>contem(texto, trecho)</code> devolve <code>verdadeiro</code> ou <code>falso</code> e diferencia maiúscula de minúscula.</li>
+  <li><code>+</code> cola textos; <code>==</code> compara conteúdo exato — um espaço a mais já dá <code>falso</code>.</li>
+  <li>Pedaços fora do tamanho param o programa com a mensagem <code>passou do tamanho do texto</code>.</li>
+  <li>Use <code>tamanho(t) - 1</code> em vez de números fixos: o programa continua certo quando o texto muda.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

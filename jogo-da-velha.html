@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplicação: Jogo da Velha — uma matriz de texto que ganha vida | Guia Lógica</title>
+<meta name="description" content="O jogo da velha em pseudocódigo, passo a passo: tabuleiro como matriz 3x3, função que marca a jogada, desenho com traços e a verificação de vitória com as oito linhas vencedoras.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Jogo da Velha</span></h1>
+
+<p class="intro">A <strong>Ana</strong> desenha um jogo da velha no verso da comanda enquanto o pão cresce: dois traços e dois traços, nove casas, X contra O. No papel, ela vê o tabuleiro de uma vez. No programa, o tabuleiro é uma <strong>matriz 3 por 3</strong> de texto, e cada coisa que ela faz com o lápis vira uma função: marcar a casa, desenhar a grade, conferir se alguém fechou uma linha. Esta aula é a <strong>aplicação</strong> das três anteriores — matriz, percurso e soma — num programa que faz algo de verdade. Você vai construí-lo em quatro versões, cada uma rodando de verdade no interpretador.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que o tabuleiro é uma matriz de <strong>texto</strong> e não de número.</li>
+  <li>Como desenhar o tabuleiro vazio na tela com dois laços e um <code>junta()</code>.</li>
+  <li>Como trocar uma casa — e por que o motor exige trocar a <strong>linha inteira</strong>.</li>
+  <li>A função <code>marcar(t, i, j, marca)</code>, que resolve isso de uma vez para sempre.</li>
+  <li>Como desenhar a grade com traços, do jeito que se vê no papel.</li>
+  <li>A função <code>venceu()</code>: as três linhas, as três colunas e as duas diagonais.</li>
+  <li>Como detectar empate com a função <code>cheio()</code>.</li>
+  <li>Como ler a jogada da pessoa com <code>leia()</code>.</li>
+  <li>O teste de mesa de cinco jogadas, casa por casa.</li>
+  <li>Os erros reais: guardar com dois colchetes, usar função antes de escrever e índice fora do tabuleiro.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Se você chegou agora, leia antes <a href="matriz.html">Matrizes</a> e <a href="percorrer-matriz.html">Percorrendo uma Matriz</a>: aqui a grade e o encaixe dos laços já são conhecidos, e o que entra de novo é <strong>juntar tudo num programa com funções</strong>.</p>
+
+<hr>
+
+<h2>1. A ideia: nove casas, dois símbolos</h2>
+
+<p>O jogo da velha tem três linhas e três colunas. Cada casa está vazia ou marcada com <code>"X"</code> ou <code>"O"</code>. Isso é, literalmente, uma matriz de texto 3 por 3 — e o valor de cada casa diz tudo o que o programa precisa saber sobre ela.</p>
+
+<p>Por que não guardar números (1 para X, 2 para O, 0 para vazio)? Daria. Mas aí, toda vez que você quisesse desenhar o tabuleiro, teria de traduzir número em letra, e a chance de errar a tradução seria grande. Com texto, o que está guardado é exatamente o que aparece na tela: zero conversão, zero surpresa. O custo é que o programa precisa de aspas em todo lugar e não pode somar nada — para o jogo da velha, é um preço baixíssimo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No papel</th><th>No programa</th></tr>
+<tr><td>O tabuleiro de nove casas</td><td><code>jogo</code>, uma matriz 3 por 3</td></tr>
+<tr><td>Uma casa vazia</td><td><code>"-"</code></td></tr>
+<tr><td>Um X no centro</td><td><code>jogo[1][1] = "X"</code> (pela função <code>marcar</code>)</td></tr>
+<tr><td>Contar as casas vazias</td><td>percorrer a matriz e comparar com <code>"-"</code></td></tr>
+<tr><td>Ver se alguém fechou linha</td><td>comparar três casas iguais, em oito combinações</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. v1 — o tabuleiro vazio na tela</h2>
+
+<p>A primeira versão não tem jogo: só o tabuleiro. Ela serve para uma coisa importante — confirmar que a matriz está montada na ordem certa e que o desenho sai como você imagina. Programas grandes se constroem assim: primeiro o cenário, depois os personagens.</p>
+
+<pre class="file" data-file="velha-v1.alg">tabuleiro = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+para i de 0 ate tamanho(tabuleiro) - 1 faca
+  escreval(junta(tabuleiro[i], " "))
+fimpara</pre>
+
+<pre class="term">$ logica velha-v1.alg
+- - -
+- - -
+- - -</pre>
+
+<p>Três linhas de três traços. <code>junta(tabuleiro[i], " ")</code> transforma a linha em texto, colando os itens com um espaço. O laço de fora percorre as linhas; o de dentro foi substituído pela função, porque aqui não há nada a decidir casa a casa. Se você quisesse imprimir uma linha só, sem laço nenhum, bastaria <code>escreval(junta(tabuleiro[0], " "))</code>.</p>
+
+<p>A escolha do <code>"-"</code> merece uma frase, porque parece boba. Uma casa vazia poderia ser <code>""</code> (texto vazio), mas aí a saída teria buracos e você não saberia distinguir "vazia" de "o programa não imprimiu". O traço é visível em qualquer terminal, ocupa exatamente um caractere e nunca se confunde com espaço em branco.</p>
+
+<hr>
+
+<h2>3. v2 — as primeiras jogadas, trocando a linha inteira</h2>
+
+<p>O jeito mais óbvio de marcar uma casa é escrever <code>tabuleiro[1][1] = "X"</code>. O motor não aceita: ele permite um índice só na atribuição. Então a versão 2 faz o que é possível — troca a linha inteira, repetindo os valores que já estavam lá.</p>
+
+<pre class="file" data-file="velha-v2.alg">tabuleiro = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+tabuleiro[0] = ["X", "-", "-"]
+tabuleiro[1] = ["-", "O", "-"]
+tabuleiro[2] = ["-", "-", "X"]
+para i de 0 ate 2 faca
+  escreval(junta(tabuleiro[i], " "))
+fimpara</pre>
+
+<pre class="term">$ logica velha-v2.alg
+X - -
+- O -
+- - X</pre>
+
+<p>Funciona e é fácil de ler — para três jogadas. Para um jogo inteiro, são nove linhas em que você redigita valores que já existiam, e um erro de digitação num deles apaga uma jogada anterior sem avisar. Esse é o custo que a versão 3 elimina.</p>
+
+<p>Se você tentar o caminho curto, o interpretador responde na hora. Vale ver a mensagem, porque ela mostra em que ponto o programa desistiu:</p>
+
+<pre class="file" data-file="dois-indices.alg">tabuleiro = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+tabuleiro[0][0] = "X"</pre>
+
+<pre class="out">Erro de sintaxe na linha 2: depois de "tabuleiro[...]" falta o "=" para guardar o valor</pre>
+
+<p>É um erro de <strong>forma</strong>: o programa nem começou a rodar. O interpretador leu o nome, abriu o primeiro colchete, fechou, e esperava o sinal de igual — encontrou outro colchete e parou. A mensagem não fala em "dois índices" porque, do ponto de vista da gramática, o problema é o que veio depois do primeiro <code>]</code>.</p>
+
+<hr>
+
+<h2>4. v3 — uma função que marca a jogada</h2>
+
+<p>Aqui está a solução de verdade, e ela tem seis linhas. Você pega a linha, troca a casa dentro dela e devolve a linha para o tabuleiro. Como a linha é uma lista, a troca <em>dentro</em> dela já altera o tabuleiro — mas escrever a devolução deixa o código honesto e não custa nada.</p>
+
+<pre class="file" data-file="marcar.alg">funcao marcar(t, i, j, marca)
+  linha = t[i]
+  linha[j] = marca
+  t[i] = linha
+  retorne t
+fimfuncao
+
+jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+marcar(jogo, 1, 1, "X")
+marcar(jogo, 0, 0, "O")
+para i de 0 ate 2 faca
+  escreval(junta(jogo[i], " "))
+fimpara</pre>
+
+<pre class="term">$ logica marcar.alg
+O - -
+- X -
+- - -</pre>
+
+<dl class="anatomy">
+  <dt>funcao marcar(t, i, j, marca)</dt><dd>o nome diz o que faz, e os quatro parâmetros são exatamente o que a jogada precisa: <strong>onde</strong> (a matriz, a linha, a coluna) e <strong>o quê</strong> (a marca).</dd>
+  <dt>linha = t[i]</dt><dd>copia a <strong>referência</strong> da linha para um nome curto. Agora <code>linha</code> e <code>t[i]</code> são a mesma lista; mexer numa mexe na outra.</dd>
+  <dt>linha[j] = marca</dt><dd>a troca de fato. É a atribuição com <strong>um</strong> índice que o motor aceita: <code>linha</code> é uma lista simples, não uma matriz.</dd>
+  <dt>t[i] = linha</dt><dd>devolve a linha ao seu lugar. Tecnicamente redundante, mas explícito — quem lê entende que a matriz foi atualizada.</dd>
+  <dt>retorne t</dt><dd>devolve a matriz inteira, para você poder encadear chamadas se quiser. Sem <code>retorne</code>, a função devolveria <code>nulo</code>.</dd>
+</dl>
+
+<p>Repare que a função recebe <code>t</code> como parâmetro. Isso permite usá-la em qualquer tabuleiro — o do jogo, um de teste, dois tabuleiros ao mesmo tempo. Uma função que só funciona com uma variável global é uma função pela metade.</p>
+
+<hr>
+
+<h2>5. v4 — o tabuleiro desenhado como no papel</h2>
+
+<p>A saída com espaços é legível, mas não parece um jogo. Com dois <code>escreval</code> e uma linha de traços, o tabuleiro fica igual ao do papel — e a diferença não é estética: um tabuleiro desenhado ajuda a pessoa a conferir a jogada antes de digitar a próxima.</p>
+
+<pre class="file" data-file="mostrar.alg">funcao mostrar(t)
+  para i de 0 ate tamanho(t) - 1 faca
+    escreval(" ", t[i][0], " | ", t[i][1], " | ", t[i][2])
+    se i &lt; tamanho(t) - 1 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+jogo = [["X", "O", "-"], ["O", "X", "-"], ["-", "-", "X"]]
+mostrar(jogo)</pre>
+
+<pre class="term">$ logica mostrar.alg
+ X | O | -
+---+---+---
+ O | X | -
+---+---+---
+ - | - | X</pre>
+
+<p>O <code>se i &lt; tamanho(t) - 1 entao</code> é o detalhe que quase todo mundo esquece na primeira vez: sem ele, o programa imprime uma linha de traços <strong>depois</strong> da última linha, e o tabuleiro fica com uma borda sobrando. A condição diz "desenhe o separador em todas as linhas, menos na última".</p>
+
+<p>Outra decisão de projeto: os traços são um texto fixo, não um laço. Numa grade 3 por 3 isso é aceitável; num tabuleiro que mudasse de tamanho, você teria de montar a linha de traços com um laço também. Escolha o simples quando o tamanho é fixo, e o laço quando o tamanho pode variar — essa é a regra geral, e ela vale para tudo neste guia.</p>
+
+<div class="trylogica" data-goal="outre:^-\s+-\s+-">
+<p class="try-task"><strong>Missão:</strong> o programa mostra a matriz crua, com colchetes. Troque o <code>escreval(tabuleiro)</code> por um laço que imprima <strong>uma linha por vez</strong>, com os traços separados por espaço, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">tabuleiro = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+escreval(tabuleiro)</pre>
+<pre class="solucao" data-file="programa.alg">tabuleiro = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+para i de 0 ate tamanho(tabuleiro) - 1 faca
+  escreval(junta(tabuleiro[i], " "))
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>6. A regra de vitória: oito jeitos de ganhar</h2>
+
+<p>Ganhar é ter três marcas iguais em linha reta. Numa grade 3 por 3 existem exatamente oito retas: três horizontais, três verticais e duas diagonais. A função abaixo testa todas, e para na primeira que encontrar — o <code>retorne</code> dentro do laço encerra a função na hora.</p>
+
+<pre class="file" data-file="venceu.alg">funcao venceu(t, marca)
+  para i de 0 ate 2 faca
+    se t[i][0] == marca e t[i][1] == marca e t[i][2] == marca entao
+      retorne verdadeiro
+    fimse
+    se t[0][i] == marca e t[1][i] == marca e t[2][i] == marca entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  se t[0][0] == marca e t[1][1] == marca e t[2][2] == marca entao
+    retorne verdadeiro
+  fimse
+  se t[0][2] == marca e t[1][1] == marca e t[2][0] == marca entao
+    retorne verdadeiro
+  fimse
+  retorne falso
+fimfuncao
+
+jogo = [["X", "O", "-"], ["O", "X", "-"], ["-", "-", "X"]]
+escreval("X venceu? ", venceu(jogo, "X"))
+escreval("O venceu? ", venceu(jogo, "O"))</pre>
+
+<pre class="term">$ logica venceu.alg
+X venceu? verdadeiro
+O venceu? falso</pre>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate 2 faca</dt><dd>um laço só para as <strong>três linhas e as três colunas</strong>. Quando <code>i</code> vale 0, o primeiro <code>se</code> olha a linha 0 e o segundo olha a coluna 0. As duas verificações cabem na mesma volta porque ambas usam o mesmo número.</dd>
+  <dt>t[i][0] == marca e t[i][1] == marca e t[i][2] == marca</dt><dd>a <strong>linha</strong> horizontal: as três casas da linha <code>i</code> iguais à marca. O <code>e</code> exige que as três sejam verdadeiras.</dd>
+  <dt>t[0][i] == marca e t[1][i] == marca e t[2][i] == marca</dt><dd>a <strong>coluna</strong> vertical: o <code>i</code> agora é a coluna, e as linhas 0, 1, 2 ficam fixas.</dd>
+  <dt>t[0][0] e t[1][1] e t[2][2]</dt><dd>a <strong>diagonal principal</strong>, a que desce da esquerda para a direita. Os dois índices são iguais — por isso não precisa de laço.</dd>
+  <dt>t[0][2] e t[1][1] e t[2][0]</dt><dd>a <strong>outra diagonal</strong>. A coluna diminui quando a linha aumenta; é a soma dos índices dar 2.</dd>
+  <dt>retorne falso</dt><dd>se chegou aqui, nenhuma das oito retas fechou. Esse <code>retorne</code> fica <strong>fora</strong> do laço: dentro dele, diria "não venceu" logo na primeira volta.</dd>
+</dl>
+
+<p>O erro mais comum nessa função é colocar <code>retorne falso</code> dentro do <code>para</code>. Aí a função testa a linha 0, não encontra nada e já responde "não venceu" — sem nunca olhar as outras duas. Se o seu jogo só detecta vitória na primeira linha, procure esse <code>retorne</code> mal colocado.</p>
+
+<div class="trylogica" data-goal="out:O ganhou cmd:venceu">
+<p class="try-task"><strong>Missão:</strong> o jogo abaixo tem O nas três casas da primeira <strong>coluna</strong>, mas a função só olha as linhas horizontais e diz que ninguém ganhou. Acrescente a verificação das colunas e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao venceu(t, marca)
+  para i de 0 ate 2 faca
+    se t[i][0] == marca e t[i][1] == marca e t[i][2] == marca entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+jogo = [["O", "X", "-"], ["O", "X", "-"], ["O", "-", "-"]]
+se venceu(jogo, "O") entao
+  escreval("O ganhou")
+senao
+  escreval("ninguem ganhou")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">funcao venceu(t, marca)
+  para i de 0 ate 2 faca
+    se t[i][0] == marca e t[i][1] == marca e t[i][2] == marca entao
+      retorne verdadeiro
+    fimse
+    se t[0][i] == marca e t[1][i] == marca e t[2][i] == marca entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+jogo = [["O", "X", "-"], ["O", "X", "-"], ["O", "-", "-"]]
+se venceu(jogo, "O") entao
+  escreval("O ganhou")
+senao
+  escreval("ninguem ganhou")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Empate: quando não sobrou casa</h2>
+
+<p>Ninguém venceu e o tabuleiro está cheio: deu velha. A verificação é uma contagem — percorrer as nove casas e contar quantas ainda têm <code>"-"</code>. Se a contagem for zero, não há mais jogada possível.</p>
+
+<pre class="file" data-file="cheio.alg">funcao cheio(t)
+  vagas = 0
+  para i de 0 ate 2 faca
+    para j de 0 ate 2 faca
+      se t[i][j] == "-" entao
+        vagas = vagas + 1
+      fimse
+    fimpara
+  fimpara
+  retorne vagas == 0
+fimfuncao
+
+jogo = [["X", "O", "X"], ["X", "O", "O"], ["O", "X", "X"]]
+escreval("cheio? ", cheio(jogo))</pre>
+
+<pre class="term">$ logica cheio.alg
+cheio? verdadeiro</pre>
+
+<p><code>retorne vagas == 0</code> é uma frase que assusta na primeira leitura e é linda na segunda: a comparação já produz <code>verdadeiro</code> ou <code>falso</code>, então não é preciso escrever um <code>se</code> para devolver isso. A função devolve o resultado da comparação, que é exatamente um lógico.</p>
+
+<p>Note também que <code>vagas</code> nasce <strong>fora</strong> dos dois laços: é um acumulador da matriz inteira, não de uma linha. É a mesma regra da aula <a href="soma-linhas.html">Somando Linhas e Colunas</a>, aplicada a uma contagem em vez de uma soma.</p>
+
+<hr>
+
+<h2>8. O jogo completo: as peças se encaixam</h2>
+
+<p>Agora o programa de verdade: tabuleiro vazio, cinco jogadas, desenho e veredicto. Note que as funções vêm todas antes do uso — o motor exige isso, e a mensagem de erro é explícita quando você esquece. A seção 11 mostra a mensagem.</p>
+
+<pre class="file" data-file="jogo.alg">funcao marcar(t, i, j, marca)
+  linha = t[i]
+  linha[j] = marca
+  t[i] = linha
+  retorne t
+fimfuncao
+
+funcao mostrar(t)
+  para i de 0 ate 2 faca
+    escreval(" ", t[i][0], " | ", t[i][1], " | ", t[i][2])
+    se i &lt; 2 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+funcao venceu(t, marca)
+  para i de 0 ate 2 faca
+    se t[i][0] == marca e t[i][1] == marca e t[i][2] == marca entao
+      retorne verdadeiro
+    fimse
+    se t[0][i] == marca e t[1][i] == marca e t[2][i] == marca entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  se t[0][0] == marca e t[1][1] == marca e t[2][2] == marca entao
+    retorne verdadeiro
+  fimse
+  se t[0][2] == marca e t[1][1] == marca e t[2][0] == marca entao
+    retorne verdadeiro
+  fimse
+  retorne falso
+fimfuncao
+
+funcao cheio(t)
+  vagas = 0
+  para i de 0 ate 2 faca
+    para j de 0 ate 2 faca
+      se t[i][j] == "-" entao
+        vagas = vagas + 1
+      fimse
+    fimpara
+  fimpara
+  retorne vagas == 0
+fimfuncao
+
+jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+marcar(jogo, 0, 0, "X")
+marcar(jogo, 1, 0, "O")
+marcar(jogo, 0, 1, "X")
+marcar(jogo, 1, 1, "O")
+marcar(jogo, 0, 2, "X")
+mostrar(jogo)
+se venceu(jogo, "X") entao
+  escreval("X ganhou na primeira linha")
+senao se cheio(jogo) entao
+  escreval("deu velha")
+senao
+  escreval("o jogo continua")
+fimse</pre>
+
+<pre class="term">$ logica jogo.alg
+ X | X | X
+---+---+---
+ O | O | -
+---+---+---
+ - | - | -
+X ganhou na primeira linha</pre>
+
+<p>O programa tem 60 linhas e cada bloco faz uma coisa só: marcar, desenhar, verificar vitória, verificar empate. Se algo der errado, você sabe onde olhar. Essa divisão é o motivo de as funções existirem — e o custo é pequeno: quatro nomes para lembrar e um <code>retorne</code> em cada uma.</p>
+
+<p>Repare na ordem das jogadas: X joga nas casas (0,0), (0,1) e (0,2); O joga em (1,0) e (1,1). Depois de cinco jogadas, X fechou a primeira linha. Se você trocasse a última jogada de X para (2,2), a saída diria "o jogo continua", porque a diagonal ainda não estaria completa — vale testar na caixa abaixo.</p>
+
+<hr>
+
+<h2>9. O jogo com a pessoa digitando</h2>
+
+<p>Para ler a jogada, use dois <code>leia()</code>: um para a linha, outro para a coluna. E aqui existe uma pegadinha do motor que vale conhecer agora: <strong>o <code>leia()</code> descobre o tipo pelo que já está na variável</strong>. Se a variável não existe, o valor lido entra como texto — e usar texto como índice dá erro. Por isso as duas variáveis são criadas com zero antes do laço.</p>
+
+<pre class="file" data-file="jogar.alg">jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+i = 0
+j = 0
+para vez de 1 ate 3 faca
+  mostrar(jogo)
+  escreval("jogada ", vez, " — linha e coluna, de 0 a 2:")
+  leia(i)
+  leia(j)
+  marcar(jogo, i, j, "X")
+fimpara
+mostrar(jogo)</pre>
+
+<p>O programa lê seis números: linha e coluna de cada uma das três jogadas. No navegador, a caixa "Experimente" abaixo entrega esses números ao <code>leia()</code> — é o mesmo mecanismo das aulas de entrada, e você pode trocar os valores para experimentar outra sequência. Duas regras que o programa <em>não</em> verifica e que um jogo de verdade precisaria: a casa já está ocupada? o número está entre 0 e 2? Validar isso é o assunto da aula <a href="validar-senha.html">Validando uma Senha</a>, e o raciocínio é o mesmo: testar antes de usar.</p>
+
+<div class="trylogica" data-goal="outre:X\s*\|\s*-\s*\|\s*- outre:-\s*\|\s*X\s*\|\s*-" data-entrada="1&#10;1&#10;0&#10;0&#10;2&#10;2">
+<p class="try-task"><strong>Missão:</strong> o programa lê a jogada, mas não marca nada no tabuleiro. Use a função <code>marcar</code> (já escrita) dentro do laço e clique em Rodar. A entrada traz três jogadas de X: (1,1), (0,0) e (2,2).</p>
+<pre class="script" data-file="programa.alg">funcao marcar(t, i, j, marca)
+  linha = t[i]
+  linha[j] = marca
+  t[i] = linha
+  retorne t
+fimfuncao
+
+funcao mostrar(t)
+  para i de 0 ate 2 faca
+    escreval(" ", t[i][0], " | ", t[i][1], " | ", t[i][2])
+    se i &lt; 2 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+i = 0
+j = 0
+para vez de 1 ate 3 faca
+  leia(i)
+  leia(j)
+fimpara
+mostrar(jogo)</pre>
+<pre class="solucao" data-file="programa.alg">funcao marcar(t, i, j, marca)
+  linha = t[i]
+  linha[j] = marca
+  t[i] = linha
+  retorne t
+fimfuncao
+
+funcao mostrar(t)
+  para i de 0 ate 2 faca
+    escreval(" ", t[i][0], " | ", t[i][1], " | ", t[i][2])
+    se i &lt; 2 entao
+      escreval("---+---+---")
+    fimse
+  fimpara
+fimfuncao
+
+jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+i = 0
+j = 0
+para vez de 1 ate 3 faca
+  leia(i)
+  leia(j)
+  marcar(jogo, i, j, "X")
+fimpara
+mostrar(jogo)</pre>
+</div>
+
+<hr>
+
+<h2>10. Teste de mesa: cinco jogadas, casa por casa</h2>
+
+<p>Um jogo é uma sequência de estados. O teste de mesa registra o tabuleiro depois de cada jogada — e aqui vale desenhar a grade, não só anotar números, porque o desenho revela a linha vencedora antes de o programa dizer.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Jogada</th><th>Chamada</th><th>Quem</th><th>Tabuleiro depois</th></tr>
+<tr><td>1</td><td><code>marcar(jogo, 0, 0, "X")</code></td><td>X</td><td><code>X - - / - - - / - - -</code></td></tr>
+<tr><td>2</td><td><code>marcar(jogo, 1, 0, "O")</code></td><td>O</td><td><code>X - - / O - - / - - -</code></td></tr>
+<tr><td>3</td><td><code>marcar(jogo, 0, 1, "X")</code></td><td>X</td><td><code>X X - / O - - / - - -</code></td></tr>
+<tr><td>4</td><td><code>marcar(jogo, 1, 1, "O")</code></td><td>O</td><td><code>X X - / O O - / - - -</code></td></tr>
+<tr><td>5</td><td><code>marcar(jogo, 0, 2, "X")</code></td><td>X</td><td><code>X X X / O O - / - - -</code></td></tr>
+</table>
+</div>
+
+<p>Antes de rodar, a tabela já diz o resultado: a linha 0 tem três X. Se o programa dissesse outra coisa, o defeito estaria em <code>venceu()</code>, não nas jogadas. É esse o valor do teste de mesa — ele separa "os dados estão certos" de "a verificação está certa".</p>
+
+<p>Um exercício mental que vale a pena: o que aconteceria se a quinta jogada fosse <code>marcar(jogo, 2, 2, "X")</code>? O tabuleiro terminaria com dois X na diagonal e um na linha 0 incompleta; <code>venceu(jogo, "X")</code> devolveria <code>falso</code>, <code>cheio(jogo)</code> também, e a saída seria "o jogo continua". Prever isso antes de rodar é o que separa quem entendeu de quem só copiou.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Três erros reais deste programa, com a mensagem do interpretador. O primeiro já apareceu na seção 3, mas volta aqui porque é o mais comum de todos.</p>
+
+<div class="cenario">
+<strong>Erro 1 — chamar a função antes de escrevê-la</strong>
+<p>O motor lê o programa de cima para baixo; uma função só existe a partir da linha em que é definida. Usar antes dá erro na chamada.</p>
+<pre class="file" data-file="antes.alg">jogo = [["X", "O", "X"], ["X", "O", "O"], ["O", "X", "X"]]
+se venceu(jogo, "X") entao
+  escreval("X ganhou")
+fimse</pre>
+<pre class="out">Erro na linha 2: a função "venceu" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>A mensagem diz exatamente isso, com todas as letras. A correção é mover o bloco <code>funcao venceu… fimfuncao</code> para cima. Em programa grande, a convenção é simples: <strong>funções no começo, uso embaixo</strong>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — índice fora do tabuleiro</strong>
+<p>A pessoa digita 3 numa casa que só vai de 0 a 2, e a função tenta pegar uma linha que não existe. O número da linha na mensagem aponta para <em>dentro</em> da função, e não para a chamada.</p>
+<pre class="file" data-file="fora.alg">funcao marcar(t, i, j, marca)
+  linha = t[i]
+  linha[j] = marca
+  t[i] = linha
+  retorne t
+fimfuncao
+
+jogo = [["-", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+marcar(jogo, 3, 0, "X")</pre>
+<pre class="out">Erro na linha 2: índice 3 fora da lista (tamanho 3)</pre>
+<p>A linha 2 é <code>linha = t[i]</code> — a primeira que usa o índice recebido. Isso confunde no começo: você olha a linha 2 e ela parece certa. A pista é o valor: o 3 veio de fora, da chamada. Quando o erro apontar uma linha de função que parece correta, olhe os argumentos.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — esquecer a marca na chamada</strong>
+<p>A função espera quatro valores e recebeu três. O motor conta os argumentos antes de executar o corpo, então nem chega a mexer no tabuleiro.</p>
+<pre class="file" data-file="sem-marca.alg">funcao venceu(t, marca)
+  retorne t[0][0] == marca
+fimfuncao
+
+jogo = [["X", "-", "-"], ["-", "-", "-"], ["-", "-", "-"]]
+escreval(venceu(jogo))</pre>
+<pre class="out">Erro na linha 5: a função "venceu" espera 2 valores, mas recebeu 1</pre>
+<p>O erro aponta a linha da <strong>chamada</strong> (5), não a da função — o oposto do cenário anterior. A diferença é que aqui o problema é o número de argumentos, que se resolve antes de entrar no corpo. Boa notícia: a mensagem já diz quantos faltam.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer…</th><th>Escreva</th><th>Detalhe que importa</th></tr>
+<tr><td>tabuleiro vazio</td><td><code>[["-","-","-"],["-","-","-"],["-","-","-"]]</code></td><td>três listas de três textos</td></tr>
+<tr><td>marcar uma casa</td><td><code>marcar(jogo, i, j, "X")</code></td><td>nunca <code>jogo[i][j] = "X"</code></td></tr>
+<tr><td>desenhar simples</td><td><code>escreval(junta(t[i], " "))</code></td><td>um laço pelas linhas</td></tr>
+<tr><td>desenhar com traços</td><td><code>escreval(" ", t[i][0], " | ", t[i][1], " | ", t[i][2])</code></td><td>separador só entre as linhas</td></tr>
+<tr><td>saber se alguém venceu</td><td><code>venceu(jogo, "X")</code></td><td><code>retorne falso</code> fora do laço</td></tr>
+<tr><td>saber se deu velha</td><td><code>cheio(jogo) e nao venceu(jogo, "X")</code></td><td>cheio sozinho não basta: pode ter vencedor</td></tr>
+<tr><td>ler a jogada</td><td><code>leia(i)</code> com <code>i = 0</code> antes</td><td>sem o zero inicial, o texto não vira número</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a função <code>marcar</code> pega a linha numa variável antes de trocar a casa?</p><label><input type="radio" name="q1"> para o programa ficar mais rápido</label><label><input type="radio" name="q1"> porque a atribuição do motor aceita um índice só, e a linha é uma lista simples</label><label><input type="radio" name="q1"> porque matrizes de texto não podem ser alteradas</label><label><input type="radio" name="q1"> para apagar o conteúdo antigo da casa</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Quantas retas vencedoras existem num tabuleiro 3 por 3?</p><label><input type="radio" name="q2"> 3, só as linhas</label><label><input type="radio" name="q2"> 6, as linhas e as colunas</label><label><input type="radio" name="q2"> 8: três linhas, três colunas e duas diagonais</label><label><input type="radio" name="q2"> 9, uma para cada casa</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Onde fica o <code>retorne falso</code> da função <code>venceu</code>?</p><label><input type="radio" name="q3"> depois do <code>fimpara</code>, para só responder quando testou tudo</label><label><input type="radio" name="q3"> dentro do laço, na primeira volta</label><label><input type="radio" name="q3"> antes do <code>para</code>, para economizar tempo</label><label><input type="radio" name="q3"> dentro de cada <code>se</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao cheio(t)<br>&nbsp;&nbsp;vagas = 0<br>&nbsp;&nbsp;para i de 0 ate 2 faca<br>&nbsp;&nbsp;&nbsp;&nbsp;para j de 0 ate 2 faca<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;se t[i][j] == <input data-answer="&quot;-&quot;"> entao<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vagas = vagas + 1<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fimse<br>&nbsp;&nbsp;&nbsp;&nbsp;fimpara<br>&nbsp;&nbsp;fimpara<br>&nbsp;&nbsp;retorne vagas == <input data-answer="0"><br>fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O tabuleiro é uma <strong>matriz 3 por 3 de texto</strong>: <code>"-"</code> para vazio, <code>"X"</code> e <code>"O"</code> para as marcas.</li>
+  <li>Guardar com dois colchetes não existe no motor; a função <code>marcar(t, i, j, marca)</code> resolve trocando a linha.</li>
+  <li>Uma função por responsabilidade: marcar, mostrar, verificar vitória, verificar empate.</li>
+  <li>As funções precisam vir <strong>antes</strong> do uso, no começo do arquivo.</li>
+  <li>Vitória é uma das <strong>oito retas</strong>: três linhas, três colunas, duas diagonais.</li>
+  <li>O <code>retorne falso</code> fica fora do laço; dentro, ele encerraria a verificação cedo demais.</li>
+  <li>Empate é <code>cheio(t)</code> <em>e</em> ninguém venceu — tabuleiro cheio com vencedor não é empate.</li>
+  <li><code>leia()</code> precisa de variável numérica já criada (<code>i = 0</code>) para converter o texto lido.</li>
+  <li>O teste de mesa desenha o tabuleiro a cada jogada e mostra a vitória antes de o programa dizer.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
