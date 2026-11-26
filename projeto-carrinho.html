@@ -532,7 +532,7 @@ Opção: 5
 Até logo!</pre>
 
 <dl class="anatomy">
-  <dt>funcao total_de(precos)</dt><dd>o acumulador virou <strong>função</strong>: recebe a lista de preços e devolve a soma. É chamada em três lugares (ver carrinho, fechar compra, e a mensagem de erro) — três chamadas justificam a função. O nome do parâmetro é <code>precos</code>, e dentro dela não existe a variável <code>total</code> do programa principal: escopos separados.</dd>
+  <dt>funcao total_de(precos)</dt><dd>o acumulador virou <strong>função</strong>: recebe a lista de preços e devolve a soma. É chamada em dois lugares (ao ver o carrinho e ao fechar a compra) — duas chamadas já justificam a função, porque a alternativa seria copiar o laço de soma duas vezes e corrigi-lo em dois lugares no dia em que a conta mudar. O nome do parâmetro é <code>precos</code>, e dentro dela não existe a variável <code>total</code> do programa principal: escopos separados.</dd>
   <dt>subtotal = arredonde(total_de(precos) * 100) / 100</dt><dd>o total <strong>arredondado para centavos</strong> antes de qualquer desconto. Arredondar no fim, depois de multiplicar por 10, é o caminho para centavo perdido: arredonde uma vez, cedo.</dd>
   <dt>se subtotal &gt;= 100 entao</dt><dd>a <strong>regra do desconto</strong>, com "ou igual": exatamente 100 ganha 10%, total 90. Trocar por <code>&gt;</code> faria o cliente de R$ 100 pagar cheio — e é o tipo de detalhe que a placa da loja não explica.</dd>
   <dt>desconto = arredonde(subtotal * 10) / 100</dt><dd>os 10% calculados para cair em centavos inteiros: multiplica por 10, arredonda e divide por 100. Para 127.5: 127.5 × 10 = 1275, arredonda (já é inteiro) e divide por 100 = 12.75. Sem o arredondamento no meio, valores com três casas sairiam com sobra binária.</dd>
