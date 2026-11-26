@@ -192,7 +192,7 @@ var NIVEIS = [
       ["ref-algoritmos.html", "Algoritmos Clássicos"],
       ["ref-depuracao.html", "Depuração"],
       ["ref-exercicios.html", "Exercícios Extras"],
-      ["simulador.html", "O Editor do Guia"]
+      ["simulador.html", "O Interpretador por Dentro"]
     ] }
   ] }
 ];

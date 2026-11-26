@@ -74,7 +74,7 @@ As opções `-q`, `--todas` e `--sem-sim` são as mesmas do testador do guia ant
 7. **Links** — todo `href="*.html"` tem de existir no disco **e** estar na `NIVEIS` de
    `assets/site.js`. As duas coisas são checadas separadamente, com mensagens diferentes.
 8. **Placeholders** — `@@`, `PREENCHER`, `DESCREVER`, `ALT1`, `ERR1`, `lorem`, `TODO`.
-9. **Privacidade** — nome do dono da máquina, pasta pessoal real, `/root`, os dois IPs da VPS,
+9. **Privacidade** — nome do dono da máquina, pasta pessoal real, pasta do superusuário, os dois IPs da VPS,
    hostname interno da nuvem, MAC, SSID/BSSID e qualquer `/home/<outra pessoa>`.
 10. **Tamanho** — aviso abaixo de 2.200 palavras visíveis (o guia pede 2.800 a 4.000).
 
@@ -98,7 +98,7 @@ As opções `-q`, `--todas` e `--sem-sim` são as mesmas do testador do guia ant
 
 Copia o guia para `/tmp`, confere que a página-ouro passa limpa e injeta **um defeito por vez**,
 exigindo a mensagem certa e a volta ao verde quando o defeito sai. Resultado da última execução:
-**12/12 casos, todos os defeitos pegos.**
+**12/12 verificações — 2 casos-base aprovados e 10 defeitos, todos pegos.**
 
 | # | defeito injetado | o que o verificador respondeu |
 |---|---|---|
