@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilha — o último que entra é o primeiro que sai | Guia Lógica</title>
+<meta name="description" content="Pilha na lógica de programação para quem nunca programou: empilhar e desempilhar, ver o topo, a regra do último que entra primeiro que sai, o custo das operações e os erros reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Pilha</span></h1>
+
+<p class="intro">A <strong>Ana</strong> lava as bandejas da padaria e empilha uma em cima da outra para secar. Quando precisa de uma, pega a de <strong>cima</strong> — nunca a de baixo, que está esmagada pelo peso. Ela nunca parou para pensar nisso, mas aquele monte de bandejas tem uma regra: a última que subiu é a primeira que desce. Programadores chamam essa estrutura de <strong>pilha</strong>, e ela aparece em lugares que você usa todos os dias — o Ctrl+Z, o botão voltar do navegador, o histórico do seu editor. Nesta aula você monta uma pilha de verdade, com as quatro operações que importam, e vê no interpretador do guia o que acontece quando a pilha está vazia.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>pilha</strong> e por que a regra "o último que entra é o primeiro que sai" resolve tantos problemas.</li>
+  <li>Que a pilha é uma <strong>lista comum com uma regra</strong> — sem mágica, sem comando secreto.</li>
+  <li>As quatro operações: <strong>empilhar</strong>, <strong>desempilhar</strong>, <strong>ver o topo</strong> e <strong>perguntar se está vazia</strong>.</li>
+  <li>Por que o topo mora no índice <code>tamanho(pilha) - 1</code>, e por que o <code>- 1</code> não é opcional.</li>
+  <li>A escrever as operações como <strong>funções</strong>, para não repetir a mesma conta dez vezes.</li>
+  <li>Um uso de verdade: conferir se os parênteses de uma conta abrem e fecham na ordem certa.</li>
+  <li>O <strong>custo</strong> de cada operação — e por que empilhar é barato enquanto tirar do começo da lista é caro.</li>
+  <li>Os três erros reais desta aula: índice <code>-1</code>, índice além do fim e função usada antes de existir.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" logo abaixo. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas com extensão <code>.alg</code>, rodando com o comando <code>logica</code>. Se você ainda não sabe o que é uma lista, faça antes a aula <a href="variavel.html">Variáveis</a> e volte: aqui a lista é a matéria-prima.</p>
+
+<hr>
+
+<h2>1. A ideia: o monte de bandejas</h2>
+
+<p>Imagine a bancada da padaria no fim da manhã. A Ana empilhou três bandejas: primeiro a de pão, depois a de leite, depois a de café. Se um cliente pede a bandeja de café, ela tira a de cima — uma operação só. Se pedisse a de pão, teria que tirar café, depois leite, e só então chegar no pão. Ou seja: no meio da pilha é caro, e no topo é barato.</p>
+
+<p>Guarde essa frase, porque ela é a alma da estrutura: <strong>a pilha só deixa você mexer numa ponta</strong>. Essa limitação parece um defeito — e é justamente a qualidade. Como só existe um lugar para colocar e um lugar para tirar, não há dúvida sobre qual item vem primeiro. A regra é conhecida pela sigla inglesa <strong>LIFO</strong> (<em>last in, first out</em>: o último que entra é o primeiro que sai). Você não precisa decorar a sigla; precisa entender o desenho.</p>
+
+<pre class="file" data-file="bandejas.txt">        | café |   &lt;- topo: é aqui que se põe e se tira
+        | leite|
+        | pão  |
+        +------+</pre>
+
+<p>Repare que o desenho tem uma boca só, em cima. Nada entra pela lateral, nada sai por baixo. Toda operação da pilha acontece nessa boca.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>O monte de bandejas</td><td>A lista <code>bandeja</code></td></tr>
+<tr><td>A bandeja que está em cima</td><td><code>bandeja[tamanho(bandeja) - 1]</code></td></tr>
+<tr><td>Colocar mais uma bandeja em cima</td><td><code>acrescente(bandeja, "café")</code></td></tr>
+<tr><td>Tirar a de cima</td><td><code>remova(bandeja, tamanho(bandeja) - 1)</code></td></tr>
+<tr><td>Contar quantas há no monte</td><td><code>tamanho(bandeja)</code></td></tr>
+<tr><td>Olhar a bancada vazia</td><td><code>tamanho(bandeja) == 0</code></td></tr>
+</table>
+</div>
+
+<p>Perceba o que <em>não</em> está nessa tabela: não existe "tirar a bandeja do meio", nem "colocar embaixo". Se o seu problema precisa disso, a pilha é a estrutura errada — e a aula <a href="fila.html">Fila</a> mostra a outra ponta. Escolher a estrutura é escolher qual operação vai ser fácil e qual vai ser impossível.</p>
+
+<hr>
+
+<h2>2. Uma pilha é uma lista com uma regra</h2>
+
+<p>Aqui não tem truque: a pilha é a mesma lista da aula de variáveis, com <code>[ ]</code>, <code>acrescente()</code> e <code>tamanho()</code>. O que muda é o <strong>combinado</strong> de que você só encosta no fim. Quem programa em linguagem de verdade costuma ganhar um tipo pronto chamado <code>Pilha</code>; aqui a gente monta com as peças que já tem, na frente do leitor. Nada escondido.</p>
+
+<p>O primeiro programa empilha três bandejas e mostra quem está no topo:</p>
+
+<pre class="file" data-file="pilha1.alg">bandeja = []
+acrescente(bandeja, "pão")
+acrescente(bandeja, "leite")
+acrescente(bandeja, "café")
+
+escreval("pilha: ", bandeja)
+escreval("tamanho: ", tamanho(bandeja))
+escreval("topo: ", bandeja[tamanho(bandeja) - 1])</pre>
+
+<dl class="anatomy">
+  <dt>bandeja = []</dt><dd>a pilha nasce <strong>vazia</strong>. Os colchetes sem nada dentro são a bancada limpa: zero bandejas, nenhum topo. Toda pilha começa assim.</dd>
+  <dt>acrescente(bandeja, "pão")</dt><dd><strong>empilhar</strong>: põe o valor no fim da lista. Como o fim é o topo, o item novo passa a ser o primeiro a sair.</dd>
+  <dt>tamanho(bandeja)</dt><dd>quantos itens existem agora. É o número que vai dizer onde fica o topo.</dd>
+  <dt>tamanho(bandeja) - 1</dt><dd>o <strong>índice do topo</strong>. Se há 3 bandejas, os índices são 0, 1 e 2 — o topo é o 2, não o 3. Esquecer o <code>- 1</code> é o erro número um de quem começa.</dd>
+  <dt>bandeja[...]</dt><dd><strong>olhar o topo</strong>: só lê o valor, não tira nada. A bandeja continua no monte.</dd>
+</dl>
+
+<pre class="term">$ logica pilha1.alg
+pilha: ["pão", "leite", "café"]
+tamanho: 3
+topo: café</pre>
+
+<p>Duas coisas para notar. Primeiro: a lista apareceu com os itens na <strong>ordem em que foram empilhados</strong>, do fundo para o topo. O topo é sempre o último da lista impressa. Segundo: o <code>escreval</code> mostra a lista inteira com aspas em volta de cada texto — é só o jeito de exibir, não muda o valor guardado.</p>
+
+<div class="cenario">
+<strong>Cuidado com o hábito de contar de 1</strong>
+<p>Quem vem da matemática pensa "três bandejas, então o topo é a terceira". No programa a terceira é o índice 2, porque a contagem começa em 0. Por isso a conta é <code>tamanho - 1</code> e não <code>tamanho</code>. Com 1 bandeja, o topo é o índice 0; com 0 bandejas, o topo seria o índice -1 — que não existe, e o interpretador reclama (veja a seção 9).</p>
+</div>
+
+<hr>
+
+<h2>3. Empilhar e desempilhar com funções</h2>
+
+<p>Se você empilha uma vez, três linhas soltas resolvem. Se empilha em dez lugares do programa, você repete a mesma conta dez vezes — e no dia em que errar um <code>- 1</code>, erra nos dez. A solução é escrever a operação <strong>uma vez</strong>, com nome, e chamar pelo nome. Isso é uma função, e é assim que a pilha vira uma peça reutilizável.</p>
+
+<pre class="file" data-file="pilha.alg">// a pilha é uma lista comum, com uma regra: só se mexe no fim
+funcao empilha(p, valor)
+  acrescente(p, valor)
+  retorne p
+fimfuncao
+
+funcao desempilha(p)
+  se tamanho(p) == 0 entao
+    retorne nulo
+  fimse
+  topo = p[tamanho(p) - 1]
+  remova(p, tamanho(p) - 1)
+  retorne topo
+fimfuncao
+
+funcao topo(p)
+  se tamanho(p) == 0 entao
+    retorne nulo
+  fimse
+  retorne p[tamanho(p) - 1]
+fimfuncao
+
+funcao vazia(p)
+  retorne tamanho(p) == 0
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>funcao empilha(p, valor)</dt><dd>o nome da operação e os dois dados que ela precisa: <code>p</code> é a pilha, <code>valor</code> é o que vai entrar. Uma função só conhece o que recebe pelos parâmetros.</dd>
+  <dt>retorne p</dt><dd>devolve a própria pilha já modificada. Poderia não devolver nada, mas devolver deixa você escrever <code>pilha = empilha(pilha, "pão")</code> se quiser. Aqui a lista é a mesma nos dois lados.</dd>
+  <dt>se tamanho(p) == 0 entao</dt><dd>a <strong>proteção</strong>. Antes de tirar, pergunte se há o que tirar. Sem essa linha, desempilhar de uma pilha vazia vira erro em vez de resposta.</dd>
+  <dt>retorne nulo</dt><dd>a resposta de "não tinha nada". <code>nulo</code> é o valor que significa "sem conteúdo", e o programa que chamou pode testar isso.</dd>
+  <dt>topo = p[tamanho(p) - 1]</dt><dd>guarda o valor numa variável <strong>antes</strong> de remover. Se removesse primeiro, o dado sumiria antes de ser lido.</dd>
+  <dt>remova(p, tamanho(p) - 1)</dt><dd>tira o item daquele índice. A lista encolhe em um, e o novo topo passa a ser o penúltimo.</dd>
+  <dt>retorne tamanho(p) == 0</dt><dd>repara que não tem <code>se</code>: a comparação já devolve <code>verdadeiro</code> ou <code>falso</code>, que é exatamente o que a função deve devolver.</dd>
+</dl>
+
+<p>Com as funções prontas, o programa inteiro fica legível como uma receita:</p>
+
+<pre class="file" data-file="pilha.alg">bandeja = []
+empilha(bandeja, "pão")
+empilha(bandeja, "leite")
+empilha(bandeja, "café")
+
+escreval("pilha: ", bandeja)
+escreval("tamanho: ", tamanho(bandeja))
+escreval("topo: ", topo(bandeja))
+escreval("saiu: ", desempilha(bandeja))
+escreval("saiu: ", desempilha(bandeja))
+escreval("sobrou: ", bandeja)
+escreval("vazia? ", vazia(bandeja))
+escreval("saiu: ", desempilha(bandeja))
+escreval("vazia? ", vazia(bandeja))
+escreval("topo de vazia: ", topo(bandeja))</pre>
+
+<pre class="term">$ logica pilha.alg
+pilha: ["pão", "leite", "café"]
+tamanho: 3
+topo: café
+saiu: café
+saiu: leite
+sobrou: ["pão"]
+vazia? falso
+saiu: pão
+vazia? verdadeiro
+topo de vazia: nulo</pre>
+
+<p>A ordem de saída é a prova da regra: entrou pão, leite, café; saiu café, leite, pão. O <strong>contrário</strong> da entrada. E repare no fim: quando a pilha ficou vazia, <code>topo</code> devolveu <code>nulo</code> em vez de explodir. A proteção que você escreveu na função é o que torna isso possível.</p>
+
+<div class="tip">
+<strong>Por que devolver <code>nulo</code> em vez de dar erro?</strong>
+<p>Porque quem chama decide o que fazer. Numa conferência de parênteses, "não tem nada para desempilhar" é uma <em>resposta</em> (faltou abrir parêntese), não uma falha do programa. Deixar a decisão para quem chamou é o que separa uma biblioteca boa de uma que trava o programa inteiro.</p>
+</div>
+
+<hr>
+
+<h2>4. Ver o topo sem tirar</h2>
+
+<p>Existe uma diferença que confunde muita gente no começo: <strong>olhar</strong> e <strong>tirar</strong> são operações diferentes. Olhar o topo é ler; tirar é remover. Se você só quer saber qual é a próxima bandeja, não deve desmontar o monte — e é por isso que a função <code>topo()</code> existe separada da <code>desempilha()</code>.</p>
+
+<p>No programa da seção 3, quando chamamos <code>topo(bandeja)</code> com três itens, a resposta foi <code>café</code> e o <code>tamanho</code> continuou 3. Se tivéssemos chamado <code>desempilha</code>, o tamanho cairia para 2. Uma linha de diferença no código, um efeito completamente diferente nos dados.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operação</th><th>O que faz</th><th>Muda a lista?</th><th>Devolve</th></tr>
+<tr><td><code>empilha(p, x)</code></td><td>põe <code>x</code> no fim</td><td>sim, cresce 1</td><td>a própria pilha</td></tr>
+<tr><td><code>desempilha(p)</code></td><td>tira o último</td><td>sim, encolhe 1</td><td>o item que saiu</td></tr>
+<tr><td><code>topo(p)</code></td><td>mostra o último</td><td>não</td><td>o item do topo</td></tr>
+<tr><td><code>vazia(p)</code></td><td>pergunta se há itens</td><td>não</td><td><code>verdadeiro</code> ou <code>falso</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:topo: café">
+<p class="try-task"><strong>Missão:</strong> o programa mostra <code>pão</code>, mas a bandeja de cima é a de café. Conserte o índice do topo — sem mudar a ordem dos <code>acrescente</code> — e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">pilha = []
+acrescente(pilha, "pão")
+acrescente(pilha, "leite")
+acrescente(pilha, "café")
+escreval("topo: ", pilha[0])</pre>
+<pre class="solucao" data-file="programa.alg">pilha = []
+acrescente(pilha, "pão")
+acrescente(pilha, "leite")
+acrescente(pilha, "café")
+escreval("topo: ", pilha[tamanho(pilha) - 1])</pre>
+</div>
+
+<p>A caixa acima mostra o erro mais comum desta aula em versão minúscula: <code>pilha[0]</code> é o <strong>fundo</strong> da pilha, não o topo. Com três itens, o fundo é pão e o topo é café. Quando você vir um programa de pilha que "funciona" mas devolve o primeiro item, procure um índice 0 no lugar de <code>tamanho - 1</code>.</p>
+
+<hr>
+
+<h2>5. O teste de mesa de uma pilha</h2>
+
+<p>Pilha é o lugar onde o teste de mesa compensa mais, porque o estado muda a cada linha e é fácil se perder. A receita é sempre a mesma: uma coluna para o que a linha fez, uma para o conteúdo da lista e uma para o valor devolvido. Use o programa da seção 3 e acompanhe as sete primeiras linhas de execução:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>bandeja</code></th><th>Resultado</th></tr>
+<tr><td><code>bandeja = []</code></td><td><code>[]</code></td><td>—</td></tr>
+<tr><td><code>empilha(bandeja, "pão")</code></td><td><code>["pão"]</code></td><td>—</td></tr>
+<tr><td><code>empilha(bandeja, "leite")</code></td><td><code>["pão", "leite"]</code></td><td>—</td></tr>
+<tr><td><code>empilha(bandeja, "café")</code></td><td><code>["pão", "leite", "café"]</code></td><td>—</td></tr>
+<tr><td><code>topo(bandeja)</code></td><td>igual</td><td><code>café</code></td></tr>
+<tr><td><code>desempilha(bandeja)</code></td><td><code>["pão", "leite"]</code></td><td><code>café</code></td></tr>
+<tr><td><code>desempilha(bandeja)</code></td><td><code>["pão"]</code></td><td><code>leite</code></td></tr>
+</table>
+</div>
+
+<p>É essa tabela que permite responder perguntas sem rodar nada: "quantos itens sobram depois de três empilha e um desempilha?" — dois. "Qual é o topo agora?" — o último item que ficou. Quem faz o teste de mesa antes de rodar descobre o próprio engano antes do computador.</p>
+
+<div class="tip">
+<strong>Desenhe, não escreva</strong>
+<p>Em pilha, um desenho vertical de cinco linhas vale mais que uma tabela de vinte. Você olha e vê onde está a boca do monte. Se você está no papel, desenhe; se está no computador, use um comentário no código com o desenho — é o comentário mais útil que existe.</p>
+</div>
+
+<hr>
+
+<h2>6. Onde a pilha aparece sem você perceber</h2>
+
+<p>Pilha não é exercício de escola. É a estrutura por trás de coisas que a Ana usa sem saber o nome:</p>
+
+<p><strong>O Ctrl+Z do editor.</strong> Cada alteração vira um item empilhado. Desfazer tira o último item — sempre o mais recente. Não faria sentido desfazer a primeira palavra que você digitou há uma hora e deixar o resto.</p>
+
+<p><strong>O botão voltar do navegador.</strong> Cada página visitada entra na pilha de histórico. Voltar desempilha uma. Voltar de novo desempilha a anterior. É por isso que voltar "para frente" não existe sem uma segunda pilha (a aula <a href="historico.html">Histórico (desfazer)</a> mostra as duas juntas).</p>
+
+<p><strong>A conferência de parênteses.</strong> Um programa que verifica se <code>(2 + 3) * (4 - 1)</code> está bem escrito empilha cada <code>(</code> e desempilha em cada <code>)</code>. Se sobrar parêntese na pilha no fim, faltou fechar; se tentar desempilhar com a pilha vazia, faltou abrir.</p>
+
+<p><strong>As chamadas de função.</strong> Quando <code>desempilha</code> chama <code>tamanho</code>, o computador guarda "estou no meio de desempilha" numa pilha de chamadas e vai executar <code>tamanho</code>. Ao terminar, desempilha e volta. É por isso que a aula <a href="recursao-avancada.html">Recursão Avançada</a> fala tanto de profundidade: cada chamada aninhada é uma bandeja a mais, e existe um limite de bandejas.</p>
+
+<p>Note o padrão: em todos os quatro casos, a pergunta é "qual foi o <em>último</em>?" — a última alteração, a última página, o último parêntese aberto, a última chamada. Quando a pergunta é essa, a resposta é pilha.</p>
+
+<p>Um exercício clássico junta as duas ideias: <strong>inverter uma palavra</strong> usando pilha. A Ana quer escrever "padaria" ao contrário num cartaz de espelho. A receita é empilhar as letras na ordem normal e depois desempilhar todas — o desempilhamento entrega na ordem inversa de graça.</p>
+
+<div class="trylogica" data-goal="out:airadap">
+<p class="try-task"><strong>Missão:</strong> o programa empilha as letras de "padaria" mas depois as lê na ordem original, então imprime a palavra <strong>igual</strong>. Troque o segundo laço por um <code>enquanto</code> que desempilha até a pilha esvaziar e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">palavra = "padaria"
+pilha = []
+para i de 0 ate tamanho(palavra) - 1 faca
+  acrescente(pilha, pedaco(palavra, i, i + 1))
+fimpara
+invertida = ""
+para i de 0 ate tamanho(pilha) - 1 faca
+  invertida = invertida + pilha[i]
+fimpara
+escreval(invertida)</pre>
+<pre class="solucao" data-file="programa.alg">palavra = "padaria"
+pilha = []
+para i de 0 ate tamanho(palavra) - 1 faca
+  acrescente(pilha, pedaco(palavra, i, i + 1))
+fimpara
+invertida = ""
+enquanto tamanho(pilha) &gt; 0 faca
+  invertida = invertida + pilha[tamanho(pilha) - 1]
+  remova(pilha, tamanho(pilha) - 1)
+fimenquanto
+escreval(invertida)</pre>
+</div>
+
+<p>Se a inversão saiu certa, você acabou de usar a pilha para o que ela tem de melhor: transformar "de trás para frente" numa operação de uma linha. Sem pilha, o mesmo resultado pediria um <code>para</code> com passo negativo e uma conta de índice a mais para errar.</p>
+
+<hr>
+
+<h2>7. Um uso de verdade: parênteses balanceados</h2>
+
+<p>Vamos fazer o conferidor funcionar. A ideia em português, antes do código: percorra a expressão letra por letra; quando ver <code>(</code>, empilhe; quando ver <code>)</code>, desempilhe. No fim, a pilha tem de estar vazia — e nunca se pode desempilhar de uma pilha vazia no meio do caminho.</p>
+
+<pre class="file" data-file="parenteses.alg">expressao = "(2 + 3) * (4 - 1)"
+pilha = []
+ok = verdadeiro
+
+para i de 0 ate tamanho(expressao) - 1 faca
+  letra = pedaco(expressao, i, i + 1)
+  se letra == "(" entao
+    acrescente(pilha, letra)
+  senao se letra == ")" entao
+    se tamanho(pilha) == 0 entao
+      ok = falso
+    senao
+      remova(pilha, tamanho(pilha) - 1)
+    fimse
+  fimse
+fimpara
+
+se tamanho(pilha) == 0 e ok entao
+  escreval("balanceada")
+senao
+  escreval("faltou fechar ou sobrou fechamento")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate tamanho(expressao) - 1</dt><dd>passa por cada posição do texto. O último índice válido é o tamanho menos 1, como na lista.</dd>
+  <dt>pedaco(expressao, i, i + 1)</dt><dd>corta <strong>uma letra</strong>: do índice <code>i</code> até <code>i + 1</code>, sem incluir o fim. O resultado é um texto de um caractere.</dd>
+  <dt>se letra == "(" entao</dt><dd>a comparação de texto usa aspas e <code>==</code>. Só o parêntese de abrir interessa aqui; os outros caracteres são ignorados.</dd>
+  <dt>se tamanho(pilha) == 0 entao</dt><dd>chegou um <code>)</code> sem nenhum <code>(</code> esperando: a expressão está errada, e a gente marca <code>ok = falso</code> em vez de tentar remover.</dd>
+  <dt>remova(pilha, tamanho(pilha) - 1)</dt><dd>o <strong>desempilha</strong> sem guardar o valor: cada <code>)</code> cancela um <code>(</code> que estava aberto.</dd>
+  <dt>tamanho(pilha) == 0 e ok</dt><dd>as duas condições do sucesso: nada sobrou na pilha <strong>e</strong> nenhum fechamento apareceu sozinho no caminho.</dd>
+</dl>
+
+<pre class="term">$ logica parenteses.alg
+balanceada</pre>
+
+<p>Troque a expressão por <code>"(2 + 3) * (4 - 1"</code> e a saída vira <code>faltou fechar ou sobrou fechamento</code>: sobrou um <code>(</code> na pilha. Troque por <code>"2 + 3)"</code> e o resultado é o mesmo, mas por outro motivo: apareceu um <code>)</code> com a pilha vazia. Um só teste com dois caminhos — é isso que a flag <code>ok</code> guarda.</p>
+
+<div class="trylogica" data-goal="out:saiu: café out:sobrou: [&quot;pão&quot;, &quot;leite&quot;]">
+<p class="try-task"><strong>Missão:</strong> o programa tira a bandeja do <strong>fundo</strong> e diz que saiu pão. Faça sair a do topo (café) e deixar as outras duas na pilha. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">pilha = []
+acrescente(pilha, "pão")
+acrescente(pilha, "leite")
+acrescente(pilha, "café")
+saiu = pilha[0]
+remova(pilha, 0)
+escreval("saiu: ", saiu)
+escreval("sobrou: ", pilha)</pre>
+<pre class="solucao" data-file="programa.alg">pilha = []
+acrescente(pilha, "pão")
+acrescente(pilha, "leite")
+acrescente(pilha, "café")
+saiu = pilha[tamanho(pilha) - 1]
+remova(pilha, tamanho(pilha) - 1)
+escreval("saiu: ", saiu)
+escreval("sobrou: ", pilha)</pre>
+</div>
+
+<p>Essa caixa tem duas metas de propósito: não basta acertar o item que sai, é preciso que os outros dois <strong>continuem lá</strong>. Um programa de pilha que devolve o item certo e estraga o resto não serve para nada — e é um defeito que passa despercebido se você só olhar a primeira linha da saída.</p>
+
+<hr>
+
+<h2>8. Pilha ou fila? A diferença é a porta</h2>
+
+<p>A fila da padaria é o oposto: quem chegou primeiro é atendido primeiro. Na fila, você entra por um lado e sai pelo outro; na pilha, entra e sai pelo mesmo lado. O resto — a lista por baixo, o <code>tamanho</code>, o <code>acrescente</code> — é igual.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Pilha (LIFO)</th><th>Fila (FIFO)</th></tr>
+<tr><td>Quem sai primeiro</td><td>o último que entrou</td><td>o primeiro que entrou</td></tr>
+<tr><td>Onde se põe</td><td>no fim</td><td>no fim</td></tr>
+<tr><td>De onde se tira</td><td>do fim</td><td>do começo (índice 0)</td></tr>
+<tr><td>Exemplo da Ana</td><td>monte de bandejas</td><td>fila do pão quente</td></tr>
+<tr><td>Exemplo no computador</td><td>Ctrl+Z, voltar do navegador</td><td>fila de impressão, senhas do banco</td></tr>
+<tr><td>Custo de tirar</td><td>barato (é o fim da lista)</td><td>caro (o começo da lista anda)</td></tr>
+</table>
+</div>
+
+<p>Essa última linha é a que surpreende. Empilhar e desempilhar mexem no <strong>fim</strong> da lista, e o fim é barato: nada precisa andar. Tirar do <strong>começo</strong> obriga todos os outros itens a deslizar uma posição para a esquerda — com mil clientes na fila, cada atendimento move 999. A aula <a href="fila.html">Fila</a> mostra o truque para evitar isso. Por enquanto, guarde a regra: a ponta que você escolhe define o preço.</p>
+
+<hr>
+
+<h2>9. O custo de cada operação</h2>
+
+<p>Quando alguém diz "essa operação é cara", quer dizer que o trabalho cresce quando a estrutura cresce. Na pilha, três das quatro operações custam sempre o mesmo, não importa se há 3 ou 3 mil bandejas. É por isso que a pilha é considerada uma estrutura eficiente.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operação</th><th>Trabalho com 10 itens</th><th>Trabalho com 10.000 itens</th><th>Por quê</th></tr>
+<tr><td><code>empilha</code></td><td>1 passo</td><td>1 passo</td><td>só escreve no fim</td></tr>
+<tr><td><code>desempilha</code></td><td>1 passo</td><td>1 passo</td><td>só apaga o fim</td></tr>
+<tr><td><code>topo</code></td><td>1 passo</td><td>1 passo</td><td>só lê uma posição</td></tr>
+<tr><td><code>vazia</code></td><td>1 passo</td><td>1 passo</td><td>só olha o tamanho</td></tr>
+<tr><td>procurar um item no meio</td><td>até 10 passos</td><td>até 10.000 passos</td><td>precisa olhar um por um</td></tr>
+</table>
+</div>
+
+<p>A última linha não é uma operação de pilha, e é justamente por isso que ela aparece: querer procurar no meio é sinal de que a pilha não é a estrutura certa. Você pode fazer, mas paga o preço de percorrer tudo. Escolher bem é saber de antemão qual pergunta você vai fazer muitas vezes.</p>
+
+<p>Dá para medir isso no interpretador. O comando <code>--json</code> mostra quantas linhas o programa executou, e esse número é uma testemunha honesta do trabalho feito:</p>
+
+<pre class="term">$ logica pilha.alg --json
+{"ok":true,"saida":"pilha: [\"pão\", \"leite\", \"café\"]\n...","erro":"","linhasExecutadas":42,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Quarenta e duas linhas para o programa inteiro — as funções, as três chamadas de <code>empilha</code>, os <code>escreval</code> e as proteções de pilha vazia. Se você dobrar a quantidade de bandejas, o número sobe pouco: só as chamadas de <code>empilha</code> a mais. Se você dobrar o número de <em>buscas</em> no meio da pilha, o número dobra. É assim que se descobre onde o programa gasta o tempo, sem adivinhar.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>As três mensagens abaixo foram copiadas do interpretador, com o número da linha. As duas primeiras são as que você vai encontrar nesta semana.</p>
+
+<div class="cenario">
+<strong>Erro 1 — desempilhar de uma pilha vazia</strong>
+<p>O programa tenta tirar o topo quando não há topo. O índice calculado é <code>-1</code>.</p>
+<pre class="file" data-file="vazia.alg">pilha = []
+topo = pilha[tamanho(pilha) - 1]
+escreval(topo)</pre>
+<pre class="out">Erro na linha 2: índice -1 fora da lista (tamanho 0)</pre>
+<p>A mensagem entrega os dois números que importam: o índice tentado (-1) e o tamanho real (0). A correção é a proteção da seção 3: <code>se tamanho(pilha) == 0 entao</code> antes de acessar. Note que o programa <strong>não</strong> imprime nada: ele para na linha do erro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — escrever além do fim da lista</strong>
+<p>Aqui a Ana quis colocar uma bandeja "no índice 2" quando só existiam duas (índices 0 e 1).</p>
+<pre class="file" data-file="alem.alg">pilha = ["pão", "leite"]
+pilha[2] = "café"
+escreval(pilha)</pre>
+<pre class="out">Erro na linha 2: índice 2 fora da lista (tamanho 2)</pre>
+<p>Em outra linguagem isso até criaria um buraco na lista. Aqui não: o índice 2 só existe quando o tamanho é pelo menos 3. Para <strong>empilhar</strong>, use <code>acrescente</code> — ele sabe onde é o fim e não precisa que você conte.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — chamar uma função que ainda não foi escrita</strong>
+<p>O programa usa <code>desempilha</code> antes de definir a função. O interpretador lê de cima para baixo.</p>
+<pre class="file" data-file="ordem.alg">pilha = []
+saiu = desempilha(pilha)</pre>
+<pre class="out">Erro na linha 2: a função "desempilha" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>A correção é mover o bloco <code>funcao desempilha(p)</code> … <code>fimfuncao</code> para cima. Isso não é mania do guia: é como a maioria das linguagens funciona, e o hábito de declarar antes de usar evita metade dos erros de digitação em nome de função.</p>
+</div>
+
+<p>Existe um quarto erro que não gera mensagem nenhuma e por isso é pior: usar <code>pilha[0]</code> achando que é o topo. O programa roda, mostra um item, e está errado. Erro que não para o programa é o mais caro de achar — e a defesa é o teste de mesa da seção 5.</p>
+
+<hr>
+
+<h2>11. A pilha com teto</h2>
+
+<p>Na padaria real, o monte de bandejas tem limite: acima de quinze, cai. Programas também têm limites — de memória, de tamanho de tela, de quantas mensagens cabem. Dá para embutir esse teto na própria função, e o resultado é uma pilha que se recusa a crescer em vez de estourar:</p>
+
+<pre class="file" data-file="teto.alg">funcao empilha_com_teto(p, valor, teto)
+  se tamanho(p) &gt;= teto entao
+    escreval("PILHA CHEIA: ", valor, " ficou de fora")
+    retorne falso
+  fimse
+  acrescente(p, valor)
+  retorne verdadeiro
+fimfuncao
+
+bandeja = []
+empilha_com_teto(bandeja, "pão", 2)
+empilha_com_teto(bandeja, "leite", 2)
+empilha_com_teto(bandeja, "café", 2)
+escreval("no monte: ", bandeja)</pre>
+
+<pre class="term">$ logica teto.alg
+PILHA CHEIA: café ficou de fora
+no monte: ["pão", "leite"]</pre>
+
+<p>Repare que a função devolve <code>verdadeiro</code> ou <code>falso</code> para dizer se conseguiu. Quem chama pode testar e avisar o usuário, tentar de novo mais tarde ou descartar o item. É a diferença entre um programa que <strong>trata</strong> o limite e um que quebra quando chega nele.</p>
+
+<div class="tip">
+<strong>O teto também é uma decisão de projeto</strong>
+<p>Escolher 2, 15 ou 1.000 muda o comportamento do programa. Um teto pequeno gasta menos memória e obriga a tratar o "cheio"; um teto grande dá espaço e adia o problema. O importante é <em>existir</em> um número explícito, e não descobrir o limite quando o programa já está no ar.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>pilha = []</code></td><td>cria uma pilha vazia</td></tr>
+<tr><td><code>acrescente(pilha, x)</code></td><td>empilha <code>x</code> no topo</td></tr>
+<tr><td><code>tamanho(pilha)</code></td><td>quantos itens há</td></tr>
+<tr><td><code>pilha[tamanho(pilha) - 1]</code></td><td>o item do topo (sem tirar)</td></tr>
+<tr><td><code>remova(pilha, tamanho(pilha) - 1)</code></td><td>tira o item do topo</td></tr>
+<tr><td><code>tamanho(pilha) == 0</code></td><td>pergunta se está vazia</td></tr>
+<tr><td><code>pilha[0]</code></td><td>o item do <strong>fundo</strong> — quase nunca é o que você quer</td></tr>
+<tr><td><code>nulo</code></td><td>a resposta de "não havia nada para devolver"</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Numa pilha com os itens <code>["a", "b", "c"]</code>, qual é o topo?</p><label><input type="radio" name="q1"> <code>"a"</code>, o primeiro da lista</label><label><input type="radio" name="q1"> <code>"c"</code>, o último da lista</label><label><input type="radio" name="q1"> <code>"b"</code>, o do meio</label><label><input type="radio" name="q1"> depende da ordem em que foram empilhados</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Depois de <code>empilha(p, "x")</code>, <code>empilha(p, "y")</code> e <code>desempilha(p)</code>, o que a pilha contém?</p><label><input type="radio" name="q2"> <code>["y"]</code></label><label><input type="radio" name="q2"> <code>["x", "y"]</code></label><label><input type="radio" name="q2"> <code>["x"]</code></label><label><input type="radio" name="q2"> <code>[]</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que <code>desempilha</code> testa <code>tamanho(p) == 0</code> antes de remover?</p><label><input type="radio" name="q3"> para devolver <code>nulo</code> em vez de acessar o índice -1 e parar o programa</label><label><input type="radio" name="q3"> para deixar o programa mais lento de propósito</label><label><input type="radio" name="q3"> porque toda função precisa de um <code>se</code></label><label><input type="radio" name="q3"> para limpar a lista automaticamente</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">pilha = ["pão", "leite"]
+escreval("topo: ", pilha[<input data-answer="tamanho(pilha) - 1">]) &nbsp;// o índice do último item</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Pilha é uma lista em que só se mexe numa ponta: <strong>o último que entra é o primeiro que sai</strong>.</li>
+  <li>Empilhar é <code>acrescente</code>; desempilhar é <code>remova</code> no índice <code>tamanho(pilha) - 1</code>; ver o topo é ler esse mesmo índice.</li>
+  <li>O <code>- 1</code> existe porque a contagem começa em 0: com 3 itens, o topo é o índice 2.</li>
+  <li>Embrulhar as operações em funções evita repetir a conta e concentra a proteção de pilha vazia num lugar só.</li>
+  <li>Olhar o topo e tirar o topo são operações diferentes — só a segunda muda a lista.</li>
+  <li>Três das quatro operações custam o mesmo com 10 ou com 10.000 itens; procurar no meio custa caro e é sinal de estrutura errada.</li>
+  <li>Os erros reais: <code>índice -1 fora da lista (tamanho 0)</code>, <code>índice 2 fora da lista (tamanho 2)</code> e <code>a função "x" não existe</code> quando a definição vem depois do uso.</li>
+  <li>Pilha e fila usam a mesma lista por baixo; o que muda é de que ponta se tira — e essa escolha define o custo.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

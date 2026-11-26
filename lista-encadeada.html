@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista Encadeada — vagões ligados por um próximo | Guia Lógica</title>
+<meta name="description" content="Lista encadeada para quem nunca programou: cada nó guarda um valor e o índice do próximo, inserir no começo sem empurrar ninguém e o custo de andar até o fim da corrente.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Lista Encadeada</span></h1>
+
+<p class="intro">A <strong>Ana</strong> guarda as encomendas da padaria numa prateleira comprida, uma ao lado da outra. Quando chega uma encomenda que precisa ficar na frente, ela empurra todas as outras para o lado — e com trinta caixas isso vira uma manhã perdida. O vizinho dela resolveu o mesmo problema com um barbante: cada caixa tem um bilhete dizendo <em>onde está a próxima</em>, e nada precisa sair do lugar. Esse é o truque da <strong>lista encadeada</strong>: em vez de manter os itens lado a lado, cada item sabe quem vem depois. Nesta aula você monta essa corrente com duas listas, aprende a inserir e remover mexendo só nos bilhetes, e vê com números reais por que ela ganha de um lado e perde do outro.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>nó</strong>: um valor mais o índice do próximo item.</li>
+  <li>Como representar uma corrente com <strong>duas listas comuns</strong> — <code>valores</code> e <code>proximos</code> — mais uma variável de início.</li>
+  <li>Percorrer a corrente com <code>atual = proximos[atual]</code> até encontrar <code>-1</code>.</li>
+  <li>Inserir no começo com <strong>dois <code>acrescente</code></strong> e uma linha de <code>inicio</code>, sem empurrar ninguém.</li>
+  <li>Remover um item do meio religando os vizinhos — e por que isso é diferente de apagar.</li>
+  <li>O <strong>custo</strong> das duas estruturas: inserir no começo é barato na corrente e caro na lista; ler uma posição é o contrário.</li>
+  <li>O que esta implementação tem de didático e o que ela esconde (nada de fingir que é ponteiro).</li>
+  <li>Os erros reais: índice <code>-1</code>, corrente que não termina e a religação que corta o resto.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no <strong>interpretador do guia</strong>, com a máquina fictícia da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Antes desta, leia <a href="pilha.html">Pilha</a> e <a href="fila.html">Fila</a>: as três usam listas, e a comparação entre elas é o que fixa o assunto.</p>
+
+<hr>
+
+<h2>1. A ideia: o trenzinho de vagões</h2>
+
+<p>Pense num trem de carga. Cada vagão carrega duas coisas: a <strong>mercadoria</strong> e um <strong>bilhete</strong> com a posição do vagão seguinte. A locomotiva só precisa saber onde está o primeiro vagão; o resto se acha seguindo os bilhetes. Para colocar um vagão novo logo atrás da locomotiva, você não move nenhum dos outros: só reescreve dois bilhetes.</p>
+
+<p>Compare com a prateleira: as caixas ficam em posições fixas e vizinhas. Para pôr uma caixa na frente, todas deslizam. A prateleira é a <strong>lista comum</strong> (o <em>array</em> de outras linguagens); o trem é a <strong>lista encadeada</strong>. As duas guardam a mesma coisa, na mesma ordem — o que muda é quanto custa mexer.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>O conteúdo de um vagão</td><td><code>valores[i]</code></td></tr>
+<tr><td>O bilhete com o próximo vagão</td><td><code>proximos[i]</code></td></tr>
+<tr><td>O vagão que não tem próximo</td><td><code>proximos[i] == -1</code></td></tr>
+<tr><td>A locomotiva (o primeiro)</td><td>a variável <code>inicio</code></td></tr>
+<tr><td>Ir para o vagão seguinte</td><td><code>atual = proximos[atual]</code></td></tr>
+<tr><td>Percorrer o trem inteiro</td><td><code>enquanto atual != -1</code></td></tr>
+</table>
+</div>
+
+<p>O número <code>-1</code> aparece em toda a aula e tem um papel só: dizer "aqui acaba". Como os índices da lista começam em 0, o -1 nunca é uma posição válida — é o bilhete em branco, o fim da linha. Você vai ver que quase todo defeito de lista encadeada é um <code>-1</code> no lugar errado.</p>
+
+<hr>
+
+<h2>2. Lista comum × lista encadeada</h2>
+
+<p>Antes do código, a diferença em palavras, porque ela decide tudo:</p>
+
+<p>Na <strong>lista comum</strong>, a posição de cada item é dada pela ordem. O item 7 está no índice 7, e chegar nele é um passo. O preço é que a ordem é <em>física</em>: para pôr algo no começo, todos mudam de índice.</p>
+
+<p>Na <strong>lista encadeada</strong>, a posição de cada item é dada pelos bilhetes. O item do índice 7 pode estar em qualquer lugar da memória; quem importa é a ordem dos bilhetes. Chegar ao sétimo item exige seguir sete bilhetes. Em troca, pôr algo no começo é reescrever um bilhete.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Lista comum</th><th>Lista encadeada</th></tr>
+<tr><td>Onde está o 500º item?</td><td>em <code>lista[499]</code>, direto</td><td>é preciso andar 499 bilhetes</td></tr>
+<tr><td>Quanto custa inserir no começo?</td><td>todos os itens andam</td><td>dois bilhetes reescritos</td></tr>
+<tr><td>Quanto custa remover do meio?</td><td>os seguintes andam para trás</td><td>um bilhete reescrito</td></tr>
+<tr><td>Quanto custa saber o tamanho?</td><td>o motor sabe na hora</td><td>é preciso contar andando</td></tr>
+<tr><td>Ocupa memória extra?</td><td>não</td><td>sim: um bilhete por item</td></tr>
+</table>
+</div>
+
+<p>Repare que nenhuma das duas ganha em tudo. Escolher estrutura é escolher <strong>qual operação vai ser frequente</strong>. Se o programa insere no começo mil vezes por minuto (um histórico, uma fila de mensagens), a corrente ganha. Se ele lê posições aleatórias o tempo todo (uma tabela de notas), a lista comum ganha.</p>
+
+<hr>
+
+<h2>3. O nó: um valor e um bilhete</h2>
+
+<p>Como esta linguagem não tem ponteiros nem objetos, a gente representa a corrente com <strong>duas listas comuns em paralelo</strong>: uma guarda os valores, a outra guarda o índice do próximo. O nó 0, por exemplo, tem o valor em <code>valores[0]</code> e o bilhete em <code>proximos[0]</code>.</p>
+
+<pre class="file" data-file="corrente.alg">// três nós: 0 -&gt; 1 -&gt; 2 -&gt; fim
+valores = ["Ana", "Bruno", "Carla"]
+proximos = [1, 2, -1]
+inicio = 0
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+
+<dl class="anatomy">
+  <dt>valores</dt><dd>a <strong>carga</strong> de cada vagão. É uma lista comum: <code>valores[1]</code> é "Bruno".</dd>
+  <dt>proximos</dt><dd>os <strong>bilhetes</strong>. <code>proximos[0]</code> vale 1, então depois de Ana vem o nó 1. <code>proximos[2]</code> vale -1, então Carla é a última.</dd>
+  <dt>inicio = 0</dt><dd>a <strong>locomotiva</strong>: por qual nó a leitura começa. Mudar o <code>inicio</code> é mudar a lista inteira de ponto de vista, sem tocar em nenhum item.</dd>
+  <dt>atual = inicio</dt><dd>o <strong>dedo</strong> que anda pela corrente. Começa no primeiro nó.</dd>
+  <dt>enquanto atual != -1</dt><dd>a condição de parada. Enquanto houver bilhete válido, há um próximo nó. O <code>!=</code> é "diferente de".</dd>
+  <dt>atual = proximos[atual]</dt><dd>o passo. Lê o bilhete do nó em que está e pula para lá. É a linha que faz a corrente andar — se ela sumir, o laço nunca termina.</dd>
+</dl>
+
+<pre class="term">$ logica corrente.alg
+Ana
+Bruno
+Carla</pre>
+
+<p>Funcionou, mas repare no que <strong>não</strong> foi usado: nenhum <code>para i de 0 ate tamanho(...)</code>. Numa corrente não existe "o índice i"; existe "o próximo". Essa mudança de raciocínio é o aprendizado principal da aula — quem pensa em posições estranha a corrente; quem pensa em <em>seguir bilhetes</em> entende na hora.</p>
+
+<div class="tip">
+<strong>Desenhe a corrente no papel</strong>
+<p>Três caixinhas com uma seta de cada para a seguinte, e um "X" na última. Ao lado, os índices 0, 1, 2 e os bilhetes 1, 2, -1. Esse desenho resolve 90% dos defeitos desta aula — inclusive os que parecem impossíveis.</p>
+</div>
+
+<hr>
+
+<h2>4. Percorrer a corrente até o fim</h2>
+
+<p>O laço da seção 3 é o coração de tudo que vem depois. Vale olhar de perto o que acontece em cada volta, com o teste de mesa. Use o programa acima:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>atual</code></th><th><code>valores[atual]</code></th><th><code>proximos[atual]</code></th><th>Imprimiu</th></tr>
+<tr><td>antes</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>1ª</td><td>0</td><td><code>Ana</code></td><td>1</td><td>Ana</td></tr>
+<tr><td>2ª</td><td>1</td><td><code>Bruno</code></td><td>2</td><td>Bruno</td></tr>
+<tr><td>3ª</td><td>2</td><td><code>Carla</code></td><td>-1</td><td>Carla</td></tr>
+<tr><td>fim</td><td>-1</td><td>—</td><td>—</td><td>o laço para</td></tr>
+</table>
+</div>
+
+<p>A quarta linha é a que engana: quando <code>atual</code> vira -1, o programa <strong>não</strong> lê <code>valores[-1]</code>, porque a condição é testada antes. Se o teste estivesse depois da leitura, o programa quebraria com <code>índice -1 fora da lista</code> ao chegar no fim de qualquer corrente. A ordem entre o teste e o corpo é o que separa um programa que funciona de um que estoura em toda lista.</p>
+
+<div class="trylogica" data-goal="outre:Ana\s+Bruno\s+Carla">
+<p class="try-task"><strong>Missão:</strong> a corrente está cortada no primeiro bilhete: o programa imprime só <code>Ana</code>. Conserte <code>proximos</code> para que os três nomes apareçam, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">valores = ["Ana", "Bruno", "Carla"]
+proximos = [-1, 2, -1]
+inicio = 0
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">valores = ["Ana", "Bruno", "Carla"]
+proximos = [1, 2, -1]
+inicio = 0
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>5. Inserir no começo sem empurrar ninguém</h2>
+
+<p>Agora o motivo de existir da lista encadeada. A Ana recebe uma encomenda que tem prioridade e precisa ficar na frente de todas. Na lista comum, isso obriga a deslocar todo mundo. Na corrente, são três passos e nenhum item se mexe:</p>
+
+<pre class="file" data-file="insere.alg">valores = ["Ana", "Bruno", "Carla"]
+proximos = [1, 2, -1]
+inicio = 0
+
+// inserir dona Zilda no começo
+acrescente(valores, "dona Zilda")
+acrescente(proximos, inicio)
+inicio = tamanho(valores) - 1
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto
+escreval("inicio: ", inicio)
+escreval("valores: ", valores)
+escreval("proximos: ", proximos)</pre>
+
+<dl class="anatomy">
+  <dt>acrescente(valores, "dona Zilda")</dt><dd>cria um nó novo no <strong>fim das listas</strong>. O índice dele é <code>tamanho(valores) - 1</code> antes de acrescentar, ou o tamanho de agora. Enquanto ele não estiver apontado por ninguém, é um vagão solto.</dd>
+  <dt>acrescente(proximos, inicio)</dt><dd>o bilhete do nó novo aponta para o antigo primeiro. É a religação: o novo entra <strong>na frente</strong> sem que ninguém saia do lugar.</dd>
+  <dt>inicio = tamanho(valores) - 1</dt><dd>a locomotiva passa a ser o nó novo. Sem essa linha, dona Zilda existe na memória e não aparece em lugar nenhum (defeito silencioso clássico).</dd>
+  <dt>mostrar a corrente</dt><dd>o mesmo laço de sempre. Repare que ele começa no <code>inicio</code>, e não no índice 0 — é isso que faz o nó novo aparecer primeiro.</dd>
+</dl>
+
+<pre class="term">$ logica insere.alg
+dona Zilda
+Ana
+Bruno
+Carla
+inicio: 3
+valores: ["Ana", "Bruno", "Carla", "dona Zilda"]
+proximos: [1, 2, -1, 0]</pre>
+
+<p>Olhe a última linha com atenção. Os três bilhetes antigos (<code>1, 2, -1</code>) <strong>não mudaram</strong>. Apareceu um quarto bilhete, o <code>0</code>, ligando dona Zilda a Ana. Nenhum item foi copiado, nenhum índice mudou de dono: só um bilhete novo e a locomotiva. Isso é <strong>inserir no começo em tempo constante</strong> — o mesmo trabalho com 3 ou com 3 milhões de itens.</p>
+
+<div class="trylogica" data-goal="outre:dona Zilda\s+Ana\s+Bruno">
+<p class="try-task"><strong>Missão:</strong> o nó da dona Zilda foi criado, mas ficou solto — não aparece na corrente. Religue o bilhete e mude a locomotiva. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">valores = ["Ana", "Bruno"]
+proximos = [1, -1]
+inicio = 0
+
+acrescente(valores, "dona Zilda")
+acrescente(proximos, -1)
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">valores = ["Ana", "Bruno"]
+proximos = [1, -1]
+inicio = 0
+
+acrescente(valores, "dona Zilda")
+acrescente(proximos, inicio)
+inicio = tamanho(valores) - 1
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>6. Remover do meio: religar, não apagar</h2>
+
+<p>Remover na corrente é o espelho da inserção. Para tirar o nó do meio, você faz o nó anterior apontar para o seguinte — e o nó removido fica órfão. Ele continua ocupando espaço nas duas listas; simplesmente ninguém mais chega nele.</p>
+
+<p>A parte chata é achar o <strong>anterior</strong>, porque o bilhete só aponta para frente. Daí a necessidade de duas variáveis andando juntas: <code>anterior</code> e <code>atual</code>.</p>
+
+<pre class="file" data-file="remove.alg">funcao remove_no(valores, proximos, inicio, alvo)
+  se inicio == -1 entao
+    retorne -1
+  fimse
+  se valores[inicio] == alvo entao
+    retorne proximos[inicio]
+  fimse
+  anterior = inicio
+  atual = proximos[inicio]
+  enquanto atual != -1 faca
+    se valores[atual] == alvo entao
+      proximos[anterior] = proximos[atual]
+      retorne inicio
+    fimse
+    anterior = atual
+    atual = proximos[atual]
+  fimenquanto
+  retorne inicio
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>se inicio == -1 entao retorne -1</dt><dd>corrente vazia: não há o que remover. Devolve "continua vazia" em vez de dar erro.</dd>
+  <dt>se valores[inicio] == alvo</dt><dd>o caso especial do <strong>primeiro</strong> nó: não existe anterior, então quem muda é a locomotiva. Devolver <code>proximos[inicio]</code> é o mesmo que dizer "a lista agora começa no segundo".</dd>
+  <dt>anterior = inicio / atual = proximos[inicio]</dt><dd>os dois dedos, um atrás do outro. O <code>anterior</code> é quem vai ter o bilhete reescrito.</dd>
+  <dt>proximos[anterior] = proximos[atual]</dt><dd>a religação. O anterior passa a apontar para o seguinte do removido. É a linha que a aula toda estava esperando.</dd>
+  <dt>retorne inicio</dt><dd>a função devolve o (possivelmente novo) início. Quem chamou tem de guardar: <code>inicio = remove_no(...)</code>.</dd>
+</dl>
+
+<pre class="file" data-file="remove.alg">funcao mostra(valores, proximos, inicio)
+  atual = inicio
+  enquanto atual != -1 faca
+    escreva(valores[atual], " ")
+    atual = proximos[atual]
+  fimenquanto
+  escreval()
+fimfuncao
+
+valores = ["Ana", "Bruno", "Carla", "dona Zilda"]
+proximos = [1, 2, 3, -1]
+inicio = 0
+
+mostra(valores, proximos, inicio)
+inicio = remove_no(valores, proximos, inicio, "Bruno")
+mostra(valores, proximos, inicio)
+inicio = remove_no(valores, proximos, inicio, "Ana")
+mostra(valores, proximos, inicio)
+inicio = remove_no(valores, proximos, inicio, "seu José")
+mostra(valores, proximos, inicio)
+escreval("valores: ", valores)
+escreval("proximos: ", proximos)</pre>
+
+<pre class="term">$ logica remove.alg
+Ana Bruno Carla dona Zilda
+Ana Carla dona Zilda
+Carla dona Zilda
+Carla dona Zilda
+valores: ["Ana", "Bruno", "Carla", "dona Zilda"]
+proximos: [2, 2, 3, -1]</pre>
+
+<p>Quatro detalhes importantes nessa saída. Primeiro: a terceira linha perdeu Bruno, e o bilhete de Ana passou de 1 para 2 — um único número mudou. Segundo: a quarta linha tirou Ana, e isso mudou o <code>inicio</code>, não um bilhete. Terceiro: a quinta linha tentou tirar "seu José", que não existe, e <strong>nada mudou</strong> — a corrente ficou igual. Quarto: <code>valores</code> ainda tem Bruno! Ele não foi apagado, só desconectado.</p>
+
+<div class="trylogica" data-goal="outre:Ana\s+Carla">
+<p class="try-task"><strong>Missão:</strong> o programa tentou tirar Bruno da corrente, mas cortou o bilhete errado e levou Carla junto. Faça sair <code>Ana</code> e <code>Carla</code>, sem Bruno — e sem perder mais ninguém.</p>
+<pre class="script" data-file="programa.alg">valores = ["Ana", "Bruno", "Carla"]
+proximos = [1, 2, -1]
+inicio = 0
+
+proximos[1] = -1
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">valores = ["Ana", "Bruno", "Carla"]
+proximos = [1, 2, -1]
+inicio = 0
+
+proximos[0] = 2
+
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+</div>
+
+<p>A diferença entre as duas versões é de um endereço: reescrever o bilhete do <strong>anterior</strong> (<code>proximos[0] = 2</code>) mantém o resto vivo; reescrever o bilhete do <strong>próprio removido</strong> (<code>proximos[1] = -1</code>) corta a corrente e perde tudo que vinha depois. Em corrente, você nunca mexe no nó que quer tirar: mexe no que aponta para ele.</p>
+
+<hr>
+
+<h2>7. O custo de cada escolha, medido</h2>
+
+<p>Vamos pôr números. O programa abaixo insere no começo de uma lista comum de mil itens, contando os deslocamentos à mão; depois monta uma corrente de mil nós do mesmo jeito e mostra quantos itens precisaram se mover.</p>
+
+<pre class="file" data-file="custo.alg">funcao insere_no_comeco(l, valor)
+  acrescente(l, "vazio")
+  movimentos = 0
+  para i de tamanho(l) - 1 ate 1 passo -1 faca
+    l[i] = l[i - 1]
+    movimentos = movimentos + 1
+  fimpara
+  l[0] = valor
+  retorne movimentos
+fimfuncao
+
+lista = []
+para i de 1 ate 1000 faca
+  acrescente(lista, "cliente")
+fimpara
+escreval("lista comum, 1000 itens: ", insere_no_comeco(lista, "novo"), " movimentos")
+
+valores = ["cliente"]
+proximos = [-1]
+inicio = 0
+para i de 1 ate 1000 faca
+  acrescente(valores, "cliente")
+  acrescente(proximos, inicio)
+  inicio = tamanho(valores) - 1
+fimpara
+escreval("corrente, 1000 itens: 0 movimentos")
+escreval("quem está no início agora: ", valores[inicio])</pre>
+
+<pre class="term">$ logica custo.alg
+lista comum, 1000 itens: 1000 movimentos
+corrente, 1000 itens: 0 movimentos
+quem está no início agora: cliente</pre>
+
+<p>Mil contra zero. E o pior: na lista comum, cada nova inserção no começo custa mil de novo — cem inserções custam cem mil movimentos. Na corrente, cem inserções custam cem bilhetes e mais nada. O <code>para … passo -1</code> aparece aqui porque o deslocamento tem de ser feito de trás para frente: se você copiar de frente, o valor anterior já foi sobrescrito e a lista vira uma repetição do primeiro item.</p>
+
+<p>Agora o outro lado da moeda. Ler uma posição no meio é barato na lista e caro na corrente:</p>
+
+<pre class="file" data-file="acesso.alg">valores = []
+proximos = []
+para i de 0 ate 499 faca
+  acrescente(valores, "no " + texto(i))
+  acrescente(proximos, i + 1)
+fimpara
+proximos[499] = -1
+inicio = 0
+
+atual = inicio
+passos = 0
+enquanto atual != -1 e passos &lt; 499 faca
+  atual = proximos[atual]
+  passos = passos + 1
+fimenquanto
+escreval("corrente: andei ", passos, " nós para chegar em ", valores[atual])
+
+comum = []
+para i de 0 ate 499 faca
+  acrescente(comum, "no " + texto(i))
+fimpara
+escreval("lista comum: ", comum[499], " com 1 acesso")</pre>
+
+<pre class="term">$ logica acesso.alg
+corrente: andei 499 nós para chegar em no 499
+lista comum: no 499 com 1 acesso</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operação</th><th>Lista comum</th><th>Corrente</th><th>Vence</th></tr>
+<tr><td>inserir no começo</td><td>1.000 movimentos (com 1.000 itens)</td><td>0 movimentos</td><td>corrente</td></tr>
+<tr><td>remover o primeiro</td><td>999 movimentos</td><td>1 bilhete</td><td>corrente</td></tr>
+<tr><td>ler a posição 499</td><td>1 acesso</td><td>499 passos</td><td>lista</td></tr>
+<tr><td>contar os itens</td><td>na hora</td><td>andar a corrente inteira</td><td>lista</td></tr>
+<tr><td>inserir no fim</td><td>1 passo</td><td>andar até o fim + 1 bilhete</td><td>lista</td></tr>
+</table>
+</div>
+
+<p>Essa tabela é o resumo honesto da aula. Não existe "a melhor estrutura": existe a estrutura que combina com as operações que o seu programa repete. E a decisão fica fácil quando você conta quantas vezes cada operação acontece por dia.</p>
+
+<hr>
+
+<h2>8. A verdade sobre esta implementação</h2>
+
+<p>Vale ser explícito, porque esconder isso seria enganar o leitor: <strong>aqui a lista encadeada é simulada com duas listas comuns</strong>. Em linguagens como C, cada nó é um bloco de memória com o valor e o endereço real do próximo; em Python ou JavaScript, cada nó é um objeto com um campo <code>proximo</code>. Não existe a lista <code>proximos</code> separada — os endereços vivem dentro dos nós.</p>
+
+<p>Por que então usar duas listas aqui? Porque a <em>ideia</em> da corrente (valor + bilhete, e o caminho se faz andando) é o que você precisa aprender, e ela aparece inteira nesta versão. O que a simulação <strong>não</strong> mostra: em C, o nó removido continua na memória até alguém liberá-lo; aqui, o "nó órfão" também fica (as posições das listas), e você vê isso na saída do programa da seção 6.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Conceito da corrente</th><th>Aqui, com duas listas</th><th>Em linguagem de verdade</th></tr>
+<tr><td>o valor do nó</td><td><code>valores[i]</code></td><td>campo <code>valor</code> do nó</td></tr>
+<tr><td>o endereço do próximo</td><td><code>proximos[i]</code></td><td>ponteiro ou referência</td></tr>
+<tr><td>o fim</td><td><code>-1</code></td><td><code>nulo</code> / <code>null</code></td></tr>
+<tr><td>o primeiro</td><td>variável <code>inicio</code></td><td>a cabeça da lista</td></tr>
+<tr><td>andar</td><td><code>atual = proximos[atual]</code></td><td><code>atual = atual.proximo</code></td></tr>
+</table>
+</div>
+
+<p>Quem entende a coluna do meio traduz para a direita em cinco minutos. Quem decora a da direita sem entender a do meio trava no primeiro programa que precisa inverter uma lista.</p>
+
+<hr>
+
+<h2>9. Um tamanho sem contar do zero</h2>
+
+<p>Uma crítica justa à corrente: <code>tamanho()</code> não funciona nela. Para saber quantos itens existem, é preciso andar. E se o programa pergunta o tamanho a cada inserção, andar toda vez sai caro. A solução é a mesma dos sistemas de verdade: <strong>guardar o número numa variável</strong> e atualizar em cada operação.</p>
+
+<pre class="file" data-file="contador.alg">funcao entra_no_fim(valores, proximos, inicio, quantos, valor)
+  acrescente(valores, valor)
+  acrescente(proximos, -1)
+  novo = tamanho(valores) - 1
+  se inicio == -1 entao
+    escreval("primeiro item da corrente")
+    retorne novo
+  fimse
+  atual = inicio
+  enquanto proximos[atual] != -1 faca
+    atual = proximos[atual]
+  fimenquanto
+  proximos[atual] = novo
+  retorne inicio
+fimfuncao
+
+valores = []
+proximos = []
+inicio = -1
+quantos = 0
+
+inicio = entra_no_fim(valores, proximos, inicio, quantos, "Ana")
+quantos = quantos + 1
+inicio = entra_no_fim(valores, proximos, inicio, quantos, "Bruno")
+quantos = quantos + 1
+inicio = entra_no_fim(valores, proximos, inicio, quantos, "Carla")
+quantos = quantos + 1
+
+escreval("quantos: ", quantos)
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+
+<pre class="term">$ logica contador.alg
+primeiro item da corrente
+quantos: 3
+Ana
+Bruno
+Carla</pre>
+
+<p>Guarde o contraste: inserir no <strong>começo</strong> é constante; inserir no <strong>fim</strong> exige andar até o fim (a menos que você guarde também o último nó numa variável — o exercício fica para quem quiser). Manter um contador à parte é o primeiro exemplo de uma ideia que volta na aula <a href="memoizacao.html">Memoização</a>: guardar uma informação derivada para não recalculá-la toda hora.</p>
+
+<hr>
+
+<h2>10. Onde a corrente aparece</h2>
+
+<p><strong>Playlist que aceita "tocar agora".</strong> A música escolhida entra no começo da fila de reprodução. Numa lista comum, isso obrigaria a mover todas as seguintes; na corrente, dois bilhetes.</p>
+
+<p><strong>Histórico de edições.</strong> Cada alteração entra na frente, e desfazer só olha a cabeça. É a pilha da aula <a href="historico.html">Histórico (desfazer)</a>, implementada como corrente.</p>
+
+<p><strong>Fila de impressão e de mensagens.</strong> Documentos chegam e saem o tempo todo; a lista nunca fica grande, mas muda sem parar. A corrente evita o deslocamento constante.</p>
+
+<p><strong>Memória do computador.</strong> Quando um programa pede memória, o sistema entrega pedaços espalhados e liga um no outro. A lista encadeada nasceu daí: era o único jeito de guardar uma sequência sem exigir espaço contíguo.</p>
+
+<p>E o <strong>contraexemplo</strong> também é útil: as notas da turma. A Ana quer a nota do aluno 17 direto, e o boletim é lido muitas vezes e alterado poucas. Lista comum, sem dúvida — a corrente só atrapalharia.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — ler o valor de um nó que não existe</strong>
+<p>O laço testa depois de ler. Quando <code>atual</code> vira -1, o programa tenta <code>valores[-1]</code>.</p>
+<pre class="file" data-file="fim.alg">valores = ["Ana", "Bruno"]
+proximos = [1, -1]
+atual = 0
+escreval(valores[atual])
+atual = proximos[atual]
+escreval(valores[atual])
+atual = proximos[atual]
+escreval(valores[atual])</pre>
+<pre class="out">Erro na linha 7: índice -1 fora da lista (tamanho 2)</pre>
+<p>A linha 7 é a terceira leitura, feita depois que o segundo bilhete valeu -1. A correção é o <code>enquanto atual != -1</code> da seção 4 — testar antes de ler. Esse erro é bom porque aparece na hora; o próximo é pior.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a corrente que nunca termina</strong>
+<p>Um bilhete aponta para um nó anterior, e o caminho vira um círculo. O programa não sai mais do laço.</p>
+<pre class="file" data-file="circulo.alg">valores = ["Ana", "Bruno", "Carla"]
+proximos = [1, 0, -1]
+atual = 0
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+<pre class="out">Erro na linha 4: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+<p>O interpretador do guia tem um teto de voltas para não travar a página, e a mensagem diz exatamente o que houve. Em linguagem de verdade não existe esse teto: o programa fica rodando até você matá-lo. Prevenir é fácil: ao religar, garanta que o novo bilhete aponta para <strong>frente</strong>, nunca para um nó que já passou.</p>
+</div>
+
+<div class="cenario">
+<strong>Defeito 3 — a inserção que não aparece</strong>
+<p>Nenhum erro: o nó foi criado, mas a locomotiva não mudou e ninguém chega nele.</p>
+<pre class="file" data-file="solto.alg">valores = ["Ana", "Bruno"]
+proximos = [1, -1]
+inicio = 0
+acrescente(valores, "dona Zilda")
+acrescente(proximos, inicio)
+atual = inicio
+enquanto atual != -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</pre>
+<pre class="out">Ana
+Bruno</pre>
+<p>Falta <code>inicio = tamanho(valores) - 1</code>. O nó existe, o bilhete dele está certo, mas o percurso começa em Ana e nunca chega nele. É o tipo de defeito que o teste de mesa pega em trinta segundos: desenhe os bilhetes e siga a partir do <code>inicio</code>.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>valores = []</code> / <code>proximos = []</code></td><td>as duas listas da corrente</td></tr>
+<tr><td><code>inicio = -1</code></td><td>corrente vazia</td></tr>
+<tr><td><code>atual = inicio</code></td><td>começa a percorrer pela cabeça</td></tr>
+<tr><td><code>enquanto atual != -1</code></td><td>continua enquanto houver próximo</td></tr>
+<tr><td><code>atual = proximos[atual]</code></td><td>vai para o nó seguinte</td></tr>
+<tr><td><code>acrescente(proximos, inicio)</code> + <code>inicio = tamanho - 1</code></td><td>insere no começo</td></tr>
+<tr><td><code>proximos[anterior] = proximos[atual]</code></td><td>remove o nó <code>atual</code></td></tr>
+<tr><td><code>proximos[i] = -1</code></td><td>marca o último nó</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Numa corrente com <code>valores = ["a", "b", "c"]</code> e <code>proximos = [1, 2, -1]</code>, o que significa <code>proximos[2] == -1</code>?</p><label><input type="radio" name="q1"> que o nó 2 está vazio</label><label><input type="radio" name="q1"> que a corrente tem erro</label><label><input type="radio" name="q1"> que o nó 2 é o último</label><label><input type="radio" name="q1"> que o nó 2 aponta para o primeiro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Por que inserir no começo é barato numa lista encadeada?</p><label><input type="radio" name="q2"> porque só o bilhete do nó novo e o <code>inicio</code> mudam; ninguém mais se desloca</label><label><input type="radio" name="q2"> porque a lista fica menor</label><label><input type="radio" name="q2"> porque o motor guarda a posição em cache</label><label><input type="radio" name="q2"> porque <code>acrescente</code> é sempre instantâneo</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. Para remover um nó do meio, o que precisa mudar?</p><label><input type="radio" name="q3"> o bilhete do próprio nó removido</label><label><input type="radio" name="q3"> o bilhete do nó anterior, que passa a apontar para o seguinte</label><label><input type="radio" name="q3"> todos os bilhetes depois dele</label><label><input type="radio" name="q3"> o valor guardado no nó</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">atual = inicio
+enquanto atual <input data-answer="!="> -1 faca
+  escreval(valores[atual])
+  atual = proximos[atual]
+fimenquanto</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Lista encadeada é uma sequência em que cada nó guarda um <strong>valor</strong> e o <strong>índice do próximo</strong>; o fim é marcado com <code>-1</code>.</li>
+  <li>Aqui ela é simulada com duas listas comuns (<code>valores</code> e <code>proximos</code>) mais a variável <code>inicio</code> — a ideia é a mesma de um ponteiro, sem esconder a diferença.</li>
+  <li>Percorrer é <code>atual = proximos[atual]</code> enquanto <code>atual != -1</code>, sempre testando antes de ler.</li>
+  <li>Inserir no começo custa dois <code>acrescente</code> e uma linha de <code>inicio</code>: nenhum item se desloca (0 movimentos contra 1.000 numa lista de mil).</li>
+  <li>Remover é reescrever o bilhete do <strong>anterior</strong>; o nó removido continua na memória, só fica sem caminho até ele.</li>
+  <li>Ler uma posição do meio custa andar: 499 passos na corrente contra 1 acesso na lista comum.</li>
+  <li>O tamanho não vem de graça: ou se conta andando, ou se guarda num contador atualizado a cada operação.</li>
+  <li>Defeito típico: nó criado sem mudar o <code>inicio</code> — o programa roda, não dá erro e o item nunca aparece.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

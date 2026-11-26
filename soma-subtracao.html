@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soma e Subtração — juntar e tirar valores | Guia Lógica</title>
+<meta name="description" content="Soma e subtração na lógica de programação para quem nunca programou: os sinais + e -, números negativos, ponto decimal, o + que junta texto e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Soma e Subtração</span></h1>
+
+<p class="intro">Todo dia é a mesma coisa na padaria da <strong>Ana</strong>: ela abre a caixa com R$ 200, vende, paga a farinha, dá troco — e no fim do dia precisa saber quanto sobrou. No papel ela escreve à mão: “entrou 35”, “saiu 12,50”. O problema não é a conta, é o tanto de conta. Uma linha esquecida e o caixa fecha errado. Nesta aula você aprende os dois primeiros sinais de conta da programação, o <code>+</code> e o <code>-</code>, e principalmente aprende a olhar para eles com desconfiança: um deles faz duas coisas completamente diferentes dependendo do que está dos lados.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que o sinal <code>+</code> faz com dois números e o que ele faz com texto.</li>
+  <li>Como o <code>-</code> tira um valor de outro e por que a ordem dos dois muda o resultado.</li>
+  <li>O que é um número negativo, quando ele aparece e o que ele significa no caixa.</li>
+  <li>Por que o separador decimal é o ponto (<code>49.90</code>) e nunca a vírgula.</li>
+  <li>Como guardar o resultado de uma conta de volta na mesma variável.</li>
+  <li>A diferença entre somar dois números e juntar dois pedaços de texto.</li>
+  <li>Como ler dois números digitados e somá-los com <code>leia()</code>.</li>
+  <li>Como fazer um teste de mesa para prever a saída antes de rodar.</li>
+  <li>Os erros reais desta aula: subtrair texto, inventar o <code>+=</code> e a vírgula que vira separador.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong>, o mesmo que executa as caixas “Experimente” na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code>, e o comando <code>logica</code> para rodar. As saídas que você vai ver abaixo foram copiadas de lá, linha por linha — inclusive as mensagens de erro.</p>
+
+<hr>
+
+<h2>1. A ideia: o que entra e o que sai</h2>
+
+<p>Pense no caderno de caixa da padaria. Tem uma coluna para o dinheiro que <strong>entra</strong> (venda de pão, venda de café) e uma coluna para o dinheiro que <strong>sai</strong> (farinha, luz, troco). No fim, o saldo é simplesmente “tudo o que entrou menos tudo o que saiu”. Duas operações, o dia inteiro, todos os dias.</p>
+
+<p>Um programa faz exatamente isso, com duas vantagens. Primeira: ele nunca esquece uma linha. Segunda: ele não se cansa na décima conta e não troca um 7 por um 1. O preço dessa confiança é que você precisa dizer <strong>exatamente</strong> o que quer — e é aí que começa a parte difícil, porque o computador não adivinha intenção. Se você escrever o sinal errado, ele faz a conta errada com toda a educação do mundo e não avisa nada.</p>
+
+<p>Na nossa linguagem, somar é escrever <code>+</code> entre dois valores e subtrair é escrever <code>-</code>. São os mesmos sinais do caderno da Ana. A diferença é que aqui eles aparecem dentro de uma conta que o programa calcula sozinho, e o resultado pode ficar guardado numa variável em vez de ficar só no papel.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno da Ana</th><th>No programa</th></tr>
+<tr><td>“entrou 35 reais”</td><td><code>caixa = caixa + 35</code></td></tr>
+<tr><td>“saiu 12,50 de farinha”</td><td><code>caixa = caixa - 12.5</code></td></tr>
+<tr><td>“12 pães mais 8 sonhos”</td><td><code>total = paes + sonhos</code></td></tr>
+<tr><td>“o saldo ficou negativo, ela deve”</td><td>o resultado é um número negativo, como <code>-15</code></td></tr>
+<tr><td>“escrevi 49,90 e virou outra coisa”</td><td>a vírgula separa argumentos; o decimal é ponto</td></tr>
+</table>
+</div>
+
+<p>Repare na primeira linha da tabela: <code>caixa = caixa + 35</code> usa o mesmo nome dos dois lados do sinal de igual. Isso não é erro de digitação nem matemática impossível. A aula <a href="variavel.html">Variáveis</a> explica a regra completa, mas guarde a versão curta: o programa calcula o lado direito primeiro e só depois guarda o resultado no lado esquerdo. Se a caixa tinha 200, ele calcula 200 + 35 e guarda 235.</p>
+
+<hr>
+
+<h2>2. O sinal <code>+</code> soma</h2>
+
+<p>Comece pela conta mais comum da padaria: quantos pães saíram no dia, contando as duas fornadas.</p>
+
+<pre class="file" data-file="paes.alg">paes = 12
+sonhos = 8
+total = paes + sonhos
+escreval("Total de pães: ", total)</pre>
+
+<dl class="anatomy">
+  <dt>total</dt><dd>o nome da caixa onde o resultado vai ficar. Escolher um nome que diz o que tem dentro (<code>total</code>, e não <code>x</code>) custa o mesmo para digitar e economiza leitura depois.</dd>
+  <dt>=</dt><dd>a <strong>atribuição</strong>. Não é “é igual a” da matemática: é uma ordem — “calcule o que está à direita e guarde na caixa da esquerda”.</dd>
+  <dt>paes</dt><dd>o primeiro valor da conta. Aqui é uma variável, e o programa troca o nome pelo que está guardado dentro dela: 12.</dd>
+  <dt>+</dt><dd>o sinal de <strong>soma</strong>. Ele pede dois valores, um de cada lado, e devolve a soma dos dois. No teclado, na maioria dos layouts brasileiros, ele sai com <kbd>Shift</kbd> e a tecla do <code>=</code>.</dd>
+  <dt>sonhos</dt><dd>o segundo valor: 8. Repare que a soma é feita com <strong>valores</strong>, não com os nomes.</dd>
+</dl>
+
+<pre class="term">$ logica paes.alg
+Total de pães: 20</pre>
+
+<p>A saída tem duas partes grudadas: o texto <code>"Total de pães: "</code> e o número 20. A vírgula dentro do <code>escreval</code> separa os pedaços, e o programa mostra um atrás do outro, sem espaço extra — por isso o espaço depois dos dois-pontos foi escrito dentro das aspas, de propósito. Se você esquecer esse espaço, sai <code>Total de pães:20</code>, colado.</p>
+
+<p>Uma coisa importante: o <code>+</code> não “imprime” a conta na tela. Quem mostra é o <code>escreval</code>. O <code>+</code> só produz um valor; esse valor é guardado em <code>total</code> e é o <code>total</code> que aparece. Isso permite usar a mesma soma em dez lugares diferentes sem repetir a conta — e, se um dia o cálculo mudar, você muda uma linha só.</p>
+
+<div class="trylogica" data-goal="out:Total: 20">
+<p class="try-task"><strong>Missão:</strong> a Ana assou 12 pães e 8 sonhos, mas o programa mostra <code>Total: 4</code> — alguém trocou o sinal. Conserte a conta para sair <code>Total: 20</code> e clique em Rodar.</p>
+<pre class="script" data-file="total.alg">escreval("Total: ", 12 - 8)</pre>
+<pre class="solucao" data-file="total.alg">escreval("Total: ", 12 + 8)</pre>
+</div>
+
+<hr>
+
+<h2>3. O sinal <code>-</code> tira</h2>
+
+<p>Agora o outro lado do caixa. A Ana tinha 200 e deu 35 de troco. Quanto sobrou?</p>
+
+<pre class="file" data-file="caixa.alg">caixa = 200
+troco = 35
+caixa = caixa - troco
+escreval("Sobrou na caixa: ", caixa)</pre>
+
+<pre class="term">$ logica caixa.alg
+Sobrou na caixa: 165</pre>
+
+<p>Leia a terceira linha com calma, porque ela é o coração da aula: <code>caixa = caixa - troco</code>. O programa vai até a caixa, pega o 200, vai até o troco, pega o 35, subtrai (200 − 35 = 165) e guarda o 165 na mesma caixa chamada <code>caixa</code>. O valor antigo é substituído. Se você fizer a conta pulando essa linha, a saída continua sendo 200 e o programa “esquece” o troco.</p>
+
+<p>E tem um detalhe que derruba muita gente: a ordem dos dois números, na subtração, muda o resultado. Não existe “tanto faz”. <code>caixa - troco</code> dá 165; <code>troco - caixa</code> dá −165, um número negativo que não significa nada no caixa da padaria. O computador não sabe qual dos dois é o certo — ele só obedece.</p>
+
+<div class="tip">
+<strong>Uma pergunta que resolve a ordem</strong>
+<p>Antes de escrever a conta, diga em voz alta o que ela representa: “o que sobrou é o que eu tinha menos o que gastei”. A primeira coisa citada vai à esquerda do sinal, a segunda à direita. Se a frase não fizer sentido quando você troca os lados, a ordem está decidida.</p>
+</div>
+
+<hr>
+
+<h2>4. Números negativos: quando a conta passa do que existe</h2>
+
+<p>Subtrair um número maior de um menor não é proibido. Se a Ana tinha 5 reais e precisa pagar 8, o programa devolve −3: ela está devendo 3. O sinal de menos na frente do número não é enfeite, é informação.</p>
+
+<pre class="file" data-file="negativos.alg">escreval(5 - 8)
+escreval(-3 + 10)
+escreval(40 - 55)</pre>
+
+<pre class="term">$ logica negativos.alg
+-3
+7
+-15</pre>
+
+<p>A segunda linha mostra um número negativo escrito no programa: <code>-3</code>. Esse menos é o mesmo sinal de subtração, mas com um valor só — os matemáticos chamam de “menos unário”, e o efeito é “inverta o sinal deste número”. Por isso <code>-3 + 10</code> vale 7: começa em três negativos e sobe dez.</p>
+
+<p>Dá para juntar os dois usos na mesma conta, e é aí que a coisa fica curiosa: <code>2 - -3</code> vale 5. O primeiro menos subtrai, o segundo inverte. O programa lê sem confusão, mas uma pessoa lendo o código demora um pouco mais — e código é lido por pessoas. Se a conta tiver dois sinais seguidos, vale a pena escrever com parênteses: <code>2 - (-3)</code>. Custa dois caracteres e ganha clareza.</p>
+
+<p>No dia a dia da padaria, número negativo é sinal de alerta. Um <code>saldo = -50</code> quer dizer que saiu mais dinheiro do que entrou. Não é erro do programa: é a informação de que a conta não fecha. Muitos programas de verdade param e mostram um aviso quando isso acontece — e você vai aprender a fazer esse teste na aula de condições.</p>
+
+<hr>
+
+<h2>5. Vírgula não é decimal: ponto é</h2>
+
+<p>Aqui a Ana leva um susto. Ela quer somar 49,90 (um bolo) com 0,50 (o saquinho). Escreve como escreveria no papel:</p>
+
+<pre class="file" data-file="decimais.alg">preco = 49.90
+frete = 0.50
+escreval("Total: ", preco + frete)</pre>
+
+<pre class="term">$ logica decimais.alg
+Total: 50.4</pre>
+
+<p>Duas coisas para reparar. A primeira: no código, os números foram escritos com <strong>ponto</strong> (<code>49.90</code>), não com vírgula, e a soma deu certo. A segunda: a resposta saiu <code>50.4</code>, sem o zero do fim. O programa não guarda enfeite — 50,40 e 50,4 são o mesmo número, e ele mostra a versão mais curta.</p>
+
+<p>Por que a vírgula é proibida aí? Porque ela já tem um trabalho dentro do <code>escreval</code>: separar os pedaços que vão aparecer. Se você escrever <code>escreval(49,90)</code>, o programa entende “mostre o 49 e depois mostre o 90” e imprime os dois colados:</p>
+
+<pre class="file" data-file="virgula.alg">escreval(49,90)</pre>
+
+<pre class="term">$ logica virgula.alg
+4990</pre>
+
+<p>Nenhuma mensagem de erro, nenhum aviso, e um resultado errado por um fator de cem. Esse é o tipo de defeito mais caro de achar, porque o programa “funciona”. A regra é curta e vale para o resto do guia: <strong>no código, decimal é ponto</strong>. A vírgula é do texto que você mostra ao cliente, não do número que o programa calcula.</p>
+
+<hr>
+
+<h2>6. O mesmo <code>+</code> também junta texto</h2>
+
+<p>Agora a parte que confunde todo mundo no começo. O sinal <code>+</code> tem dois empregos na nossa linguagem, e o resultado depende dos valores dos lados:</p>
+
+<pre class="file" data-file="texto.alg">nome = "Ana"
+escreval("Olá, " + nome)
+escreval("Total: " + 5)</pre>
+
+<pre class="term">$ logica texto.alg
+Olá, Ana
+Total: 5</pre>
+
+<p>Na primeira linha, os dois lados são texto: <code>"Olá, "</code> e <code>"Ana"</code>. O <code>+</code> <strong>junta</strong> os dois numa frase só, do mesmo jeito que você colaria dois pedaços de papel. Na segunda, um lado é texto e o outro é número: o número 5 vira o pedaço de texto <code>"5"</code> e também é colado. Nunca dá erro, nunca dá aviso — e é justamente por isso que ele é perigoso.</p>
+
+<div class="warning">
+<strong>Um lado texto, resultado texto</strong>
+<p>Se <strong>pelo menos um</strong> dos lados for texto, o <code>+</code> junta e não soma. <code>"5" + 2</code> dá <code>"52"</code>. Isso significa que uma aspa esquecida num número transforma a sua soma numa colagem silenciosa. Quando o resultado de uma conta aparecer “grudado” em vez de somado, a primeira coisa a conferir são as aspas.</p>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que está à esquerda</th><th>O que está à direita</th><th>O que o <code>+</code> faz</th><th>Exemplo</th></tr>
+<tr><td>número</td><td>número</td><td>soma</td><td><code>12 + 8</code> → <code>20</code></td></tr>
+<tr><td>texto</td><td>texto</td><td>junta</td><td><code>"pão" + " quente"</code> → <code>pão quente</code></td></tr>
+<tr><td>texto</td><td>número</td><td>junta (o número vira texto)</td><td><code>"Total: " + 20</code> → <code>Total: 20</code></td></tr>
+<tr><td>número</td><td>texto</td><td>junta, na ordem</td><td><code>20 + " reais"</code> → <code>20 reais</code></td></tr>
+</table>
+</div>
+
+<p>Repare na última linha da tabela: a ordem importa para o texto também. <code>"Total: " + 20</code> mostra <code>Total: 20</code>; <code>20 + " reais"</code> mostra <code>20 reais</code>. O programa cola na ordem em que leu, da esquerda para a direita.</p>
+
+<hr>
+
+<h2>7. Somar tanto faz, subtrair não</h2>
+
+<p>Uma diferença entre os dois sinais que vale a pena entender de uma vez. Na soma, trocar a ordem não muda nada. Na subtração, troca o sinal do resultado:</p>
+
+<pre class="file" data-file="ordem.alg">escreval(10 - 3)
+escreval(3 - 10)
+escreval(10 + 3)
+escreval(3 + 10)</pre>
+
+<pre class="term">$ logica ordem.alg
+7
+-7
+13
+13</pre>
+
+<p>As duas somas deram 13, como você esperava. As duas subtrações deram resultados opostos: 7 e −7. Os matemáticos dizem que a soma é <strong>comutativa</strong> e a subtração não é. Para quem programa, a consequência prática é simples: quando a conta envolve subtração, você não pode “arrumar” a linha trocando os valores de lugar sem pensar.</p>
+
+<p>Isso importa porque, ao corrigir um programa, é comum reescrever a expressão até ela “ficar bonita”. Numa subtração, essa arrumação pode inverter o sinal do saldo sem quebrar nada: o programa continua rodando e mostrando um número, só que o número errado. A conta certa é a que representa a sua frase, não a que parece mais organizada.</p>
+
+<hr>
+
+<h2>8. Guardar a conta na própria variável</h2>
+
+<p>O movimento mais comum de qualquer programa de caixa é este: pegar o valor que já está guardado, somar ou subtrair alguma coisa e guardar de volta. Duas linhas, um resultado que vai crescendo ao longo do dia.</p>
+
+<pre class="file" data-file="saldo.alg">saldo = 100
+saldo = saldo + 50
+saldo = saldo - 20
+escreval("Saldo: ", saldo)</pre>
+
+<pre class="term">$ logica saldo.alg
+Saldo: 130</pre>
+
+<p>A segunda linha parece dizer “100 é igual a 150”, o que seria absurdo. Não é isso. A ordem é sempre: (1) calcule a direita usando os valores que existem <em>agora</em>; (2) guarde o resultado na caixa da esquerda, substituindo o que havia. Na segunda linha, a direita vale 100 + 50 = 150, então <code>saldo</code> passa a valer 150. Na terceira, a direita vale 150 − 20 = 130.</p>
+
+<p>Existe um jeito mais curto de escrever isso em outras linguagens — <code>saldo += 50</code>, ou <code>saldo++</code> para somar 1. Aqui não. A nossa linguagem só aceita a forma completa, e o interpretador avisa com todas as letras quando você tenta a versão curta (o erro está na seção 11). O custo é digitar o nome duas vezes; o benefício é que a linha inteira cabe na cabeça de quem lê: o que entra, o que sai, onde fica.</p>
+
+<div class="trylogica" data-goal="out:Saldo: 70">
+<p class="try-task"><strong>Missão:</strong> a Ana tinha R$ 100 na caixa e gastou R$ 30 com farinha. Do jeito que está, o programa <em>aumenta</em> o saldo. Conserte a conta para sair <code>Saldo: 70</code>.</p>
+<pre class="script" data-file="saldo.alg">saldo = 100
+saldo = saldo + 30
+escreval("Saldo: ", saldo)</pre>
+<pre class="solucao" data-file="saldo.alg">saldo = 100
+saldo = saldo - 30
+escreval("Saldo: ", saldo)</pre>
+</div>
+
+<hr>
+
+<h2>9. Somando o que o cliente digita</h2>
+
+<p>Até aqui os números estavam escritos dentro do programa. Isso serve para aprender, não para trabalhar: a Ana não sabe hoje quanto vai vender amanhã. Quem pergunta é o <code>leia()</code>, e a resposta vem pelo teclado.</p>
+
+<pre class="file" data-file="contas.alg">a = 0
+b = 0
+leia(a)
+leia(b)
+escreval(a, " + ", b, " = ", a + b)
+escreval(a, " - ", b, " = ", a - b)</pre>
+
+<pre class="term">$ logica contas.alg --digitar "7" --digitar "9"
+7 + 9 = 16
+7 - 9 = -2</pre>
+
+<p>Três coisas para entender nesse programa. Primeiro: as duas primeiras linhas criam as variáveis valendo zero. Elas parecem inúteis, mas não são — o valor que está dentro da variável quando o <code>leia</code> chega é o que decide se o que vem do teclado será guardado como número ou como texto. Começando com <code>0</code>, o programa converte a resposta em número e consegue fazer contas com ela.</p>
+
+<p>Segundo: cada <code>leia</code> consome <strong>uma linha</strong> da entrada. Por isso o comando acima tem dois <code>--digitar</code>, um para cada resposta. No navegador, essas duas linhas vão na caixa de entrada da missão, separadas por quebra de linha. Terceiro: as aspas em <code>" + "</code> são propositais. Sem elas, o programa somaria o 7, o 9 e o que mais aparecesse pela frente; com elas, o sinal de mais é só um pedaço de texto para o leitor ver a conta montada.</p>
+
+<p>A última linha mostra o resultado negativo de novo: 7 − 9 = −2. Se a Ana digitasse 9 e depois 7, sairia 16 e 2. O programa não protege a ordem — quem decide é quem digita, e é por isso que todo programa sério confere se o número faz sentido antes de usar.</p>
+
+<div class="trylogica" data-goal="out:Total: 16" data-entrada="7&#10;9">
+<p class="try-task"><strong>Missão:</strong> o programa lê dois números (7 e 9, nessa ordem) e deveria mostrar a soma. Do jeito que está, ele mostra <code>Total: -2</code>. Corrija a conta para sair <code>Total: 16</code>.</p>
+<pre class="script" data-file="soma.alg">a = 0
+b = 0
+leia(a)
+leia(b)
+escreval("Total: ", a - b)</pre>
+<pre class="solucao" data-file="soma.alg">a = 0
+b = 0
+leia(a)
+leia(b)
+escreval("Total: ", a + b)</pre>
+</div>
+
+<hr>
+
+<h2>10. Teste de mesa: prever antes de rodar</h2>
+
+<p>Existe uma técnica barata que resolve a maior parte dos problemas de conta: o <strong>teste de mesa</strong>. Você desenha uma coluna para cada variável e anota o conteúdo depois de cada linha, com lápis e papel. Se o programa fizer algo diferente do que está no papel, o defeito está exatamente onde os dois se separaram.</p>
+
+<pre class="file" data-file="mesa.alg">caixa = 150
+pao = 12.5
+caixa = caixa - pao
+caixa = caixa + 30
+escreval("Ficou: ", caixa)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>caixa</code></th><th><code>pao</code></th><th>O que aconteceu</th></tr>
+<tr><td><code>caixa = 150</code></td><td>150</td><td>—</td><td>a caixa nasceu com 150</td></tr>
+<tr><td><code>pao = 12.5</code></td><td>150</td><td>12.5</td><td>o pão guardou o preço</td></tr>
+<tr><td><code>caixa = caixa - pao</code></td><td>137.5</td><td>12.5</td><td>150 − 12,5 = 137,5</td></tr>
+<tr><td><code>caixa = caixa + 30</code></td><td>167.5</td><td>12.5</td><td>137,5 + 30 = 167,5</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+Ficou: 167.5</pre>
+
+<p>A tabela tem uma coluna a menos do que você esperava? Não: <code>pao</code> não muda depois da segunda linha, e mostrar isso é parte do exercício. O que muda é só <code>caixa</code>, e muda duas vezes. Fazer esse acompanhamento antes de rodar vale mais do que rodar dez vezes: você descobre se entendeu a conta, e não apenas se o programa “rodou”.</p>
+
+<div class="tip">
+<strong>O hábito que separa quem aprende de quem decora</strong>
+<p>Preveja a saída, escreva no papel e só então rode. Se sair diferente, você aprendeu alguma coisa em um minuto. Se sair igual, você confirmou o entendimento. Rodar sem prever só mostra um resultado — e resultado sozinho não ensina nada.</p>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>As quatro mensagens abaixo foram copiadas do interpretador. Repare que todas dizem a <strong>linha</strong> e quase todas dizem o que fazer — ler a mensagem inteira economiza muito tempo.</p>
+
+<div class="cenario">
+<strong>Erro 1 — subtrair texto de número</strong>
+<p>A Ana quis tirar 2 de um valor que veio entre aspas. Para o programa, <code>"5"</code> é texto: não existe “texto menos número”.</p>
+<pre class="file" data-file="texto-numero.alg">escreval("5" - 2)</pre>
+<pre class="out">Erro na linha 1: não dá para subtrair "5" com 2</pre>
+<p>Compare com o <code>+</code>, que aceita a mistura e junta: <code>"5" + 2</code> dá <code>"52"</code> sem reclamar. Ou seja, o mesmo tipo de erro passa batido na soma e para o programa na subtração. A correção é tirar as aspas se o valor é número, ou converter com <code>numero()</code> quando ele vem do teclado (a aula <a href="conversao.html">Convertendo Tipos</a> mostra como).</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — inventar o <code>+=</code></strong>
+<p>Quem já viu código de outra linguagem tenta economizar. Aqui esse atalho não existe.</p>
+<pre class="file" data-file="mais-igual.alg">saldo = 100
+saldo += 5</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "saldo += 5" — para guardar um valor use nome = valor</pre>
+<p>“De sintaxe” quer dizer que o programa nem chegou a rodar: ele leu a linha e não entendeu a forma. A mensagem já entrega a correção: <code>saldo = saldo + 5</code>. O mesmo acontece com <code>saldo++</code>, que também não existe aqui.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o texto que entra na conta sem avisar</strong>
+<p>Este é o pior dos quatro, porque não é um erro: é um resultado errado com cara de certo.</p>
+<pre class="file" data-file="zero-texto.alg">total = 0
+total = total + "5"
+escreval("Total: ", total)</pre>
+<pre class="out">Total: 05</pre>
+<p>O <code>0</code> encontrou um texto, virou texto também e os dois foram colados. Nenhuma mensagem, nenhum aviso. A pista está na saída: <code>05</code> não é um número, é uma colagem. Se aparecer um zero à esquerda num total, desconfie da aspa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a vírgula do preço</strong>
+<p>A Ana escreveu o preço como escreve no papel e o programa entendeu outra coisa.</p>
+<pre class="file" data-file="virgula-decimal.alg">escreval(49,90)</pre>
+<pre class="out">4990</pre>
+<p>Sem erro, sem aviso: a vírgula separou dois pedaços e o <code>escreval</code> mostrou os dois colados. A correção é o ponto: <code>escreval(49.90)</code>, que imprime <code>49.9</code>. Guarde a diferença entre o que o programa guarda (<code>49.9</code>) e o que o cliente espera ler (<code>49,90</code>) — a aula <a href="arredondamento.html">Arredondando</a> mostra como montar o valor com vírgula na hora de mostrar.</p>
+</div>
+
+<hr>
+
+<h2>12. Formas diferentes de escrever a mesma conta</h2>
+
+<p>Existem vários jeitos de chegar ao mesmo número. Todos funcionam; a diferença está em quem lê o código depois.</p>
+
+<pre class="file" data-file="formas.alg">a = 100
+a = a + 50
+escreval("1: ", a)
+
+b = 100
+b = 50 + b
+escreval("2: ", b)
+
+c = 100
+c = c + (-50)
+escreval("3: ", c)</pre>
+
+<pre class="term">$ logica formas.alg
+1: 150
+2: 150
+3: 50</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Quando usar</th><th>Custo</th></tr>
+<tr><td><code>a = a + 50</code></td><td>o caso normal: “somei 50 ao que já tinha”</td><td>o nome aparece duas vezes</td></tr>
+<tr><td><code>b = 50 + b</code></td><td>quase nunca; funciona, mas some a leitura “o que tinha mais o novo”</td><td>confunde quem lê</td></tr>
+<tr><td><code>c = c + (-50)</code></td><td>quando o valor a somar é uma variável que pode ser negativa</td><td>dois sinais seguidos pedem atenção</td></tr>
+<tr><td><code>c = c - 50</code></td><td>quando você sabe que está tirando</td><td>nenhum: é o mais claro</td></tr>
+</table>
+</div>
+
+<p>A terceira forma merece um comentário, porque ela não é só estilo. Se o desconto vier de uma variável que pode ser negativa em alguns casos, <code>total = total + desconto</code> funciona sempre, enquanto <code>total = total - desconto</code> inverte o sinal quando o desconto já é negativo. Escolha a forma que representa a sua intenção, não a que tem menos caracteres.</p>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th><th>Resultado de exemplo</th></tr>
+<tr><td><code>12 + 8</code></td><td>soma dois números</td><td><code>20</code></td></tr>
+<tr><td><code>10 - 3</code></td><td>subtrai o da direita do da esquerda</td><td><code>7</code></td></tr>
+<tr><td><code>3 - 10</code></td><td>mesma conta, ordem trocada</td><td><code>-7</code></td></tr>
+<tr><td><code>-5</code></td><td>número negativo</td><td><code>-5</code></td></tr>
+<tr><td><code>2 - (-3)</code></td><td>subtrair um negativo é somar</td><td><code>5</code></td></tr>
+<tr><td><code>49.90 + 0.50</code></td><td>soma com casas decimais (ponto, não vírgula)</td><td><code>50.4</code></td></tr>
+<tr><td><code>"Olá, " + nome</code></td><td>junta texto com o valor da variável</td><td><code>Olá, Ana</code></td></tr>
+<tr><td><code>"5" + 2</code></td><td>junta, porque um dos lados é texto</td><td><code>52</code></td></tr>
+<tr><td><code>saldo = saldo + 50</code></td><td>soma ao valor que já estava guardado</td><td><code>150</code> se era 100</td></tr>
+<tr><td><code>saldo = saldo - 20</code></td><td>tira do valor que já estava guardado</td><td><code>130</code> se era 150</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que aparece na tela com <code>escreval("Total: ", 12 + 8)</code>?</p><label><input type="radio" name="q1"> <code>Total: 128</code></label><label><input type="radio" name="q1"> <code>Total: 12 + 8</code></label><label><input type="radio" name="q1"> <code>Total: 20</code></label><label><input type="radio" name="q1"> dá erro, porque mistura texto e número</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Quanto vale <code>escreval("5" + 2)</code>?</p><label><input type="radio" name="q2"> 7</label><label><input type="radio" name="q2"> 52</label><label><input type="radio" name="q2"> "52" com aspas na tela</label><label><input type="radio" name="q2"> dá erro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Depois de <code>caixa = 200</code>, o que <code>caixa = caixa - 35</code> deixa guardado?</p><label><input type="radio" name="q3"> 165</label><label><input type="radio" name="q3"> -165</label><label><input type="radio" name="q3"> 235</label><label><input type="radio" name="q3"> 200, porque a caixa não muda</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">saldo = 100
+saldo = saldo <input data-answer="-"> 30 &nbsp;// o saldo tem de ficar 70</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>+</code> soma números e <strong>junta</strong> texto; se um dos lados for texto, ele junta.</li>
+  <li><code>-</code> tira o valor da direita do valor da esquerda, e a ordem muda o resultado.</li>
+  <li>Número negativo é informação: saldo abaixo de zero quer dizer dívida.</li>
+  <li>Decimal no código é <strong>ponto</strong>; a vírgula separa pedaços dentro do <code>escreval</code>.</li>
+  <li><code>a = a + 50</code> calcula a direita primeiro e guarda na mesma caixa; não existe <code>+=</code>.</li>
+  <li>Com <code>leia()</code>, a variável precisa nascer com um número (<code>a = 0</code>) para a resposta ser convertida.</li>
+  <li>Teste de mesa antes de rodar: uma coluna por variável, uma linha por comando executado.</li>
+  <li>As três armadilhas da aula: subtrair texto, o <code>+=</code> inventado e a vírgula que vira separador.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

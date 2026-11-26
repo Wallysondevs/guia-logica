@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplicação e Divisão — o asterisco e a barra | Guia Lógica</title>
+<meta name="description" content="Multiplicação e divisão para quem nunca programou: o asterisco, a barra, o resultado com casas decimais, divisão por zero e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Multiplicação e Divisão</span></h1>
+
+<p class="intro">A <strong>Ana</strong> compra pão do fornecedor em caixas fechadas: cada caixa traz 12 pães. Se ela pediu 4 caixas, quantos pães chegaram? No papel ela somaria 12 quatro vezes. No programa existe um caminho mais curto — o asterisco — e o caminho de volta, a barra, que reparte um valor em partes iguais. Nesta aula você aprende os dois sinais, descobre por que a divisão às vezes devolve um número enorme de casas decimais e vê o que acontece quando alguém tenta dividir por zero.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que o asterisco (<code>*</code>) faz e por que ele substitui várias somas.</li>
+  <li>Como a barra (<code>/</code>) reparte um valor em partes iguais.</li>
+  <li>Por que <code>14 / 2</code> mostra <code>7</code> e <code>7 / 2</code> mostra <code>3.5</code>.</li>
+  <li>O que significa “a divisão sempre dá um número com casas” nesta linguagem.</li>
+  <li>Por que dividir por zero para o programa, em vez de devolver um número.</li>
+  <li>Como descobrir quantos grupos <strong>inteiros</strong> cabem numa divisão.</li>
+  <li>O comportamento de <code>inteiro()</code> com números negativos.</li>
+  <li>A ordem em que <code>*</code> e <code>/</code> acontecem numa conta maior.</li>
+  <li>Como ler um preço e calcular meio quilo com <code>leia()</code>.</li>
+  <li>Os erros reais: divisão por zero, o <code>**</code> que não existe e o texto multiplicado.</li>
+</ul>
+</div>
+
+<p>Como na aula anterior, tudo aqui foi <strong>rodado no interpretador do guia</strong>, na máquina da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>. As saídas e as mensagens de erro são cópias do que apareceu na tela — nada foi escrito de memória.</p>
+
+<hr>
+
+<h2>1. A ideia: somar várias vezes e repartir</h2>
+
+<p>Multiplicar é uma soma repetida. Quatro caixas com doze pães cada é o mesmo que <code>12 + 12 + 12 + 12</code>. Funciona bem para quatro caixas; para quarenta, vira uma linha gigante e um convite ao erro. O asterisco resolve isso: você escreve quantos grupos e quantos itens por grupo, e o programa faz a repetição sozinho.</p>
+
+<p>Dividir é o caminho contrário: você tem um valor e quer saber quanto fica em cada parte. A conta de luz de R$ 100 dividida entre três vizinhas. O total de horas de trabalho dividido pelos dias. Repare que a divisão responde duas perguntas diferentes, e essa diferença vai importar muito nesta aula: <strong>quanto fica em cada parte</strong> (que pode ter casas decimais) e <strong>quantas partes inteiras cabem</strong> (que é sempre um número redondo).</p>
+
+<p>Essa distinção existe na vida real o tempo todo. Se a Ana tem 7 doces e quer colocar 2 em cada saquinho, ela consegue 3 saquinhos cheios e sobra 1 doce. A conta “7 dividido por 2” responde 3,5 se a pergunta for “quanto vale cada metade”, e responde 3 se a pergunta for “quantos saquinhos inteiros”. O programa só devolve o que você pedir — e pedir a coisa certa é o assunto desta aula.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th><th>Resultado</th></tr>
+<tr><td>4 caixas com 12 pães cada</td><td><code>4 * 12</code></td><td><code>48</code></td></tr>
+<tr><td>a conta de 100 reais entre 3 pessoas</td><td><code>100 / 3</code></td><td><code>33.3333333333333</code></td></tr>
+<tr><td>quantos saquinhos de 2 doces cabem em 7</td><td><code>inteiro(7 / 2)</code></td><td><code>3</code></td></tr>
+<tr><td>dobrar o preço</td><td><code>preco * 2</code></td><td>o dobro do valor</td></tr>
+<tr><td>metade do preço</td><td><code>preco / 2</code></td><td>a metade do valor</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O asterisco multiplica</h2>
+
+<p>O sinal de multiplicação na programação é o asterisco. No teclado, ele costuma sair com <kbd>Shift</kbd> e a tecla do 8 — mas o que importa é o desenho: <code>*</code>.</p>
+
+<pre class="file" data-file="caixas.alg">caixas = 4
+por_caixa = 12
+escreval("Pães: ", caixas * por_caixa)</pre>
+
+<dl class="anatomy">
+  <dt>caixas</dt><dd>quantos grupos existem. O nome ajuda: se fosse <code>x</code>, você teria de lembrar o que ele guarda.</dd>
+  <dt>*</dt><dd>o sinal de <strong>multiplicação</strong>. Ele pede dois números e devolve o produto. Não é a letra “x”: o programa recusaria.</dd>
+  <dt>por_caixa</dt><dd>quantos itens há em cada grupo. Note o sublinhado no lugar do espaço — nome de variável não pode ter espaço.</dd>
+  <dt>escreval("Pães: ", …)</dt><dd>o texto primeiro, a conta depois. A vírgula separa os dois pedaços que vão aparecer na mesma linha.</dd>
+</dl>
+
+<pre class="term">$ logica caixas.alg
+Pães: 48</pre>
+
+<p>Antes de rodar, vale fazer a conta de cabeça: 4 grupos de 12 são 48. Se tivesse saído 16, você saberia na hora que o sinal estava errado (16 é 4 + 12). Essa é a vantagem de prever a saída: o número errado denuncia o defeito antes de você procurar no lugar errado.</p>
+
+<p>Uma vantagem prática do asterisco sobre a soma repetida: se amanhã a caixa passar a vir com 15 pães, você muda <code>por_caixa = 12</code> para <code>por_caixa = 15</code> e o programa inteiro se ajusta. Se você tivesse escrito <code>12 + 12 + 12 + 12</code>, teria de caçar cada 12 no meio do código — e um deles ficaria para trás.</p>
+
+<div class="trylogica" data-goal="out:Pães: 48">
+<p class="try-task"><strong>Missão:</strong> a Ana pediu 4 caixas de 12 pães, mas o programa usou o sinal de soma e mostrou <code>Pães: 16</code>. Troque o sinal para sair <code>Pães: 48</code>.</p>
+<pre class="script" data-file="paes.alg">caixas = 4
+por_caixa = 12
+escreval("Pães: ", caixas + por_caixa)</pre>
+<pre class="solucao" data-file="paes.alg">caixas = 4
+por_caixa = 12
+escreval("Pães: ", caixas * por_caixa)</pre>
+</div>
+
+<hr>
+
+<h2>3. A barra divide — e o resultado pode ter casas</h2>
+
+<p>Dividir é escrever a barra <code>/</code> entre os dois valores. O da esquerda é o que está sendo repartido; o da direita diz em quantas partes. E aqui vem a primeira surpresa de quem vem da matemática da escola: nesta linguagem, <strong>a divisão sempre produz um número com casas decimais quando a conta não é exata</strong>. Não existe “divisão de inteiros” automática.</p>
+
+<pre class="file" data-file="divisoes.alg">escreval(14 / 2)
+escreval(7 / 2)
+escreval(100 / 3)
+escreval(1 / 3)</pre>
+
+<pre class="term">$ logica divisoes.alg
+7
+3.5
+33.3333333333333
+0.333333333333333</pre>
+
+<p>Vamos por partes. <code>14 / 2</code> deu <code>7</code>, sem vírgula, porque a conta é exata. <code>7 / 2</code> deu <code>3.5</code>, e o ponto é o separador decimal — no código e na saída, sempre ponto. <code>100 / 3</code> deu <code>33.3333333333333</code>: um número que não termina nunca e que o programa corta em algum momento. <code>1 / 3</code> mostra o mesmo problema com outra cara.</p>
+
+<p>Por que o programa não mostra infinitos 3? Porque a memória é finita e porque ninguém precisa de infinitas casas para pagar uma conta. O interpretador do guia mostra até 15 algarismos significativos, e isso explica dois comportamentos que parecem inconsistentes: <code>14 / 2</code> não mostra <code>7.0</code> (zero à direita não é algarismo significativo) e <code>100 / 3</code> para de escrever 3 em algum ponto.</p>
+
+<div class="warning">
+<strong>O que aparece não é tudo o que está guardado</strong>
+<p>Um número com muitas casas é arredondado <em>na hora de mostrar</em>, não na hora de calcular. Isso quer dizer que dois valores podem aparecer iguais na tela e serem diferentes por dentro. A aula <a href="comparacao.html">Comparações</a> mostra como isso vira um defeito de verdade, e a aula <a href="arredondamento.html">Arredondando</a> ensina a escolher quantas casas mostrar.</p>
+</div>
+
+<p>Na prática da padaria, esse <code>33.3333333333333</code> não serve para cobrar ninguém: não existe nota de um terço de real. É por isso que programas de dinheiro quase nunca dividem sem decidir antes o que fazer com o resto — e é exatamente esse o assunto da aula <a href="resto.html">O Resto (%)</a>.</p>
+
+<hr>
+
+<h2>4. Divisão exata: quando o ponto não aparece</h2>
+
+<p>Uma confusão comum é achar que a divisão “vira inteiro” quando dá certo. Não vira: o valor é real, só não precisa de casas para ser escrito. Veja a diferença entre os dois casos:</p>
+
+<pre class="file" data-file="exata.alg">escreval(10 / 2)
+escreval(10 / 4)
+escreval(1.1 * 3)
+escreval(3.3 / 3)</pre>
+
+<pre class="term">$ logica exata.alg
+5
+2.5
+3.3
+1.1</pre>
+
+<p><code>10 / 2</code> saiu <code>5</code>: conta exata, nenhuma casa para mostrar. <code>10 / 4</code> saiu <code>2.5</code>: metade de cinco. Já <code>1.1 * 3</code> saiu <code>3.3</code> e <code>3.3 / 3</code> saiu <code>1.1</code>, como você esperava — mas vale saber que, por dentro, o computador guarda esses números de um jeito que nem sempre é perfeito. Ele trabalha em base 2, e algumas frações simples em base 10 não têm representação exata ali. O programa esconde esse detalhe na hora de mostrar, e o guia mostra onde ele aparece (na aula de comparações).</p>
+
+<p>Para você, por enquanto, a regra prática é: <strong>não conte com o alinhamento das casas</strong>. Se precisa de duas casas para dinheiro, arredonde de propósito. Se precisa de inteiro, use <code>inteiro()</code>. Deixar o valor “como veio” funciona até o dia em que aparece um <code>3.0000000000000004</code> no meio de um recibo.</p>
+
+<hr>
+
+<h2>5. Dividir por zero: a conta que o programa recusa</h2>
+
+<p>Na escola você aprendeu que não existe divisão por zero. O programa leva isso a sério e <strong>para</strong> quando encontra essa conta. Não devolve “infinito”, não devolve zero: para, com uma mensagem e o número da linha.</p>
+
+<pre class="file" data-file="por-zero.alg">quantidade = 0
+media = 100 / quantidade
+escreval("Média: ", media)</pre>
+
+<pre class="term">$ logica por-zero.alg
+Erro na linha 2: divisão por zero</pre>
+
+<p>Repare que a linha 1 rodou sem problema: criar a variável com zero é permitido. O erro aparece na linha 2, no momento em que a divisão acontece. E repare também no que <strong>não</strong> apareceu: nada de “Média:”. O programa parou antes.</p>
+
+<p>Por que essa dureza toda? Porque continuar seria pior. Se o interpretador devolvesse um número inventado, ele seguiria adiante com um valor sem sentido dentro da variável, e o erro só apareceria muito depois, num lugar que não tem nada a ver com a causa. Parar na linha certa é um presente: você sabe exatamente onde olhar.</p>
+
+<p>Na prática, isso significa que todo programa que divide precisa perguntar antes se o divisor pode ser zero. A resposta vem com a aula de condições: um <code>se</code> antes da conta resolve. Programas de verdade fazem isso o tempo todo — a média da turma não pode ser calculada quando ninguém fez a prova.</p>
+
+<hr>
+
+<h2>6. Quantos grupos inteiros cabem</h2>
+
+<p>Volte aos 7 doces em saquinhos de 2. A divisão <code>7 / 2</code> responde 3,5, mas a Ana não consegue meio saquinho. Para a pergunta “quantos saquinhos cheios”, existe a função <code>inteiro()</code>, que joga fora a parte depois do ponto.</p>
+
+<pre class="file" data-file="grupos.alg">doces = 7
+por_caixa = 2
+escreval(doces / por_caixa)
+escreval(inteiro(doces / por_caixa))
+escreval((doces - doces % por_caixa) / por_caixa)</pre>
+
+<pre class="term">$ logica grupos.alg
+3.5
+3
+3</pre>
+
+<p>A primeira linha é a divisão crua: 3,5. A segunda usa <code>inteiro()</code> e mostra 3 — a parte inteira, sem arredondar para cima. A terceira faz a mesma coisa por outro caminho: tira primeiro o resto (<code>doces % por_caixa</code>) e divide o que sobrou. As duas chegam ao mesmo número, e a segunda vai fazer mais sentido depois da aula <a href="resto.html">O Resto (%)</a>.</p>
+
+<p>Qual usar? <code>inteiro(doces / por_caixa)</code> é mais curto e diz o que você quer. A forma com <code>%</code> é útil quando você precisa das duas informações na mesma conta — quantos grupos cheios e quantos sobram —, porque o resto já está ali, calculado. O custo do <code>inteiro()</code> é que ele <strong>corta</strong> em vez de arredondar: 3,9 vira 3, e não 4.</p>
+
+<div class="tip">
+<strong>Leia em voz alta</strong>
+<p>“Quantos saquinhos cheios cabem” pede <code>inteiro()</code>. “Quanto vale cada parte” pede a divisão direta. “Quantos sobram” pede <code>%</code>. Três perguntas diferentes, três contas diferentes — e a frase em português escolhe a conta para você.</p>
+</div>
+
+
+<div class="trylogica" data-goal="out:Cheios: 3 saquinhos">
+<p class="try-task"><strong>Missão:</strong> a Ana tem 7 doces e quer saquinhos com 2 doces cada. O programa mostra <code>Cheios: 3.5 saquinhos</code>, mas não existe meio saquinho. Use a função certa para sair <code>Cheios: 3 saquinhos</code>.</p>
+<pre class="script" data-file="saquinhos.alg">doces = 7
+por_saquinho = 2
+escreval("Cheios: ", doces / por_saquinho, " saquinhos")</pre>
+<pre class="solucao" data-file="saquinhos.alg">doces = 7
+por_saquinho = 2
+escreval("Cheios: ", inteiro(doces / por_saquinho), " saquinhos")</pre>
+</div>
+
+<hr>
+
+<h2>7. Cuidado com os negativos</h2>
+
+<p>Aqui está um detalhe que quase ninguém espera: <code>inteiro()</code> não arredonda para baixo, ele <strong>corta</strong> a parte decimal. Com números positivos os dois comportamentos dão no mesmo; com negativos, não.</p>
+
+<pre class="file" data-file="negativos.alg">escreval(-7 / 2)
+escreval(inteiro(-7 / 2))</pre>
+
+<pre class="term">$ logica negativos.alg
+-3.5
+-3</pre>
+
+<p>A divisão deu −3,5, que é o valor correto. O <code>inteiro()</code> devolveu −3, e não −4. Se ele “arredondasse para baixo”, iria para −4, porque −4 é menor que −3,5. Ele não faz isso: ele simplesmente apaga o que vem depois do ponto, andando em direção ao zero.</p>
+
+<p>Isso importa quando a conta envolve dívidas, temperaturas abaixo de zero ou saldos negativos. Se o seu programa precisa do “menor inteiro que ainda é maior ou igual”, você vai ter de tratar o caso negativo na mão. E se precisa arredondar de verdade, a função é outra: <code>arredonde()</code>, que tem aula própria em <a href="arredondamento.html">Arredondando</a>.</p>
+
+<hr>
+
+<h2>8. Misturando os sinais: primeiro <code>*</code> e <code>/</code></h2>
+
+<p>Quando a conta tem mais de um sinal, o programa não lê da esquerda para a direita sem critério: multiplicação e divisão acontecem <strong>antes</strong> da soma e da subtração. É a mesma regra da escola, e ela pega muita gente desprevenida.</p>
+
+<pre class="file" data-file="mistura.alg">escreval(2 * 3 + 4)
+escreval(2 + 3 * 4)
+escreval(10 / 4 * 2)</pre>
+
+<pre class="term">$ logica mistura.alg
+10
+14
+5</pre>
+
+<p>A primeira linha vale 10 porque o <code>2 * 3</code> acontece primeiro (6) e só depois a soma com 4. A segunda vale 14 pelo mesmo motivo: <code>3 * 4</code> primeiro, depois o 2. Se você quisesse somar antes, teria de escrever parênteses: <code>(2 + 3) * 4</code> vale 20. A terceira linha mostra que, entre <code>/</code> e <code>*</code>, vale a ordem em que aparecem: <code>10 / 4</code> dá 2,5 e 2,5 × 2 dá 5.</p>
+
+<p>Você vai ver a tabela completa de prioridades na aula <a href="precedencia.html">Precedência</a>. Por enquanto, guarde a conclusão prática: <strong>na dúvida, ponha parênteses</strong>. Parênteses não mudam a conta que já estava certa e deixam a intenção visível para quem lê — inclusive para você, semana que vem.</p>
+
+<hr>
+
+<h2>9. Dobro e metade: dois jeitos de escrever</h2>
+
+<p>Multiplicar por 2 e somar o número com ele mesmo dão o mesmo resultado. Dividir por 2 e multiplicar por 0,5 também. Saber disso ajuda a ler código dos outros e a escolher a forma mais clara.</p>
+
+<pre class="file" data-file="formas.alg">x = 25
+escreval(x * 2)
+escreval(x + x)
+escreval(x / 2)
+escreval(x * 0.5)</pre>
+
+<pre class="term">$ logica formas.alg
+50
+50
+12.5
+12.5</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Escreva</th><th>Por quê</th></tr>
+<tr><td>o dobro</td><td><code>x * 2</code></td><td>diz “duas vezes” sem ambiguidade</td></tr>
+<tr><td>o dobro, sem usar <code>*</code></td><td><code>x + x</code></td><td>funciona, mas some a intenção de “dobrar”</td></tr>
+<tr><td>a metade</td><td><code>x / 2</code></td><td>mais legível que <code>x * 0.5</code></td></tr>
+<tr><td>a metade, com desconto de 50%</td><td><code>x * 0.5</code></td><td>útil quando o fator vem de uma variável</td></tr>
+<tr><td>10% de desconto</td><td><code>x * 0.9</code></td><td>multiplicar por 0,9 é tirar 10% — não existe <code>%</code> de porcentagem aqui</td></tr>
+</table>
+</div>
+
+<p>A última linha da tabela merece atenção, porque é uma pegadinha de vocabulário. Na nossa linguagem, o sinal <code>%</code> <strong>não</strong> quer dizer porcentagem: ele calcula o resto de uma divisão, e tem aula inteira só para ele. Para tirar 10% de um valor, você multiplica por 0,9. Para somar 10%, multiplica por 1,1.</p>
+
+<hr>
+
+<h2>10. O preço do quilo: lendo um valor</h2>
+
+<p>Programas de verdade não têm o preço escrito dentro deles: o preço muda. Quem informa é o <code>leia()</code>.</p>
+
+<pre class="file" data-file="quilo.alg">preco = 0
+leia(preco)
+escreval("Meio quilo: ", preco / 2)
+escreval("Dois quilos: ", preco * 2)</pre>
+
+<pre class="term">$ logica quilo.alg --digitar "18.9"
+Meio quilo: 9.45
+Dois quilos: 37.8</pre>
+
+<p>A linha <code>preco = 0</code> parece inútil, mas é ela que decide o tipo: como a variável já era número, o texto digitado é convertido em número antes de ser guardado. Sem essa linha, o que vem do teclado seria texto e a divisão pararia com um erro do tipo “não dá para dividir”.</p>
+
+<p>O valor digitado foi <code>18.9</code>, com ponto. Se a Ana digitar <code>18,9</code>, o programa responde <code>Erro de entrada na linha 2: "18,9" não é um número</code> — e para tudo. É a mesma regra de sempre: ponto no código, vírgula só no texto que se mostra ao cliente.</p>
+
+<p>Repare no resultado: <code>9.45</code> tem duas casas porque a metade de 18,90 precisa delas. Já <code>37.8</code> mostra uma casa só, porque o zero do fim não acrescenta nada. O programa não está “errado” nos dois casos: ele mostra o número, não a formatação. Formatação é decisão de quem escreve o programa, e o guia trata disso em <a href="arredondamento.html">Arredondando</a>.</p>
+
+<div class="trylogica" data-goal="out:Meio quilo: 9.45" data-entrada="18.9">
+<p class="try-task"><strong>Missão:</strong> o preço do quilo é 18.9, informado na entrada. O programa mostra o preço de <em>dois</em> quilos; conserte para mostrar o de <strong>meio</strong> quilo, ou seja, <code>Meio quilo: 9.45</code>.</p>
+<pre class="script" data-file="quilo.alg">preco = 0
+leia(preco)
+escreval("Meio quilo: ", preco * 2)</pre>
+<pre class="solucao" data-file="quilo.alg">preco = 0
+leia(preco)
+escreval("Meio quilo: ", preco / 2)</pre>
+</div>
+
+<hr>
+
+<h2>11. Teste de mesa com multiplicação e divisão</h2>
+
+<p>O teste de mesa continua valendo: uma coluna por variável, uma linha por comando, e o valor anotado depois de cada linha. Repare que agora duas variáveis dependem de contas anteriores.</p>
+
+<pre class="file" data-file="mesa.alg">pacotes = 6
+por_pacote = 30
+total = pacotes * por_pacote
+metade = total / 2
+escreval("Total: ", total)
+escreval("Metade: ", metade)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>pacotes</code></th><th><code>por_pacote</code></th><th><code>total</code></th><th><code>metade</code></th></tr>
+<tr><td><code>pacotes = 6</code></td><td>6</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>por_pacote = 30</code></td><td>6</td><td>30</td><td>—</td><td>—</td></tr>
+<tr><td><code>total = pacotes * por_pacote</code></td><td>6</td><td>30</td><td>180</td><td>—</td></tr>
+<tr><td><code>metade = total / 2</code></td><td>6</td><td>30</td><td>180</td><td>90</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+Total: 180
+Metade: 90</pre>
+
+<p>Se a saída fosse <code>Total: 36</code>, você saberia que o programa somou em vez de multiplicar. Se fosse <code>Metade: 360</code>, teria multiplicado na última linha. O teste de mesa não impede o erro, mas encurta muito o caminho até ele — e isso, no começo, é o que mais economiza tempo.</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<p>Quatro mensagens reais do interpretador, todas com o número da linha. Leia a mensagem inteira antes de mexer no código: quase sempre ela já diz o que fazer.</p>
+
+<div class="cenario">
+<strong>Erro 1 — divisão por zero</strong>
+<p>O divisor chegou valendo zero, e o programa parou em vez de inventar um número.</p>
+<pre class="file" data-file="zero.alg">total = 30
+pessoas = 0
+escreval(total / pessoas)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>Note que o erro aponta a linha da <strong>divisão</strong>, não a linha onde o zero foi guardado. A correção é testar antes: se <code>pessoas</code> for zero, mostre uma mensagem em vez de dividir. Guardar um valor zero é normal; dividir por ele não é.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o <code>**</code> que não existe</strong>
+<p>Quem já programou em outra linguagem tenta escrever “dois elevado a três” com dois asteriscos. Aqui não existe potência.</p>
+<pre class="file" data-file="potencia.alg">escreval(2 ** 3)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "*" aqui</pre>
+<p>A mensagem aponta o segundo asterisco, o que não faz sentido para o interpretador. Para multiplicar 2 por ele mesmo três vezes, escreva a conta: <code>2 * 2 * 2</code>. Para muitas repetições, o caminho é um laço — assunto das aulas de repetição.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — multiplicar texto</strong>
+<p>O valor estava entre aspas, então era texto. Não existe “texto vezes número”.</p>
+<pre class="file" data-file="texto-vezes.alg">nome = "Ana"
+escreval(nome * 2)</pre>
+<pre class="out">Erro na linha 2: não dá para multiplicar "Ana" com 2</pre>
+<p>Compare com o <code>+</code>, que aceita texto e até junta: <code>"Ana" + "!"</code> funciona. O <code>*</code> é só para números. Se a sua intenção era repetir o texto duas vezes, escreva <code>nome + nome</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a barra dupla virou comentário</strong>
+<p>Em muitas linguagens, <code>//</code> é divisão inteira. Aqui, <code>//</code> começa um <strong>comentário</strong>: tudo o que vem depois é ignorado até o fim da linha.</p>
+<pre class="file" data-file="barra-dupla.alg">escreval(7 // 2)</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+<p>A mensagem parece estranha até você entender o que aconteceu: o programa leu <code>escreval(7 </code>, viu o comentário e jogou o resto da linha fora — inclusive o parêntese que fechava. Por isso a reclamação é sobre o parêntese. A correção é usar uma barra só: <code>escreval(7 / 2)</code>, que mostra <code>3.5</code>.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th><th>Resultado</th></tr>
+<tr><td><code>4 * 12</code></td><td>multiplica</td><td><code>48</code></td></tr>
+<tr><td><code>preco * 2</code></td><td>dobra o valor da variável</td><td>o dobro</td></tr>
+<tr><td><code>100 / 3</code></td><td>divide (sempre com casas, se precisar)</td><td><code>33.3333333333333</code></td></tr>
+<tr><td><code>inteiro(7 / 2)</code></td><td>parte inteira da divisão</td><td><code>3</code></td></tr>
+<tr><td><code>inteiro(-7 / 2)</code></td><td>corta em direção ao zero</td><td><code>-3</code></td></tr>
+<tr><td><code>7 % 2</code></td><td>resto da divisão (não é porcentagem)</td><td><code>1</code></td></tr>
+<tr><td><code>x * 0.9</code></td><td>tira 10% de x</td><td><code>90</code> se x = 100</td></tr>
+<tr><td><code>2 * 3 + 4</code></td><td>multiplica antes de somar</td><td><code>10</code></td></tr>
+<tr><td><code>(2 + 3) * 4</code></td><td>parênteses mudam a ordem</td><td><code>20</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que aparece com <code>escreval(7 / 2)</code>?</p><label><input type="radio" name="q1"> 3</label><label><input type="radio" name="q1"> 3.5</label><label><input type="radio" name="q1"> 4</label><label><input type="radio" name="q1"> dá erro, porque 7 não é par</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Quanto vale <code>inteiro(9 / 2)</code>?</p><label><input type="radio" name="q2"> 4.5</label><label><input type="radio" name="q2"> 5</label><label><input type="radio" name="q2"> 4</label><label><input type="radio" name="q2"> dá erro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que acontece com <code>escreval(10 / 0)</code>?</p><label><input type="radio" name="q3"> o programa para com “divisão por zero”</label><label><input type="radio" name="q3"> mostra 0</label><label><input type="radio" name="q3"> mostra 10</label><label><input type="radio" name="q3"> mostra “infinito”</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">doces = 7
+saquinhos = 2
+escreval("Cheios: ", <input data-answer="inteiro">(doces / saquinhos)) &nbsp;// tem de mostrar 3</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>*</code> multiplica: é a soma repetida escrita de forma curta, e o resultado é um número.</li>
+  <li><code>/</code> divide e pode devolver casas decimais: <code>7 / 2</code> é <code>3.5</code>, não 3.</li>
+  <li>Divisão exata não mostra <code>.0</code>: <code>14 / 2</code> aparece como <code>7</code>.</li>
+  <li>Dividir por zero <strong>para o programa</strong> com <code>Erro na linha N: divisão por zero</code>.</li>
+  <li><code>inteiro(x)</code> corta a parte decimal (não arredonda) e, nos negativos, anda em direção ao zero.</li>
+  <li>Para “quantos grupos inteiros”, use <code>inteiro(a / b)</code>; para “quanto sobra”, use <code>a % b</code>.</li>
+  <li><code>*</code> e <code>/</code> acontecem antes de <code>+</code> e <code>-</code>; na dúvida, use parênteses.</li>
+  <li>O <code>%</code> não é porcentagem: 10% de desconto se escreve <code>x * 0.9</code>.</li>
+  <li>Antes de dividir com <code>leia()</code>, a variável precisa nascer numérica (<code>preco = 0</code>).</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

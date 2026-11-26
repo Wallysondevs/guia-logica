@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila — quem chega primeiro é atendido primeiro | Guia Lógica</title>
+<meta name="description" content="Fila na lógica de programação para quem nunca programou: entrar no fim, sair do começo, espiar o próximo, por que tirar do índice 0 é caro e o truque da cabeça que anda.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Fila</span></h1>
+
+<p class="intro">Na padaria da <strong>Ana</strong>, às sete da manhã, o pão quente sai do forno e a fila se forma sozinha. Quem chegou primeiro leva o pão primeiro — e quem chega depois espera, sem discussão. Essa regra é tão óbvia na vida real que a Ana nunca pensou nela como uma regra. No programa é diferente: alguém precisa <strong>escrever</strong> a regra, e é aí que mora a diferença entre uma fila justa e um sistema que chama sempre o mesmo cliente. Nesta aula você monta a fila com as funções que importam, descobre por que tirar do começo custa caro e aprende o truque que os sistemas de verdade usam para não pagar essa conta.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>fila</strong> e por que "primeiro que chega, primeiro que é atendido" precisa ser escrito no código.</li>
+  <li>Que a fila é uma <strong>lista com duas pontas</strong>: entra no fim, sai do começo.</li>
+  <li>As quatro operações: <strong>entrar</strong>, <strong>sair</strong>, <strong>espiar o próximo</strong> e <strong>ver se está vazia</strong>.</li>
+  <li>Por que <code>remova(fila, 0)</code> funciona mas custa caro, e o que acontece por dentro da lista.</li>
+  <li>O truque da <strong>cabeça que anda</strong>: guardar um índice em vez de mover os itens.</li>
+  <li>O preço desse truque: memória que fica para trás e a limpeza de vez em quando.</li>
+  <li>Como montar <strong>duas filas</strong> (preferencial e normal) e a regra que decide quem passa antes.</li>
+  <li>Os erros e defeitos reais: fila vazia, item do fim em vez do começo e o cliente que é chamado três vezes.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente". A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>. Se ainda não leu, a aula <a href="pilha.html">Pilha</a> vem antes: as duas usam a mesma lista por baixo e só mudam a ponta de saída.</p>
+
+<hr>
+
+<h2>1. A ideia: a fila do pão quente</h2>
+
+<p>Sete da manhã, cinco pessoas na calçada. A Ana anota numa folha a ordem de chegada: Ana, Bruno, Carla, dona Zilda, seu José. Ela não escolhe quem atender primeiro por simpatia — segue a folha. Quando o pão acaba e volta, a lista continua de onde parou.</p>
+
+<p>Repare no que a folha faz: ela <strong>acrescenta no fim</strong> (quem chegou agora) e <strong>lê do começo</strong> (quem chegou antes). Duas pontas diferentes. É exatamente isso que separa a fila da pilha: na pilha, entra e sai pelo mesmo lugar; na fila, entra por um lado e sai pelo outro.</p>
+
+<pre class="file" data-file="fila.txt">  sai por aqui                    entra por aqui
+       |                               |
+       v                               v
+   +--------+--------+--------+--------+--------+
+   |  Ana   | Bruno  | Carla  | Zilda  | José   |
+   +--------+--------+--------+--------+--------+
+     primeiro                        ultimo</pre>
+
+<p>Essa regra tem nome em inglês, <strong>FIFO</strong> (<em>first in, first out</em>: o primeiro que entra é o primeiro que sai). Você não precisa da sigla; precisa do desenho acima na cabeça. E precisa de uma frase: <strong>fila é justiça de ordem de chegada</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>A folha com a ordem de chegada</td><td>A lista <code>fila</code></td></tr>
+<tr><td>Anotar o nome de quem chegou</td><td><code>acrescente(fila, "Ana")</code></td></tr>
+<tr><td>Chamar o primeiro da folha</td><td><code>fila[0]</code></td></tr>
+<tr><td>Riscar o nome de quem foi atendido</td><td><code>remova(fila, 0)</code></td></tr>
+<tr><td>Ver quem é o próximo, sem chamar</td><td><code>fila[0]</code> sem remover</td></tr>
+<tr><td>Contar quantos ainda esperam</td><td><code>tamanho(fila)</code></td></tr>
+<tr><td>A fila acabou</td><td><code>tamanho(fila) == 0</code></td></tr>
+</table>
+</div>
+
+<p>Uma observação que vale para o resto da aula: a Ana <strong>não reescreve a folha</strong> a cada atendimento. Ela risca o primeiro nome e continua lendo de cima para baixo. Guarde essa imagem — ela é a ideia da seção 6, e é o que separa um programa lento de um rápido.</p>
+
+<hr>
+
+<h2>2. Uma fila é uma lista com duas pontas</h2>
+
+<p>Como na pilha, aqui não há tipo novo: é a lista de sempre, com <code>[ ]</code>, <code>acrescente()</code> e <code>tamanho()</code>. O combinado é que se entra pelo <strong>fim</strong> e se sai pelo <strong>começo</strong> — o índice 0. Sem esse combinado, a lista é só uma lista.</p>
+
+<pre class="file" data-file="fila1.alg">fila = []
+acrescente(fila, "Ana")
+acrescente(fila, "Bruno")
+acrescente(fila, "Carla")
+
+escreval("fila: ", fila)
+escreval("primeiro: ", fila[0])
+escreval("ultimo: ", fila[tamanho(fila) - 1])
+escreval("esperando: ", tamanho(fila))</pre>
+
+<dl class="anatomy">
+  <dt>fila = []</dt><dd>a fila nasce vazia: ninguém esperando. Diferente da pilha, aqui a <strong>ordem de chegada</strong> é o dado mais importante do programa.</dd>
+  <dt>acrescente(fila, "Ana")</dt><dd><strong>entrar na fila</strong>. O item novo vai para o fim, e isso preserva a ordem: quem chegou depois fica atrás.</dd>
+  <dt>fila[0]</dt><dd>o <strong>primeiro</strong> da fila. É o índice 0, não o <code>tamanho - 1</code>. Essa é a diferença central em relação à pilha, e trocar os dois é o erro mais comum.</dd>
+  <dt>fila[tamanho(fila) - 1]</dt><dd>o <strong>último</strong> que chegou. Serve para mostrar, mas não é quem se atende.</dd>
+  <dt>tamanho(fila)</dt><dd>quantos ainda esperam. Cai de 1 em 1 a cada atendimento.</dd>
+</dl>
+
+<pre class="term">$ logica fila1.alg
+fila: ["Ana", "Bruno", "Carla"]
+primeiro: Ana
+ultimo: Carla
+esperando: 3</pre>
+
+<p>O primeiro é Ana e o último é Carla — porque Ana chegou antes. Se o programa tivesse sido escrito com <code>fila[tamanho(fila) - 1]</code> como "próximo", a padaria atenderia Carla primeiro e a dona Zilda, que está na fila há vinte minutos, sairia reclamando. Um índice trocado não é um detalhe: é a regra social da fila quebrada.</p>
+
+<div class="tip">
+<strong>Escreva a regra num comentário</strong>
+<p>Uma linha no topo do arquivo resolve dúvidas futuras: <code>// fila: entra no fim (acrescente), sai do começo (remova na posição 0)</code>. Você vai reler esse programa em três semanas e a frase vai economizar meia hora de raciocínio.</p>
+</div>
+
+<hr>
+
+<h2>3. Entrar, sair e espiar: as funções da fila</h2>
+
+<p>Como na pilha, vale embrulhar cada operação numa função. O ganho não é escrever menos: é escrever a <strong>proteção uma vez só</strong>. Toda fila do programa passa a ter a mesma resposta para "está vazia?", e você não precisa lembrar do <code>se</code> em cada lugar.</p>
+
+<pre class="file" data-file="fila.alg">funcao entra(f, valor)
+  acrescente(f, valor)
+  retorne f
+fimfuncao
+
+funcao sai(f)
+  se tamanho(f) == 0 entao
+    retorne nulo
+  fimse
+  primeiro = f[0]
+  remova(f, 0)
+  retorne primeiro
+fimfuncao
+
+funcao proximo(f)
+  se tamanho(f) == 0 entao
+    retorne nulo
+  fimse
+  retorne f[0]
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>funcao entra(f, valor)</dt><dd>recebe a fila e o item. Poderia se chamar <code>enfileira</code>, <code>chegou</code> ou <code>põe_no_fim</code>: o nome é escolha sua, e o bom nome diz o que acontece no <strong>negócio</strong>, não na memória.</dd>
+  <dt>remova(f, 0)</dt><dd>a linha que define a fila. Sem ela, o item sai da lista mas a ordem não é respeitada. O <code>0</code> é o começo; na pilha seria <code>tamanho(f) - 1</code>.</dd>
+  <dt>primeiro = f[0] antes do remova</dt><dd>guarda o valor <strong>antes</strong> de apagar, senão não há o que devolver. A ordem dessas duas linhas é obrigatória.</dd>
+  <dt>retorne nulo</dt><dd>a resposta de "a fila está vazia". Quem chamou decide se isso é erro, aviso ou fim do expediente.</dd>
+  <dt>funcao proximo(f)</dt><dd>a versão que só <strong>olha</strong>. Útil para mostrar na tela "próximo: Ana" sem atender ninguém.</dd>
+</dl>
+
+<pre class="file" data-file="fila.alg">fila = []
+entra(fila, "Ana")
+entra(fila, "Bruno")
+entra(fila, "Carla")
+
+escreval("fila: ", fila)
+escreval("proximo: ", proximo(fila))
+escreval("atendeu: ", sai(fila))
+escreval("atendeu: ", sai(fila))
+escreval("sobrou: ", fila)
+escreval("atendeu: ", sai(fila))
+escreval("vazia? ", tamanho(fila) == 0)
+escreval("atendeu: ", sai(fila))</pre>
+
+<pre class="term">$ logica fila.alg
+fila: ["Ana", "Bruno", "Carla"]
+proximo: Ana
+atendeu: Ana
+atendeu: Bruno
+sobrou: ["Carla"]
+atendeu: Carla
+vazia? verdadeiro
+atendeu: nulo</pre>
+
+<p>A ordem de saída é a mesma da entrada — e é isso que prova que a fila está funcionando. Compare com a <a href="pilha.html">Pilha</a>, onde a saída era o contrário da entrada. O mesmo programa, com <code>remova(f, 0)</code> trocado por <code>remova(f, tamanho(f) - 1)</code>, vira uma pilha. Uma linha muda o comportamento do sistema inteiro.</p>
+
+<div class="trylogica" data-goal="out:atendeu: Ana out:resta: [&quot;Bruno&quot;, &quot;Carla&quot;]">
+<p class="try-task"><strong>Missão:</strong> esta fila está atendendo pelo fim — chama Carla primeiro. Faça o programa atender quem chegou <strong>antes</strong> e sobrar Bruno e Carla na fila. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">fila = ["Ana", "Bruno", "Carla"]
+atendeu = fila[tamanho(fila) - 1]
+remova(fila, tamanho(fila) - 1)
+escreval("atendeu: ", atendeu)
+escreval("resta: ", fila)</pre>
+<pre class="solucao" data-file="programa.alg">fila = ["Ana", "Bruno", "Carla"]
+atendeu = fila[0]
+remova(fila, 0)
+escreval("atendeu: ", atendeu)
+escreval("resta: ", fila)</pre>
+</div>
+
+<hr>
+
+<h2>4. O teste de mesa da fila</h2>
+
+<p>Fila é fácil de acompanhar no papel, e vale a pena porque o estado muda em <strong>duas pontas</strong> ao mesmo tempo. Uma coluna para o que entrou, uma para quem saiu e uma para a lista resultante resolvem qualquer dúvida.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>fila</code> depois</th><th>Resultado</th></tr>
+<tr><td><code>fila = []</code></td><td><code>[]</code></td><td>—</td></tr>
+<tr><td><code>entra(fila, "Ana")</code></td><td><code>["Ana"]</code></td><td>—</td></tr>
+<tr><td><code>entra(fila, "Bruno")</code></td><td><code>["Ana", "Bruno"]</code></td><td>—</td></tr>
+<tr><td><code>entra(fila, "Carla")</code></td><td><code>["Ana", "Bruno", "Carla"]</code></td><td>—</td></tr>
+<tr><td><code>proximo(fila)</code></td><td>igual</td><td><code>Ana</code></td></tr>
+<tr><td><code>sai(fila)</code></td><td><code>["Bruno", "Carla"]</code></td><td><code>Ana</code></td></tr>
+<tr><td><code>sai(fila)</code></td><td><code>["Carla"]</code></td><td><code>Bruno</code></td></tr>
+</table>
+</div>
+
+<p>Repare que o comprimento da lista cai a cada <code>sai</code>, mas a <strong>ordem relativa</strong> dos que ficam nunca muda. É essa propriedade que garante a justiça: ninguém fura a fila, ninguém é esquecido. Se o seu programa de fila reordena a lista no meio do caminho, alguma coisa está errada.</p>
+
+<hr>
+
+<h2>5. O custo escondido de tirar do começo</h2>
+
+<p>Agora a parte que quase nenhum tutorial conta. <code>remova(fila, 0)</code> funciona e devolve a resposta certa — mas, por dentro, a lista precisa <strong>empurrar todos os outros itens uma posição para a esquerda</strong>. Com cinco clientes, quatro empurrões. Com mil, novecentos e noventa e nove. Cada atendimento paga essa conta de novo.</p>
+
+<p>Para enxergar o que acontece, dá para escrever o empurrão à mão, do jeito que a máquina faz:</p>
+
+<pre class="file" data-file="custo.alg">funcao atende_movendo(f)
+  movimentos = 0
+  // cada item anda uma casa para a esquerda
+  para i de 0 ate tamanho(f) - 2 faca
+    f[i] = f[i + 1]
+    movimentos = movimentos + 1
+  fimpara
+  remova(f, tamanho(f) - 1)
+  retorne movimentos
+fimfuncao
+
+fila = []
+para i de 1 ate 5 faca
+  acrescente(fila, "cliente")
+fimpara
+escreval("com 5 clientes: ", atende_movendo(fila), " movimentos de item")
+
+fila = []
+para i de 1 ate 1000 faca
+  acrescente(fila, "cliente")
+fimpara
+escreval("com 1000 clientes: ", atende_movendo(fila), " movimentos de item")</pre>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate tamanho(f) - 2</dt><dd>vai até <strong>um antes</strong> do fim, porque cada item lê o vizinho da direita (<code>i + 1</code>). Se fosse até o fim, o último leria uma posição que não existe.</dd>
+  <dt>f[i] = f[i + 1]</dt><dd>o empurrão: o item da esquerda recebe o valor do vizinho da direita. Feito de trás para frente, você perderia valores; feito de frente para trás, funciona.</dd>
+  <dt>movimentos = movimentos + 1</dt><dd>o contador que transforma o custo invisível em número. É a única forma honesta de falar de custo: medir.</dd>
+  <dt>remova(f, tamanho(f) - 1)</dt><dd>depois do empurrão, o último item ficou repetido. Esta linha apaga a cópia.</dd>
+</dl>
+
+<pre class="term">$ logica custo.alg
+com 5 clientes: 4 movimentos de item
+com 1000 clientes: 999 movimentos de item</pre>
+
+<p>A conta é simples de prever e cara de pagar: atender <em>todos</em> os mil clientes um por um custa 999 + 998 + 997 + … + 1 empurrões, algo perto de <strong>meio milhão</strong> de movimentos para atender mil pessoas. O trabalho cresce com o quadrado do tamanho da fila — e é por isso que uma padaria pequena não sente nada, mas um banco com dez mil senhas por hora sente muito.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Fila com…</th><th>Empurrões por atendimento</th><th>Empurrões para atender todos</th></tr>
+<tr><td>5 clientes</td><td>4</td><td>10</td></tr>
+<tr><td>100 clientes</td><td>99</td><td>4.950</td></tr>
+<tr><td>1.000 clientes</td><td>999</td><td>499.500</td></tr>
+<tr><td>10.000 clientes</td><td>9.999</td><td>49.995.000</td></tr>
+</table>
+</div>
+
+<p>Os números da tabela saem da fórmula da soma 1 + 2 + … + (n−1) = n × (n−1) / 2. Você não precisa decorar: precisa reconhecer o formato da curva. Dobrar a fila <strong>quadruplica</strong> o trabalho. Quando um programa fica lento de repente sem você mudar nada, procure uma operação dessas dentro de um laço.</p>
+
+<hr>
+
+<h2>6. O truque da cabeça que anda</h2>
+
+<p>A Ana, na folha de papel, não risca a lista inteira: ela só <strong>desce o dedo</strong> para a linha seguinte. Em programa, o dedo é uma variável com o índice de quem é o próximo. O item sai da fila porque o dedo andou, não porque alguém empurrou todo mundo.</p>
+
+<pre class="file" data-file="cabeca.alg">fila = []
+para i de 1 ate 1000 faca
+  acrescente(fila, "cliente " + texto(i))
+fimpara
+
+inicio = 0
+atendidos = 0
+enquanto inicio &lt; tamanho(fila) faca
+  quem = fila[inicio]
+  inicio = inicio + 1
+  atendidos = atendidos + 1
+fimenquanto
+
+escreval("atendidos: ", atendidos)
+escreval("itens que andaram: 0")
+escreval("a lista ainda guarda ", tamanho(fila), " itens, dos quais ", inicio, " já foram atendidos")</pre>
+
+<dl class="anatomy">
+  <dt>inicio = 0</dt><dd>a <strong>cabeça</strong> da fila: o índice de quem é o próximo a ser atendido. No começo é zero porque a lista está cheia desde o primeiro item.</dd>
+  <dt>enquanto inicio &lt; tamanho(fila)</dt><dd>a condição de parada agora é o dedo chegar ao fim da lista. Note que <code>tamanho(fila)</code> <strong>não muda</strong> durante o laço: nada é removido.</dd>
+  <dt>quem = fila[inicio]</dt><dd>atende quem o dedo aponta. O item continua na lista; o que muda é para onde o dedo vai depois.</dd>
+  <dt>inicio = inicio + 1</dt><dd>o atendimento de fato: o dedo anda uma casa. Custo de <strong>um</strong> passo, independente do tamanho da fila.</dd>
+  <dt>tamanho(fila)</dt><dd>continua 1000 mesmo depois de atender todo mundo — e essa é a conta a pagar por esse truque (seção 7).</dd>
+</dl>
+
+<pre class="term">$ logica cabeca.alg
+atendidos: 1000
+itens que andaram: 0
+a lista ainda guarda 1000 itens, dos quais 1000 já foram atendidos</pre>
+
+<p>Mil atendimentos, <strong>zero</strong> itens movidos. O mesmo trabalho que custava meio milhão de empurrões agora custa mil passos de dedo. É a diferença entre uma fila que aguenta o movimento de sábado e uma que trava às sete e meia.</p>
+
+<div class="trylogica" data-goal="out:ordem: Ana Bruno Carla">
+<p class="try-task"><strong>Missão:</strong> a fila está certa, mas o programa chama sempre a mesma pessoa porque o dedo não anda. Faça a ordem sair <code>Ana Bruno Carla</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">fila = ["Ana", "Bruno", "Carla"]
+inicio = 0
+ordem = ""
+para vez de 1 ate 3 faca
+  ordem = ordem + fila[inicio] + " "
+fimpara
+escreval("ordem: ", ordem)</pre>
+<pre class="solucao" data-file="programa.alg">fila = ["Ana", "Bruno", "Carla"]
+inicio = 0
+ordem = ""
+para vez de 1 ate 3 faca
+  ordem = ordem + fila[inicio] + " "
+  inicio = inicio + 1
+fimpara
+escreval("ordem: ", ordem)</pre>
+</div>
+
+<p>Esse é o defeito mais traiçoeiro da aula: o programa <strong>roda sem erro</strong> e imprime "Ana Ana Ana". Não há mensagem, não há travamento — só um cliente sendo chamado três vezes e dois saindo sem pão. Erros que não param o programa são os mais caros de achar, e a defesa é sempre a mesma: conferir a saída contra o que deveria sair.</p>
+
+<hr>
+
+<h2>7. Memória que fica para trás</h2>
+
+<p>O truque da cabeça tem um preço: a lista nunca encolhe. Depois de mil atendimentos, mil itens continuam na memória, e os primeiros são lixo. Num dia inteiro de padaria, isso pode virar dezenas de milhares de posições ocupadas por gente que já foi embora.</p>
+
+<p>A solução é <strong>limpar de vez em quando</strong>: quando o dedo passar de metade da lista, copie só os que ainda esperam para uma lista nova e zere o dedo.</p>
+
+<pre class="file" data-file="limpa.alg">funcao limpa(f, inicio)
+  nova = []
+  para i de inicio ate tamanho(f) - 1 faca
+    acrescente(nova, f[i])
+  fimpara
+  retorne nova
+fimfuncao
+
+fila = ["a", "b", "c", "d"]
+inicio = 3
+resto = limpa(fila, inicio)
+escreval("resto: ", resto)
+escreval("tamanho: ", tamanho(resto))
+vazia = limpa(["a", "b"], 2)
+escreval("nada a limpar: ", vazia)</pre>
+
+<pre class="term">$ logica limpa.alg
+resto: ["d"]
+tamanho: 1
+nada a limpar: []</pre>
+
+<p>Duas coisas para notar. Primeiro: quando o dedo já passou do fim (<code>inicio = 2</code> numa lista de dois), o <code>para</code> não executa nenhuma vez e a lista nova fica vazia — o programa não quebra. Segundo: a limpeza custa caro (percorre a lista toda), mas acontece <strong>rara</strong>mente, em vez de a cada atendimento. Trocamos mil empurrões pequenos por uma cópia grande de vez em quando: uma troca que vale a pena, e que você vai reencontrar na aula <a href="quando-otimizar.html">Quando Vale Otimizar</a>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Atender custa</th><th>Memória</th><th>Quando usar</th></tr>
+<tr><td><code>remova(f, 0)</code></td><td>cresce com a fila (empurra todos)</td><td>só o que resta</td><td>fila curta, programa simples, aula</td></tr>
+<tr><td>cabeça que anda</td><td>1 passo sempre</td><td>guarda o que já saiu</td><td>fila longa, muitos atendimentos</td></tr>
+<tr><td>cabeça + limpeza</td><td>1 passo, com faxina ocasional</td><td>controlada</td><td>sistemas de verdade</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Duas filas: preferencial e normal</h2>
+
+<p>Na padaria existe a fila preferencial, e a regra não é "preferencial passa na frente sempre" — isso deixaria a fila normal parada a manhã inteira. A regra prática é <strong>alternar</strong>: um preferencial, um normal, um preferencial, um normal. Enquanto houver gente nas duas, alterna; quando uma esvazia, a outra corre.</p>
+
+<p>Programar isso é ter duas listas e uma variável de senha. A ordem dos <code>se</code> é a regra:</p>
+
+<pre class="file" data-file="prioridade.alg">preferencial = []
+normal = []
+acrescente(normal, "Ana")
+acrescente(preferencial, "dona Zilda")
+acrescente(normal, "Bruno")
+acrescente(preferencial, "seu José")
+
+senha = 0
+enquanto tamanho(preferencial) &gt; 0 ou tamanho(normal) &gt; 0 faca
+  se tamanho(preferencial) &gt; 0 entao
+    senha = senha + 1
+    quem = preferencial[0]
+    remova(preferencial, 0)
+    escreval(senha, " - ", quem, " (preferencial)")
+  fimse
+  se tamanho(normal) &gt; 0 entao
+    senha = senha + 1
+    quem = normal[0]
+    remova(normal, 0)
+    escreval(senha, " - ", quem)
+  fimse
+fimenquanto
+escreval("atendidos: ", senha)</pre>
+
+<dl class="anatomy">
+  <dt>enquanto … ou …</dt><dd>o laço continua enquanto <strong>qualquer</strong> das filas tiver gente. Com <code>e</code> no lugar de <code>ou</code>, o programa pararia assim que uma esvaziasse e deixaria clientes esperando para sempre.</dd>
+  <dt>se tamanho(preferencial) &gt; 0</dt><dd>cada fila é testada <strong>antes</strong> de ser usada. Sem isso, o <code>preferencial[0]</code> de uma fila vazia derrubaria o programa.</dd>
+  <dt>remova(preferencial, 0)</dt><dd>sai do começo, como manda a fila. É o mesmo <code>0</code> das outras seções.</dd>
+  <dt>senha = senha + 1</dt><dd>o contador de atendimentos. Também serve para provar, no fim, que ninguém foi esquecido: 4 pessoas, 4 senhas.</dd>
+</dl>
+
+<pre class="term">$ logica prioridade.alg
+1 - dona Zilda (preferencial)
+2 - Ana
+3 - seu José (preferencial)
+4 - Bruno
+atendidos: 4</pre>
+
+<p>O resultado alterna como a regra manda. Se a Ana quisesse "três normais para cada preferencial", bastaria mudar a ordem dos blocos e repetir o segundo três vezes — e é bom saber que <strong>toda regra de prioridade é uma decisão humana escrita em <code>se</code></strong>. O programa não sabe quem tem mais pressa; ele só obedece à ordem dos testes.</p>
+
+<div class="trylogica" data-goal="out:atendidos: dona Zilda seu José Ana Bruno">
+<p class="try-task"><strong>Missão:</strong> a padaria atendeu a fila normal inteira antes da preferencial. Inverta a ordem dos dois laços para que os preferenciais sejam chamados primeiro, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preferencial = ["dona Zilda", "seu José"]
+normal = ["Ana", "Bruno"]
+ordem = ""
+para i de 0 ate tamanho(normal) - 1 faca
+  ordem = ordem + normal[i] + " "
+fimpara
+para i de 0 ate tamanho(preferencial) - 1 faca
+  ordem = ordem + preferencial[i] + " "
+fimpara
+escreval("atendidos: ", ordem)</pre>
+<pre class="solucao" data-file="programa.alg">preferencial = ["dona Zilda", "seu José"]
+normal = ["Ana", "Bruno"]
+ordem = ""
+para i de 0 ate tamanho(preferencial) - 1 faca
+  ordem = ordem + preferencial[i] + " "
+fimpara
+para i de 0 ate tamanho(normal) - 1 faca
+  ordem = ordem + normal[i] + " "
+fimpara
+escreval("atendidos: ", ordem)</pre>
+</div>
+
+<hr>
+
+<h2>9. Pilha ou fila? A pergunta decide</h2>
+
+<p>As duas estruturas usam a mesma lista e as mesmas quatro operações. A escolha não é de gosto: é de <strong>qual item deve sair primeiro</strong>. Faça a pergunta em português antes de escrever a primeira linha.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Estrutura</th><th>Exemplo</th></tr>
+<tr><td>"Qual foi a <em>última</em> coisa que aconteceu?"</td><td>pilha</td><td>desfazer, voltar do navegador</td></tr>
+<tr><td>"Quem chegou <em>primeiro</em>?"</td><td>fila</td><td>senhas, impressão, atendimento</td></tr>
+<tr><td>"Preciso do mais recente e do mais antigo ao mesmo tempo"</td><td>as duas</td><td>histórico com desfazer e refazer</td></tr>
+<tr><td>"Preciso procurar no meio"</td><td>nenhuma das duas</td><td>use uma lista comum e a busca da aula <a href="busca-binaria.html">Busca Binária</a></td></tr>
+</table>
+</div>
+
+<p>A última linha é a mais importante: quando a pergunta é "onde está o item X?", pilha e fila atrapalham. Elas são ótimas em ordem e péssimas em procura. Estrutura certa é a que deixa barata a operação que você repete mil vezes por dia.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Dois erros reais do interpretador e um defeito silencioso — os três aparecem em programa de fila de verdade.</p>
+
+<div class="cenario">
+<strong>Erro 1 — atender uma fila vazia</strong>
+<p>O expediente acabou, a fila zerou e o programa tenta tirar mais um.</p>
+<pre class="file" data-file="vazia.alg">fila = []
+quem = fila[0]
+escreval(quem)</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>Repare que a mensagem é diferente da pilha (<code>índice -1</code>): aqui o índice tentado é o 0, porque a fila sempre olha o começo. A correção é a proteção dentro de <code>sai()</code> — e, no programa que atende em laço, o teste <code>tamanho(fila) &gt; 0</code> na condição do <code>enquanto</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — remover uma posição que não existe</strong>
+<p>A fila tem dois itens (índices 0 e 1) e o programa tenta remover o índice 2, achando que "2" é o segundo.</p>
+<pre class="file" data-file="posicao.alg">fila = ["Ana", "Bruno"]
+remova(fila, 2)
+escreval(fila)</pre>
+<pre class="out">Erro na linha 2: índice 2 fora da lista (tamanho 2)</pre>
+<p>Esse erro quase sempre vem de uma confusão entre <strong>quantidade</strong> e <strong>posição</strong>. Duas pessoas ocupam as posições 0 e 1. Se você quer o segundo da fila, o índice é 1.</p>
+</div>
+
+<div class="cenario">
+<strong>Defeito 3 — o cliente chamado três vezes</strong>
+<p>Nenhuma mensagem de erro: o programa roda e imprime a mesma pessoa várias vezes, porque o dedo da fila não anda.</p>
+<pre class="file" data-file="parado.alg">fila = ["Ana", "Bruno", "Carla"]
+inicio = 0
+para vez de 1 ate 3 faca
+  escreval("chamando: ", fila[inicio])
+fimpara</pre>
+<pre class="out">chamando: Ana
+chamando: Ana
+chamando: Ana</pre>
+<p>A saída está "certa" do ponto de vista do interpretador: ele fez exatamente o que foi escrito. O defeito é de raciocínio — falta a linha <code>inicio = inicio + 1</code>. Quando o programa roda sem erro mas o resultado é absurdo, o problema está na lógica, e o teste de mesa é o único caminho rápido.</p>
+</div>
+
+<hr>
+
+<h2>11. Fila com leia(): chegada de clientes de verdade</h2>
+
+<p>Até aqui a fila veio pronta no código. Num programa de verdade, os nomes chegam de fora — do teclado, de um arquivo, da tela. Com <code>leia()</code>, o programa pergunta e guarda na lista:</p>
+
+<pre class="file" data-file="chegada.alg">fila = []
+nome = ""
+escreval("Quantos clientes chegaram?")
+quantos = 0
+leia(quantos)
+
+para i de 1 ate quantos faca
+  escreva("Nome do cliente ", i, ": ")
+  nome = ""
+  leia(nome)
+  acrescente(fila, nome)
+fimpara
+
+escreval("Fila: ", fila)
+escreval("Primeiro a ser atendido: ", fila[0])</pre>
+
+<p>Como o guia precisa de saídas repetíveis, a entrada vai junto do comando, na opção <code>--digitar</code>. No seu terminal, o programa pergunta e você digita; aqui, as respostas entram de uma vez:</p>
+
+<pre class="term">$ logica chegada.alg --digitar "3
+Ana
+Bruno
+Carla"
+Quantos clientes chegaram?
+Nome do cliente 1: Nome do cliente 2: Nome do cliente 3: Fila: ["Ana", "Bruno", "Carla"]
+Primeiro a ser atendido: Ana</pre>
+
+<p>Repare que os três pedidos de nome aparecem na mesma linha: o <code>escreva</code> (sem o "l") não pula linha, e como as respostas já estão prontas, ninguém "digita" no meio. Num terminal interativo, cada nome apareceria logo depois do seu pedido. O que importa para a lógica é a ordem: <strong>a primeira resposta vira <code>fila[0]</code></strong>, e será a primeira atendida — não importa quantos venham depois.</p>
+
+<div class="tip">
+<strong>Sempre teste a fila com zero clientes</strong>
+<p>Um caso que quebra muitos programas: <code>quantos = 0</code>. Aí o <code>para</code> não roda, a fila fica vazia e <code>fila[0]</code> derruba o programa com <code>índice 0 fora da lista (tamanho 0)</code>. Trate o caso vazio antes do <code>escreval</code> — é uma linha e evita o erro mais comum de quem exibe filas.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>fila = []</code></td><td>cria uma fila vazia</td></tr>
+<tr><td><code>acrescente(fila, x)</code></td><td>põe <code>x</code> no fim (entrar na fila)</td></tr>
+<tr><td><code>fila[0]</code></td><td>o primeiro da fila (o próximo a ser atendido)</td></tr>
+<tr><td><code>remova(fila, 0)</code></td><td>tira o primeiro (atende)</td></tr>
+<tr><td><code>tamanho(fila)</code></td><td>quantos ainda esperam</td></tr>
+<tr><td><code>tamanho(fila) == 0</code></td><td>a fila está vazia</td></tr>
+<tr><td><code>fila[inicio]</code> + <code>inicio = inicio + 1</code></td><td>a fila com cabeça que anda (sem mover itens)</td></tr>
+<tr><td><code>fila[tamanho(fila) - 1]</code></td><td>o último que chegou — <strong>não</strong> é quem se atende</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="1"><p class="mc-q">1. Numa fila com <code>["Ana", "Bruno", "Carla"]</code>, quem é atendido primeiro?</p><label><input type="radio" name="q1"> Ana, a do índice 0</label><label><input type="radio" name="q1"> Carla, a do índice 2</label><label><input type="radio" name="q1"> Bruno, a do meio</label><label><input type="radio" name="q1"> o último que chegou</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que <code>remova(fila, 0)</code> custa mais caro do que <code>remova(fila, tamanho(fila) - 1)</code>?</p><label><input type="radio" name="q2"> porque o índice 0 é mais difícil de achar</label><label><input type="radio" name="q2"> não custa mais caro, é igual</label><label><input type="radio" name="q2"> porque todos os outros itens precisam andar uma posição para a esquerda</label><label><input type="radio" name="q2"> porque a lista fica em ordem alfabética</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. No truque da cabeça que anda, o que acontece com a lista depois de muitos atendimentos?</p><label><input type="radio" name="q3"> ela encolhe sozinha</label><label><input type="radio" name="q3"> ela continua guardando os itens já atendidos, até alguém limpar</label><label><input type="radio" name="q3"> ela dá erro quando o índice passa do tamanho</label><label><input type="radio" name="q3"> ela fica em ordem alfabética</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">fila = ["Ana", "Bruno"]
+quem = fila[<input data-answer="0">] &nbsp;// o próximo a ser atendido</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Fila é uma lista em que se entra pelo <strong>fim</strong> e se sai pelo <strong>começo</strong>: o primeiro que chega é o primeiro que sai.</li>
+  <li>Entrar é <code>acrescente(fila, x)</code>; sair é <code>remova(fila, 0)</code>; espiar é ler <code>fila[0]</code> sem remover.</li>
+  <li>Proteger com <code>tamanho(fila) == 0</code> transforma o erro de fila vazia numa resposta <code>nulo</code>.</li>
+  <li><code>remova(fila, 0)</code> funciona, mas empurra todos os outros itens: com 1.000 clientes são 999 movimentos por atendimento.</li>
+  <li>O truque da cabeça (<code>inicio = inicio + 1</code>) atende em um passo, ao preço de deixar itens velhos na memória.</li>
+  <li>Limpar a lista de vez em quando troca muitos passos pequenos por uma cópia rara — e resolve a memória.</li>
+  <li>Duas filas (preferencial e normal) são duas listas e uma regra escrita em <code>se</code>; a ordem dos testes é a política de atendimento.</li>
+  <li>O defeito mais traiçoeiro é o dedo que não anda: o programa roda, não dá erro e chama a mesma pessoa várias vezes.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
