@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parâmetros — os valores que a função recebe para trabalhar | Guia Lógica</title>
+<meta name="description" content="Parâmetros e argumentos na lógica de programação: como uma função recebe valores, por que a ordem importa, o que é cópia e o que é a mesma lista, e os erros reais do motor.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Parâmetros</span></h1>
+
+<p class="intro">A <strong>Ana</strong> escreveu na aula passada uma função <code>dobro(valor)</code> e ficou satisfeita: a mesma receita servia para 4 e para 10. Mas aí ela quis uma função que cumprimentasse cada cliente pelo nome, e percebeu que o nome muda de pessoa para pessoa. Uma receita que só funciona com um valor fixo é uma receita pela metade. O que faz a função servir para mil casos é justamente a lista de valores que ela <strong>recebe</strong> ao ser chamada — os <strong>parâmetros</strong>. É o espaço em branco na receita: "bata ___ ovos", e quem pede o bolo diz quantos.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>parâmetro</strong> e o que é um <strong>argumento</strong> — e por que existem dois nomes.</li>
+  <li>Como declarar uma função com um, dois ou vários parâmetros.</li>
+  <li>Que a <strong>ordem</strong> dos argumentos muda o resultado, sem nenhum aviso.</li>
+  <li>O erro real quando você passa menos ou mais valores do que a função espera.</li>
+  <li>Que o argumento pode ser uma conta ou outra chamada de função.</li>
+  <li>Que o parâmetro é uma <strong>cópia</strong>: mexer nele não muda a variável de fora.</li>
+  <li>Que o parâmetro só existe dentro da função — e o erro ao tentar usá-lo depois.</li>
+  <li>Como passar texto por parâmetro e o cuidado com o tipo do valor.</li>
+  <li>A exceção importante: <strong>lista</strong> passada por parâmetro é a mesma lista, não uma cópia.</li>
+  <li>Como fazer teste de mesa quando há dois parâmetros.</li>
+</ul>
+</div>
+
+<p>Os programas abaixo rodaram no interpretador do guia, o mesmo da sua tela. Arquivos <code>.alg</code>, comando <code>logica</code>, na máquina da Ana (<code>ana@notebook</code>).</p>
+
+<hr>
+
+<h2>1. A ideia: o espaço em branco da receita</h2>
+
+<p>No caderno de receitas da padaria, a página do pão de queijo diz "rende 20 unidades". Se a Ana quiser 40, ela dobra tudo. Se quiser 10, corta pela metade. A receita é a mesma; o que muda é a <strong>quantidade que entra</strong>. Numa receita de programa, esse espaço em branco tem nome: o parâmetro.</p>
+
+<p>Sem parâmetros, uma função só sabe fazer uma coisa com um valor fixo. Com parâmetros, ela vira uma máquina de fazer a mesma coisa com valores diferentes. A diferença é a mesma entre uma calculadora que só soma 2 + 3 e uma calculadora de verdade: o procedimento é o mesmo, os números é que chegam de fora.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na cozinha</th><th>No programa</th></tr>
+<tr><td>"bata ___ ovos" — o espaço em branco</td><td>o parâmetro: <code>funcao bolo(ovos)</code></td></tr>
+<tr><td>"bata 3 ovos" — o pedido concreto</td><td>o argumento: <code>bolo(3)</code></td></tr>
+<tr><td>Quem pede decide a quantidade</td><td>quem chama decide o valor</td></tr>
+<tr><td>A receita não guarda o número de ovos de ontem</td><td>o parâmetro não guarda o valor da chamada anterior</td></tr>
+<tr><td>Pedir um bolo sem dizer quantos ovos</td><td>chamar a função sem argumento: erro</td></tr>
+</table>
+</div>
+
+<p>Repare na última linha da tabela. O programa <strong>exige</strong> que todos os parâmetros recebam valor. Não existe "deixa em branco que ele usa zero": se a função declara dois parâmetros, a chamada tem de trazer dois valores. Você vai ver a mensagem exata na seção 5.</p>
+
+<hr>
+
+<h2>2. A primeira função com parâmetro</h2>
+
+<p>Uma função que soma dois números. Ela precisa de dois valores para trabalhar, então declara dois nomes entre parênteses, separados por vírgula.</p>
+
+<pre class="file" data-file="soma.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval("2 + 3 = ", soma(2, 3))
+escreval("10 + 40 = ", soma(10, 40))</pre>
+
+<dl class="anatomy">
+  <dt>funcao soma</dt><dd>o nome da função. <code>soma</code> diz o que sai dela: um número somado.</dd>
+  <dt>(a, b)</dt><dd>a <strong>lista de parâmetros</strong>. São dois nomes novos, inventados por você, que só existem dentro desta função. A vírgula separa um do outro; não há palavra especial antes, e o último não leva vírgula.</dd>
+  <dt>a + b</dt><dd>o corpo usa os parâmetros como se fossem variáveis comuns. Aqui, a conta que produz o resultado.</dd>
+  <dt>soma(2, 3)</dt><dd>a chamada. O <strong>2</strong> vai para <code>a</code> e o <strong>3</strong> vai para <code>b</code>, sempre nessa ordem: primeiro parâmetro recebe o primeiro argumento, segundo recebe o segundo.</dd>
+  <dt>soma(10, 40)</dt><dd>a mesma receita com outros valores. Nada do que aconteceu na chamada anterior fica guardado: <code>a</code> nasce valendo 10 e <code>b</code>, 40.</dd>
+</dl>
+
+<pre class="term">$ logica soma.alg
+2 + 3 = 5
+10 + 40 = 50</pre>
+
+<p>Duas chamadas, dois resultados, um corpo só. É esse o ganho. E note que o valor devolvido entra direto num <code>escreval</code>, junto com um texto — a chamada é uma <em>expressão</em>, como <code>2 + 3</code>, e pode aparecer em qualquer lugar onde um valor caberia.</p>
+
+<p>O mesmo vale para texto. A função abaixo recebe um nome e monta a saudação:</p>
+
+<pre class="file" data-file="cumprimenta.alg">funcao cumprimenta(nome)
+  escreval("Olá, ", nome, "! Bom dia.")
+fimfuncao
+
+cumprimenta("Ana")
+cumprimenta("seu Joaquim")</pre>
+
+<pre class="term">$ logica cumprimenta.alg
+Olá, Ana! Bom dia.
+Olá, seu Joaquim! Bom dia.</pre>
+
+<p>Essa função não tem <code>retorne</code>: ela trabalha pelo efeito, que é escrever na tela. Funciona, mas tem uma limitação que vale conhecer desde já — o texto já foi impresso, então não dá para guardá-lo numa variável, compará-lo ou usá-lo num recibo. Para isso seria preciso <code>retorne "Olá, " + nome</code>. As duas formas existem, e a aula <em>Função sem Retorno</em>, mais adiante, mostra quando cada uma é a certa.</p>
+
+<div class="trylogica" data-goal="out:Área: 12">
+<p class="try-task"><strong>Missão:</strong> a função <code>area</code> recebe largura e altura, mas está somando em vez de multiplicar. Faça a saída ser <code>Área: 12</code> para um retângulo de 4 por 3.</p>
+<pre class="script" data-file="programa.alg">funcao area(largura, altura)
+  retorne largura + altura
+fimfuncao
+
+escreval("Área: ", area(4, 3))</pre>
+<pre class="solucao" data-file="programa.alg">funcao area(largura, altura)
+  retorne largura * altura
+fimfuncao
+
+escreval("Área: ", area(4, 3))</pre>
+</div>
+
+<hr>
+
+<h2>3. Parâmetro × argumento: dois nomes para a mesma coisa</h2>
+
+<p>Essa confusão é tão comum que vale gastar um parágrafo. <strong>Parâmetro</strong> é o nome que aparece na <em>definição</em>. <strong>Argumento</strong> é o valor que aparece na <em>chamada</em>. São o mesmo dado em dois momentos: o parâmetro é o buraco, o argumento é o que entra no buraco.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Definição (a receita)</th><th>Chamada (o pedido)</th><th>O que acontece</th></tr>
+<tr><td><code>funcao soma(a, b)</code></td><td><code>soma(2, 3)</code></td><td><code>a</code> vale 2, <code>b</code> vale 3</td></tr>
+<tr><td><code>funcao cumprimenta(nome)</code></td><td><code>cumprimenta("Ana")</code></td><td><code>nome</code> vale <code>"Ana"</code></td></tr>
+<tr><td><code>funcao total(preco, quantidade)</code></td><td><code>total(0.75, 3)</code></td><td><code>preco</code> vale 0.75, <code>quantidade</code> vale 3</td></tr>
+<tr><td><code>funcao area(largura, altura)</code></td><td><code>area(4, 3)</code></td><td><code>largura</code> vale 4, <code>altura</code> vale 3</td></tr>
+</table>
+</div>
+
+<p>Para que serve saber os dois nomes? Para ler mensagens de erro com precisão e para conversar com outras pessoas. Quando o programa diz "a função soma espera 2 valores", ele está falando dos parâmetros da definição. Quando você diz "passei o argumento errado", está falando da chamada. A mensagem aponta para o problema; o vocabulário aponta para o lugar.</p>
+
+<p>E tem uma consequência prática que muita gente esquece: <strong>o nome do parâmetro não tem relação com o nome da variável que você passa</strong>. No programa abaixo, a variável de fora se chama <code>valor</code> e o parâmetro se chama <code>n</code>. Não há conflito, não há ligação pelo nome — a ligação é pela <strong>posição</strong>.</p>
+
+<pre class="file" data-file="variavel_arg.alg">funcao dobro(n)
+  retorne n * 2
+fimfuncao
+
+valor = 6
+escreval("o dobro de ", valor, " é ", dobro(valor))</pre>
+
+<pre class="term">$ logica variavel_arg.alg
+o dobro de 6 é 12</pre>
+
+<hr>
+
+<h2>4. A ordem dos argumentos importa</h2>
+
+<p>A ligação é posicional, então trocar a ordem troca o significado — e o programa <strong>não avisa</strong>. Veja uma subtração:</p>
+
+<pre class="file" data-file="menos.alg">funcao menos(a, b)
+  retorne a - b
+fimfuncao
+
+escreval("10 menos 3 = ", menos(10, 3))
+escreval("3 menos 10 = ", menos(3, 10))</pre>
+
+<pre class="term">$ logica menos.alg
+10 menos 3 = 7
+3 menos 10 = -7</pre>
+
+<p>Os dois resultados são matematicamente corretos para o que foi pedido. O problema aparece quando a chamada não quer dizer o que você pensa. Numa função de divisão, a troca não dá um número negativo: dá outro número, e o programa segue feliz.</p>
+
+<pre class="file" data-file="divide.alg">funcao divide(a, b)
+  retorne a / b
+fimfuncao
+
+escreval(divide(10, 2))
+escreval(divide(2, 10))</pre>
+
+<pre class="term">$ logica divide.alg
+5
+0.2</pre>
+
+<p>Zero vírgula dois é uma resposta plausível para uma conta de padaria — e é justamente por ser plausível que o erro passa. Compare com a mensagem de erro: um erro para o programa e aponta a linha; uma troca de ordem produz um número errado e silencioso. Erro silencioso é sempre mais caro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th><th>Como descobrir</th></tr>
+<tr><td>resultado negativo onde não deveria</td><td>ordem trocada numa subtração</td><td>imprima os dois argumentos antes da chamada</td></tr>
+<tr><td>resultado entre 0 e 1 numa conta de dinheiro</td><td>divisão invertida</td><td>leia a chamada em voz alta: "a dividido por b"</td></tr>
+<tr><td>quantidade virou preço</td><td>ordem trocada em <code>total(preco, quantidade)</code></td><td>confira a ordem na definição, não na chamada</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="cmd:menos\s*\(\s*10\s*,\s*3\s*\) out:resultado: 7">
+<p class="try-task"><strong>Missão:</strong> a Ana quer saber quanto sobra de 10 menos 3, mas a chamada está com os valores invertidos e imprime -7. Troque os argumentos de lugar para a saída ser <code>resultado: 7</code>.</p>
+<pre class="script" data-file="programa.alg">funcao menos(a, b)
+  retorne a - b
+fimfuncao
+
+escreval("resultado: ", menos(3, 10))</pre>
+<pre class="solucao" data-file="programa.alg">funcao menos(a, b)
+  retorne a - b
+fimfuncao
+
+escreval("resultado: ", menos(10, 3))</pre>
+</div>
+
+<hr>
+
+<h2>5. Quantos valores: nem mais, nem menos</h2>
+
+<p>O motor confere a contagem de argumentos antes de executar o corpo. Se a função declara dois parâmetros e a chamada traz um, o programa para com uma mensagem que dá o número exato:</p>
+
+<pre class="file" data-file="poucos.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval(soma(1))</pre>
+
+<pre class="term">$ logica poucos.alg
+Erro na linha 5: a função "soma" espera 2 valores, mas recebeu 1</pre>
+
+<p>E o contrário também é erro — não existe "sobra, então ignora":</p>
+
+<pre class="file" data-file="muitos.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval(soma(1, 2, 3))</pre>
+
+<pre class="term">$ logica muitos.alg
+Erro na linha 5: a função "soma" espera 2 valores, mas recebeu 3</pre>
+
+<p>Essa rigidez é uma bênção. Em linguagens mais frouxas, o valor que sobra vira <code>nulo</code> e a conta segue produzindo um resultado esquisito lá na frente, longe da causa. Aqui o programa para na linha da chamada e diz quantos valores esperava. O número na mensagem é sempre o da definição.</p>
+
+<div class="trylogica" data-goal="semerro out:soma: 5">
+<p class="try-task"><strong>Missão:</strong> a função <code>soma</code> espera dois valores, mas a chamada passa um só — e o programa para. Complete a chamada para imprimir <code>soma: 5</code> usando os números 1 e 4.</p>
+<pre class="script" data-file="programa.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval("soma: ", soma(1))</pre>
+<pre class="solucao" data-file="programa.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval("soma: ", soma(1, 4))</pre>
+</div>
+
+<hr>
+
+<h2>6. O argumento pode ser uma conta</h2>
+
+<p>O valor passado não precisa ser um número escrito na mão. Pode ser uma conta, uma variável, ou o resultado de outra chamada. O programa calcula o argumento <strong>antes</strong> de entrar na função — igual ao que já acontece no lado direito de uma atribuição.</p>
+
+<pre class="file" data-file="argumento_conta.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+escreval("média de 8 e 9: ", media(4 + 4, 10 - 1))
+escreval("média das médias: ", media(media(2, 4), media(6, 8)))</pre>
+
+<pre class="term">$ logica argumento_conta.alg
+média de 8 e 9: 8.5
+média das médias: 5</pre>
+
+<p>A segunda linha é a mais interessante. O programa resolve de dentro para fora: <code>media(2, 4)</code> dá 3, <code>media(6, 8)</code> dá 7, e só então chama <code>media(3, 7)</code>, que devolve 5. Esse empilhamento é o que permite compor funções pequenas em vez de escrever uma função gigante que faz tudo. Cada peça continua testável sozinha.</p>
+
+<p>O custo é a leitura: uma chamada dentro de outra fica difícil de acompanhar quando passa de dois níveis. Se precisar de três, guarde os resultados intermediários em variáveis com nome — o programa fica maior e mais claro, e o teste de mesa fica possível.</p>
+
+<pre class="file" data-file="passos.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+nota1 = 7
+nota2 = 9
+nota3 = 5
+nota4 = 10
+
+media_do_bimestre = media(nota1, nota2)
+media_do_trimestre = media(nota3, nota4)
+escreval("média final: ", media(media_do_bimestre, media_do_trimestre))</pre>
+
+<pre class="term">$ logica passos.alg
+média final: 7.75</pre>
+
+<hr>
+
+<h2>7. O parâmetro é uma cópia</h2>
+
+<p>Aqui começa a parte que separa quem entendeu de quem só decorou. Quando você passa um <strong>número</strong> (ou um texto, ou um lógico) como argumento, o parâmetro recebe uma <em>cópia</em> do valor. Mexer no parâmetro dentro da função não altera a variável de fora.</p>
+
+<pre class="file" data-file="copia.alg">funcao desconta(preco)
+  preco = preco - 5
+  retorne preco
+fimfuncao
+
+preco_do_pao = 8
+escreval("com desconto: ", desconta(preco_do_pao))
+escreval("na vitrine: ", preco_do_pao)</pre>
+
+<pre class="term">$ logica copia.alg
+com desconto: 3
+na vitrine: 8</pre>
+
+<p>A função alterou <code>preco</code>, que é dela, e devolveu 3. A variável <code>preco_do_pao</code>, que vive fora, continua com 8. Isso é proposital e é uma proteção: uma função não pode estragar, sem você perceber, o valor que outra parte do programa está usando.</p>
+
+<p>E tem um detalhe que surpreende: mesmo que o parâmetro tenha o <strong>mesmo nome</strong> da variável de fora, são caixas diferentes. O parâmetro <em>esconde</em> a variável de fora enquanto a função roda; quando ela termina, a de fora reaparece intacta.</p>
+
+<pre class="file" data-file="mesmo_nome.alg">total = 100
+
+funcao com_frete(total)
+  total = total + 8
+  retorne total
+fimfuncao
+
+escreval("com frete: ", com_frete(32))
+escreval("total da loja: ", total)</pre>
+
+<pre class="term">$ logica mesmo_nome.alg
+com frete: 40
+total da loja: 100</pre>
+
+<p>Esse comportamento tem nome — <strong>escopo</strong> — e é o assunto de uma aula inteira mais adiante. Por ora, guarde a regra prática: nomes de parâmetro devem ser diferentes dos nomes de fora, não porque é proibido, mas porque quem lê o programa precisa saber de qual caixa você está falando.</p>
+
+<hr>
+
+<h2>8. O parâmetro vive só dentro da função</h2>
+
+<p>O parâmetro é criado no momento da chamada e destruído no fim. Fora da função, esse nome não existe — e o programa avisa:</p>
+
+<pre class="file" data-file="fora.alg">funcao dobro(n)
+  retorne n * 2
+fimfuncao
+
+escreval(dobro(4))
+escreval(n)</pre>
+
+<pre class="term">$ logica fora.alg
+8
+Erro na linha 6: a variável "n" não existe</pre>
+
+<p>Repare que o programa <strong>imprimiu o 8 antes de falhar</strong>. O erro não é de sintaxe: o arquivo está bem escrito, o programa rodou até a linha 6 e parou ali. Se você quiser o valor fora, precisa capturá-lo pelo retorno: <code>resultado = dobro(4)</code>, e aí <code>resultado</code> existe fora porque foi você que criou.</p>
+
+<p>Isso explica por que a mensagem fala de "variável" e não de "parâmetro": para o motor, depois que a função termina, <code>n</code> é apenas um nome que ninguém definiu.</p>
+
+<hr>
+
+<h2>9. Texto por parâmetro: o tipo importa</h2>
+
+<p>O parâmetro aceita qualquer tipo de valor. Mas a função foi escrita esperando um tipo — e o motor só reclama quando a operação não faz sentido.</p>
+
+<pre class="file" data-file="texto_numero.alg">funcao dobro(n)
+  retorne n * 2
+fimfuncao
+
+escreval(dobro("7"))</pre>
+
+<pre class="term">$ logica texto_numero.alg
+Erro na linha 2: não dá para multiplicar "7" com 2</pre>
+
+<p>A mensagem mostra <code>"7"</code> com aspas, e é isso que denuncia o problema: com aspas, é texto. Tire as aspas e o mesmo programa funciona. Se o valor veio de um <code>leia()</code> ou de um texto digitado, converta antes com <code>numero(...)</code>. E se você <em>quiser</em> juntar texto com número, o operador <code>+</code> faz isso em silêncio — o que pode esconder o defeito em vez de mostrá-lo.</p>
+
+<p>Funções que recebem texto costumam ser as mais úteis do dia a dia: cumprimentar, montar etiqueta, escrever uma linha de recibo. A regra é a mesma: o nome do parâmetro deve dizer o que ele espera. <code>nome</code>, <code>etiqueta</code>, <code>mensagem</code> — não <code>x</code>.</p>
+
+<hr>
+
+<h2>10. Lista por parâmetro: a exceção importante</h2>
+
+<p>Número é copiado. <strong>Lista não é.</strong> Quando o argumento é uma lista, o parâmetro aponta para a <em>mesma</em> lista. Se a função acrescentar um item, o item aparece na lista original.</p>
+
+<pre class="file" data-file="lista_param.alg">funcao adiciona(lista, item)
+  acrescente(lista, item)
+fimfuncao
+
+compras = ["pão"]
+adiciona(compras, "leite")
+escreval(compras)</pre>
+
+<pre class="term">$ logica lista_param.alg
+["pão", "leite"]</pre>
+
+<p>A lista de compras da Ana ganhou o leite mesmo sem a função devolver nada. Isso é útil (uma função que preenche uma lista economiza cópias) e perigoso (uma função que "só queria olhar" pode alterar os seus dados). A tabela abaixo resume a diferença:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você passa</th><th>O parâmetro recebe</th><th>Mexer no parâmetro muda o original?</th></tr>
+<tr><td>número: <code>8</code></td><td>uma cópia do número</td><td>não</td></tr>
+<tr><td>texto: <code>"Ana"</code></td><td>uma cópia do texto</td><td>não</td></tr>
+<tr><td>lógico: <code>verdadeiro</code></td><td>uma cópia</td><td>não</td></tr>
+<tr><td>lista: <code>["pão"]</code></td><td>a mesma lista</td><td><strong>sim</strong>, com <code>acrescente</code> e <code>remova</code></td></tr>
+</table>
+</div>
+
+<p>Na dúvida, escreva a função para <strong>devolver</strong> uma lista nova em vez de alterar a que recebeu. Custa mais memória e ganha previsibilidade: quem chamou sabe que a sua lista está intacta.</p>
+
+<hr>
+
+<h2>11. Teste de mesa com dois parâmetros</h2>
+
+<p>Com dois parâmetros, a tabela do teste de mesa ganha uma coluna para cada um. O programa abaixo calcula o total de uma compra:</p>
+
+<pre class="file" data-file="total.alg">funcao total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+escreval("3 pães: ", total(0.75, 3))
+escreval("2 cafés: ", total(2.5, 2))
+escreval("1 bolo: ", total(12, 1))</pre>
+
+<pre class="term">$ logica total.alg
+3 pães: 2.25
+2 cafés: 5
+1 bolo: 12</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Chamada</th><th><code>preco</code></th><th><code>quantidade</code></th><th>Conta</th><th>Devolve</th></tr>
+<tr><td><code>total(0.75, 3)</code></td><td>0.75</td><td>3</td><td>0.75 × 3</td><td>2.25</td></tr>
+<tr><td><code>total(2.5, 2)</code></td><td>2.5</td><td>2</td><td>2.5 × 2</td><td>5</td></tr>
+<tr><td><code>total(12, 1)</code></td><td>12</td><td>1</td><td>12 × 1</td><td>12</td></tr>
+</table>
+</div>
+
+<p>O teste de mesa obriga você a escrever o valor de cada parâmetro em cada chamada — e é aí que os erros de ordem aparecem, antes de rodar. Se a sua coluna <code>preco</code> recebe 3 e a coluna <code>quantidade</code> recebe 0.75, você achou o defeito no papel.</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — faltou um argumento</strong>
+<p>A função espera dois valores; a chamada manda um. O programa nem entra no corpo.</p>
+<pre class="file" data-file="poucos.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval(soma(1))</pre>
+<pre class="out">Erro na linha 5: a função "soma" espera 2 valores, mas recebeu 1</pre>
+<p>Leia a mensagem como um recado da definição: "eu preciso de dois". A correção é completar a chamada — e não "dar um jeito" mudando a definição para um parâmetro só, a não ser que a função realmente não precise do segundo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — parâmetro usado fora da função</strong>
+<p>A função terminou e levou o parâmetro com ela.</p>
+<pre class="file" data-file="fora.alg">funcao dobro(n)
+  retorne n * 2
+fimfuncao
+
+escreval(dobro(4))
+escreval(n)</pre>
+<pre class="out">Erro na linha 6: a variável "n" não existe</pre>
+<p>Note que o 8 saiu antes do erro: o programa executa linha por linha, e o que já foi impresso não volta atrás. Para usar o resultado fora, capture o retorno numa variável com nome próprio.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — texto onde a conta espera número</strong>
+<p>O valor veio entre aspas, então é texto. Multiplicar texto por número não existe.</p>
+<pre class="file" data-file="texto_numero.alg">funcao dobro(n)
+  retorne n * 2
+fimfuncao
+
+escreval(dobro("7"))</pre>
+<pre class="out">Erro na linha 2: não dá para multiplicar "7" com 2</pre>
+<p>A linha apontada é a do corpo, não a da chamada — porque é lá que a conta acontece. Se o valor veio de fora (de um <code>leia</code>, por exemplo), converta: <code>dobro(numero(valor_lido))</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a ordem trocada, sem erro nenhum</strong>
+<p>Este é o pior dos quatro: o programa roda até o fim e imprime um número errado.</p>
+<pre class="file" data-file="divide_invertido.alg">funcao divide(a, b)
+  retorne a / b
+fimfuncao
+
+escreval(divide(10, 2))
+escreval(divide(2, 10))</pre>
+<pre class="term">$ logica divide_invertido.alg
+5
+0.2</pre>
+<p>Não há mensagem porque não há erro de forma: 2 dividido por 10 é 0.2. O defeito está na intenção. A defesa é o teste de mesa e nomes de parâmetro que digam a ordem: <code>divide(dividendo, divisor)</code> deixa a chamada muito mais difícil de errar.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>funcao f()</code></td><td>função sem parâmetros</td></tr>
+<tr><td><code>funcao f(a)</code></td><td>um parâmetro</td></tr>
+<tr><td><code>funcao f(a, b, c)</code></td><td>três parâmetros, separados por vírgula</td></tr>
+<tr><td><code>f(1)</code></td><td>chamada com um argumento</td></tr>
+<tr><td><code>f(1, 2)</code></td><td>dois argumentos, na ordem dos parâmetros</td></tr>
+<tr><td><code>f(x + 1, 3)</code></td><td>o argumento pode ser uma conta</td></tr>
+<tr><td><code>f(g(2), 3)</code></td><td>o argumento pode ser outra chamada</td></tr>
+<tr><td><code>f()</code> quando a função espera 2</td><td>erro: espera 2 valores, mas recebeu 0</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Em <code>funcao total(preco, quantidade)</code> e na chamada <code>total(0.75, 3)</code>, o que é o <code>preco</code> e o que é o <code>0.75</code>?</p><label><input type="radio" name="p2q1"> os dois são argumentos</label><label><input type="radio" name="p2q1"> os dois são parâmetros</label><label><input type="radio" name="p2q1"> <code>preco</code> é parâmetro e <code>0.75</code> é argumento</label><label><input type="radio" name="p2q1"> <code>preco</code> é argumento e <code>0.75</code> é parâmetro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. O que <code>menos(3, 10)</code> devolve, se <code>menos(a, b)</code> faz <code>retorne a - b</code>?</p><label><input type="radio" name="p2q2"> -7</label><label><input type="radio" name="p2q2"> 7</label><label><input type="radio" name="p2q2"> 13</label><label><input type="radio" name="p2q2"> dá erro de ordem</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. Depois de <code>funcao dobro(n)</code> com <code>retorne n * 2</code>, o que <code>escreval(n)</code> faz fora da função?</p><label><input type="radio" name="p2q3"> mostra o último valor passado</label><label><input type="radio" name="p2q3"> dá erro: a variável <code>n</code> não existe fora</label><label><input type="radio" name="p2q3"> mostra 0</label><label><input type="radio" name="p2q3"> mostra <code>nulo</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao area(largura, altura)
+  retorne <input data-answer="largura * altura">   // a área do retângulo
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Parâmetro</strong> é o nome na definição; <strong>argumento</strong> é o valor na chamada.</li>
+  <li>A ligação é pela <strong>posição</strong>: primeiro argumento no primeiro parâmetro, e assim por diante.</li>
+  <li>A ordem trocada não dá erro — dá resultado errado, e isso é mais difícil de achar.</li>
+  <li>A contagem tem de bater: faltando ou sobrando valor, o programa para e diz quantos esperava.</li>
+  <li>O argumento pode ser número, texto, variável, conta ou outra chamada; ele é calculado antes de entrar.</li>
+  <li>Número, texto e lógico chegam como <strong>cópia</strong>; mexer no parâmetro não altera a variável de fora.</li>
+  <li><strong>Lista</strong> chega como a mesma lista: <code>acrescente</code> dentro da função aparece fora dela.</li>
+  <li>O parâmetro existe só durante a chamada; fora, o nome não existe.</li>
+  <li>Nome de parâmetro deve dizer o que ele espera e em que ordem (<code>preco, quantidade</code>).</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

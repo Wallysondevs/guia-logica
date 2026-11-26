@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funções — uma receita com nome para não repetir código | Guia Lógica</title>
+<meta name="description" content="Funções na lógica de programação para quem nunca programou: a receita com nome, o par funcao e fimfuncao, o retorne e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Funções</span></h1>
+
+<p class="intro">A <strong>Ana</strong> já sabe guardar valores em variáveis e tomar decisões com <code>se</code>. Mas o cardápio da padaria cresceu, e agora ela repete as mesmas cinco linhas de conta para cada produto: uma vez para o pão, outra para o café, outra para o bolo. Quando o preço do quilo muda, ela precisa lembrar de corrigir em todos os lugares — e é claro que esquece um. Nesta aula você aprende o recurso que resolve isso de vez: dar um <strong>nome</strong> a um pedaço de programa. Depois de pronto, você chama esse pedaço quantas vezes quiser, só pelo nome, e ele executa sempre igual. Esse pedaço com nome é a <strong>função</strong>.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>função</strong> e por que ela é a ideia mais importante desta parte do curso.</li>
+  <li>A escrever uma função simples, com <code>funcao</code>, um nome e <code>fimfuncao</code>.</li>
+  <li>Como <strong>chamar</strong> a função pelo nome, quantas vezes quiser.</li>
+  <li>O caminho que o programa percorre quando encontra uma chamada — e como ele volta de onde estava.</li>
+  <li>O que o <code>retorne</code> faz e como usar o valor que a função devolve dentro de uma conta.</li>
+  <li>Por que repetir o mesmo cálculo em cinco lugares custa caro (e como a função evita isso).</li>
+  <li>Que a função precisa ser escrita <strong>antes</strong> da linha que a chama — e o erro real quando isso não acontece.</li>
+  <li>Como fazer um teste de mesa quando o programa entra e sai de funções.</li>
+  <li>Os quatro erros reais desta aula: falta de <code>fimfuncao</code>, <code>retorne</code> fora do lugar, nome errado na chamada e parênteses esquecidos.</li>
+  <li>Quando é melhor escrever uma função com retorno e quando só se quer que ela mostre algo na tela.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong> — o mesmo motor que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code>, executados com o comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: uma receita com nome</h2>
+
+<p>Na cozinha da padaria existe um caderno de receitas. Ninguém escreve os passos do brigadeiro cada vez que precisa de um: o caderno tem uma página chamada <em>brigadeiro</em>, com os ingredientes e o modo de fazer. Quando chega uma encomenda de vinte brigadeiros, a Ana não copia vinte vezes o modo de fazer. Ela abre a página e repete o <strong>mesmo</strong> procedimento vinte vezes, mudando só a quantidade.</p>
+
+<p>Uma função é isso: uma página de receita dentro do programa. O <strong>nome</strong> é o título da página. O <strong>corpo</strong> são os passos. A <strong>chamada</strong> é a Ana apontando para o título e dizendo "faz essa receita". E o <code>retorne</code> é a bandeja que volta com o resultado pronto — o brigadeiro feito.</p>
+
+<p>A diferença em relação a copiar e colar o código está no dia seguinte. Se a receita muda (o forno agora é mais quente), a Ana corrige <em>uma</em> página e todas as chamadas passam a usar a versão nova. Com texto copiado, ela teria de achar e corrigir cada cópia — e a que ficasse para trás vira defeito silencioso. A função compra isso: um lugar só para mudar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na cozinha</th><th>No programa</th></tr>
+<tr><td>O título da página do caderno</td><td>O nome da função: <code>media</code></td></tr>
+<tr><td>Os ingredientes que a receita pede</td><td>As variáveis que a função recebe (os parâmetros)</td></tr>
+<tr><td>O modo de fazer, passo a passo</td><td>As linhas entre <code>funcao</code> e <code>fimfuncao</code></td></tr>
+<tr><td>O prato pronto que sai da cozinha</td><td>O valor devolvido pelo <code>retorne</code></td></tr>
+<tr><td>"Faz um brigadeiro para mim"</td><td>A chamada: <code>media(7, 9)</code></td></tr>
+<tr><td>Fazer vinte brigadeiros com a mesma página</td><td>Chamar a mesma função vinte vezes</td></tr>
+</table>
+</div>
+
+<p>Repare que a analogia já resolve a dúvida mais comum de quem começa: uma função <em>não roda sozinha</em>. Escrever a receita no caderno não faz nenhum brigadeiro aparecer. É preciso alguém pedir. No programa é igual — o bloco <code>funcao ... fimfuncao</code> só <strong>ensina</strong> o programa; quem manda executar é a chamada, lá embaixo.</p>
+
+<hr>
+
+<h2>2. A primeira função: um bloco com nome</h2>
+
+<p>Comece pelo caso mais simples: uma função que não recebe nada e não devolve nada. Ela só escreve uma linha de traços, para separar as seções do cardápio.</p>
+
+<pre class="file" data-file="divisoria.alg">funcao linha()
+  escreval("--------------------")
+fimfuncao
+
+escreval("PADARIA DA ANA")
+linha()
+escreval("Pão francês ....... 0.75")
+escreval("Café .............. 2.50")
+linha()</pre>
+
+<dl class="anatomy">
+  <dt>funcao</dt><dd>a palavra que abre a receita. Tudo o que vem depois dela, até o <code>fimfuncao</code>, faz parte do corpo da função e <strong>não</strong> roda na hora em que é lido.</dd>
+  <dt>linha</dt><dd>o nome que você escolheu. É por ele que a função vai ser chamada; vale a mesma regra das variáveis: minúsculas, sem acento, sem espaço, e maiúscula faz diferença (<code>linha</code> ≠ <code>Linha</code>).</dd>
+  <dt>()</dt><dd>os parênteses vazios dizem "esta função não precisa de nada para trabalhar". Eles são obrigatórios, mesmo vazios — é o que separa uma função de uma variável.</dd>
+  <dt>escreval(...)</dt><dd>o corpo: o que a função faz. Aqui há uma linha só, mas poderia haver vinte. A indentação de dois espaços não é obrigatória para o motor; serve para você ver, de longe, o que está dentro do quê.</dd>
+  <dt>fimfuncao</dt><dd>a palavra que fecha a receita. Sem ela, o programa não sabe onde o corpo termina — e reclama na hora de ler o arquivo.</dd>
+  <dt>linha()</dt><dd>a <strong>chamada</strong>. Fora do bloco, sem <code>funcao</code> na frente, com parênteses: "execute agora a receita chamada linha". Aparece duas vezes no programa e por isso os traços saem duas vezes.</dd>
+</dl>
+
+<pre class="term">$ logica divisoria.alg
+PADARIA DA ANA
+--------------------
+Pão francês ....... 0.75
+Café .............. 2.50
+--------------------</pre>
+
+<p>Perceba o que o programa <strong>não</strong> fez: ele não mostrou os traços no momento em que leu o bloco <code>funcao</code>. A primeira linha impressa é "PADARIA DA ANA", que está depois do <code>fimfuncao</code>. Os traços só aparecem quando a execução chega ao <code>linha()</code>. Se você apagasse as duas chamadas e deixasse só o bloco, o programa rodaria sem imprimir nada — e sem erro nenhum. Isso confunde muita gente no começo: <strong>definir não é executar</strong>.</p>
+
+<div class="trylogica" data-goal="cmd:funcao\s+linha\s*\(\s*\) outre:-{20}[\s\S]*-{20}">
+<p class="try-task"><strong>Missão:</strong> o programa abaixo imprime os traços uma vez só, no meio do cardápio, e a última linha fica colada no preço. Escreva uma função <code>linha()</code> e chame-a <strong>duas vezes</strong>: antes do primeiro produto e depois do último.</p>
+<pre class="script" data-file="programa.alg">escreval("PADARIA DA ANA")
+escreval("--------------------")
+escreval("Pão: 0.75")
+escreval("Café: 2.50")</pre>
+<pre class="solucao" data-file="programa.alg">funcao linha()
+  escreval("--------------------")
+fimfuncao
+
+escreval("PADARIA DA ANA")
+linha()
+escreval("Pão: 0.75")
+escreval("Café: 2.50")
+linha()</pre>
+</div>
+
+<hr>
+
+<h2>3. O caminho do programa quando chama uma função</h2>
+
+<p>Quando o programa encontra uma chamada, ele faz três coisas, sempre na mesma ordem: <strong>guarda</strong> a linha em que estava, <strong>pula</strong> para o corpo da função e, ao terminar o corpo, <strong>volta</strong> exatamente para o ponto seguinte ao da chamada. Esse vaivém é o que explica a ordem da saída abaixo.</p>
+
+<pre class="file" data-file="aviso.alg">funcao aviso()
+  escreval("cuidado com o troco")
+fimfuncao
+
+escreval("1. antes")
+aviso()
+escreval("2. depois")
+aviso()</pre>
+
+<pre class="term">$ logica aviso.alg
+1. antes
+cuidado com o troco
+2. depois
+cuidado com o troco</pre>
+
+<p>A saída não sai na ordem em que as linhas estão escritas no arquivo. Sai na ordem em que são <strong>executadas</strong>. O corpo da função está escrito lá em cima, mas roda no meio e no fim, nos dois momentos em que é chamado. Vale a pena acompanhar com o dedo:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>Linha executada</th><th>O que aparece na tela</th></tr>
+<tr><td>1</td><td><code>funcao aviso()</code></td><td>nada — só ensina a receita</td></tr>
+<tr><td>2</td><td><code>fimfuncao</code></td><td>nada — o ensinamento termina</td></tr>
+<tr><td>3</td><td><code>escreval("1. antes")</code></td><td><code>1. antes</code></td></tr>
+<tr><td>4</td><td><code>aviso()</code></td><td>pula para dentro; escreve <code>cuidado com o troco</code></td></tr>
+<tr><td>5</td><td><code>escreval("2. depois")</code></td><td><code>2. depois</code></td></tr>
+<tr><td>6</td><td><code>aviso()</code></td><td>entra de novo; escreve <code>cuidado com o troco</code></td></tr>
+</table>
+</div>
+
+<p>Esse "guardar de onde veio" é feito pelo próprio motor, e você não precisa escrever nada para isso acontecer. Mas precisa saber que ele acontece, porque é a origem de dois mal-entendidos: achar que a função roda quando é declarada (não roda) e achar que ela roda uma vez só (roda todas as vezes que é chamada).</p>
+
+<div class="tip">
+<strong>Uma dica de leitura</strong>
+<p>Ao ler um programa com funções, não leia de cima para baixo como um livro. Leia primeiro o trecho principal — o que está fora de qualquer <code>funcao</code> — e só depois abra as funções que ele chama. É assim que o computador percorre o arquivo.</p>
+</div>
+
+<hr>
+
+<h2>4. O retorne: a função que devolve um valor</h2>
+
+<p>Uma função que só escreve na tela serve para avisos e divisórias. A função de verdade, aquela que muda a sua vida, <strong>devolve</strong> um valor para quem chamou — como a bandeja que volta da cozinha. Para isso existe o <code>retorne</code>.</p>
+
+<pre class="file" data-file="dobro.alg">funcao dobro(valor)
+  retorne valor * 2
+fimfuncao
+
+escreval("O dobro de 4 é ", dobro(4))
+escreval("O dobro de 10 é ", dobro(10))</pre>
+
+<pre class="term">$ logica dobro.alg
+O dobro de 4 é 8
+O dobro de 10 é 20</pre>
+
+<p>Leia a linha da chamada como uma pergunta: "quanto é <code>dobro(4)</code>?" O programa entra na função com <code>valor</code> valendo 4, calcula 8, devolve 8 — e é esse 8 que o <code>escreval</code> imprime, como se estivesse escrito ali no lugar da chamada. A função pode ser usada em qualquer lugar onde um valor caberia: dentro de uma conta, numa comparação, como argumento de outra função.</p>
+
+<dl class="anatomy">
+  <dt>dobro</dt><dd>o nome da função. Use verbo ou coisa clara: <code>dobro</code>, <code>media</code>, <code>desconto</code>. O nome deve dizer o que <em>sai</em> dela.</dd>
+  <dt>valor</dt><dd>o <strong>parâmetro</strong>: um nome que só existe dentro da função e que recebe o que foi passado na chamada. Em <code>dobro(4)</code>, <code>valor</code> vale 4; em <code>dobro(10)</code>, vale 10. A próxima aula é só sobre ele.</dd>
+  <dt>retorne</dt><dd>a palavra que <strong>encerra</strong> a função na hora e entrega o resultado. Tudo o que estiver escrito depois dela, dentro da função, não roda.</dd>
+  <dt>valor * 2</dt><dd>a conta que produz o resultado. O programa calcula antes de devolver — o <code>retorne</code> devolve um <em>valor</em>, não um texto.</dd>
+  <dt>dobro(4)</dt><dd>a chamada com o valor de entrada. O 4 é o <strong>argumento</strong>: o valor concreto que entra na receita.</dd>
+</dl>
+
+<p>Um detalhe que engana: o nome da função não faz a conta. Se você escrever <code>funcao triplo(valor)</code> e, no corpo, <code>retorne valor * 2</code>, o programa devolve o dobro — e ninguém avisa. O computador não sabe que "triplo" significa três vezes; ele obedece ao corpo. Nome bom não substitui conta certa, mas ajuda a achar a conta errada quando o resultado surpreende.</p>
+
+<hr>
+
+<h2>5. O mesmo cálculo em dois lugares: o custo de copiar</h2>
+
+<p>Veja o programa sem função. Ele calcula a média de duas notas, e depois a média de outras duas. Funciona, mas as cinco linhas de conta foram escritas duas vezes.</p>
+
+<pre class="file" data-file="semfuncao.alg">nota1 = 7
+nota2 = 9
+media1 = (nota1 + nota2) / 2
+
+nota3 = 5
+nota4 = 10
+media2 = (nota3 + nota4) / 2
+
+escreval("Média 1: ", media1)
+escreval("Média 2: ", media2)</pre>
+
+<pre class="term">$ logica semfuncao.alg
+Média 1: 8
+Média 2: 7.5</pre>
+
+<p>Agora a mesma tarefa com uma função. A conta aparece uma vez só; o que se repete é a chamada, que é curta e não esconde lógica.</p>
+
+<pre class="file" data-file="media.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+escreval("Média 1: ", media(7, 9))
+escreval("Média 2: ", media(5, 10))
+escreval("Média 3: ", media(6, 6))</pre>
+
+<pre class="term">$ logica media.alg
+Média 1: 8
+Média 2: 7.5
+Média 3: 6</pre>
+
+<p>O segundo programa tem uma linha de conta, e a terceira média saiu de graça — foi só mais uma chamada. No primeiro, a terceira média custaria outras cinco linhas e mais duas variáveis. Pior: se a regra da média mudasse (por exemplo, com peso diferente para a primeira nota), o primeiro programa exigiria consertar cada cópia, e a que ficasse para trás daria um resultado diferente <strong>sem avisar</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Critério</th><th>Copiar e colar</th><th>Chamar uma função</th></tr>
+<tr><td>Espaço no arquivo</td><td>cresce a cada uso</td><td>constante: a receita ocupa um lugar só</td></tr>
+<tr><td>Corrigir a regra</td><td>um lugar por cópia — dá para esquecer</td><td>um lugar só, todas as chamadas mudam</td></tr>
+<tr><td>Ler o programa</td><td>o leitor tropeça na repetição</td><td>o nome já diz o que acontece</td></tr>
+<tr><td>Testar</td><td>é preciso testar cada cópia</td><td>testa-se a função uma vez</td></tr>
+<tr><td>Custo inicial</td><td>zero: é só escrever</td><td>algumas linhas a mais no começo</td></tr>
+</table>
+</div>
+
+<p>O custo da função é esse: você escreve um bloco a mais antes de ver qualquer resultado. Em troca, ganha um lugar único para mudar e um nome para conversar com outra pessoa ("a média está na função <code>media</code>"). Para dois usos, o empate é quase total; a partir de três, a função ganha sempre. E há um ganho que não aparece na tabela: uma função testada e correta pode ser usada sem ser relida.</p>
+
+<hr>
+
+<h2>6. A função precisa existir antes da chamada</h2>
+
+<p>Aqui está a regra que mais derruba quem está começando. O programa executa as linhas na ordem em que estão no arquivo — inclusive as que <em>criam</em> funções. Se a chamada aparecer antes do bloco <code>funcao</code>, a função ainda não existe quando o programa chega nela.</p>
+
+<pre class="file" data-file="ordem.alg">escreval("O dobro de 4 é ", dobro(4))
+
+funcao dobro(valor)
+  retorne valor * 2
+fimfuncao</pre>
+
+<pre class="term">$ logica ordem.alg
+Erro na linha 1: a função "dobro" não existe (a função precisa ser escrita antes de ser usada)</pre>
+
+<p>A mensagem diz a linha exata e o nome que o programa procurou. A correção é mover o bloco inteiro para cima:</p>
+
+<pre class="file" data-file="ordem2.alg">funcao dobro(valor)
+  retorne valor * 2
+fimfuncao
+
+escreval("O dobro de 4 é ", dobro(4))</pre>
+
+<pre class="term">$ logica ordem2.alg
+O dobro de 4 é 8</pre>
+
+<p>Por que essa regra existe? Porque o programa é lido e executado de cima para baixo, uma linha por vez. Quando ele encontra <code>funcao dobro(valor)</code>, ele <em>guarda</em> a receita numa lista de funções disponíveis. Antes disso, essa lista não tem <code>dobro</code> — e chamar o que não está na lista é erro. Isso dá uma boa notícia: dentro de uma função você pode chamar outra que será escrita mais abaixo, desde que a chamada aconteça depois das duas definições. O que importa é o momento da execução, não a posição no texto.</p>
+
+<div class="trylogica" data-goal="semerro out:O dobro de 4 é 8">
+<p class="try-task"><strong>Missão:</strong> o programa para com erro porque a função foi escrita depois da chamada. Conserte movendo o bloco da função para o alto do arquivo.</p>
+<pre class="script" data-file="programa.alg">escreval("O dobro de 4 é ", dobro(4))
+
+funcao dobro(valor)
+  retorne valor * 2
+fimfuncao</pre>
+<pre class="solucao" data-file="programa.alg">funcao dobro(valor)
+  retorne valor * 2
+fimfuncao
+
+escreval("O dobro de 4 é ", dobro(4))</pre>
+</div>
+
+<p>A convenção que o guia usa daqui para frente: <strong>todas as funções no alto do arquivo</strong>, na ordem em que são usadas, e o programa principal embaixo. Você sempre sabe onde procurar.</p>
+
+<hr>
+
+<h2>7. Teste de mesa com funções</h2>
+
+<p>O teste de mesa continua valendo: colunas para as variáveis, uma linha por linha executada. Com funções, acrescenta-se uma coluna para o <strong>resultado devolvido</strong> e uma seta para lembrar de onde o programa pulou. Veja o programa abaixo, que calcula o preço de um pão com acréscimo de entrega:</p>
+
+<pre class="file" data-file="entrega.alg">funcao com_entrega(preco)
+  retorne preco + 2
+fimfuncao
+
+pao = 0.75
+escreval("Pão: ", com_entrega(pao))
+bolo = 12
+escreval("Bolo: ", com_entrega(bolo))</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>preco</code></th><th><code>pao</code></th><th><code>bolo</code></th><th>Devolve</th><th>Tela</th></tr>
+<tr><td><code>funcao com_entrega</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>nada (só guarda a receita)</td></tr>
+<tr><td><code>pao = 0.75</code></td><td>—</td><td>0.75</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td><code>escreval(..., com_entrega(pao))</code></td><td>0.75</td><td>0.75</td><td>—</td><td>2.75</td><td><code>Pão: 2.75</code></td></tr>
+<tr><td><code>bolo = 12</code></td><td>—</td><td>0.75</td><td>12</td><td>—</td><td>—</td></tr>
+<tr><td><code>escreval(..., com_entrega(bolo))</code></td><td>12</td><td>0.75</td><td>12</td><td>14</td><td><code>Bolo: 14</code></td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica entrega.alg
+Pão: 2.75
+Bolo: 14</pre>
+
+<p>Duas coisas para observar na tabela. Primeiro, a coluna <code>preco</code> muda de valor entre uma chamada e outra: é uma variável que nasce de novo a cada chamada, com o valor que veio de fora. Segundo, <code>pao</code> e <code>bolo</code> não são tocados pela função: ela recebe uma <em>cópia</em> do valor numérico e devolve um resultado novo. Se a função escrevesse na tela em vez de devolver, a coluna "Devolve" ficaria vazia e a coluna "Tela" mostraria o texto — e aí não daria para usar o resultado numa conta.</p>
+
+<div class="tip">
+<strong>Preveja antes de rodar</strong>
+<p>Antes de executar, escreva a saída que você espera. Se o programa imprimir outra coisa, a comparação mostra em qual chamada o seu raciocínio saiu do trilho — e quase sempre é o valor do argumento.</p>
+</div>
+
+<hr>
+
+<h2>8. Nomes de função: o verbo manda</h2>
+
+<p>Função é ação, então o nome dela começa por um verbo ou descreve o valor que sai. Compare:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nome</th><th>O que ele diz</th><th>Veredito</th></tr>
+<tr><td><code>media</code></td><td>devolve a média de dois números</td><td>bom</td></tr>
+<tr><td><code>com_entrega</code></td><td>devolve o preço com a entrega somada</td><td>bom</td></tr>
+<tr><td><code>calcula_tudo</code></td><td>calcula... o quê? tudo o quê?</td><td>vago</td></tr>
+<tr><td><code>f</code>, <code>x1</code></td><td>nada</td><td>ruim</td></tr>
+<tr><td><code>Media</code> e <code>media</code></td><td>duas funções diferentes, sem aviso</td><td>perigoso</td></tr>
+</table>
+</div>
+
+<p>Escreva minúsculas, sem acento, com sublinhado quando precisar de duas palavras — igual às variáveis. E evite nomes que prometem mais do que a função faz: uma função chamada <code>valida_tudo</code> que só confere se o preço é positivo vai te enganar na semana que vem.</p>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>As mensagens abaixo foram copiadas do interpretador, com o número da linha. Ler a mensagem inteira antes de mexer no código economiza mais tempo do que qualquer outra técnica.</p>
+
+<div class="cenario">
+<strong>Erro 1 — esqueceu o <code>fimfuncao</code></strong>
+<p>O bloco abriu e nunca fechou. O programa não sabe onde o corpo termina, então nem chega a executar.</p>
+<pre class="file" data-file="semfim.alg">funcao linha()
+  escreval("--------------------")
+
+escreval("PADARIA DA ANA")</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "fimfuncao" para fechar a função "linha"</pre>
+<p>A mensagem aponta a linha em que a função <em>começou</em>, não a linha em que o problema aparece. É útil: diz exatamente qual bloco ficou aberto. "De sintaxe" quer dizer erro de forma — o programa nem começou a rodar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — <code>retorne</code> fora de uma função</strong>
+<p>O <code>retorne</code> só faz sentido dentro de um corpo de função: ele precisa de um lugar para onde voltar.</p>
+<pre class="file" data-file="fora.alg">retorne 5
+escreval("fim")</pre>
+<pre class="out">Erro de sintaxe na linha 1: o "retorne" só funciona dentro de uma função</pre>
+<p>Se você queria só mostrar o valor, o comando é <code>escreval(5)</code>. Se queria guardar, é <code>x = 5</code>. O <code>retorne</code> é a bandeja que volta para a cozinha: sem cozinha, não há para onde voltar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — nome errado na chamada</strong>
+<p>Uma letra a mais no nome e o programa procura uma função que ninguém escreveu.</p>
+<pre class="file" data-file="erro_nome.alg">funcao dobro(valor)
+  retorne valor * 2
+fimfuncao
+
+escreval(dobroo(4))</pre>
+<pre class="out">Erro na linha 5: a função "dobroo" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>A mensagem mostra o nome <strong>como você digitou</strong>, com dois "o". Compare com o nome da definição, letra por letra. Esse erro não tem nada a ver com a ordem: a função existe, só não com esse nome.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — parênteses esquecidos</strong>
+<p>Sem os parênteses, o programa entende que você quer o <em>conteúdo de uma variável</em> chamada <code>dobro</code> — que não existe.</p>
+<pre class="file" data-file="sem_parenteses.alg">funcao dobro(valor)
+  retorne valor * 2
+fimfuncao
+
+escreval("resultado: ", dobro)</pre>
+<pre class="out">Erro na linha 5: a variável "dobro" não existe</pre>
+<p>Repare que a mensagem mudou de "função" para "variável". É a pista: os parênteses são o que transforma um nome em chamada. <code>dobro</code> é um nome solto; <code>dobro(4)</code> é uma ordem para executar.</p>
+</div>
+
+<hr>
+
+<h2>10. Função que devolve × função que só mostra</h2>
+
+<p>Existem dois tipos de função, e escolher o tipo errado custa caro. A que <strong>devolve</strong> entrega um valor para quem chamou; a que só <strong>mostra</strong> escreve na tela e não devolve nada — o valor dela é <code>nulo</code> (a palavra que o guia usa para "nenhum valor").</p>
+
+<pre class="file" data-file="dois_tipos.alg">funcao linha()
+  escreval("--------------------")
+fimfuncao
+
+funcao total_com_frete(total)
+  retorne total + 8
+fimfuncao
+
+linha()
+escreval("Total: ", total_com_frete(32))
+linha()</pre>
+
+<pre class="term">$ logica dois_tipos.alg
+--------------------
+Total: 40
+--------------------</pre>
+
+<p>A função <code>linha</code> existe pelo efeito: ela não devolve nada útil, só faz aparecer. A função <code>total_com_frete</code> existe pelo valor: ela não imprime nada, só calcula. Essa separação é a mais importante da aula, porque é o que permite <strong>reaproveitar</strong>. Um valor devolvido pode entrar numa conta, ser guardado, comparado, somado a outro. Um texto já impresso não volta atrás.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer...</th><th>Use</th><th>Porque</th></tr>
+<tr><td>usar o resultado numa conta depois</td><td><code>retorne valor</code></td><td>o valor volta para quem chamou</td></tr>
+<tr><td>guardar o resultado numa variável</td><td><code>x = funcao(...)</code></td><td>a chamada é uma expressão, como uma conta</td></tr>
+<tr><td>avisar, separar, listar na tela</td><td><code>escreval(...)</code> dentro do corpo</td><td>o efeito é a impressão, não o valor</td></tr>
+<tr><td>as duas coisas</td><td>calcule com <code>retorne</code> e imprima fora</td><td>a função fica testável e o texto fica à vista</td></tr>
+</table>
+</div>
+
+<p>O hábito profissional é: <strong>função que calcula não imprime</strong>. Assim você pode chamar a mesma função para montar um recibo, para comparar dois totais ou para gravar um arquivo, sem que ela espalhe texto pela tela nas horas erradas.</p>
+
+<div class="trylogica" data-goal="cmd:funcao\s+media out:Média 3: 6">
+<p class="try-task"><strong>Missão:</strong> o programa mostra só a primeira média, com a conta escrita na mão. Crie uma função <code>media(a, b)</code> e chame-a três vezes, para imprimir também <code>Média 2: 7.5</code> e <code>Média 3: 6</code>.</p>
+<pre class="script" data-file="programa.alg">nota1 = 7
+nota2 = 9
+escreval("Média 1: ", (nota1 + nota2) / 2)</pre>
+<pre class="solucao" data-file="programa.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+escreval("Média 1: ", media(7, 9))
+escreval("Média 2: ", media(5, 10))
+escreval("Média 3: ", media(6, 6))</pre>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>funcao nome()</code></td><td>abre uma receita sem parâmetros</td></tr>
+<tr><td><code>funcao nome(a, b)</code></td><td>abre uma receita que recebe dois valores</td></tr>
+<tr><td><code>fimfuncao</code></td><td>fecha o corpo da função</td></tr>
+<tr><td><code>retorne valor</code></td><td>encerra a função e devolve o valor</td></tr>
+<tr><td><code>nome()</code></td><td>chama a função sem argumentos</td></tr>
+<tr><td><code>nome(4, 7)</code></td><td>chama a função passando dois argumentos</td></tr>
+<tr><td><code>x = nome(4)</code></td><td>guarda em <code>x</code> o valor devolvido</td></tr>
+<tr><td><code>escreval(nome(4))</code></td><td>mostra o valor devolvido</td></tr>
+<tr><td>função sem <code>retorne</code></td><td>devolve <code>nulo</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que acontece quando o programa lê o bloco <code>funcao linha() ... fimfuncao</code>?</p><label><input type="radio" name="p1q1"> imprime os traços na hora</label><label><input type="radio" name="p1q1"> guarda a receita, sem executar nada</label><label><input type="radio" name="p1q1"> dá erro, porque faltou chamar</label><label><input type="radio" name="p1q1"> executa a função uma vez e a esquece</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é o papel do <code>retorne</code> dentro de uma função?</p><label><input type="radio" name="p1q2"> mostrar o valor na tela</label><label><input type="radio" name="p1q2"> repetir o corpo da função</label><label><input type="radio" name="p1q2"> encerrar a função e devolver um valor a quem chamou</label><label><input type="radio" name="p1q2"> fechar o bloco da função</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que <code>dobro(4)</code> com a função escrita <em>depois</em> dá erro?</p><label><input type="radio" name="p1q3"> porque a função ainda não tinha sido criada quando a chamada rodou</label><label><input type="radio" name="p1q3"> porque funções não podem receber número</label><label><input type="radio" name="p1q3"> porque faltou <code>fimfuncao</code></label><label><input type="radio" name="p1q3"> porque o nome <code>dobro</code> é reservado</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao metade(valor)
+  <input data-answer="retorne valor / 2">   // devolva a metade do valor
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Função é uma <strong>receita com nome</strong>: você escreve uma vez, chama quantas vezes quiser.</li>
+  <li>O bloco começa em <code>funcao nome(...)</code> e termina em <code>fimfuncao</code>; nada dentro dele roda até haver uma chamada.</li>
+  <li>Chamar é escrever o nome com parênteses: <code>linha()</code>, <code>media(7, 9)</code>.</li>
+  <li>O programa guarda a linha onde estava, pula para o corpo e volta ao ponto seguinte ao terminar.</li>
+  <li><code>retorne</code> encerra a função e devolve um valor; sem ele, a função devolve <code>nulo</code>.</li>
+  <li>O valor devolvido pode ser usado em conta, comparação, atribuição ou dentro de outro comando.</li>
+  <li>A função tem de ser criada <strong>antes</strong> da chamada rodar, senão: <code>a função "x" não existe</code>.</li>
+  <li>Função que calcula deve devolver; função que avisa pode só imprimir. Misturar os dois papéis atrapalha o reuso.</li>
+  <li>Nome de função em minúsculas, sem acento, começando por verbo ou pelo valor que devolve.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
