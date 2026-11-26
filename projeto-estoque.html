@@ -258,7 +258,7 @@ escreval("Para comprar: ", faltando)
 escreval("Dinheiro parado: ", valor)</pre>
 
 <dl class="anatomy">
-  <dt>quantos = 0</dt><dd>a caixa nasce com <strong>número</strong> dentro. Isso muda o comportamento do <code>leia()</code>: ele vê que a variável é numérica e converte o texto digitado em número. Sem essa linha, a caixa nasceria como texto e <code>para i de 1 ate quantos</code> receberia <code>"3"</code> em vez de <code>3</code>.</dd>
+  <dt>quantos = 0</dt><dd>a caixa nasce com <strong>número</strong> dentro. Isso muda o comportamento do <code>leia()</code>: ele vê que a variável é numérica e converte o texto digitado em número. Sem essa linha, a caixa nasceria como <strong>texto</strong> (<code>"3"</code>) e o laço pararia com <code>Erro na linha 6: o "para" precisa de números em "de", "ate" e "passo"</code>.</dd>
   <dt>produtos = []</dt><dd>uma <strong>lista vazia</strong>, de tamanho zero. É o ponto de partida do cadastro: cada volta do laço enfia mais um item no fim.</dd>
   <dt>leia(nome)</dt><dd>lê <strong>uma linha</strong> do teclado e guarda. Se a caixa é texto (ou ainda não existe), o que vem é texto puro — inclusive espaços e acentos, como <code>pão francês</code>.</dd>
   <dt>escreval(nome)</dt><dd>repete na tela o que foi lido. Parece redundante, mas é de propósito: num programa de balcão, a pessoa precisa <em>ver</em> o que entrou antes de continuar. É o eco de conferência da Ana.</dd>

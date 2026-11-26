@@ -200,7 +200,7 @@ fimse</pre>
 
 <dl class="anatomy">
   <dt>tarefas = []</dt><dd>a lista nasce <strong>vazia</strong>, de tamanho 0. É o ponto de partida de qualquer cadastro: cada volta do laço enfia um item no fim. Se você tentasse <code>tarefas[0] = nova</code> numa lista vazia, daria erro de índice.</dd>
-  <dt>quantas = 0</dt><dd>a caixa nasce numérica para o <code>leia()</code> converter. Sem isso, <code>para i de 1 ate quantas</code> receberia o texto <code>"3"</code> e o laço não rodaria como você espera.</dd>
+  <dt>quantas = 0</dt><dd>a caixa nasce numérica para o <code>leia()</code> converter. Sem isso, <code>leia(quantas)</code> guardaria o <strong>texto</strong> <code>"3"</code> e o laço pararia logo na primeira linha, com <code>o "para" precisa de números em "de", "ate" e "passo"</code>.</dd>
   <dt>leia(nova)</dt><dd>lê a linha inteira como texto, com acentos e espaços. <code>nova</code> não existia antes: o <code>leia()</code> cria a caixa como texto, o que é exatamente o que queremos aqui.</dd>
   <dt>acrescente(tarefas, nova)</dt><dd>põe o texto no <strong>fim</strong> da lista. Libera a posição para a próxima tarefa e aumenta o tamanho em 1. Chamar <code>acrescente</code> sem guardar o resultado funciona: a lista é alterada no lugar.</dd>
   <dt>se tamanho(tarefas) &gt; 0 entao</dt><dd>a guarda para o caso vazio. Sem ela, um dia sem tarefas obrigaria o programa a ler <code>tarefas[0]</code> de uma lista de tamanho 0 — e ele pararia com erro em vez de dizer "Dia livre!".</dd>
