@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Função sem Retorno — quando a função existe pelo efeito | Guia Lógica</title>
+<meta name="description" content="Funções sem retorno na lógica de programação: a função que só imprime, preenche lista ou monta relatório, o valor nulo que ela devolve e os erros reais de usá-la em contas.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Função sem Retorno</span></h1>
+
+<p class="intro">A <strong>Ana</strong> passou a manhã escrevendo funções que devolvem número. Aí precisou de uma que só imprimisse o cabeçalho do relatório de vendas — traço, título, traço — e ficou na dúvida: e o <code>retorne</code>? Não tem. A função funciona perfeitamente sem ele, e o programa imprime o relatório certo. Mas quando a Ana tentou usar essa função dentro de uma conta, o programa parou com uma mensagem esquisita sobre <code>nulo</code>. Nesta aula você entende os dois lados: a função que existe pelo <strong>efeito</strong> (imprimir, preencher, avisar) e o valor <code>nulo</code> que ela sempre devolve — que não é defeito, é a assinatura dela.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma função <strong>sem retorno</strong> e por que ela é chamada de procedimento.</li>
+  <li>Como escrever a função que imprime o cabeçalho de um relatório.</li>
+  <li>Que toda função devolve alguma coisa: sem <code>retorne</code>, o valor é <code>nulo</code>.</li>
+  <li>Como nomear esse tipo de função para que o nome avise o leitor.</li>
+  <li>Procedimentos que <strong>preenchem uma lista</strong> (o efeito é o produto).</li>
+  <li>Procedimentos que <strong>chamam funções</strong> que devolvem valor.</li>
+  <li>Como imprimir uma lista formatada com <code>junta</code>.</li>
+  <li>Como sair cedo de um procedimento com <code>retorne</code> vazio.</li>
+  <li>O erro clássico de usar o resultado de um procedimento numa conta.</li>
+  <li>Como testar uma função que não devolve nada — e quando preferir a que devolve.</li>
+</ul>
+</div>
+
+<p>Programas rodados no motor do guia, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: receita que é serviço, não prato</h2>
+
+<p>Nem toda receita da padaria termina com um prato na mão. "Arrumar as mesas", "ligar o forno", "passar o pano no balcão" são tarefas que se fazem pelo resultado de <em>ter feito</em>, não por um objeto que se entrega. Ninguém pede "me dá um arrumar as mesas".</p>
+
+<p>No programa é igual. Algumas funções existem para <strong>produzir um valor</strong> (a média, o troco, o maior número). Outras existem para <strong>produzir um efeito</strong>: escrever na tela, acrescentar itens numa lista, montar um relatório. As do segundo tipo são as funções sem retorno — e o guia também as chama de <strong>procedimentos</strong>, só para separar na conversa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>"Me dá três pães" — sai um objeto</td><td>função com <code>retorne</code>: sai um valor</td></tr>
+<tr><td>"Arruma as mesas" — sai um serviço feito</td><td>função sem retorno: sai um efeito</td></tr>
+<tr><td>Ninguém come o serviço</td><td>o valor devolvido é <code>nulo</code></td></tr>
+<tr><td>Você confere olhando o salão</td><td>você confere olhando a saída</td></tr>
+<tr><td>Pedir "me dá um arrumar as mesas" não faz sentido</td><td>usar o procedimento numa conta derruba o programa</td></tr>
+</table>
+</div>
+
+<p>Repare que a analogia já antecipa o erro da aula: misturar os dois tipos. Pedir o resultado de um serviço é uma confusão de categorias — e o motor reage com erro porque <code>nulo</code> não entra em conta.</p>
+
+<hr>
+
+<h2>2. A função que só faz: o cabeçalho</h2>
+
+<p>O relatório de vendas da padaria começa sempre igual: uma linha de sinais, o título e outra linha. Três linhas que se repetem todo dia, em todo relatório. Isso é candidato perfeito a procedimento.</p>
+
+<pre class="file" data-file="relatorio.alg">funcao cabecalho(titulo)
+  escreval("====================")
+  escreval(titulo)
+  escreval("====================")
+fimfuncao
+
+cabecalho("VENDAS DO DIA")
+escreval("pães: 120")
+escreval("cafés: 45")
+escreval("bolos: 8")</pre>
+
+<dl class="anatomy">
+  <dt>funcao cabecalho(titulo)</dt><dd>o nome diz o efeito: monta um cabeçalho. Não promete devolver número nenhum.</dd>
+  <dt>titulo</dt><dd>o único parâmetro. É o que muda de relatório para relatório; o resto é sempre igual.</dd>
+  <dt>escreval("====")</dt><dd>a primeira linha do efeito. O corpo não tem <code>retorne</code> em lugar nenhum — e está correto assim.</dd>
+  <dt>escreval(titulo)</dt><dd>usa o parâmetro no meio das linhas fixas. Junta o que varia com o que não varia.</dd>
+  <dt>fimfuncao</dt><dd>fecha o corpo. Ao chegar aqui, a função termina e devolve <code>nulo</code>.</dd>
+  <dt>cabecalho("VENDAS DO DIA")</dt><dd>a chamada como comando solto, numa linha só dela. Não se guarda o resultado em variável — não há resultado a guardar.</dd>
+</dl>
+
+<pre class="term">$ logica relatorio.alg
+====================
+VENDAS DO DIA
+====================
+pães: 120
+cafés: 45
+bolos: 8</pre>
+
+<p>O programa ficou com o "formato do relatório" num lugar só. Se amanhã a Ana quiser trocar os sinais por traços ou pôr a data embaixo do título, muda a função e todos os relatórios do programa mudam. Sem a função, ela teria de acertar cada bloco copiado.</p>
+
+<div class="trylogica" data-goal="outre:VENDAS DO DIA\n=+">
+<p class="try-task"><strong>Missão:</strong> o cabeçalho começa com a linha de sinais e o título, mas não fecha embaixo do título. Complete a função para que a linha de sinais apareça também depois de <code>VENDAS DO DIA</code>.</p>
+<pre class="script" data-file="programa.alg">funcao cabecalho(titulo)
+  escreval("====================")
+  escreval(titulo)
+fimfuncao
+
+cabecalho("VENDAS DO DIA")
+escreval("pães: 120")</pre>
+<pre class="solucao" data-file="programa.alg">funcao cabecalho(titulo)
+  escreval("====================")
+  escreval(titulo)
+  escreval("====================")
+fimfuncao
+
+cabecalho("VENDAS DO DIA")
+escreval("pães: 120")</pre>
+</div>
+
+<hr>
+
+<h2>3. O que ela devolve: nulo</h2>
+
+<p>Uma função sem <code>retorne</code> não devolve "nada" no sentido de vazio absoluto. Ela devolve um valor especial chamado <code>nulo</code>, que significa "nenhum valor". Você pode guardar esse valor numa variável e até imprimi-lo — o que costuma ser a primeira surpresa de quem está aprendendo.</p>
+
+<pre class="file" data-file="avisa.alg">funcao avisa()
+  escreval("conta fechada, obrigado")
+fimfuncao
+
+devolvido = avisa()
+escreval("a função devolveu: ", devolvido)</pre>
+
+<pre class="term">$ logica avisa.alg
+conta fechada, obrigado
+a função devolveu: nulo</pre>
+
+<p>As duas linhas contam a história inteira: a função fez o trabalho (imprimiu o aviso) e devolveu <code>nulo</code>. Se você nunca tentar usar esse valor numa conta, nem percebe que ele existe. O problema aparece só quando alguém tenta tratar o procedimento como se fosse uma função que devolve valor.</p>
+
+<p>Por que a linguagem inventou esse valor em vez de simplesmente "não devolver"? Porque toda chamada precisa produzir alguma coisa para o programa continuar coerente. Se <code>x = avisa()</code> não atribuísse nada, <code>x</code> ficaria indefinido e o erro apareceria em outro lugar, com outra mensagem. O <code>nulo</code> é um valor explícito: existe, é imprimível e falha na hora em que é usado errado.</p>
+
+<hr>
+
+<h2>4. Nomes que avisam o leitor</h2>
+
+<p>Como o procedimento não devolve valor, o nome dele não pode descrever um valor — tem de descrever uma ação. Compare:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nome</th><th>O que o leitor espera</th><th>Veredito</th></tr>
+<tr><td><code>cabecalho</code></td><td>que exista algo montado... talvez um texto?</td><td>ambíguo</td></tr>
+<tr><td><code>mostra_cabecalho</code></td><td>que imprima um cabeçalho</td><td>bom</td></tr>
+<tr><td><code>preenche_tabuleiro</code></td><td>que altere o tabuleiro recebido</td><td>bom</td></tr>
+<tr><td><code>imprime_lista</code></td><td>que escreva a lista na tela</td><td>bom</td></tr>
+<tr><td><code>calcula_total</code></td><td>que devolva o total</td><td>nome de função com retorno</td></tr>
+</table>
+</div>
+
+<p>A convenção do guia: comece com um verbo que diga o efeito — <code>mostra_</code>, <code>imprime_</code>, <code>preenche_</code>, <code>avisa_</code>, <code>limpa_</code>. E não use o mesmo nome para um procedimento e uma função. Se existe <code>total</code> que devolve o valor, o procedimento que imprime deve ser <code>mostra_total</code>. Nomes diferentes para papéis diferentes; o leitor agradece.</p>
+
+<hr>
+
+<h2>5. Procedimento que preenche uma lista</h2>
+
+<p>Nem todo efeito é escrever na tela. Um dos mais úteis é preparar uma estrutura: criar as casas de um tabuleiro, encher uma lista com zeros, marcar tudo como "livre". A função não devolve nada — o produto do trabalho é a lista que ela recebeu, já alterada.</p>
+
+<pre class="file" data-file="preenche.alg">funcao preenche(lista, quantos)
+  para i de 1 ate quantos faca
+    acrescente(lista, 0)
+  fimpara
+fimfuncao
+
+tabuleiro = []
+preenche(tabuleiro, 3)
+escreval(tabuleiro)
+escreval("casas: ", tamanho(tabuleiro))</pre>
+
+<pre class="term">$ logica preenche.alg
+[0, 0, 0]
+casas: 3</pre>
+
+<p>Funciona porque lista é <strong>compartilhada</strong> entre quem chama e a função (a aula de Escopo explicou: lista não é copiada). O parâmetro <code>lista</code> aponta para o mesmo <code>tabuleiro</code> de fora, então o <code>acrescente</code> mexe no original.</p>
+
+<p>Esse desenho tem um risco que vale dizer em voz alta: quem chama precisa saber que a função <em>altera</em> a lista. O nome escolhido ajuda — <code>preenche</code> deixa claro que algo vai ser mexido. Se a função se chamasse <code>conta_casas</code>, o mesmo comportamento seria uma armadilha. Nome é documentação.</p>
+
+<div class="trylogica" data-goal="outre:\[0, 0, 0, 0, 0, 0, 0, 0, 0\]">
+<p class="try-task"><strong>Missão:</strong> o tabuleiro do jogo da velha precisa de nove casas, mas a chamada está pedindo zero. Ajuste a chamada para o tabuleiro começar com nove zeros.</p>
+<pre class="script" data-file="programa.alg">funcao preenche(lista, quantos)
+  para i de 1 ate quantos faca
+    acrescente(lista, 0)
+  fimpara
+fimfuncao
+
+tabuleiro = []
+preenche(tabuleiro, 0)
+escreval(tabuleiro)</pre>
+<pre class="solucao" data-file="programa.alg">funcao preenche(lista, quantos)
+  para i de 1 ate quantos faca
+    acrescente(lista, 0)
+  fimpara
+fimfuncao
+
+tabuleiro = []
+preenche(tabuleiro, 9)
+escreval(tabuleiro)</pre>
+</div>
+
+<p>Repare na saída da missão: os zeros aparecem separados por vírgula e entre colchetes. É assim que o motor mostra uma lista — e é uma boa pista de leitura quando o resultado de um programa é uma lista em vez de um número.</p>
+
+<hr>
+
+<h2>6. Procedimento que chama função</h2>
+
+<p>Os dois tipos convivem muito bem. O procedimento cuida do efeito (imprimir), e a função cuida da conta. Essa divisão deixa a conta testável e a impressão fácil de mudar.</p>
+
+<pre class="file" data-file="mistura.alg">funcao total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+funcao mostra_compra(nome, preco, quantidade)
+  escreval(nome, ": ", total(preco, quantidade))
+fimfuncao
+
+mostra_compra("pão", 0.75, 3)
+mostra_compra("café", 2.5, 2)</pre>
+
+<pre class="term">$ logica mistura.alg
+pão: 2.25
+café: 5</pre>
+
+<p><code>total</code> é a função com retorno: ela calcula e entrega. <code>mostra_compra</code> é o procedimento: ele usa o valor de <code>total</code> dentro do <code>escreval</code> e não devolve nada. Se amanhã o formato da linha mudar (com alinhamento, com cifrão), só o procedimento muda. Se a regra de preço mudar (desconto, imposto), só a função muda. Cada mudança tem um lugar.</p>
+
+<p>O caminho inverso — função chamando procedimento — é possível, mas confuso: a função ficaria imprimindo no meio de um cálculo. Evite. A regra prática: <strong>procedimento pode chamar função; função não deve chamar procedimento</strong>.</p>
+
+<hr>
+
+<h2>7. Procedimento que imprime uma lista formatada</h2>
+
+<p>Aqui entra uma função pronta do motor que economiza um laço: <code>junta(lista, separador)</code> transforma uma lista num texto só, com o separador entre os itens. É o par perfeito de um procedimento de impressão.</p>
+
+<pre class="file" data-file="lista_sep.alg">funcao imprime_lista(titulo, itens)
+  escreval(titulo, ": ", junta(itens, ", "))
+fimfuncao
+
+compras = ["pão", "leite", "café"]
+imprime_lista("Lista", compras)
+imprime_lista("Depois da compra", acrescente(compras, "manteiga"))</pre>
+
+<pre class="term">$ logica lista_sep.alg
+Lista: pão, leite, café
+Depois da compra: pão, leite, café, manteiga</pre>
+
+<p>Sem <code>junta</code>, o mesmo efeito exigiria um laço com um <code>se</code> para não colocar vírgula depois do último item — o tipo de código que a gente escreve três vezes por semana e erra uma. Com <code>junta</code>, o procedimento cabe numa linha.</p>
+
+<p>Repare também no uso de <code>acrescente(...)</code> direto como argumento: <code>acrescente</code> devolve a própria lista alterada, então dá para passá-la na chamada. É econômico e é legal — mas só quando o efeito colateral é o que você quer. Neste exemplo, a lista <code>compras</code> passou a ter a manteiga depois da segunda chamada.</p>
+
+<hr>
+
+<h2>8. Sair cedo com retorne vazio</h2>
+
+<p>Um procedimento também pode usar <code>retorne</code> — sozinho, sem valor — para abandonar o corpo antes do fim. É útil para tratar o caso inválido no começo e seguir com o caminho normal depois.</p>
+
+<pre class="file" data-file="cedo.alg">funcao confere(nota)
+  se nota &lt; 0 entao
+    escreval("nota inválida: ", nota)
+    retorne
+  fimse
+  escreval("nota registrada: ", nota)
+fimfuncao
+
+confere(7)
+confere(-1)</pre>
+
+<pre class="term">$ logica cedo.alg
+nota registrada: 7
+nota inválida: -1</pre>
+
+<p>Na primeira chamada a condição é falsa, o bloco do <code>se</code> é pulado e a última linha imprime "nota registrada". Na segunda, a condição é verdadeira: imprime o aviso, encontra o <code>retorne</code> e sai — a linha "nota registrada" não roda.</p>
+
+<p>Sem esse <code>retorne</code>, o programa precisaria de um <code>senao</code> para não imprimir as duas mensagens. As duas soluções funcionam; a saída antecipada costuma ficar mais legível quando há três ou quatro casos inválidos, porque cada um vira um bloco curto no topo.</p>
+
+<hr>
+
+<h2>9. O erro clássico: usar o procedimento como valor</h2>
+
+<p>Este é o defeito que a aula existe para evitar. O programador quer mostrar "resultado: 5" e escreve a chamada dentro do <code>escreval</code>, esquecendo que a função só imprime.</p>
+
+<pre class="file" data-file="soma_e_mostra.alg">funcao soma_e_mostra(a, b)
+  escreval(a + b)
+fimfuncao
+
+escreval("resultado: ", soma_e_mostra(2, 3))</pre>
+
+<pre class="term">$ logica soma_e_mostra.alg
+5
+resultado: nulo</pre>
+
+<p>A saída tem duas linhas porque duas coisas foram impressas: o 5, de dentro da função, e o texto "resultado: " seguido do valor devolvido, que é <code>nulo</code>. O programa não parou — e é isso que torna o erro traiçoeiro: a tela mostra um "nulo" no meio do relatório e alguém precisa reparar.</p>
+
+<p>Se a intenção era imprimir na linha "resultado: 5", há dois consertos possíveis. O primeiro é mudar a função para devolver e imprimir fora:</p>
+
+<pre class="file" data-file="conserto1.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval("resultado: ", soma(2, 3))</pre>
+
+<pre class="term">$ logica conserto1.alg
+resultado: 5</pre>
+
+<p>O segundo é manter o procedimento e chamá-lo como comando solto, sem tentar usar o retorno:</p>
+
+<pre class="file" data-file="conserto2.alg">funcao mostra_soma(a, b)
+  escreval("resultado: ", a + b)
+fimfuncao
+
+mostra_soma(2, 3)</pre>
+
+<pre class="term">$ logica conserto2.alg
+resultado: 5</pre>
+
+<p>As duas versões produzem a mesma linha e são boas para propósitos diferentes. A primeira é melhor se o número vai ser usado em outro lugar (num recibo, num total); a segunda é melhor se a única coisa que o programa faz com a soma é mostrá-la. Escolher entre elas é escolher o que você quer poder fazer depois.</p>
+
+<div class="trylogica" data-goal="out:resultado: 5">
+<p class="try-task"><strong>Missão:</strong> a função imprime a soma e o programa tenta usar o valor dela, então a linha sai como <code>resultado: nulo</code>. Faça a função <strong>devolver</strong> a soma para a linha sair <code>resultado: 5</code>.</p>
+<pre class="script" data-file="programa.alg">funcao soma(a, b)
+  escreval(a + b)
+fimfuncao
+
+escreval("resultado: ", soma(2, 3))</pre>
+<pre class="solucao" data-file="programa.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval("resultado: ", soma(2, 3))</pre>
+</div>
+
+<hr>
+
+<h2>10. Como testar o que não devolve valor</h2>
+
+<p>Função com retorno é fácil de testar: chame e compare o valor. Procedimento é mais chato, porque o "resultado" está fora do alcance do programa — na tela, na lista alterada, no arquivo. Existem três formas de conferir:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O efeito é...</th><th>Como conferir</th><th>Exemplo desta aula</th></tr>
+<tr><td>escrever na tela</td><td>comparar a saída inteira com o esperado</td><td><code>relatorio.alg</code></td></tr>
+<tr><td>alterar uma lista</td><td>imprimir a lista depois da chamada</td><td><code>preenche.alg</code></td></tr>
+<tr><td>alterar uma variável global</td><td>evitar: prefira devolver o valor</td><td><code>saca</code> da aula de Escopo</td></tr>
+</table>
+</div>
+
+<p>A terceira linha é um conselho disfarçado de teste. Efeito em variável global é o mais difícil de conferir, porque depende do estado anterior e da ordem das chamadas. Quando o "efeito" que você quer é só atualizar um valor, devolva o valor novo e deixe a atribuição para o programa principal.</p>
+
+<p>Uma técnica útil: teste o procedimento com uma entrada que produza uma saída bem distinta. No <code>cabecalho</code>, use um título inventado como <code>"TESTE"</code>; se a palavra aparecer na saída, o parâmetro chegou. Entradas parecidas com a saída escondem erro de posição.</p>
+
+<hr>
+
+<h2>11. Quando usar cada tipo</h2>
+
+<p>A decisão é simples se você fizer a pergunta certa: <strong>alguém vai usar o resultado?</strong></p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer...</th><th>Tipo</th><th>Porque</th></tr>
+<tr><td>guardar o valor numa variável</td><td>com <code>retorne</code></td><td>só o retorno entrega valor</td></tr>
+<tr><td>usar o valor em outra conta</td><td>com <code>retorne</code></td><td>o valor circula</td></tr>
+<tr><td>comparar o valor num <code>se</code></td><td>com <code>retorne</code></td><td>a comparação precisa do valor</td></tr>
+<tr><td>mostrar uma mensagem fixa</td><td>sem retorno</td><td>o efeito é a mensagem</td></tr>
+<tr><td>preencher ou limpar uma lista</td><td>sem retorno</td><td>o efeito é a lista alterada</td></tr>
+<tr><td>imprimir um relatório montado</td><td>sem retorno</td><td>o efeito é o texto na tela</td></tr>
+<tr><td>mostrar <em>e</em> usar o valor</td><td>com <code>retorne</code> + <code>escreval</code> fora</td><td>uma função, dois usos</td></tr>
+</table>
+</div>
+
+<p>Na dúvida, escreva com <code>retorne</code>. Uma função que devolve pode sempre ser usada como procedimento — basta chamar e ignorar o valor. O contrário não é verdade: um procedimento não pode virar função sem ser reescrito. Ou seja, devolver é a opção que mantém as portas abertas.</p>
+
+<hr>
+
+<h2>12. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — procedimento usado numa conta</strong>
+<p>O valor devolvido é <code>nulo</code>, e nulo não multiplica.</p>
+<pre class="file" data-file="nulo_conta.alg">funcao avisa()
+  escreval("conta fechada, obrigado")
+fimfuncao
+
+x = avisa()
+escreval(x * 2)</pre>
+<pre class="out">Erro na linha 6: não dá para multiplicar nulo com 2</pre>
+<p>A linha apontada é a da conta. A causa está na função, que nunca devolveu nada. Sempre que a mensagem citar <code>nulo</code>, procure qual chamada daquela expressão veio de um procedimento.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — <code>nulo</code> impresso no meio do texto</strong>
+<p>Não há erro: há um "nulo" no relatório, que alguém vai descobrir tarde.</p>
+<pre class="file" data-file="soma_e_mostra.alg">funcao soma_e_mostra(a, b)
+  escreval(a + b)
+fimfuncao
+
+escreval("resultado: ", soma_e_mostra(2, 3))</pre>
+<pre class="term">$ logica soma_e_mostra.alg
+5
+resultado: nulo</pre>
+<p>Note que o 5 saiu primeiro: o programa executou o corpo da função antes de montar o texto do <code>escreval</code> externo. Duas linhas onde se esperava uma é a pista de que há impressão nos dois lugares.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — <code>retorne</code> com valor num procedimento</strong>
+<p>Se a função devolve um valor, ela não é mais um procedimento — e quem chamou pode estar ignorando esse valor sem saber.</p>
+<pre class="file" data-file="devolve_sem_querer.alg">funcao avisa_saldo(saldo)
+  escreval("saldo: ", saldo)
+  retorne saldo
+fimfuncao
+
+avisa_saldo(100)
+escreval("fim")</pre>
+<pre class="term">$ logica devolve_sem_querer.alg
+saldo: 100
+fim</pre>
+<p>Aqui não há erro nenhum: o valor foi devolvido e ignorado. O problema é de projeto — a função tem dois papéis e o nome só anuncia um. Quem ler <code>avisa_saldo</code> não espera receber um número de volta.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>funcao f()</code> … <code>fimfuncao</code> sem <code>retorne</code></td><td>procedimento: devolve <code>nulo</code></td></tr>
+<tr><td><code>f()</code> numa linha sozinho</td><td>o jeito certo de chamar um procedimento</td></tr>
+<tr><td><code>x = f()</code></td><td>legal, mas <code>x</code> vale <code>nulo</code></td></tr>
+<tr><td><code>escreval(f())</code></td><td>imprime <code>nulo</code> se <code>f</code> não devolve valor</td></tr>
+<tr><td><code>f() * 2</code></td><td>erro: não dá para multiplicar nulo</td></tr>
+<tr><td><code>retorne</code> sozinho</td><td>sai da função na hora, devolvendo <code>nulo</code></td></tr>
+<tr><td><code>junta(lista, ", ")</code></td><td>monta um texto com os itens separados</td></tr>
+<tr><td><code>preenche(lista, 9)</code></td><td>procedimento que altera a lista recebida</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que uma função sem <code>retorne</code> devolve?</p><label><input type="radio" name="p5q1"> uma string vazia</label><label><input type="radio" name="p5q1"> zero</label><label><input type="radio" name="p5q1"> <code>nulo</code></label><label><input type="radio" name="p5q1"> nada: o programa não compila</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Qual chamada está no formato certo para um procedimento que imprime um cabeçalho?</p><label><input type="radio" name="p5q2"> <code>x = cabecalho("VENDAS")</code></label><label><input type="radio" name="p5q2"> <code>cabecalho("VENDAS")</code> numa linha sozinho</label><label><input type="radio" name="p5q2"> <code>escreval(cabecalho("VENDAS"))</code></label><label><input type="radio" name="p5q2"> <code>cabecalho("VENDAS") * 2</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que <code>preenche(tabuleiro, 9)</code> altera a lista de fora?</p><label><input type="radio" name="p5q3"> porque lista é compartilhada: o parâmetro aponta para a mesma lista</label><label><input type="radio" name="p5q3"> porque o procedimento devolve a lista no fim</label><label><input type="radio" name="p5q3"> porque <code>acrescente</code> cria uma variável global</label><label><input type="radio" name="p5q3"> porque o parâmetro é sempre global</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao mostra_titulo(texto)
+  escreval("== ", texto, " ==")
+  <input data-answer="retorne">   // saia da função depois de imprimir (sem valor)
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Função sem retorno (procedimento) existe pelo <strong>efeito</strong>: imprimir, preencher, avisar.</li>
+  <li>Ela devolve <code>nulo</code> — um valor de verdade, que se pode imprimir e que falha em conta.</li>
+  <li>Nome de procedimento começa com verbo: <code>mostra_</code>, <code>imprime_</code>, <code>preenche_</code>.</li>
+  <li>Chame como comando solto: <code>cabecalho("VENDAS")</code>, sem atribuir.</li>
+  <li>Procedimento pode alterar uma lista recebida, porque lista é compartilhada.</li>
+  <li>Procedimento pode chamar função; função não deve chamar procedimento.</li>
+  <li><code>retorne</code> sozinho encerra o procedimento cedo, útil para os casos inválidos.</li>
+  <li>Testar procedimento é conferir a saída ou a lista depois da chamada.</li>
+  <li>Na dúvida, faça a função devolver: ela pode ser usada dos dois jeitos.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

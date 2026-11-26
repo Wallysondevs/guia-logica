@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sua Biblioteca — um bloco de funções que você leva para todo programa | Guia Lógica</title>
+<meta name="description" content="Como montar sua biblioteca de funções na lógica de programação: soma de lista, média, maior e menor, funções de texto, comentário de contrato e bancada de testes no fim do arquivo.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Sua Biblioteca</span></h1>
+
+<p class="intro">Depois de algumas semanas escrevendo programas, a <strong>Ana</strong> percebeu uma coisa: ela digita a mesma função de soma de lista em todo arquivo. No da padaria, no das notas da turma, no do controle de estoque — sempre igual, sempre reescrita. Um dia copiou uma versão com defeito e passou a tarde achando que o problema estava no programa novo. A solução é simples e é o assunto desta aula: manter um <strong>bloco de funções prontas</strong> no alto de cada programa e tratá-lo como o seu caderno de receitas. Você escreve uma vez, confere uma vez e usa sempre. A esse conjunto de funções dá-se o nome de <strong>biblioteca</strong> — e a sua pode começar hoje, com quatro funções.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>biblioteca própria</strong> e por que ela poupa tempo e defeito.</li>
+  <li>Como organizar o arquivo: biblioteca em cima, programa embaixo.</li>
+  <li>A escrever as três funções que você mais vai reusar: soma, média e maior de uma lista.</li>
+  <li>Como uma função da biblioteca <strong>usa outra</strong> (e por que a ordem entre elas importa menos do que parece).</li>
+  <li>O <strong>comentário de contrato</strong>: uma linha que diz o que entra e o que sai.</li>
+  <li>Como incluir funções de texto na biblioteca, com <code>maiusculo</code> e <code>junta</code>.</li>
+  <li>Como escrever a função que falta, por analogia com uma que já existe.</li>
+  <li>A <strong>bancada de testes</strong>: um bloco no fim que confere cada função.</li>
+  <li>O custo de duplicar a biblioteca em vários arquivos e como conviver com ele.</li>
+  <li>Os erros reais: nome repetido, lista vazia e função usada antes de existir.</li>
+</ul>
+</div>
+
+<p>Programas rodados no motor do guia, o mesmo das caixas "Experimente". Máquina da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: o caderno de receitas que cresce com você</h2>
+
+<p>Toda cozinha que funciona tem um caderno. Não é um livro de receitas de livraria: é um caderno de folhas soltas onde a Ana anota o que deu certo — a massa que não soltou, o ponto do brigadeiro, a temperatura do forno. Com o tempo, aquele caderno vira o patrimônio da cozinha. Ninguém recomeça do zero a cada bolo.</p>
+
+<p>Uma biblioteca de funções é esse caderno. Cada função que você testou e que funciona vira uma página. No programa seguinte, você não pensa de novo em como somar uma lista: você abre a página e chama. O ganho não é só de tempo — é de <strong>confiança</strong>. Uma função que já rodou em cinco programas tem menos chance de estar errada do que uma escrita agora, com pressa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno da cozinha</th><th>Na biblioteca do programa</th></tr>
+<tr><td>Uma página por receita testada</td><td>uma função por tarefa testada</td></tr>
+<tr><td>O título da página</td><td>o nome da função</td></tr>
+<tr><td>"rende 20 unidades"</td><td>o que a função recebe e o que devolve</td></tr>
+<tr><td>As páginas no começo do caderno</td><td>as funções no alto do arquivo</td></tr>
+<tr><td>Uma página riscada quando a receita muda</td><td>a função corrigida em um lugar só</td></tr>
+<tr><td>Caderno de 200 páginas: dividido por assunto</td><td>biblioteca grande: separada em blocos com comentário</td></tr>
+</table>
+</div>
+
+<p>Repare na última linha. Biblioteca não é para ser um monte de funções jogadas: é para ser organizada por assunto, com um cabeçalho que diga onde começa cada grupo. Você vai ver isso na seção 10.</p>
+
+<hr>
+
+<h2>2. O layout do arquivo: biblioteca em cima, programa embaixo</h2>
+
+<p>A primeira decisão é de arrumação. O guia usa sempre o mesmo desenho: comentário de seção, funções, comentário de seção, programa principal. Assim qualquer pessoa que abrir o arquivo sabe onde procurar.</p>
+
+<pre class="file" data-file="biblioteca.alg">// ---------- biblioteca ----------
+funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao maior_da_lista(lista)
+  maior = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; maior entao
+      maior = lista[i]
+    fimse
+  fimpara
+  retorne maior
+fimfuncao
+
+funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+// ---------- programa ----------
+notas = [7, 9, 5, 10]
+escreval("soma: ", soma_lista(notas))
+escreval("média: ", soma_lista(notas) / tamanho(notas))
+escreval("maior: ", maior_da_lista(notas))
+escreval("média de duas notas: ", media(7, 9))</pre>
+
+<pre class="term">$ logica biblioteca.alg
+soma: 31
+média: 7.75
+maior: 10
+média de duas notas: 8</pre>
+
+<p>Três funções, quatro usos, nenhuma repetição de laço no programa principal. A linha da média mostra o encadeamento: <code>soma_lista(notas)</code> devolve 31 e <code>tamanho(notas)</code> devolve 4; a divisão acontece no <code>escreval</code>. Funciona, mas é melhor ter uma função <code>media_da_lista</code> — você vai ver na seção 4 por quê.</p>
+
+<dl class="anatomy">
+  <dt>// ---------- biblioteca ----------</dt><dd>o comentário que marca o começo do bloco. Não muda nada no programa; muda tudo na leitura. Você vai encontrar o que procura em dois segundos.</dd>
+  <dt>funcao soma_lista(lista)</dt><dd>a função que percorre a lista somando. Recebe a lista inteira, não os números soltos.</dd>
+  <dt>total = 0</dt><dd>o acumulador, criado <strong>dentro</strong> da função. Ele é local: nasce em cada chamada valendo zero, e não vaza para o programa.</dd>
+  <dt>para i de 0 ate tamanho(lista) - 1</dt><dd>o laço do primeiro ao último índice. Como o índice começa em 0, o último é <code>tamanho - 1</code>.</dd>
+  <dt>retorne total</dt><dd>o valor que sai. É o único caminho de comunicação com o programa: o acumulador interno morre aqui.</dd>
+  <dt>maior = lista[0]</dt><dd>a semente do maior: o primeiro item, não zero. Se você começasse com 0, uma lista de números negativos devolveria 0, que nem está na lista.</dd>
+</dl>
+
+<hr>
+
+<h2>3. As três funções que você vai usar sempre</h2>
+
+<p>Há um punhado de tarefas que aparecem em quase todo programa: somar os itens de uma lista, tirar a média, achar o maior. Vale escrevê-las uma vez, com cuidado, e reaproveitar. A tabela abaixo é a "ficha" das três:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Função</th><th>Recebe</th><th>Devolve</th><th>Cuidado</th></tr>
+<tr><td><code>soma_lista(lista)</code></td><td>uma lista de números</td><td>a soma de todos</td><td>lista vazia devolve 0</td></tr>
+<tr><td><code>media(a, b)</code></td><td>dois números</td><td>a média dos dois</td><td>é a média de dois, não de uma lista</td></tr>
+<tr><td><code>maior_da_lista(lista)</code></td><td>uma lista não vazia</td><td>o maior item</td><td>lista vazia dá erro (seção 11)</td></tr>
+</table>
+</div>
+
+<p>Repare no terceiro cuidado: a função <code>maior_da_lista</code> começa com <code>maior = lista[0]</code> e isso exige pelo menos um item. Se a lista estiver vazia, o programa para com erro de índice. Existem duas saídas: proibir a lista vazia no contrato (documentar) ou tratar o caso dentro da função. A primeira é mais simples; a segunda é mais segura. Você escolhe — mas precisa escolher, e o comentário da função tem de contar a escolha.</p>
+
+<pre class="file" data-file="soma_media.alg">funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao media_da_lista(lista)
+  retorne soma_lista(lista) / tamanho(lista)
+fimfuncao
+
+notas = [8, 6, 10, 4]
+escreval("soma: ", soma_lista(notas))
+escreval("média: ", media_da_lista(notas))</pre>
+
+<pre class="term">$ logica soma_media.alg
+soma: 28
+média: 7</pre>
+
+<p>O resultado 7 é exato porque 28 dividido por 4 dá 7. Se a lista fosse <code>[8, 6, 10, 5]</code>, a soma seria 29 e a média 7.25 — o motor imprime o ponto decimal, não uma fração. E se a lista estivesse vazia, <code>tamanho(lista)</code> seria 0 e a divisão por zero pararia o programa. Toda função de média carrega esse caso escondido.</p>
+
+<div class="trylogica" data-goal="out:soma: 21">
+<p class="try-task"><strong>Missão:</strong> a função de somar está deixando o último item de fora: com as notas 7, 9 e 5 ela imprime <code>soma: 16</code>. Conserte o laço para a saída ser <code>soma: 21</code>.</p>
+<pre class="script" data-file="programa.alg">funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 2 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+notas = [7, 9, 5]
+escreval("soma: ", soma_lista(notas))</pre>
+<pre class="solucao" data-file="programa.alg">funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+notas = [7, 9, 5]
+escreval("soma: ", soma_lista(notas))</pre>
+</div>
+
+<hr>
+
+<h2>4. Uma função da biblioteca pode usar outra</h2>
+
+<p>Aqui está o motivo real de ter biblioteca: as funções se combinam. <code>media_da_lista</code> não repete o laço de soma — ela chama <code>soma_lista</code>. Se amanhã a soma mudar (por exemplo, ignorar valores negativos), a média muda junto, sem uma linha a mais.</p>
+
+<pre class="file" data-file="composicao.alg">funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao media_da_lista(lista)
+  retorne soma_lista(lista) / tamanho(lista)
+fimfuncao
+
+funcao media_sem_extremos(lista)
+  retorne (soma_lista(lista) - maior_da_lista(lista)) / (tamanho(lista) - 1)
+fimfuncao
+
+funcao maior_da_lista(lista)
+  maior = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; maior entao
+      maior = lista[i]
+    fimse
+  fimpara
+  retorne maior
+fimfuncao
+
+notas = [8, 6, 10, 4]
+escreval("média: ", media_da_lista(notas))
+escreval("sem o maior: ", media_sem_extremos(notas))</pre>
+
+<pre class="term">$ logica composicao.alg
+média: 7
+sem o maior: 6</pre>
+
+<p>Duas coisas importantes nesta versão. Primeiro, <code>media_sem_extremos</code> foi escrita <strong>antes</strong> da função <code>maior_da_lista</code> que ela usa — e funciona. Isso confirma o que a aula de funções disse: a função só precisa existir no momento em que é <em>chamada</em>, não no momento em que é escrita. Segundo, a conta não é óbvia: (28 − 10) / 3 = 6. O teste de mesa faria você ver que são 3 notas restantes, não 4.</p>
+
+<p>Esse é o tipo de conta em que a biblioteca ajuda e atrapalha ao mesmo tempo. Ajuda porque cada pedaço está testado. Atrapalha porque a composição esconde a aritmética: quem lê <code>media_sem_extremos</code> precisa reconstruir a fórmula. Por isso o comentário de contrato da próxima seção é tão importante para funções compostas.</p>
+
+<div class="trylogica" data-goal="out:média da turma: 7">
+<p class="try-task"><strong>Missão:</strong> a média da turma saiu como 112, porque a função multiplica pela quantidade em vez de dividir. Conserte a conta para a saída ser <code>média da turma: 7</code>.</p>
+<pre class="script" data-file="programa.alg">funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao media_da_lista(lista)
+  retorne soma_lista(lista) * tamanho(lista)
+fimfuncao
+
+notas = [8, 6, 10, 4]
+escreval("média da turma: ", media_da_lista(notas))</pre>
+<pre class="solucao" data-file="programa.alg">funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao media_da_lista(lista)
+  retorne soma_lista(lista) / tamanho(lista)
+fimfuncao
+
+notas = [8, 6, 10, 4]
+escreval("média da turma: ", media_da_lista(notas))</pre>
+</div>
+
+<hr>
+
+<h2>5. O comentário de contrato</h2>
+
+<p>Biblioteca sem documentação é armadilha para o seu eu do mês que vem. O guia usa uma convenção de uma linha só, logo acima da função, dizendo o que ela recebe e o que devolve:</p>
+
+<pre class="file" data-file="contrato.alg">// media(a, b) -&gt; a média dos dois números
+funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+// maior_da_lista(lista) -&gt; o maior item; lista não pode estar vazia
+funcao maior_da_lista(lista)
+  maior = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; maior entao
+      maior = lista[i]
+    fimse
+  fimpara
+  retorne maior
+fimfuncao
+
+// etiqueta(nome, preco) -&gt; "NOME - R$ 2.5"
+funcao etiqueta(nome, preco)
+  retorne maiusculo(nome) + " - R$ " + texto(preco)
+fimfuncao
+
+escreval(media(7, 9))
+escreval(maior_da_lista([4, 9, 2]))
+escreval(etiqueta("pão francês", 2.5))</pre>
+
+<pre class="term">$ logica contrato.alg
+8
+9
+PÃO FRANCÊS - R$ 2.5</pre>
+
+<p>A linha de comentário responde três perguntas de uma vez: qual é o nome, o que entra e o que sai. O "lista não pode estar vazia" é a parte mais valiosa — é o limite que ninguém descobre lendo o corpo com pressa. Não escreva parágrafos: uma linha. Comentário longo ninguém lê; comentário curto, sim.</p>
+
+<p>Note também o resultado da etiqueta: <code>2.5</code>, não <code>2.50</code>. O motor imprime números sem zeros à direita, e formatar dinheiro com duas casas é outro assunto (envolve texto e <code>pedaco</code>). O contrato da função deve dizer o formato real, não o formato que você gostaria.</p>
+
+<hr>
+
+<h2>6. Funções de texto na biblioteca</h2>
+
+<p>Biblioteca não é só número. Duas funções prontas do motor resolvem a maior parte do trabalho com texto: <code>maiusculo</code> deixa tudo em caixa alta e <code>junta</code> transforma lista em texto separado por um separador.</p>
+
+<pre class="file" data-file="texto.alg">// titulo(t) -&gt; o texto em maiúsculas
+funcao titulo(t)
+  retorne maiusculo(t)
+fimfuncao
+
+// lista_em_linha(itens) -&gt; "pão, leite, café"
+funcao lista_em_linha(itens)
+  retorne junta(itens, ", ")
+fimfuncao
+
+// recibo(nome, itens) -&gt; duas linhas prontas
+funcao recibo(nome, itens)
+  retorne titulo(nome) + ": " + lista_em_linha(itens)
+fimfuncao
+
+compras = ["pão", "leite", "café"]
+escreval(recibo("compra da ana", compras))
+escreval(titulo("fim do recibo"))</pre>
+
+<pre class="term">$ logica texto.alg
+COMPRA DA ANA: pão, leite, café
+FIM DO RECIBO</pre>
+
+<p>As três funções são curtas de propósito. Uma biblioteca boa é feita de funções pequenas que se chamam: <code>recibo</code> não sabe fazer maiúscula nem juntar lista — ela pede para quem sabe. Se amanhã o separador mudar de vírgula para barra, muda <code>lista_em_linha</code> e todos os recibos acompanham.</p>
+
+<p>O custo dessa cadeia é o rastro: para entender uma linha da saída, você abre três funções. Em bibliotecas grandes, é comum exagerar na composição e criar camadas que só repassam. Se uma função só chama outra com os mesmos argumentos, ela não está ajudando — elimine.</p>
+
+<div class="trylogica" data-goal="cmd:funcao\s+menor_da_lista out:menor: 3">
+<p class="try-task"><strong>Missão:</strong> o programa usa a função do maior para dizer o menor, então imprime <code>menor: 9</code>. Escreva na biblioteca uma função <code>menor_da_lista</code>, por analogia com a que já existe, para a saída ser <code>menor: 3</code>.</p>
+<pre class="script" data-file="programa.alg">funcao maior_da_lista(lista)
+  maior = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; maior entao
+      maior = lista[i]
+    fimse
+  fimpara
+  retorne maior
+fimfuncao
+
+notas = [7, 9, 3]
+escreval("menor: ", maior_da_lista(notas))</pre>
+<pre class="solucao" data-file="programa.alg">funcao maior_da_lista(lista)
+  maior = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; maior entao
+      maior = lista[i]
+    fimse
+  fimpara
+  retorne maior
+fimfuncao
+
+funcao menor_da_lista(lista)
+  menor = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &lt; menor entao
+      menor = lista[i]
+    fimse
+  fimpara
+  retorne menor
+fimfuncao
+
+notas = [7, 9, 3]
+escreval("menor: ", menor_da_lista(notas))</pre>
+</div>
+
+<hr>
+
+<h2>7. A função que falta: escrever por analogia</h2>
+
+<p>A caixa acima mostra o método mais produtivo de todos para quem está começando: <strong>copiar uma função parecida e mudar o que muda</strong>. Para o menor, a semente continua sendo o primeiro item, o laço continua igual, o que muda é o sinal da comparação e o nome da variável.</p>
+
+<pre class="file" data-file="esta_na_lista.alg">// esta_na_lista(lista, alvo) -&gt; verdadeiro ou falso
+funcao esta_na_lista(lista, alvo)
+  para i de 0 ate tamanho(lista) - 1 faca
+    se lista[i] == alvo entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+compras = ["pão", "leite"]
+escreval("tem leite? ", esta_na_lista(compras, "leite"))
+escreval("tem café? ", esta_na_lista(compras, "café"))</pre>
+
+<pre class="term">$ logica esta_na_lista.alg
+tem leite? verdadeiro
+tem café? falso</pre>
+
+<p>Essa função é a base de quase toda validação: "o item já está no carrinho?", "essa senha está na lista de proibidas?", "esse nome já foi cadastrado?". Note a estrutura: laço com <code>retorne verdadeiro</code> no meio e <code>retorne falso</code> no fim. Só um dos dois executa, e o do fim é a rede de segurança para o caso de não achar.</p>
+
+<p>Ao escrever por analogia, mude uma coisa por vez e teste. Se você mudar o sinal, o nome e a semente de uma vez, e o resultado sair errado, não sabe qual das três mudanças causou. Esse é o mesmo conselho da aula de depuração, aplicado à cópia.</p>
+
+<hr>
+
+<h2>8. A bancada de testes</h2>
+
+<p>Uma biblioteca que ninguém testa é uma coleção de suposições. A prática que o guia recomenda: no fim do arquivo, um bloco de chamadas que conferem cada função com valores conhecidos, com o esperado escrito ao lado.</p>
+
+<pre class="file" data-file="bancada.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+// ---------- bancada de testes ----------
+escreval("media(2, 4) = ", media(2, 4), "   esperado 3")
+escreval("media(0, 0) = ", media(0, 0), "   esperado 0")
+escreval("media(-2, 2) = ", media(-2, 2), "   esperado 0")</pre>
+
+<pre class="term">$ logica bancada.alg
+media(2, 4) = 3   esperado 3
+media(0, 0) = 0   esperado 0
+media(-2, 2) = 0   esperado 0</pre>
+
+<p>Três testes, duas linhas de código cada, e a função fica provada para os casos que importam: números comuns, zeros e negativos. Quando você corrigir a função no mês que vem, roda de novo e compara com o "esperado" escrito na própria linha. Se a saída mudar, o teste mostrou.</p>
+
+<p>O custo é que o programa passa a imprimir coisas de teste junto com o resultado de verdade. Em um programa de verdade isso incomoda. Duas saídas: manter a bancada num arquivo separado (só de testes) ou apagar o bloco quando a função estiver estável. O guia prefere a segunda no começo, porque obriga você a reescrever os testes quando mexer na função — e reescrever é revisar.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que testar</th><th>Valor de exemplo</th><th>Por que</th></tr>
+<tr><td>caso comum</td><td><code>media(2, 4)</code> → 3</td><td>o caminho que roda todo dia</td></tr>
+<tr><td>zero</td><td><code>media(0, 0)</code> → 0</td><td>pega divisão por zero e soma errada</td></tr>
+<tr><td>negativo</td><td><code>media(-2, 2)</code> → 0</td><td>pega sinal trocado</td></tr>
+<tr><td>lista de um item</td><td><code>maior_da_lista([5])</code> → 5</td><td>pega índice fora da lista</td></tr>
+<tr><td>lista vazia</td><td>erro esperado</td><td>confirma o contrato documentado</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. Biblioteca e programa não se misturam</h2>
+
+<p>O bloco de funções deve ser <strong>independente</strong> do programa. Isso significa: nenhuma função da biblioteca pode depender de uma variável criada no programa. Se depender, ela só funciona neste arquivo — e deixa de ser biblioteca.</p>
+
+<pre class="file" data-file="acoplada.alg">taxa = 0.1
+
+funcao desconto(preco)
+  retorne preco * taxa
+fimfuncao
+
+// ---------- programa ----------
+escreval("desconto: ", desconto(100))</pre>
+
+<pre class="term">$ logica acoplada.alg
+desconto: 10</pre>
+
+<p>A função funciona <em>neste</em> arquivo, porque <code>taxa</code> existe aqui. Copie a função para outro programa e ela quebra com "a variável taxa não existe". A versão de biblioteca recebe a taxa:</p>
+
+<pre class="file" data-file="independente.alg">funcao desconto(preco, taxa)
+  retorne preco * taxa
+fimfuncao
+
+// ---------- programa ----------
+taxa_do_dia = 0.1
+escreval("desconto: ", desconto(100, taxa_do_dia))</pre>
+
+<pre class="term">$ logica independente.alg
+desconto: 10</pre>
+
+<p>Agora a função pode ser copiada para qualquer arquivo, em qualquer dia. Regra prática: <strong>se a função lê uma variável de fora, ela não é de biblioteca</strong> — é do programa. Mova a variável para parâmetro.</p>
+
+<p>Há uma exceção legítima: constantes que nunca mudam, como o preço do pão. Ainda assim, o guia prefere parâmetro, porque o dia em que o preço mudar você vai querer mudar em um lugar só.</p>
+
+<hr>
+
+<h2>10. Quando a biblioteca cresce: dividir por assunto</h2>
+
+<p>Com dez funções, um comentário por grupo basta. Com trinta, o arquivo vira um labirinto. A solução artesanal é dividir o bloco em seções, sempre na mesma ordem: números, listas, texto, formatação.</p>
+
+<pre class="file" data-file="secoes.alg">// ===== números =====
+funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+// ===== listas =====
+funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao
+
+// ===== texto =====
+funcao titulo(t)
+  retorne maiusculo(t)
+fimfuncao
+
+// ===== programa =====
+notas = [7, 9]
+escreval(titulo("boletim"))
+escreval("média: ", media(notas[0], notas[1]))
+escreval("soma: ", soma_lista(notas))</pre>
+
+<pre class="term">$ logica secoes.alg
+BOLETIM
+média: 8
+soma: 16</pre>
+
+<p>A ordem dos grupos não é sagrada, mas a consistência é: se você sempre põe números antes de listas, seu olho aprende onde procurar. Espaço em branco entre grupos também ajuda — o motor ignora linhas vazias.</p>
+
+<p>Vale saber o limite desta linguagem: não existe comando para <em>incluir</em> um arquivo dentro de outro. A biblioteca é copiada. Isso significa que, se você corrigir <code>soma_lista</code> num programa, os outros continuam com a versão antiga. É o preço da simplicidade — e é bom saber que linguagens de verdade resolvem isso com arquivos separados e <code>importa</code>, assunto de outra etapa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que fazer</th><th>Custo</th></tr>
+<tr><td>2 a 8 funções</td><td>um bloco único no alto do arquivo</td><td>nenhum</td></tr>
+<tr><td>9 a 25 funções</td><td>seções com comentário (<code>===== listas =====</code>)</td><td>um pouco de espaço</td></tr>
+<tr><td>mais de 25</td><td>guardar num arquivo só de biblioteca e copiar o que usar</td><td>risco de versões diferentes</td></tr>
+<tr><td>função usada em dois programas</td><td>copiar e anotar onde ela mora</td><td>corrigir duas vezes</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — nome repetido: a segunda função apaga a primeira</strong>
+<p>Ao colar uma biblioteca nova sobre a antiga, duas funções ficam com o mesmo nome. A última definida vence, sem aviso.</p>
+<pre class="file" data-file="nome_repetido.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+funcao media(a, b, c)
+  retorne (a + b + c) / 3
+fimfuncao
+
+escreval(media(2, 4))</pre>
+<pre class="out">Erro na linha 9: a função "media" espera 3 valores, mas recebeu 2</pre>
+<p>A mensagem fala de 3 valores porque, no momento da chamada, é a segunda versão que está registrada. O defeito está na linha 5 (a redefinição), não na 9. Ao juntar bibliotecas, procure nomes repetidos antes de rodar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — lista vazia na função do maior</strong>
+<p>A função começa lendo <code>lista[0]</code>; sem item, não há índice 0.</p>
+<pre class="file" data-file="vazia.alg">funcao maior_da_lista(lista)
+  maior = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] &gt; maior entao
+      maior = lista[i]
+    fimse
+  fimpara
+  retorne maior
+fimfuncao
+
+escreval(maior_da_lista([]))</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>O erro aparece na primeira linha do corpo, o que confunde: o problema é o argumento, não a semente. Duas defesas: documentar "não aceita lista vazia" no comentário de contrato ou começar com um <code>se tamanho(lista) == 0 entao retorne nulo</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — biblioteca colada abaixo do programa</strong>
+<p>Ao copiar o bloco, ele vai parar no fim do arquivo. As chamadas de cima não encontram as funções.</p>
+<pre class="file" data-file="embaixo.alg">notas = [7, 9]
+escreval("soma: ", soma_lista(notas))
+
+funcao soma_lista(lista)
+  total = 0
+  para i de 0 ate tamanho(lista) - 1 faca
+    total = total + lista[i]
+  fimpara
+  retorne total
+fimfuncao</pre>
+<pre class="out">Erro na linha 2: a função "soma_lista" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>Biblioteca sempre <strong>acima</strong> do programa principal. Se um dia a mensagem aparecer mesmo com a função presente, olhe a posição: ela pode estar abaixo da chamada.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça da biblioteca</th><th>Como se escreve</th><th>Para que serve</th></tr>
+<tr><td>cabeçalho de seção</td><td><code>// ===== listas =====</code></td><td>achar o grupo no arquivo</td></tr>
+<tr><td>contrato</td><td><code>// soma_lista(l) -&gt; a soma</code></td><td>dizer entrada e saída</td></tr>
+<tr><td>função de lista</td><td><code>para i de 0 ate tamanho(l) - 1</code></td><td>percorrer todos os itens</td></tr>
+<tr><td>semente do maior</td><td><code>maior = lista[0]</code></td><td>funciona com negativos</td></tr>
+<tr><td>busca na lista</td><td><code>retorne verdadeiro</code> no meio</td><td>parar assim que achar</td></tr>
+<tr><td>texto em caixa alta</td><td><code>maiusculo(t)</code></td><td>títulos de relatório</td></tr>
+<tr><td>lista como texto</td><td><code>junta(l, ", ")</code></td><td>imprimir sem laço</td></tr>
+<tr><td>bancada de testes</td><td>chamadas com "esperado" ao lado</td><td>provar a função</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Onde a biblioteca deve ficar no arquivo?</p><label><input type="radio" name="p6q1"> no fim, depois do programa</label><label><input type="radio" name="p6q1"> no alto, antes do programa que a usa</label><label><input type="radio" name="p6q1"> dentro de outra função</label><label><input type="radio" name="p6q1"> tanto faz, o motor procura no arquivo inteiro</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que <code>maior_da_lista</code> começa com <code>maior = lista[0]</code> e não com <code>maior = 0</code>?</p><label><input type="radio" name="p6q2"> porque 0 nunca é o maior</label><label><input type="radio" name="p6q2"> porque o índice 0 é obrigatório</label><label><input type="radio" name="p6q2"> porque com 0 a função devolveria 0 numa lista só de negativos</label><label><input type="radio" name="p6q2"> porque <code>lista[0]</code> é mais rápido</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Uma função de biblioteca lê uma variável global do programa. O que isso significa?</p><label><input type="radio" name="p6q3"> que ela só funciona nesse arquivo: não é de biblioteca de verdade</label><label><input type="radio" name="p6q3"> que ela é mais rápida</label><label><input type="radio" name="p6q3"> que o motor copia a variável automaticamente</label><label><input type="radio" name="p6q3"> que ela não pode devolver valor</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao menor_da_lista(lista)
+  menor = lista[0]
+  para i de 1 ate tamanho(lista) - 1 faca
+    se lista[i] <input data-answer="&lt; menor"> entao
+      menor = lista[i]
+    fimse
+  fimpara
+  retorne menor
+fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Biblioteca é o seu <strong>caderno de funções testadas</strong>: escreve uma vez, usa sempre.</li>
+  <li>Arranjo do arquivo: comentário, funções, comentário, programa principal.</li>
+  <li>Comece com <code>soma_lista</code>, <code>media</code>, <code>maior_da_lista</code> e <code>esta_na_lista</code>.</li>
+  <li>Uma função da biblioteca pode chamar outra; a chamada só precisa acontecer depois das duas definidas.</li>
+  <li>Cada função ganha uma linha de <strong>contrato</strong>: o que entra, o que sai e o limite.</li>
+  <li><code>maiusculo</code> e <code>junta</code> resolvem boa parte do texto sem laço.</li>
+  <li>Função que lê variável global <strong>não é</strong> de biblioteca: passe por parâmetro.</li>
+  <li>A bancada de testes no fim do arquivo prova a função com casos conhecidos.</li>
+  <li>Biblioteca sempre <strong>acima</strong> do programa, e sem nomes repetidos.</li>
+  <li>A linguagem não tem "incluir arquivo": a biblioteca é copiada — cuidado com versões diferentes.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
