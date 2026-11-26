@@ -208,6 +208,8 @@ falso</pre>
 
 <p>Agora as cinco regras viram uma função. Ela não para no primeiro problema: soma todos num contador e imprime cada um. O <code>retorne</code> devolve o total, e quem chamou decide o que fazer.</p>
 
+<p>O bloco abaixo é <strong>só a função nova</strong>. As quatro funções que ela chama foram escritas nas seções 3, 4 e 5 e precisam estar no mesmo arquivo, acima desta — o motor lê de cima para baixo. A versão completa, pronta para rodar, vem na seção 7.</p>
+
 <pre class="file" data-file="validar.alg">funcao validar(t)
   problemas = 0
   se tamanho(t) &lt; 8 entao
@@ -245,7 +247,59 @@ fimfuncao</pre>
 
 <p>Com a função pronta, testar várias senhas é um laço sobre uma lista. A saída mostra, para cada uma, os problemas e o veredicto.</p>
 
-<pre class="file" data-file="senhas.alg">senhas = ["abc", "padaria2024", "Padaria2024", "PADARIA2024", "Padaria 2024"]
+<pre class="file" data-file="senhas.alg">funcao tem_maiuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    se pedaco(t, k, k + 1) != minusculo(pedaco(t, k, k + 1)) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao tem_minuscula(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    se pedaco(t, k, k + 1) != maiusculo(pedaco(t, k, k + 1)) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao tem_numero(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    se contem("0123456789", pedaco(t, k, k + 1)) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+funcao validar(t)
+  problemas = 0
+  se tamanho(t) &lt; 8 entao
+    escreval("  - precisa de pelo menos 8 caracteres")
+    problemas = problemas + 1
+  fimse
+  se nao tem_maiuscula(t) entao
+    escreval("  - falta uma letra maiúscula")
+    problemas = problemas + 1
+  fimse
+  se nao tem_minuscula(t) entao
+    escreval("  - falta uma letra minúscula")
+    problemas = problemas + 1
+  fimse
+  se nao tem_numero(t) entao
+    escreval("  - falta um número")
+    problemas = problemas + 1
+  fimse
+  se contem(t, " ") entao
+    escreval("  - não pode ter espaço")
+    problemas = problemas + 1
+  fimse
+  retorne problemas
+fimfuncao
+
+senhas = ["abc", "padaria2024", "Padaria2024", "PADARIA2024", "Padaria 2024"]
 para i de 0 ate tamanho(senhas) - 1 faca
   escreval("senha ", i + 1, ": ", senhas[i])
   p = validar(senhas[i])
@@ -282,9 +336,18 @@ senha 5: Padaria 2024
 
 <h2>8. A senha que a pessoa digita</h2>
 
-<p>Para ler a senha do teclado, use <code>leia()</code>. E aqui vale um cuidado específico: a variável precisa <strong>nascer como texto</strong>. Se ela não existir, o valor lido entra como texto — mas se por acaso já existir como número, o motor tenta converter e o resultado é uma senha numérica sem sentido.</p>
+<p>Para ler a senha do teclado, use <code>leia()</code>. O programa abaixo usa a função <code>tem_numero</code> da seção 4 e imprime o que recebeu — em programa de senha de verdade você não imprimiria, mas aqui serve para ver que o dado chegou inteiro. E há um cuidado específico: a variável precisa <strong>nascer como texto</strong>. Se ela não existir, o valor lido entra como texto — mas se por acaso já existir como número, o motor tenta converter e o resultado é uma senha numérica sem sentido.</p>
 
-<pre class="file" data-file="digitar.alg">senha = ""
+<pre class="file" data-file="digitar.alg">funcao tem_numero(t)
+  para k de 0 ate tamanho(t) - 1 faca
+    se contem("0123456789", pedaco(t, k, k + 1)) entao
+      retorne verdadeiro
+    fimse
+  fimpara
+  retorne falso
+fimfuncao
+
+senha = ""
 escreval("digite a senha:")
 leia(senha)
 escreval("recebi: ", senha, " (", tamanho(senha), " caracteres)")

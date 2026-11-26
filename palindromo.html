@@ -232,9 +232,9 @@ escreval(tamanho(limpar("A base do teto desaba")))</pre>
 <pre class="term">$ logica limpar.alg
 abasedotetodesaba
 21
-16</pre>
+17</pre>
 
-<p>A frase tem 21 caracteres e a versão limpa tem 16 — os cinco espaços foram embora. Esse número é a prova de que a limpeza aconteceu; se as duas linhas dissessem 21, você saberia que a comparação com o espaço não funcionou.</p>
+<p>A frase tem 21 caracteres e a versão limpa tem 17 — os quatro espaços foram embora. Esse número é a prova de que a limpeza aconteceu; se as duas linhas dissessem 21, você saberia que a comparação com o espaço não funcionou.</p>
 
 <p>Onde a limpeza poderia ser mais ambiciosa? Em pontuação. <code>"Ovo!"</code> invertido é <code>"!ovO"</code>, e o programa diria que não é palíndromo. Para tratar isso, você acrescentaria mais condições ao <code>se</code> — ignorar <code>"."</code>, <code>","</code>, <code>"!"</code>, <code>"?"</code>. O custo é uma lista de exceções que cresce; o benefício é um programa que entende frases como as pessoas escrevem. Nesta aula ficamos com espaço e caixa, que já resolvem os casos clássicos, e a seção 9 mostra a frase famosa funcionando.</p>
 
@@ -381,16 +381,37 @@ escreval("[", inverter("arara"), "]")</pre>
 
 <p>Três situações em que a resposta pode surpreender, mesmo com o programa correto.</p>
 
+<div class="table-wrap">
 <table class="ref">
 <tr><th>Entrada</th><th>O que acontece</th><th>Por quê</th></tr>
 <tr><td><code>""</code> (vazio)</td><td><code>verdadeiro</code></td><td>vazio é igual a vazio; o laço não roda e a comparação é <code>"" == ""</code></td></tr>
 <tr><td><code>"a"</code></td><td><code>verdadeiro</code></td><td>uma letra invertida é ela mesma</td></tr>
 <tr><td><code>"   "</code> (três espaços)</td><td><code>verdadeiro</code></td><td>depois de limpar, sobra <code>""</code> — e vazio é palíndromo</td></tr>
 </table>
+</div>
 
 <p>A resposta "vazio é palíndromo" é matematicamente correta e, na prática, pode ser indesejada: se o programa pede uma palavra e a pessoa não digita nada, dizer "é palíndromo" é constrangedor. A defesa é a mesma das aulas anteriores: testar antes.</p>
 
-<pre class="file" data-file="vazio.alg">palavra = "   "
+<pre class="file" data-file="vazio.alg">funcao inverter(t)
+  saida = ""
+  para k de tamanho(t) - 1 ate 0 passo -1 faca
+    saida = saida + pedaco(t, k, k + 1)
+  fimpara
+  retorne saida
+fimfuncao
+
+funcao limpar(t)
+  saida = ""
+  para i de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, i, i + 1)
+    se letra != " " entao
+      saida = saida + letra
+    fimse
+  fimpara
+  retorne minusculo(saida)
+fimfuncao
+
+palavra = "   "
 limpo = limpar(palavra)
 se tamanho(limpo) == 0 entao
   escreval("digite alguma coisa")
@@ -418,9 +439,9 @@ digite alguma coisa</pre>
 
 <hr>
 
-<h2>10. Quando dá errado, parte dois: o teste com a frase famosa</h2>
+<h2>10. O teste com a frase mais longa</h2>
 
-<p>Existe uma frase que a Ana quer ver funcionando: <em>"Socorram me subi no onibus em marrocos"</em>. É o palíndromo mais longo do português e o teste definitivo, porque tem 39 caracteres e muitos espaços. Se o seu programa acerta essa, acerta as fáceis.</p>
+<p>Existe uma frase que a Ana quer ver funcionando: <em>"Socorram me subi no onibus em marrocos"</em>. É o palíndromo mais longo do português e o teste definitivo, porque tem 38 caracteres e muitos espaços. Se o seu programa acerta essa, acerta as fáceis.</p>
 
 <pre class="file" data-file="longa.alg">funcao limpar(t)
   saida = ""
@@ -441,12 +462,12 @@ escreval("primeira letra:   ", pedaco(limpa, 0, 1))
 escreval("última letra:     ", pedaco(limpa, tamanho(limpa) - 1, tamanho(limpa)))</pre>
 
 <pre class="term">$ logica longa.alg
-tamanho original: 39
-tamanho limpo:    30
+tamanho original: 38
+tamanho limpo:    32
 primeira letra:   s
 última letra:     s</pre>
 
-<p>Nove espaços saíram, e as pontas coincidem: <code>s</code> e <code>s</code>. Se a primeira e a última não fossem iguais, não haveria nem por que inverter — e é assim que se otimiza um verificador de palíndromo de verdade: comparando as pontas e desistindo no primeiro par diferente. O programa gasta menos da metade do trabalho, e o resultado é o mesmo.</p>
+<p>Seis espaços saíram, e as pontas coincidem: <code>s</code> e <code>s</code>. Se a primeira e a última não fossem iguais, não haveria nem por que inverter — e é assim que se otimiza um verificador de palíndromo de verdade: comparando as pontas e desistindo no primeiro par diferente. O programa gasta menos da metade do trabalho, e o resultado é o mesmo.</p>
 
 <p>Esse é o tipo de raciocínio que o guia quer deixar plantado: primeiro faça funcionar de forma clara, depois procure o caminho mais curto. A inversão completa é clara; a comparação de pontas é econômica. As duas são corretas, e saber as duas é o que separa quem decorou de quem entendeu.</p>
 
