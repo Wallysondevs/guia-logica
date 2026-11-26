@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Par ou Ímpar — o resto (%) decide o grupo | Guia Lógica</title>
+<meta name="description" content="Par ou ímpar na lógica de programação para quem nunca programou: o operador de resto, o teste resto == 0, os negativos, os decimais e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Par ou Ímpar</span></h1>
+
+<p class="intro">A <strong>Ana</strong> organiza a fila do banco com dois guichês: as senhas pares vão para o guichê 1, as ímpares para o guichê 2. Ela faz isso de cabeça desde sempre — olha o número, divide por dois, e sabe para onde mandar. O computador não tem essa intuição, mas tem uma ferramenta melhor: o operador de <strong>resto</strong>, escrito com o sinal <code>%</code>, que devolve o que sobra de uma divisão. "Par" é exatamente "o resto da divisão por 2 é zero". Nesta aula você aprende a usar o <code>%</code> para separar números em grupos, e conhece as três armadilhas clássicas desse teste: os números negativos, os decimais e o zero.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é o <strong>resto</strong> de uma divisão e por que ele separa pares de ímpares.</li>
+  <li>O operador <code>%</code> e a diferença entre ele e a divisão <code>/</code>.</li>
+  <li>O teste <code>numero % 2 == 0</code> e por que ele é a forma certa de perguntar "é par?".</li>
+  <li>O programa completo de par ou ímpar, com <code>se</code> e <code>senao</code>.</li>
+  <li>Como fazer o teste de mesa desse programa com 7, 8 e 0.</li>
+  <li>Por que <code>resto == 1</code> falha com números negativos — com a saída real.</li>
+  <li>Ler a senha com <code>leia()</code> e mandar cada uma para o guichê certo.</li>
+  <li>Generalizar o teste para outros divisores: múltiplo de 3, de 5, de 10.</li>
+  <li>O jogo de par ou ímpar, com a soma dos dedos de dois jogadores.</li>
+  <li>Os erros reais: usar <code>/</code> em vez de <code>%</code>, resto por zero e resto de texto.</li>
+</ul>
+</div>
+
+<p>Como nas outras aulas, cada programa foi rodado no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>), e as saídas e mensagens de erro foram copiadas do terminal. Quando o mesmo programa aparece várias vezes, cada bloco corresponde a uma execução de verdade, com o valor indicado.</p>
+
+<hr>
+
+<h2>1. A ideia: dividir em grupos de dois</h2>
+
+<p>Quando a Ana conta as senhas de dois em dois, ela está fazendo uma divisão que não se importa com o resultado, só com a <strong>sobra</strong>. A senha 42 dividida por 2 dá 21 exato, sem sobra: par. A senha 43 dividida por 2 dá 21 e sobra 1: ímpar. É isso. A pergunta "é par?" é a mesma que "a divisão por 2 deixa resto zero?".</p>
+
+<p>O computador tem um operador só para isso: <code>%</code>, chamado de <strong>resto</strong> ou <strong>módulo</strong>. Ele não é a divisão: <code>7 / 2</code> dá <code>3.5</code> (a divisão real, sempre com casas), enquanto <code>7 % 2</code> dá <code>1</code> (o que sobrou da divisão inteira). Confundir os dois é o erro número um desta aula, e o programa não avisa: ele apenas dá a resposta errada.</p>
+
+<p>O ganho de usar o resto em vez de "olhar o último algarismo" é que ele funciona para qualquer número, inclusive os que ninguém digitou ainda. O custo é que o <code>%</code> só faz sentido com inteiros: com decimais ele devolve sobra fracionária (7,5 % 2 dá 1,5), e com negativos ele pode devolver resto negativo — dois casos que você vai ver nas seções 6 e 10.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na fila do banco</th><th>No programa</th></tr>
+<tr><td>A senha escrita no papel</td><td>A variável <code>senha</code></td></tr>
+<tr><td>Dividir de dois em dois</td><td><code>senha % 2</code></td></tr>
+<tr><td>"Sobrou alguma coisa?"</td><td><code>senha % 2 != 0</code></td></tr>
+<tr><td>"Deu certinho, sem sobra"</td><td><code>senha % 2 == 0</code></td></tr>
+<tr><td>Mandar para o guichê 1 ou 2</td><td>Os blocos do <code>se</code> e do <code>senao</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O <code>%</code> é o resto, não a divisão</h2>
+
+<p>Antes de decidir qualquer coisa, vale ver o operador funcionando sozinho. O programa abaixo mostra cinco restos:</p>
+
+<pre class="file" data-file="restos.alg">escreval(7 % 2)
+escreval(8 % 2)
+escreval(10 % 3)
+escreval(100 % 10)
+escreval(-3 % 2)</pre>
+
+<pre class="term">$ logica restos.alg
+1
+0
+1
+0
+-1</pre>
+
+<dl class="anatomy">
+  <dt>7 % 2</dt><dd>sete dividido por dois dá 3 e sobra <strong>1</strong>. O <code>%</code> devolve a sobra, não o 3.</dd>
+  <dt>8 % 2</dt><dd>oito dividido por dois dá 4 exato, sem sobra: <strong>0</strong>. É esse zero que significa "par".</dd>
+  <dt>10 % 3</dt><dd>dez dividido por três dá 3 e sobra <strong>1</strong>. O divisor pode ser qualquer número, não só 2.</dd>
+  <dt>100 % 10</dt><dd>cem dividido por dez dá 10 exato: <strong>0</strong>. Útil para saber se um número termina em zero.</dd>
+  <dt>-3 % 2</dt><dd>atenção: deu <strong>-1</strong>, não 1. Com números negativos, o resto acompanha o sinal do número da esquerda. Voltaremos a isso na seção 6.</dd>
+</dl>
+
+<p>Repare na diferença de comportamento entre os operadores: <code>7 / 2</code> dá <code>3.5</code> e <code>7 % 2</code> dá <code>1</code>. Um responde "quanto é a divisão", o outro responde "quanto sobra". Para separar em grupos, o que interessa é a sobra: ela é sempre menor que o divisor, e para o divisor 2 só pode ser 0 (par) ou 1 (ímpar, quando o número é positivo).</p>
+
+<hr>
+
+<h2>3. O teste do par: <code>resto == 0</code></h2>
+
+<p>Com o resto na mão, a pergunta fica simples: se o resto da divisão por 2 é zero, o número é par. Se não é zero, é ímpar. O programa guarda o resto numa variável só para deixar a leitura mais clara — não é obrigatório, mas ajuda no começo:</p>
+
+<pre class="file" data-file="parimpar.alg">numero = 7
+resto = numero % 2
+escreval("Resto: ", resto)
+
+se resto == 0 entao
+  escreval("Par")
+senao
+  escreval("Ímpar")
+fimse</pre>
+
+<pre class="term">$ logica parimpar.alg
+Resto: 1
+Ímpar</pre>
+
+<p>O programa mostrou o resto (1) e depois a conclusão. Essa linha extra com o resto não é enfeite: quando um teste de par ou ímpar não dá o resultado esperado, ver o valor do resto é o jeito mais rápido de descobrir se o problema está na conta ou na comparação. Rodando com 8, o resto é 0 e a resposta muda:</p>
+
+<pre class="term">$ logica par8.alg
+Resto: 0
+Par</pre>
+
+<p>Você pode escrever o teste direto na condição, sem a variável auxiliar: <code>se numero % 2 == 0 entao</code>. É mais curto e é o formato que você vai ver em todo lugar. As duas versões fazem exatamente a mesma coisa; a diferença é que a versão com variável permite mostrar o resto na tela durante a investigação de um defeito. Comece pela versão com variável, migre para a direta quando estiver confortável.</p>
+
+<hr>
+
+<h2>4. O programa completo, com o teste direto</h2>
+
+<p>Esta é a versão que você vai levar para a vida: uma condição, dois blocos, uma resposta sempre.</p>
+
+<pre class="file" data-file="direto.alg">numero = 42
+
+se numero % 2 == 0 entao
+  escreval(numero, " é par")
+senao
+  escreval(numero, " é ímpar")
+fimse</pre>
+
+<pre class="term">$ logica direto.alg
+42 é par</pre>
+
+<p>Note que o <code>escreval</code> mostrou o número junto com o texto, usando a vírgula — o mesmo padrão das aulas anteriores. A condição ficou numa linha só, e a leitura é quase a de uma frase: "se o número módulo dois é igual a zero, então é par". Com 43, a mesma execução produz <code>43 é ímpar</code>.</p>
+
+<p>Há uma variação igualmente comum, que pergunta pelo ímpar primeiro: <code>se numero % 2 != 0 entao</code>. Funciona, e a escolha entre as duas é de estilo. O guia prefere testar o <code>== 0</code> porque "resto zero" tem um significado claro (divisão exata) e porque o <code>senao</code> fica sendo o caso "sobrou alguma coisa". O importante é que os dois blocos sejam coerentes: se você testar o ímpar primeiro, o <code>se</code> mostra "ímpar" e o <code>senao</code> mostra "par".</p>
+
+<div class="trylogica" data-goal="out:8 é par;;semerro">
+<p class="try-task"><strong>Missão:</strong> o número 8 é par, mas o programa diz que é ímpar — porque usou a divisão em vez do resto (8 dividido por 2 dá 4, que não é zero). Troque <code>/</code> por <code>%</code> na condição e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">numero = 8
+se numero / 2 == 0 entao
+  escreval(numero, " é par")
+senao
+  escreval(numero, " é ímpar")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">numero = 8
+se numero % 2 == 0 entao
+  escreval(numero, " é par")
+senao
+  escreval(numero, " é ímpar")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>5. Teste de mesa: 7, 8 e 0</h2>
+
+<p>O teste de mesa deste programa tem só duas variáveis, mas três casos que valem a pena. Comece pelo 7:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>numero</code></th><th><code>resto</code></th><th>Decisão</th></tr>
+<tr><td><code>numero = 7</code></td><td>7</td><td>—</td><td>—</td></tr>
+<tr><td><code>resto = numero % 2</code></td><td>7</td><td>1</td><td>7 dividido por 2 sobra 1</td></tr>
+<tr><td><code>se resto == 0 entao</code></td><td>7</td><td>1</td><td>falso → vai para o <code>senao</code></td></tr>
+<tr><td><code>escreval("Ímpar")</code></td><td>7</td><td>1</td><td>saída <code>Ímpar</code></td></tr>
+</table>
+</div>
+
+<p>Com 8, a tabela muda em duas linhas: o resto vira 0 e a decisão vira verdadeiro, mostrando "Par". Com 0, a surpresa: o resto é 0 (zero dividido por qualquer coisa dá zero, sem sobra) e o programa diz "Par". Zero é par, por definição matemática e por consequência do teste. Se o seu programa trata zero como "número inválido", isso tem de ser uma decisão explícita, escrita antes do teste de paridade — não uma consequência acidental.</p>
+
+<pre class="term">$ logica zero.alg
+Resto: 0
+Par</pre>
+
+<p>Anotar os três casos no papel antes de rodar é o que garante que você entendeu o operador. Se o teste de mesa disser "ímpar" e o programa disser "par", a diferença está em uma linha específica — e você vai direto nela.</p>
+
+<hr>
+
+<h2>6. O erro do <code>resto == 1</code> e os números negativos</h2>
+
+<p>Aqui está a armadilha que quase ninguém conta. Como, para números positivos, o resto da divisão por 2 só pode ser 0 ou 1, é natural escrever <code>se resto == 1 entao</code> para perguntar "é ímpar?". Funciona enquanto os números forem positivos. Com negativos, não:</p>
+
+<pre class="file" data-file="negativo.alg">numero = -3
+resto = numero % 2
+
+se resto == 1 entao
+  escreval("Ímpar")
+senao
+  escreval("Par")
+fimse</pre>
+
+<pre class="term">$ logica negativo.alg
+Par</pre>
+
+<p>Menos três é ímpar, e o programa disse "Par". O motivo está na segunda linha: <code>-3 % 2</code> dá <code>-1</code>, não <code>1</code>. Como <code>-1</code> não é igual a <code>1</code>, a condição deu falso e o programa caiu no <code>senao</code>. O teste estava perguntando "o resto é exatamente 1?" quando a pergunta certa é "o resto é zero?" — e zero é zero em qualquer sinal.</p>
+
+<p>A correção é inverter a pergunta: teste o <code>== 0</code> e deixe o <code>senao</code> com o ímpar. Rodando a versão corrigida com o mesmo <code>-3</code>:</p>
+
+<pre class="file" data-file="negativocerto.alg">numero = -3
+resto = numero % 2
+
+se resto == 0 entao
+  escreval("Par")
+senao
+  escreval("Ímpar")
+fimse</pre>
+
+<pre class="term">$ logica negativocerto.alg
+Ímpar</pre>
+
+<p>A lição vale além dos negativos: quando um teste tem <strong>dois</strong> resultados possíveis, é mais seguro verificar o caso que tem uma definição exata (resto zero) e deixar o <code>senao</code> com o resto. Isso vale para par/ímpar, para "tem troco"/"não tem", para "aprovado"/"reprovado". O <code>senao</code> cobre tudo o que não for a primeira condição, inclusive os casos que você não previu.</p>
+
+<div class="trylogica" data-goal="out:-3 é ímpar;;semerro">
+<p class="try-task"><strong>Missão:</strong> o número -3 é ímpar e o programa diz que é par, porque testa <code>resto == 1</code> e o resto de um negativo é negativo. Inverta o teste para <code>resto == 0</code>, com o ímpar no <code>senao</code>, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">numero = -3
+resto = numero % 2
+
+se resto == 1 entao
+  escreval(numero, " é ímpar")
+senao
+  escreval(numero, " é par")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">numero = -3
+resto = numero % 2
+
+se resto == 0 entao
+  escreval(numero, " é par")
+senao
+  escreval(numero, " é ímpar")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>7. A senha do banco: par vai para o guichê 1</h2>
+
+<p>Na fila da Ana, a senha vem do teclado. O programa é o mesmo de antes, com o <code>leia()</code> no lugar do valor fixo — e com a inicialização que declara "aqui mora um número":</p>
+
+<pre class="file" data-file="fila.alg">senha = 0
+leia(senha)
+
+se senha % 2 == 0 entao
+  escreval("Senha par: guichê 1")
+senao
+  escreval("Senha ímpar: guichê 2")
+fimse</pre>
+
+<pre class="term">$ logica fila.alg
+42
+Senha par: guichê 1
+$ logica fila.alg
+43
+Senha ímpar: guichê 2</pre>
+
+<p>Duas execuções, dois guichês — e a regra escrita uma vez só. É aqui que o teste de paridade deixa de ser exercício e vira programa de verdade: a atendente não precisa mais olhar o número e decidir; o sistema decide, e decide sempre igual. O custo é que a regra precisa estar certa para todos os casos — inclusive para a senha 0, que o banco provavelmente não emite, mas que o programa trataria como par.</p>
+
+<p>Se a rede do banco tiver três guichês, o mesmo operador resolve com uma escada: <code>senha % 3 == 0</code> vai ao guichê 1, <code>senha % 3 == 1</code> ao 2, e o resto ao 3. Isso já é a aula de <code>senao se</code> aplicada, e vale como exercício mental: o <code>%</code> separa em quantos grupos você quiser, bastando comparar o resto com cada valor possível.</p>
+
+<div class="trylogica" data-goal="out:Senha par: guichê 1;;semerro" data-entrada="8">
+<p class="try-task"><strong>Missão:</strong> a senha 8 é par e deveria ir para o guichê 1, mas o programa só trata as ímpares e fica calado. Acrescente o <code>senao</code> com a mensagem <code>Senha par: guichê 1</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">senha = 0
+leia(senha)
+
+se senha % 2 != 0 entao
+  escreval("Senha ímpar: guichê 2")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">senha = 0
+leia(senha)
+
+se senha % 2 != 0 entao
+  escreval("Senha ímpar: guichê 2")
+senao
+  escreval("Senha par: guichê 1")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>8. Outros divisores: múltiplo de 3, de 5, de 10</h2>
+
+<p>O mesmo operador responde outras perguntas de "grupo". Trocar o divisor muda o significado do resto:</p>
+
+<pre class="file" data-file="tres.alg">numero = 12
+
+se numero % 3 == 0 entao
+  escreval(numero, " é múltiplo de 3")
+senao
+  escreval(numero, " não é múltiplo de 3")
+fimse</pre>
+
+<pre class="term">$ logica tres.alg
+12 é múltiplo de 3
+$ logica treze.alg         « com numero = 13
+13 não é múltiplo de 3</pre>
+
+<p>A lógica é a mesma de par/ímpar, com outro divisor: resto zero significa "a divisão foi exata". Note que "múltiplo de 3" inclui o próprio 3, o 6, o 9 e também o 0 — zero é múltiplo de tudo. Para <code>% 5 == 0</code> você descobre se o número termina em 0 ou 5; para <code>% 10 == 0</code>, se termina em 0. É a base dos testes de "número redondo" que aparecem em programas de caixa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Condição</th><th>Pergunta que ela faz</th><th>Exemplo verdadeiro</th></tr>
+<tr><td><code>n % 2 == 0</code></td><td>é par?</td><td>8</td></tr>
+<tr><td><code>n % 2 != 0</code></td><td>é ímpar? (positivos)</td><td>7</td></tr>
+<tr><td><code>n % 3 == 0</code></td><td>é múltiplo de 3?</td><td>12</td></tr>
+<tr><td><code>n % 5 == 0</code></td><td>termina em 0 ou 5?</td><td>25</td></tr>
+<tr><td><code>n % 10 == 0</code></td><td>é dezena redonda?</td><td>100</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. O jogo de par ou ímpar</h2>
+
+<p>A brincadeira de par ou ímpar tem uma regra simples: cada jogador mostra uma quantidade de dedos, soma-se tudo, e ganha quem escolheu a paridade da soma. O programa abaixo mostra como o mesmo teste resolve o jogo:</p>
+
+<pre class="file" data-file="jogo.alg">jogador1 = 4
+jogador2 = 7
+soma = jogador1 + jogador2
+
+se soma % 2 == 0 entao
+  escreval("Soma ", soma, ": par. Ganhou o jogador 1")
+senao
+  escreval("Soma ", soma, ": ímpar. Ganhou o jogador 2")
+fimse</pre>
+
+<pre class="term">$ logica jogo.alg
+Soma 11: ímpar. Ganhou o jogador 2</pre>
+
+<p>Três coisas interessantes acontecem aqui. Primeiro, o teste é feito sobre a <strong>soma</strong>, não sobre os dedos de cada jogador: 4 é par e 7 é ímpar, e mesmo assim a soma deu ímpar. Segundo, a mensagem junta número e texto com vírgula, do jeito que você já conhece. Terceiro, o programa assume que o jogador 2 escolheu ímpar — numa versão completa, isso seria lido do teclado e a mensagem mudaria conforme a escolha.</p>
+
+<p>Se você quiser permitir que o jogador 2 escolha, a estrutura vira uma decisão dentro de outra: primeiro comparar a escolha, depois a paridade. É o aninhamento da aula anterior aplicado a um caso real — e também um bom sinal de que chegou a hora de guardar a escolha numa variável com nome claro, como <code>escolha = "ímpar"</code>.</p>
+
+<hr>
+
+<h2>10. Cuidados: decimais, negativos, zero e texto</h2>
+
+<p>Par e ímpar é um conceito de números <strong>inteiros</strong>. Se o número tiver casas decimais, a pergunta não faz sentido — e o programa responde alguma coisa mesmo assim:</p>
+
+<pre class="file" data-file="decimal.alg">numero = 7.5
+
+se numero % 2 == 0 entao
+  escreval("Par")
+senao
+  escreval("Ímpar")
+fimse</pre>
+
+<pre class="term">$ logica decimal.alg
+Ímpar</pre>
+
+<p>7,5 % 2 dá 1,5, que não é zero, então o programa caiu no <code>senao</code> e chamou o número de ímpar. Não é "ímpar": é um número quebrado, e a classificação não se aplica. Quando o valor pode ter casas decimais, o certo é verificar antes se ele é inteiro — ou usar <code>inteiro(numero)</code> para cortar a parte fracionária, com a consciência de que 7,9 viraria 7.</p>
+
+<p>Os outros dois cuidados já apareceram: negativos devolvem resto negativo (teste <code>== 0</code>, nunca <code>== 1</code>), e zero é par. Falta o quarto, que é o mais comum em programas que leem da entrada: <strong>texto</strong>. Se o valor veio do <code>leia()</code> e a variável não foi inicializada como número, o <code>%</code> reclama:</p>
+
+<pre class="out">Erro na linha 2: não dá para calcular o resto de "7" com 2</pre>
+
+<p>A mensagem mostra o valor entre aspas, o que denuncia o tipo. As duas correções possíveis são inicializar antes (<code>numero = 0</code>) ou converter na hora (<code>numero(numero)</code>). A primeira é mais simples e é o padrão do guia.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — usar <code>/</code> no lugar de <code>%</code></strong>
+<p>O programa roda, responde errado, e ninguém vê nada de estranho na saída.</p>
+<pre class="file" data-file="divisao.alg">numero = 8
+se numero / 2 == 0 entao
+  escreval("Par")
+senao
+  escreval("Ímpar")
+fimse</pre>
+<pre class="out">Ímpar</pre>
+<p>Oito é par e o programa disse ímpar. A divisão <code>8 / 2</code> dá 4, e 4 não é zero — a condição nunca vai ser verdadeira para números maiores que 1. Quando a resposta de par/ímpar parecer invertida, confira o operador antes de qualquer outra coisa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — resto por zero</strong>
+<p>O divisor do <code>%</code> não pode ser zero, pela mesma razão que a divisão não pode.</p>
+<pre class="file" data-file="restozero.alg">escreval(7 % 0)</pre>
+<pre class="out">Erro na linha 1: divisão por zero</pre>
+<p>A mensagem fala em divisão, não em resto — é o mesmo erro por dentro. Se o divisor vier de uma variável, garanta que ela não seja zero antes de calcular.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — resto de texto</strong>
+<p>O valor veio do <code>leia()</code> sem inicialização e virou texto.</p>
+<pre class="file" data-file="texto.alg">leia(numero)
+se numero % 2 == 0 entao
+  escreval("Par")
+senao
+  escreval("Ímpar")
+fimse</pre>
+<pre class="out">Erro na linha 2: não dá para calcular o resto de "7" com 2</pre>
+<p>As aspas em volta do <code>"7"</code> são a pista do tipo. Inicialize <code>numero = 0</code> antes do <code>leia</code> e o valor entra como número.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — <code>fimse</code> antes do <code>senao</code></strong>
+<p>O clássico das aulas de decisão, que reaparece aqui em todo programa de par/ímpar.</p>
+<pre class="file" data-file="fimse.alg">numero = 7
+se numero % 2 == 0 entao
+  escreval("Par")
+fimse
+senao
+  escreval("Ímpar")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 5: "senao" sem um "se" antes dele</pre>
+<p>O <code>se</code> já foi fechado na linha 4. Apague esse <code>fimse</code> intermediário e deixe um só, no fim.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th></tr>
+<tr><td><code>7 % 2</code></td><td><code>1</code> — sobra 1</td></tr>
+<tr><td><code>8 % 2</code></td><td><code>0</code> — divisão exata</td></tr>
+<tr><td><code>n % 2 == 0</code></td><td>o teste de par, o jeito seguro</td></tr>
+<tr><td><code>n % 2 != 0</code></td><td>o teste de ímpar, seguro só para positivos</td></tr>
+<tr><td><code>n % 2 == 1</code></td><td>falha com negativos: use <code>== 0</code> e <code>senao</code></td></tr>
+<tr><td><code>n % 3 == 0</code></td><td>múltiplo de 3</td></tr>
+<tr><td><code>n / 2</code></td><td>a divisão real: <code>3.5</code>, não o resto</td></tr>
+<tr><td><code>n % 0</code></td><td>erro: divisão por zero</td></tr>
+<tr><td><code>7.5 % 2</code></td><td><code>1.5</code> — par/ímpar não se aplica a decimal</td></tr>
+</table>
+</div>
+
+<p>Para fechar, a regra de ouro em uma frase: <strong>pergunte pelo zero</strong>. O resto zero é a marca da divisão exata, e ele é o único valor de resto que se comporta igual para positivos e negativos. Todo o resto vai para o <code>senao</code>, que é onde os casos inesperados devem cair.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que <code>escreval(9 % 2)</code> mostra?</p><label><input type="radio" name="q1"> <code>4.5</code></label><label><input type="radio" name="q1"> <code>4</code></label><label><input type="radio" name="q1"> <code>1</code></label><label><input type="radio" name="q1"> <code>0</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que <code>se resto == 1 entao</code> dá a resposta errada para -3?</p><label><input type="radio" name="q2"> porque -3 não pode ser dividido por 2</label><label><input type="radio" name="q2"> porque <code>-3 % 2</code> dá <code>-1</code>, e <code>-1</code> não é igual a <code>1</code></label><label><input type="radio" name="q2"> porque o <code>%</code> só funciona com números positivos</label><label><input type="radio" name="q2"> porque falta o <code>fimse</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual condição pergunta corretamente "o número é par?"</p><label><input type="radio" name="q3"> <code>numero % 2 == 0</code></label><label><input type="radio" name="q3"> <code>numero / 2 == 0</code></label><label><input type="radio" name="q3"> <code>numero % 2 == 2</code></label><label><input type="radio" name="q3"> <code>numero * 2 == 0</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">numero = 7<br>se numero % 2 <input data-answer="=="> 0 entao<br>&nbsp;&nbsp;escreval("Par")<br>senao<br>&nbsp;&nbsp;escreval("Ímpar")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>%</code> é o operador de <strong>resto</strong>: devolve o que sobra da divisão, não o resultado dela.</li>
+  <li>"É par?" é a mesma pergunta que "o resto da divisão por 2 é zero?".</li>
+  <li>O teste seguro é <code>n % 2 == 0</code> para par e o <code>senao</code> para ímpar.</li>
+  <li><code>n % 2 == 1</code> falha com negativos, porque <code>-3 % 2</code> dá <code>-1</code>.</li>
+  <li>Zero é par: <code>0 % 2</code> dá <code>0</code>.</li>
+  <li>Decimais não têm paridade: <code>7.5 % 2</code> dá <code>1.5</code> e o programa responde "ímpar" por acidente.</li>
+  <li>O <code>%</code> com divisor zero para o programa: <code>Erro: divisão por zero</code>.</li>
+  <li>O valor lido com <code>leia()</code> precisa ser número; inicialize (<code>n = 0</code>) antes.</li>
+  <li>O mesmo teste serve para múltiplos: <code>% 3 == 0</code>, <code>% 5 == 0</code>, <code>% 10 == 0</code>.</li>
+  <li>Quando há dois resultados, teste o caso de definição exata (resto zero) e deixe o resto no <code>senao</code>.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maior de Idade — o programa completo, do leia à decisão | Guia Lógica</title>
+<meta name="description" content="Maior de idade na lógica de programação para quem nunca programou: o programa completo com leia, o limite dos 18, faixas de idade, entrada vazia e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Maior de Idade</span></h1>
+
+<p class="intro">A <strong>Ana</strong> trabalha na portaria do clube do bairro nas noites de festa. A regra é a mais conhecida do país: dezoito anos ou mais, entra; abaixo disso, só com um responsável. Parece uma aula curta — uma comparação, duas mensagens —, mas é justamente por ser tão curta que ela junta tudo o que você aprendeu até aqui: <code>leia()</code>, decisão, comparação com limite, mensagem com o nome da pessoa e o cuidado com a entrada que não veio. Nesta aula você monta esse programa em três versões, até a que a Ana usaria de verdade.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O programa mínimo de maioridade, do jeito mais direto possível.</li>
+  <li>O limite dos 18 anos: quando usar <code>&gt;=</code> e por que <code>&gt;</code> deixa o 18 de fora.</li>
+  <li>Ler a idade com <code>leia()</code> e decidir com o valor digitado.</li>
+  <li>Montar a mensagem com o nome junto do texto.</li>
+  <li>As faixas de idade (criança, adolescente, adulto, idoso) com a escada de <code>senao se</code>.</li>
+  <li>O que fazer quando o <code>leia()</code> não recebe nada e devolve <code>nulo</code>.</li>
+  <li>O teste de mesa com 17, 18 e 19 — os três casos que importam.</li>
+  <li>Idade com casas decimais: por que 17,9 não é maior de idade.</li>
+  <li>As três versões do programa (v1, v2, v3), cada uma com o seu custo.</li>
+  <li>Os erros reais: texto no lugar de número, sinal trocado e comparação com <code>nulo</code>.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>). O que você vê depois de cada comando é a sessão do terminal: a linha digitada pela Ana aparece junto do pedido do programa, como acontece num terminal de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia: a regra de toda porta</h2>
+
+<p>Regras de portaria têm uma característica que as torna boas para aprender: são <strong>completas e exclusivas</strong>. Todo mundo que chega é maior de idade ou não é; não existe a terceira opção, e ninguém é as duas coisas. Isso significa que o programa pode ser escrito com um <code>se</code> e um <code>senao</code>, e que ele nunca vai ficar calado: uma das duas mensagens sempre sai.</p>
+
+<p>O segundo motivo para começar por esse programa é que ele tem <strong>entrada</strong>. Até agora, quase todo exemplo tinha o valor escrito no arquivo. Aqui a idade vem do teclado, e isso traz uma responsabilidade nova: o programa precisa estar preparado para o que o leitor digitar, inclusive para o caso de não digitar nada. O valor vem de fora, e o programa não tem controle sobre ele.</p>
+
+<p>O custo de fazer isso bem é pequeno — uma linha de inicialização e um teste a mais —, mas o custo de fazer mal é grande: um programa que quebra quando a entrada vem vazia, ou que libera a entrada de um menor de idade por causa de um sinal trocado. É por isso que a regra dos 18 anos é o exercício clássico de decisão em todo curso de programação do mundo: ela é simples de entender e implacável com quem escreve descuidadamente.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na portaria</th><th>No programa</th></tr>
+<tr><td>Perguntar a idade</td><td><code>escreva("Idade: ")</code> + <code>leia(idade)</code></td></tr>
+<tr><td>Comparar com a regra do clube</td><td><code>se idade &gt;= 18 entao</code></td></tr>
+<tr><td>Liberar a entrada</td><td><code>escreval("Pode entrar")</code></td></tr>
+<tr><td>Pedir um responsável</td><td>O bloco do <code>senao</code></td></tr>
+<tr><td>Alguém que chega sem falar a idade</td><td><code>leia()</code> devolve <code>nulo</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O programa mínimo</h2>
+
+<p>Comece com a idade escrita no próprio arquivo. Não é o programa final, mas é a versão que deixa a regra visível:</p>
+
+<pre class="file" data-file="v1.alg">idade = 20
+
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+senao
+  escreval("Precisa de um responsável")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>idade = 20</dt><dd>o valor de teste. Na versão final, esta linha será substituída pela leitura do teclado.</dd>
+  <dt>idade &gt;= 18</dt><dd>a regra do clube: maior <strong>ou igual</strong> a 18. É essa a comparação que o estatuto usa, e é ela que decide o caso de quem tem exatamente 18 anos.</dd>
+  <dt>escreval("Pode entrar")</dt><dd>o caminho de quem passa. Fica dentro do <code>se</code>, com dois espaços de recuo.</dd>
+  <dt>senao</dt><dd>o caminho de quem não passa. Não tem condição própria: é todo o resto.</dd>
+  <dt>fimse</dt><dd>fecha a decisão. Depois dele, o programa seguiria normalmente (aqui não há mais nada).</dd>
+</dl>
+
+<pre class="term">$ logica v1.alg
+Pode entrar</pre>
+
+<p>Rode com <code>idade = 17</code> e a outra mensagem aparece. Note que o programa não tem como "não responder": qualquer número cai em um dos dois blocos. Essa garantia é o que torna o <code>se/senao</code> a estrutura certa para regras de sim ou não — se você usasse só um <code>se</code>, o programa ficaria calado para os menores, e a Ana teria de descobrir sozinha o que fazer com eles.</p>
+
+<hr>
+
+<h2>3. O limite dos 18: <code>&gt;=</code> ou <code>&gt;</code>?</h2>
+
+<p>Este é o detalhe que separa o programa que funciona do programa que "quase" funciona. A regra é <strong>dezoito ou mais</strong>. Com <code>&gt; 18</code>, quem tem exatamente 18 anos fica de fora:</p>
+
+<pre class="file" data-file="limite.alg">idade = 18
+
+se idade &gt; 18 entao
+  escreval("Pode entrar")
+senao
+  escreval("Volte com um responsável")
+fimse</pre>
+
+<pre class="term">$ logica limite.alg
+Volte com um responsável</pre>
+
+<p>Uma pessoa de 18 anos sendo mandada de volta para casa: o programa está obedecendo, e a regra é que está escrita errado. A correção é trocar o sinal por <code>&gt;=</code>. O mesmo cuidado vale para qualquer limite: "a partir de 60" é <code>&gt;= 60</code>, "até 12 anos" é <code>&lt;= 12</code>, "mais de 100 reais" é <code>&gt; 100</code>. A palavra em português diz qual sinal usar, e vale a pena ler a regra em voz alta antes de escrever a comparação.</p>
+
+<div class="trylogica" data-goal="out:Pode entrar;;semerro">
+<p class="try-task"><strong>Missão:</strong> quem tem exatamente 18 anos é maior de idade, mas o programa o manda embora porque usa <code>&gt;</code>. Corrija o sinal e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 18
+se idade &gt; 18 entao
+  escreval("Pode entrar")
+senao
+  escreval("Volte com um responsável")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = 18
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+senao
+  escreval("Volte com um responsável")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>4. Ler a idade do teclado</h2>
+
+<p>Agora o valor vem de fora. Duas linhas mudam: a inicialização (que declara o tipo) e o <code>leia()</code>, que espera a resposta. O pedido ao leitor é feito com <code>escreva()</code>, sem o "l" no fim, para que a resposta apareça na mesma linha:</p>
+
+<pre class="file" data-file="v2.alg">idade = 0
+escreva("Idade: ")
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+senao
+  escreval("Precisa de um responsável")
+fimse</pre>
+
+<pre class="term">$ logica v2.alg
+Idade: 20
+Pode entrar
+$ logica v2.alg
+Idade: 15
+Precisa de um responsável</pre>
+
+<p>A linha <code>idade = 0</code> antes do <code>leia</code> não é decoração. O <code>leia()</code> decide o tipo do valor lido olhando o que já está na variável: se ela é número, o texto digitado é convertido em número; se a variável ainda não existe, o valor entra como texto. Sem a inicialização, a comparação com <code>18</code> falha:</p>
+
+<pre class="out">Erro na linha 3: não dá para comparar "20" com 18 usando &gt;=</pre>
+
+<p>As aspas em volta de <code>"20"</code> são a pista: texto, não número. A mensagem também dá a linha exata onde a comparação aconteceu — nesse caso, a linha do <code>se</code>, e não a do <code>leia</code>. Quando você vir esse erro, não olhe a entrada: olhe a inicialização, que provavelmente foi esquecida.</p>
+
+<hr>
+
+<h2>5. A mensagem com o nome</h2>
+
+<p>Um programa de portaria que não cumprimenta ninguém é frio, e a Ana sabe disso. Juntar o nome à mensagem é fácil: mais um <code>leia</code> e a variável dentro do <code>escreval</code>, separada por vírgula.</p>
+
+<pre class="file" data-file="v3.alg">nome = ""
+idade = 0
+
+escreva("Nome: ")
+leia(nome)
+escreva("Idade: ")
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval(nome, " pode entrar: maior de idade")
+senao
+  escreval(nome, ", você tem ", idade, " anos: precisa de um responsável")
+fimse</pre>
+
+<pre class="term">$ logica v3.alg
+Nome: Ana
+Idade: 20
+Ana pode entrar: maior de idade</pre>
+
+<p>Repare na inicialização de cada variável: <code>nome = ""</code> (texto vazio, duas aspas coladas) e <code>idade = 0</code> (número). São essas duas linhas que dizem ao <code>leia</code> o que esperar de cada resposta — e é por isso que a segunda leitura, a da idade, vira número mesmo que a Ana digite "20" como texto. Rodando com uma pessoa menor de idade:</p>
+
+<pre class="term">$ logica v3.alg
+Nome: Bia
+Idade: 15
+Bia, você tem 15 anos: precisa de um responsável</pre>
+
+<p>A mensagem do <code>senao</code> usa a idade lida para explicar a recusa, e isso é uma escolha de projeto: o programa poderia dizer só "não pode entrar", mas dizer o motivo e o número é mais útil para quem está na fila. O custo é uma mensagem mais longa e mais fácil de errar na montagem — por isso o teste de mesa da seção 8 confere a saída inteira, e não só "apareceu alguma coisa".</p>
+
+<div class="trylogica" data-goal="out:Ana pode entrar;;semerro" data-entrada="Ana&#10;20">
+<p class="try-task"><strong>Missão:</strong> o programa lê o nome e a idade, mas a mensagem de liberação não usa o nome. Faça a saída ser <code>Ana pode entrar</code>, incluindo a variável <code>nome</code> no <code>escreval</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nome = ""
+idade = 0
+
+leia(nome)
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+senao
+  escreval("Não pode entrar")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">nome = ""
+idade = 0
+
+leia(nome)
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval(nome, " pode entrar")
+senao
+  escreval("Não pode entrar")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>6. As faixas de idade</h2>
+
+<p>A portaria do clube tem regras diferentes para cada faixa: 60 anos ou mais não paga entrada; de 18 a 59 paga inteira; de 12 a 17 paga meia; abaixo de 12 entra com o responsável. São quatro categorias exclusivas — o caso perfeito para a escada de <code>senao se</code>:</p>
+
+<pre class="file" data-file="faixas.alg">idade = 0
+leia(idade)
+
+se idade &gt;= 60 entao
+  escreval("Idoso")
+senao se idade &gt;= 18 entao
+  escreval("Adulto")
+senao se idade &gt;= 12 entao
+  escreval("Adolescente")
+senao
+  escreval("Criança")
+fimse</pre>
+
+<pre class="term">$ logica faixas.alg
+70
+Idoso
+$ logica faixas.alg
+30
+Adulto
+$ logica faixas.alg
+15
+Adolescente
+$ logica faixas.alg
+7
+Criança</pre>
+
+<p>Quatro execuções, quatro respostas, nenhuma sobreposição. O degrau mais exigente vem primeiro (60), e cada degrau abaixo só é testado se os de cima falharam — por isso não é preciso escrever "idade entre 18 e 59". O <code>senao</code> do pé pega as crianças, que são o resto.</p>
+
+<p>Vale comparar com a versão de dois caminhos da seção 2: lá, a pergunta era de sim ou não e a resposta era binária. Aqui, a mesma idade pode cair em quatro lugares, e a estrutura muda. Escolher entre <code>se/senao</code> e a escada não é preferência de estilo: é consequência de quantas categorias a regra tem.</p>
+
+<div class="trylogica" data-goal="out:Criança;;semerro" data-entrada="8">
+<p class="try-task"><strong>Missão:</strong> com 8 anos, o programa fica calado, porque a escada não tem o último degrau. Acrescente o <code>senao</code> mostrando <code>Criança</code> antes do <code>fimse</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 0
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval("Adulto")
+senao se idade &gt;= 12 entao
+  escreval("Adolescente")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = 0
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval("Adulto")
+senao se idade &gt;= 12 entao
+  escreval("Adolescente")
+senao
+  escreval("Criança")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>7. Quando a idade não vem: o <code>nulo</code></h2>
+
+<p>Existe um caso que ninguém pensa no começo: o programa pede a idade e a pessoa não digita nada. No guia, quando a entrada acaba, o <code>leia()</code> devolve <code>nulo</code> — o valor que representa "nada". E aí a comparação com 18 não tem o que comparar:</p>
+
+<pre class="file" data-file="semteste.alg">idade = 0
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval("Maior de idade")
+senao
+  escreval("Menor de idade")
+fimse</pre>
+
+<pre class="out">Erro na linha 4: não dá para comparar nulo com 18 usando &gt;=</pre>
+
+<p>A mensagem é clara sobre o problema: o valor da esquerda é <code>nulo</code>. A solução é testar antes, com <code>idade == nulo</code>, e deixar a comparação numérica para o <code>senao</code> — um aninhamento, como você viu na aula anterior:</p>
+
+<pre class="file" data-file="comteste.alg">idade = 0
+leia(idade)
+
+se idade == nulo entao
+  escreval("Nenhuma idade foi informada")
+senao
+  se idade &gt;= 18 entao
+    escreval("Maior de idade")
+  senao
+    escreval("Menor de idade")
+  fimse
+fimse</pre>
+
+<pre class="term">$ logica comteste.alg
+Nenhuma idade foi informada
+$ logica comteste.alg
+20
+Maior de idade</pre>
+
+<p>Sem entrada, o programa avisa em vez de quebrar; com entrada, decide normalmente. Repare no formato do teste: <code>== nulo</code> é uma comparação de igualdade, e funciona porque <code>nulo</code> é um valor como outro qualquer. O que não funciona é <code>&gt;</code> ou <code>&lt;</code> com <code>nulo</code>, porque não há ordem entre "nada" e um número.</p>
+
+<div class="tip">
+<strong>Por que se preocupar com entrada vazia?</strong>
+<p>Na tela do guia, você sempre digita alguma coisa. Num programa de verdade, a entrada pode vir de um arquivo, de outro programa ou de um formulário abandonado. Testar o <code>nulo</code> antes de comparar é o primeiro hábito de quem escreve programa para durar — e o custo é uma linha e um nível de recuo.</p>
+</div>
+
+<hr>
+
+<h2>8. Teste de mesa com 17, 18 e 19</h2>
+
+<p>Três valores bastam para cobrir a regra dos 18: um abaixo, um exatamente no limite e um acima. A tabela mostra o programa da seção 3 (o do sinal errado) com cada um deles:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>idade</code></th><th><code>idade &gt; 18</code></th><th>Bloco que roda</th><th>Saída</th></tr>
+<tr><td>17</td><td>falso</td><td><code>senao</code></td><td>Volte com um responsável</td></tr>
+<tr><td>18</td><td>falso</td><td><code>senao</code></td><td>Volte com um responsável — <strong>errado</strong></td></tr>
+<tr><td>19</td><td>verdadeiro</td><td><code>se</code></td><td>Pode entrar</td></tr>
+</table>
+</div>
+
+<p>Com <code>&gt;= 18</code>, a linha do 18 muda de coluna: a comparação vira verdadeiro e a saída passa a ser "Pode entrar". Esse é o valor de borda — o número exato onde a regra muda de resposta —, e é sempre nele que os defeitos de comparação se escondem. Testar só com 17 e 19 daria a impressão de que o programa está certo.</p>
+
+<p>O mesmo raciocínio vale para a versão com entrada: rode com 17, 18 e 19 no teclado, e confira a mensagem inteira, incluindo o nome e o número. Um programa de portaria que diz "Ana pode entrar" para uma Ana de 17 anos é um defeito que só aparece quando alguém confere a saída por completo.</p>
+
+<hr>
+
+<h2>9. Idade com casas decimais</h2>
+
+<p>Nem toda idade é inteira: uma criança de 17,9 anos ainda não fez 18. O programa lida com isso naturalmente, porque a comparação é numérica e não se importa com as casas:</p>
+
+<pre class="file" data-file="decimal.alg">idade = 17.9
+
+se idade &gt;= 18 entao
+  escreval("Maior de idade")
+senao
+  escreval("Menor de idade")
+fimse</pre>
+
+<pre class="term">$ logica decimal.alg
+Menor de idade</pre>
+
+<p>Com 18.0, a resposta muda — e o programa mostra "Maior de idade", porque 18,0 é igual a 18. A regra em português ("dezoito anos completos") é o que importa: se a intenção fosse considerar só a parte inteira, você usaria <code>inteiro(idade)</code>, e 17,9 viraria 17 de qualquer forma. O que não se deve fazer é confiar que a entrada sempre vem redonda.</p>
+
+<p>Vale o mesmo aviso da aula de par ou ímpar: número com ponto é <strong>real</strong>, e o programa imprime sem zeros sobrando. Se você digitar <code>18,0</code> com vírgula, o valor não é um número — a vírgula separa argumentos no código. No teclado, a Ana digitaria <code>18</code>; num formulário, a conversão é problema de quem lê.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a inicialização esquecida</strong>
+<p>O valor entra como texto e a comparação com número para o programa.</p>
+<pre class="file" data-file="seminicializar.alg">escreva("Idade: ")
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+fimse</pre>
+<pre class="out">Erro na linha 4: não dá para comparar "20" com 18 usando &gt;=</pre>
+<p>A correção é uma linha: <code>idade = 0</code> antes do <code>leia</code>. Detalhe importante: a mensagem aponta a linha da comparação, não a do <code>leia</code> — o erro só aparece quando alguém tenta usar o valor como número.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — comparação com <code>nulo</code></strong>
+<p>A entrada acabou antes de o programa perguntar, e a idade ficou valendo <code>nulo</code>.</p>
+<pre class="file" data-file="nulo.alg">idade = 0
+leia(idade)
+
+se idade &gt;= 18 entao
+  escreval("Maior de idade")
+senao
+  escreval("Menor de idade")
+fimse</pre>
+<pre class="out">Erro na linha 4: não dá para comparar nulo com 18 usando &gt;=</pre>
+<p>Teste antes: <code>se idade == nulo entao</code>, com a comparação numérica no <code>senao</code>. É o aninhamento da seção 7, e ele resolve o caso sem quebrar o programa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o sinal trocado, que não dá erro</strong>
+<p>O programa roda, responde com convicção e está errado no limite.</p>
+<pre class="file" data-file="sinal.alg">idade = 18
+se idade &gt; 18 entao
+  escreval("Pode entrar")
+senao
+  escreval("Volte com um responsável")
+fimse</pre>
+<pre class="out">Volte com um responsável</pre>
+<p>Dezoito anos é maior de idade, e o programa não concorda. Nenhuma mensagem de erro: só a resposta errada. Este é o defeito de borda clássico, e o único jeito de pegá-lo é testar o valor exatamente igual ao limite.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — as duas mensagens no mesmo caminho</strong>
+<p>Quem esquece o <code>senao</code> acaba escrevendo as duas mensagens dentro do <code>se</code>.</p>
+<pre class="file" data-file="duas.alg">idade = 20
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+  escreval("Volte com um responsável")
+fimse</pre>
+<pre class="out">Pode entrar
+Volte com um responsável</pre>
+<p>O programa obedeceu: as duas linhas estão no bloco do sim. Quando a saída tem mensagens contraditórias, desconfie da estrutura antes do texto — provavelmente falta um <code>senao</code> separando os caminhos.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th></tr>
+<tr><td><code>idade &gt;= 18</code></td><td>maior ou igual a 18 — a regra do clube</td></tr>
+<tr><td><code>idade &gt; 18</code></td><td>estritamente maior: deixa o 18 de fora</td></tr>
+<tr><td><code>idade = 0</code> antes do <code>leia</code></td><td>faz o valor lido entrar como número</td></tr>
+<tr><td><code>leia(idade)</code> sem entrada</td><td>guarda <code>nulo</code> na variável</td></tr>
+<tr><td><code>idade == nulo</code></td><td>testa se nada foi informado</td></tr>
+<tr><td><code>idade &gt;= 60</code> / <code>&gt;= 12</code></td><td>faixas para a escada de <code>senao se</code></td></tr>
+<tr><td><code>escreval(nome, " pode entrar")</code></td><td>junta texto e variável com vírgula</td></tr>
+<tr><td><code>idade = "18"</code></td><td>texto: a comparação com número falha</td></tr>
+</table>
+</div>
+
+<p>O programa final da Ana junta as três versões desta aula: a inicialização das duas variáveis, as duas leituras com pedido na mesma linha, a comparação com <code>&gt;=</code> e a mensagem que usa o nome. Não há nada de novo nele — e é justamente esse o ponto: um programa completo é feito de peças que você já viu, montadas na ordem certa.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual comparação respeita a regra "dezoito anos ou mais"?</p><label><input type="radio" name="q1"> <code>idade &gt; 18</code></label><label><input type="radio" name="q1"> <code>idade &gt;= 18</code></label><label><input type="radio" name="q1"> <code>idade != 18</code></label><label><input type="radio" name="q1"> <code>idade &lt;= 18</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que <code>idade = 0</code> aparece antes de <code>leia(idade)</code>?</p><label><input type="radio" name="q2"> para o programa mostrar zero na tela</label><label><input type="radio" name="q2"> porque o <code>leia</code> exige uma variável já usada em conta</label><label><input type="radio" name="q2"> para declarar que a variável guarda número e o valor lido ser convertido</label><label><input type="radio" name="q2"> para apagar o valor anterior da entrada</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que o <code>leia()</code> devolve quando a entrada acaba?</p><label><input type="radio" name="q3"> <code>nulo</code>, e comparar com número para o programa</label><label><input type="radio" name="q3"> <code>0</code>, e o programa decide normalmente</label><label><input type="radio" name="q3"> o último valor digitado</label><label><input type="radio" name="q3"> um erro de sintaxe</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">idade = 0<br>leia(idade)<br>se idade <input data-answer="&gt;="> 18 entao<br>&nbsp;&nbsp;escreval("Pode entrar")<br>senao<br>&nbsp;&nbsp;escreval("Precisa de um responsável")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A regra "dezoito ou mais" se escreve <code>idade &gt;= 18</code>; com <code>&gt;</code> o 18 fica de fora.</li>
+  <li>O programa de portaria usa <code>se/senao</code> porque as categorias são exclusivas e cobrem todos os casos.</li>
+  <li>Inicialize a variável (<code>idade = 0</code>) antes do <code>leia</code> para o valor entrar como número.</li>
+  <li>Sem a inicialização: <code>não dá para comparar "20" com 18 usando &gt;=</code>.</li>
+  <li><code>escreva()</code> sem o "l" mantém a resposta na mesma linha do pedido.</li>
+  <li><code>escreval(nome, " pode entrar")</code> junta variável e texto com vírgula.</li>
+  <li>Faixas de idade pedem escada de <code>senao se</code>, do mais exigente para o menos.</li>
+  <li>Quando a entrada acaba, <code>leia()</code> devolve <code>nulo</code>; teste com <code>== nulo</code> antes de comparar.</li>
+  <li>Teste sempre o valor de borda: 17, 18 e 19 cobrem a regra inteira.</li>
+  <li>Idade com casas decimais funciona na comparação: 17,9 é menor de idade.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

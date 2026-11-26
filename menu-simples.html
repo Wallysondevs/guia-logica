@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um Menu Simples — escolhas numeradas no balcão | Guia Lógica</title>
+<meta name="description" content="Menu simples na lógica de programação para quem nunca programou: opções numeradas, senao se, a opção inválida, menu por texto e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Um Menu Simples</span></h1>
+
+<p class="intro">No balcão da <strong>Ana</strong> existe um papel pregado na parede: "1 – Pão; 2 – Leite; 3 – Café". O cliente lê, diz o número e a Ana sabe o que fazer. O menu resolve um problema antigo: em vez de o programa adivinhar o que a pessoa quer, ele mostra as opções e pede uma escolha. Nesta aula você monta esse menu com números, aprende a tratar a opção que ninguém previu, faz a mesma coisa com o nome do produto — e descobre por que o menu de um programa de verdade precisa repetir, coisa que só a próxima trilha vai ensinar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que um menu é a forma mais amigável de pedir uma escolha.</li>
+  <li>A mostrar as opções com <code>escreval()</code> e a ler a escolha com <code>leia()</code>.</li>
+  <li>A transformar números em ações com a escada de <code>senao se</code>.</li>
+  <li>Por que a opção inválida precisa de um <code>senao</code> — e o que acontece sem ele.</li>
+  <li>A guardar um valor (o preço) dentro do ramo escolhido e usá-lo depois.</li>
+  <li>Menu por texto: comparar o nome do produto com <code>==</code>.</li>
+  <li>Aceitar <code>Pão</code>, <code>pão</code> e <code>PÃO</code> com <code>minusculo()</code>.</li>
+  <li>Por que o menu roda uma vez só e o que falta para ele repetir.</li>
+  <li>O teste de mesa com as opções 1, 2 e uma inválida.</li>
+  <li>Os erros reais: opção lida como texto, <code>=</code> no lugar de <code>==</code> e a falta do <code>senao</code> final.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>). O que aparece depois de cada comando é a sessão do terminal: as opções impressas pelo programa, a escolha digitada e a resposta.</p>
+
+<hr>
+
+<h2>1. A ideia: o menu do balcão</h2>
+
+<p>Um menu é uma <strong>lista fechada de escolhas</strong>. O papel na parede da padaria funciona assim: o cliente não inventa o pedido, ele aponta para uma das linhas. Para o programa, isso é uma vantagem enorme, porque cada linha pode ser tratada por um pedaço de código específico, sem depender de adivinhação.</p>
+
+<p>Pense no que aconteceria sem menu: o cliente digita "quero um pão". O programa teria de entender a frase, separar as palavras, aceitar "pão", "pãozinho", "pão francês" e por aí. Com menu, o cliente digita <code>1</code>, e a única coisa que o programa precisa fazer é comparar um número. O menu troca liberdade por previsibilidade — e essa troca é quase sempre boa quando o programa é pequeno e o usuário tem pressa.</p>
+
+<p>O custo aparece quando a lista cresce: cada opção nova é mais um degrau na escada de decisões, e mais uma linha no papel da parede. Um menu com trinta opções é difícil de ler e de manter; a solução, em níveis mais adiante, é guardar as opções numa lista e percorrer. No nível 1, você trabalha com três ou quatro opções, que é o tamanho em que a escada ainda é legível.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No balcão</th><th>No programa</th></tr>
+<tr><td>O papel com as opções na parede</td><td>Os <code>escreval("1 - Pão")</code></td></tr>
+<tr><td>"Qual você quer?"</td><td><code>escreva("Escolha: ")</code></td></tr>
+<tr><td>O número dito pelo cliente</td><td><code>leia(opcao)</code></td></tr>
+<tr><td>A Ana indo buscar o pão</td><td>O bloco do <code>se opcao == 1</code></td></tr>
+<tr><td>"Não temos isso"</td><td>O <code>senao</code> final, com "Opção inválida"</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O menu por número</h2>
+
+<p>O programa abaixo mostra duas opções, lê a escolha e responde. É o esqueleto de qualquer menu numerado:</p>
+
+<pre class="file" data-file="menu.alg">escreval("1 - Pão")
+escreval("2 - Leite")
+escreva("Escolha: ")
+
+opcao = 0
+leia(opcao)
+
+se opcao == 1 entao
+  escreval("Pão: R$ 0.50")
+senao se opcao == 2 entao
+  escreval("Leite: R$ 4.00")
+senao
+  escreval("Opção inválida")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>escreval("1 - Pão")</dt><dd>uma linha do menu. O número no começo é o que o cliente vai digitar; o traço separa o número do nome e não tem função nenhuma além de deixar a leitura fácil.</dd>
+  <dt>opcao = 0</dt><dd>a inicialização que declara "aqui mora um número". Sem ela, o <code>leia</code> guardaria texto e todas as comparações com número dariam falso, em silêncio.</dd>
+  <dt>leia(opcao)</dt><dd>lê a linha digitada e guarda na variável. Como ela já era número, o texto é convertido.</dd>
+  <dt>se opcao == 1 entao</dt><dd>o primeiro degrau da escada: a escolha foi 1? Cada opção do menu vira um degrau, na mesma ordem em que aparece no papel.</dd>
+  <dt>senao</dt><dd>o pé da escada, para qualquer número que não seja 1 nem 2. É o que evita o programa ficar calado quando o cliente digita 9.</dd>
+</dl>
+
+<pre class="term">$ logica menu.alg
+1 - Pão
+2 - Leite
+Escolha: 1
+Pão: R$ 0.50</pre>
+
+<p>O programa mostrou o menu, pediu a escolha e respondeu com o preço do pão. Note a ordem das coisas: o menu é impresso <strong>antes</strong> da leitura, porque o cliente precisa vê-lo para saber o que digitar. Manter essa ordem parece óbvio, mas é um dos erros mais comuns de quem começa — o programa pede a escolha e só depois mostra as opções, e ninguém sabe o que responder.</p>
+
+<p>Rodando com a segunda opção, a outra mensagem aparece. O que muda é só o caminho dentro da escada:</p>
+
+<pre class="term">$ logica menu.alg
+1 - Pão
+2 - Leite
+Escolha: 2
+Leite: R$ 4.00</pre>
+
+<hr>
+
+<h2>3. O degrau da opção inválida</h2>
+
+<p>Todo menu precisa de um plano para o número que não existe. Sem o <code>senao</code> final, o cliente que digita 9 recebe silêncio:</p>
+
+<pre class="file" data-file="semelse.alg">escreval("1 - Pão")
+escreval("2 - Leite")
+escreva("Escolha: ")
+
+opcao = 0
+leia(opcao)
+
+se opcao == 1 entao
+  escreval("Pão: R$ 0.50")
+senao se opcao == 2 entao
+  escreval("Leite: R$ 4.00")
+fimse</pre>
+
+<pre class="term">$ logica semelse.alg
+1 - Pão
+2 - Leite
+Escolha: 9</pre>
+
+<p>Depois do número 9 não veio nada: nem mensagem, nem erro. O programa terminou normalmente, e o cliente ficou sem saber se o pedido foi aceito. É o tipo de falha que não aparece nos testes (o programa "roda sem erro") e que aparece no balcão, na forma de uma pessoa esperando por tempo demais.</p>
+
+<div class="warning">
+<strong>O <code>senao</code> final não é opcional em menu</strong>
+<p>A opção inválida é o caso mais previsível de todos: você sabe que ela vai acontecer, porque o cliente pode digitar qualquer coisa. Deixar o <code>senao</code> de fora é como não ter plano para a fila andar quando o sistema cai. Escreva a mensagem — "Opção inválida", "Escolha de 1 a 2", "Não temos isso hoje" — e o programa nunca fica calado.</p>
+</div>
+
+<div class="trylogica" data-goal="out:Opção inválida;;semerro" data-entrada="9">
+<p class="try-task"><strong>Missão:</strong> o cliente digitou 9 e o programa ficou calado. Acrescente o <code>senao</code> com a mensagem <code>Opção inválida</code> antes do <code>fimse</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("1 - Pão")
+escreval("2 - Leite")
+opcao = 0
+leia(opcao)
+
+se opcao == 1 entao
+  escreval("Pão: R$ 0.50")
+senao se opcao == 2 entao
+  escreval("Leite: R$ 4.00")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">escreval("1 - Pão")
+escreval("2 - Leite")
+opcao = 0
+leia(opcao)
+
+se opcao == 1 entao
+  escreval("Pão: R$ 0.50")
+senao se opcao == 2 entao
+  escreval("Leite: R$ 4.00")
+senao
+  escreval("Opção inválida")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>4. Guardar o preço no ramo e mostrar no fim</h2>
+
+<p>Num caixa de verdade, o menu não responde só com texto: ele soma. A estrutura é a mesma, com uma diferença importante — cada ramo guarda o valor numa variável, e o <code>escreval</code> fica <strong>depois</strong> do <code>fimse</code>, uma vez só:</p>
+
+<pre class="file" data-file="caixa.alg">escreval("1 - Café  3.00")
+escreval("2 - Pão   1.50")
+escreva("Escolha: ")
+
+opcao = 0
+leia(opcao)
+
+se opcao == 1 entao
+  total = 3.00
+senao se opcao == 2 entao
+  total = 1.50
+senao
+  total = 0
+fimse
+
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica caixa.alg
+1 - Café  3.00
+2 - Pão   1.50
+Escolha: 2
+Total: 1.5</pre>
+
+<p>Repare em duas coisas. Primeiro, o <code>total</code> foi criado dentro dos ramos — três ramos, três atribuições, e todas as variáveis com o mesmo nome. Isso funciona porque só um ramo roda: ao sair do <code>fimse</code>, <code>total</code> existe, com o valor do caminho escolhido. Segundo, o preço saiu como <code>1.5</code> e não <code>1.50</code>: o programa não guarda zeros à direita, como você viu na aula de variáveis.</p>
+
+<p>O ramo da opção inválida também precisa atribuir: <code>total = 0</code>. Sem isso, o <code>escreval</code> final quebraria com <code>a variável "total" não existe</code> quando o cliente digitasse 9 — porque nenhum dos outros ramos teria rodado. É um detalhe pequeno que separa o programa que funciona do programa que funciona <em>quase sempre</em>.</p>
+
+<pre class="term">$ logica caixa.alg
+1 - Café  3.00
+2 - Pão   1.50
+Escolha: 9
+Total: 0</pre>
+
+<p>Há uma alternativa a atribuir <code>0</code> no ramo inválido: inicializar <code>total = 0</code> antes da decisão, e deixar o ramo inválido só com a mensagem de erro. As duas funcionam; a segunda tem a vantagem de garantir que a variável exista antes de qualquer ramo, e a desvantagem de esconder que o valor zero ali significa "nada escolhido". Escolha uma e mantenha o padrão no programa inteiro.</p>
+
+<div class="trylogica" data-goal="out:Total: 1.5;;semerro" data-entrada="2">
+<p class="try-task"><strong>Missão:</strong> o cliente escolheu o pão (opção 2) e o total saiu 0, porque a escada não tem o degrau do pão. Acrescente <code>senao se opcao == 2 entao</code> com <code>total = 1.50</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("1 - Café  3.00")
+escreval("2 - Pão   1.50")
+opcao = 0
+leia(opcao)
+
+se opcao == 1 entao
+  total = 3.00
+senao
+  total = 0
+fimse
+
+escreval("Total: ", total)
+</pre>
+<pre class="solucao" data-file="programa.alg">escreval("1 - Café  3.00")
+escreval("2 - Pão   1.50")
+opcao = 0
+leia(opcao)
+
+se opcao == 1 entao
+  total = 3.00
+senao se opcao == 2 entao
+  total = 1.50
+senao
+  total = 0
+fimse
+
+escreval("Total: ", total)
+</pre>
+</div>
+
+<hr>
+
+<h2>5. Menu por texto: o nome do produto</h2>
+
+<p>Nem todo menu é numerado. Em muitas situações é mais natural o cliente dizer o nome do produto, e o programa compara com as opções conhecidas:</p>
+
+<pre class="file" data-file="texto.alg">pedido = ""
+leia(pedido)
+
+se pedido == "pão" entao
+  escreval("Setor 1: padaria")
+senao se pedido == "leite" entao
+  escreval("Setor 2: frios")
+senao
+  escreval("Pergunte no balcão")
+fimse</pre>
+
+<pre class="term">$ logica texto.alg
+pão
+Setor 1: padaria
+$ logica texto.alg
+leite
+Setor 2: frios
+$ logica texto.alg
+sabonete
+Pergunte no balcão</pre>
+
+<p>Aqui o <code>senao</code> final é ainda mais importante do que no menu numérico. Com números, o universo de opções inválidas é finito e previsível (qualquer coisa fora de 1 e 2). Com texto, qualquer palavra do mundo pode chegar — inclusive com acento trocado, maiúscula, espaço no fim. O <code>senao</code> é a rede que garante uma resposta para todas elas.</p>
+
+<p>E o texto é exato: <code>"pão"</code> não é <code>"Pão"</code>. É o assunto da aula de comparação de textos, e o motivo pelo qual o menu por texto precisa de uma camada de tolerância, que é o que vem a seguir.</p>
+
+<hr>
+
+<h2>6. Aceitar maiúscula e minúscula</h2>
+
+<p>O cliente digita <code>Pão</code> com maiúscula porque é assim que se escreve no começo da frase. O programa, se comparar exatamente, responde "Pergunte no balcão" — e a Ana tem de explicar que o sistema é chato. A correção é normalizar os dois lados antes de comparar, com <code>minusculo()</code>:</p>
+
+<pre class="file" data-file="tolerante.alg">pedido = ""
+leia(pedido)
+
+se minusculo(pedido) == "pão" entao
+  escreval("Setor 1: padaria")
+senao se minusculo(pedido) == "leite" entao
+  escreval("Setor 2: frios")
+senao
+  escreval("Pergunte no balcão")
+fimse</pre>
+
+<pre class="term">$ logica tolerante.alg
+Pão
+Setor 1: padaria
+$ logica tolerante.alg
+LEITE
+Setor 2: frios
+$ logica tolerante.alg
+sabonete
+Pergunte no balcão</pre>
+
+<p>Os textos do lado direito da comparação já estão em minúsculas, então normalizar só o lado esquerdo basta. A regra da aula de textos continua valendo — "ou os dois lados, ou nenhum" —, e aqui o lado direito já está no formato final. Se as opções do menu estivessem escritas em maiúsculas no código, você usaria <code>maiusculo()</code> dos dois lados.</p>
+
+<p>O que a normalização <strong>não</strong> resolve é o acento: <code>pao</code> continua diferente de <code>pão</code>. Para aceitar as duas grafias, o jeito simples é incluir as duas na condição com <code>ou</code>: <code>se minusculo(pedido) == "pão" ou minusculo(pedido) == "pao" entao</code>. Fica comprido, mas é honesto: o programa aceita exatamente as formas que você escreveu, e nenhuma surpresa.</p>
+
+<div class="trylogica" data-goal="out:Setor 1: padaria;;semerro" data-entrada="Pão">
+<p class="try-task"><strong>Missão:</strong> o cliente digitou <code>Pão</code> com maiúscula e o programa respondeu "Pergunte no balcão". Use <code>minusculo()</code> nas comparações para aceitar qualquer caixa e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">pedido = ""
+leia(pedido)
+
+se pedido == "pão" entao
+  escreval("Setor 1: padaria")
+senao se pedido == "leite" entao
+  escreval("Setor 2: frios")
+senao
+  escreval("Pergunte no balcão")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">pedido = ""
+leia(pedido)
+
+se minusculo(pedido) == "pão" entao
+  escreval("Setor 1: padaria")
+senao se minusculo(pedido) == "leite" entao
+  escreval("Setor 2: frios")
+senao
+  escreval("Pergunte no balcão")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>7. O menu roda uma vez só</h2>
+
+<p>Rode o programa do menu e responda. Ele mostra as opções, lê a escolha, responde — e termina. Para pedir outra coisa, o cliente precisa rodar o programa de novo. Num sistema de verdade, o menu ficaria na tela até a pessoa escolher "sair"; para isso é preciso uma <strong>repetição</strong>, que é o assunto da trilha seguinte deste guia (<code>enquanto</code>).</p>
+
+<p>Vale entender o que falta, mesmo sem escrever ainda. O menu precisa de três coisas que ele já tem (mostrar, ler, decidir) mais uma que ele não tem: <em>voltar para o começo</em>. O <code>enquanto</code> faz exatamente isso — repete um bloco enquanto uma condição for verdadeira — e é por isso que ele aparece logo depois das decisões na ordem do guia: sem decisão, não há como sair do laço.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que o menu faz hoje</th><th>O que falta para ser um sistema</th></tr>
+<tr><td>Mostra as opções</td><td>—</td></tr>
+<tr><td>Lê a escolha</td><td>—</td></tr>
+<tr><td>Responde uma vez</td><td>Repetir até o cliente sair (<code>enquanto</code>)</td></tr>
+<tr><td>Trata opção inválida com mensagem</td><td>Voltar ao menu depois do erro</td></tr>
+<tr><td>Soma um item por execução</td><td>Acumular vários itens (acumulador)</td></tr>
+</table>
+</div>
+
+<p>Há um jeito de simular duas compras sem laço: rodar o programa duas vezes. É o que a Ana faz hoje com a libreta — e é exatamente o custo que a repetição vai eliminar. Enquanto isso, um menu de uma execução já é útil: ele resolve o caso da consulta rápida de preço, que é o que o papel na parede da padaria faz.</p>
+
+<hr>
+
+<h2>8. Teste de mesa com 1, 2 e 9</h2>
+
+<p>O teste de mesa de um menu é uma tabela de três colunas: a opção, o degrau que casou e a saída. Use o programa da seção 2:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>opcao</code></th><th>Degrau avaliado</th><th>Resultado</th><th>Saída</th></tr>
+<tr><td>1</td><td><code>opcao == 1</code></td><td>verdadeiro</td><td>Pão: R$ 0.50</td></tr>
+<tr><td>2</td><td><code>opcao == 1</code> falso, <code>opcao == 2</code> verdadeiro</td><td>verdadeiro no segundo</td><td>Leite: R$ 4.00</td></tr>
+<tr><td>9</td><td>os dois falsos</td><td>cai no <code>senao</code></td><td>Opção inválida</td></tr>
+</table>
+</div>
+
+<p>Repare na segunda linha: a escada avaliou o primeiro degrau antes de aceitar o segundo. Isso importa quando duas opções podem casar com o mesmo valor (por exemplo, se você escrever <code>opcao &gt;= 1</code> em vez de <code>opcao == 1</code>): a primeira condição verdadeira vence, e o resto da escada vira código morto. Em menu, use sempre <code>==</code> com o número exato da opção.</p>
+
+<p>O terceiro caso é o que quase ninguém testa e o que mais aparece no balcão. Testar só as opções válidas dá a impressão de que o programa está pronto; a opção inválida é que revela se o <code>senao</code> existe e se ele atribui os valores que o resto do programa espera.</p>
+
+<hr>
+
+<h2>9. Quando a opção não é número</h2>
+
+<p>Uma armadilha silenciosa do menu numérico: se a variável não for inicializada como número, o valor lido entra como texto e <strong>todas</strong> as comparações com número dão falso. O programa não quebra: ele responde "Opção inválida" para qualquer escolha.</p>
+
+<pre class="file" data-file="seminicializar.alg">escreva("Escolha (1 ou 2): ")
+leia(opcao)
+
+se opcao == 1 entao
+  escreval("Você escolheu pão")
+senao se opcao == 2 entao
+  escreval("Você escolheu leite")
+senao
+  escreval("Opção inválida")
+fimse</pre>
+
+<pre class="term">$ logica seminicializar.alg
+Escolha (1 ou 2): 1
+Opção inválida</pre>
+
+<p>O cliente digitou 1, a opção existe, e o programa disse que é inválida. O motivo: <code>"1"</code> (texto) não é igual a <code>1</code> (número), como você viu na aula de textos. A correção é a linha <code>opcao = 0</code> antes do <code>leia</code>. Quando o seu menu responder "inválida" para todas as opções, desconfie imediatamente da inicialização.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a opção lida como texto</strong>
+<p>Nenhuma mensagem de erro, e o menu rejeita tudo.</p>
+<pre class="file" data-file="textoopcao.alg">escreva("Escolha: ")
+leia(opcao)
+se opcao == 1 entao
+  escreval("Pão")
+senao
+  escreval("Opção inválida")
+fimse</pre>
+<pre class="out">Opção inválida</pre>
+<p>Digite 1 e o programa responde "inválida". Falta a inicialização <code>opcao = 0</code>, que declara o tipo. Sem ela, o <code>leia</code> guarda o texto <code>"1"</code>, que nunca é igual ao número <code>1</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — <code>=</code> no lugar de <code>==</code></strong>
+<p>O erro de sintaxe mais previsível de todo menu.</p>
+<pre class="file" data-file="umigual.alg">opcao = 0
+leia(opcao)
+se opcao = 1 entao
+  escreval("Pão")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 3: não entendi "= 1 entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem fala do <code>entao</code>, mas o problema é o sinal: dentro de um <code>se</code>, igualdade se escreve com dois sinais. Um sinal é atribuição e não pode aparecer na condição.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o <code>senao</code> final esquecido</strong>
+<p>O programa roda, e a opção inválida não produz nada.</p>
+<pre class="file" data-file="semfinal.alg">opcao = 0
+leia(opcao)
+se opcao == 1 entao
+  escreval("Pão: R$ 0.50")
+senao se opcao == 2 entao
+  escreval("Leite: R$ 4.00")
+fimse</pre>
+<pre class="term">$ logica semfinal.alg
+1 - Pão
+2 - Leite
+Escolha: 9</pre>
+<p>Depois do 9 não veio nada. Acrescente o <code>senao</code> com uma mensagem clara. Em menu, esse degrau não é enfeite: é o único que garante que o cliente sempre receba uma resposta.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o total usado fora do ramo em que foi criado</strong>
+<p>Quando nenhum ramo atribui, a variável não existe depois do <code>fimse</code>.</p>
+<pre class="file" data-file="total.alg">opcao = 0
+leia(opcao)
+se opcao == 1 entao
+  total = 3.00
+fimse
+escreval("Total: ", total)</pre>
+<pre class="out">Erro na linha 5: a variável "total" não existe</pre>
+<p>Com a opção 1 tudo funciona; com qualquer outra, o <code>total</code> nunca foi criado. Inicialize <code>total = 0</code> antes da decisão, ou trate todos os caminhos, incluindo o inválido.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>escreval("1 - Pão")</code></td><td>uma linha do menu na tela</td></tr>
+<tr><td><code>opcao = 0</code> antes do <code>leia</code></td><td>a escolha entra como número</td></tr>
+<tr><td><code>se opcao == 1 entao</code></td><td>o degrau da primeira opção</td></tr>
+<tr><td><code>senao se opcao == 2 entao</code></td><td>o degrau da segunda</td></tr>
+<tr><td><code>senao</code> no pé</td><td>"Opção inválida" — nunca deixe de fora</td></tr>
+<tr><td><code>total = 3.00</code> dentro do ramo</td><td>guarda o preço da escolha</td></tr>
+<tr><td><code>minusculo(pedido) == "pão"</code></td><td>aceita Pão, pão e PÃO</td></tr>
+<tr><td><code>==</code> com o número exato</td><td>em menu, não use <code>&gt;=</code> nem faixas</td></tr>
+</table>
+</div>
+
+<p>Uma última observação sobre ordem: o texto de cada opção deve dizer exatamente o que o ramo faz. Se o menu diz "1 - Pão" e o ramo 1 mostra o preço do leite, o cliente recebe a resposta errada com toda a confiança do mundo. Menus com muitas opções costumam ter esse defeito em um degrau só — e é o tipo de coisa que o teste de mesa com a tabela de degraus encontra em cinco minutos.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O cliente digitou 9 num menu com duas opções. O que deve acontecer?</p><label><input type="radio" name="q1"> o programa termina em silêncio</label><label><input type="radio" name="q1"> o programa dá erro de sintaxe</label><label><input type="radio" name="q1"> o <code>senao</code> final mostra "Opção inválida"</label><label><input type="radio" name="q1"> o programa repete o menu sozinho</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que a linha <code>opcao = 0</code> vem antes do <code>leia(opcao)</code>?</p><label><input type="radio" name="q2"> para o menu mostrar zero na tela</label><label><input type="radio" name="q2"> para o valor lido ser convertido em número</label><label><input type="radio" name="q2"> porque o <code>leia</code> só aceita variáveis com valor zero</label><label><input type="radio" name="q2"> é obrigatório em toda leitura, mesmo de texto</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O cliente digitou <code>Pão</code> e o programa respondeu "Pergunte no balcão". Qual é a correção?</p><label><input type="radio" name="q3"> comparar com <code>minusculo(pedido) == "pão"</code></label><label><input type="radio" name="q3"> usar <code>=</code> em vez de <code>==</code></label><label><input type="radio" name="q3"> trocar <code>senao se</code> por <code>senao</code></label><label><input type="radio" name="q3"> acrescentar mais um <code>fimse</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">opcao = 0<br>leia(opcao)<br>se opcao == 1 entao<br>&nbsp;&nbsp;escreval("Pão")<br><input data-answer="senao"><br>&nbsp;&nbsp;escreval("Opção inválida")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Menu é uma lista fechada de escolhas: a pessoa digita um número (ou um nome) e o programa responde.</li>
+  <li>Mostre as opções <strong>antes</strong> de ler a escolha — com <code>escreval</code> para cada linha.</li>
+  <li>Inicialize a variável da opção (<code>opcao = 0</code>) para o valor entrar como número.</li>
+  <li>Cada opção vira um degrau de <code>senao se</code>, comparando com <code>==</code> e o número exato.</li>
+  <li>O <code>senao</code> final é obrigatório: é o que responde à opção inválida.</li>
+  <li>Guarde o preço numa variável dentro do ramo e mostre depois do <code>fimse</code>.</li>
+  <li>Se o total é usado fora da decisão, todos os caminhos precisam atribuí-lo (ou inicializá-lo antes).</li>
+  <li>Menu por texto compara com <code>==</code> e precisa do <code>senao</code> para a palavra desconhecida.</li>
+  <li><code>minusculo()</code> aceita Pão, pão e PÃO; acento continua contando.</li>
+  <li>Este menu roda uma vez só: repetir exige <code>enquanto</code>, na trilha de repetições.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

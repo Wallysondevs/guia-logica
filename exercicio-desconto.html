@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercício: Desconto — montando a promoção da padaria | Guia Lógica</title>
+<meta name="description" content="Exercício de desconto na lógica de programação para quem nunca programou: a regra em português, escada de descontos, conta de porcentagem e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Exercício: Desconto</span></h1>
+
+<p class="intro">A <strong>Ana</strong> quer uma promoção na padaria, mas quer que o programa calcule sozinho: acima de 100 reais, 10% de desconto; acima de 50, 5%; abaixo disso, preço cheio. E, para quem tem o cupom da semana, mais 5% em cima de tudo. Parece simples — até a hora de escrever. Nesta aula você vai montar esse programa em três versões, e cada versão vai ensinar uma coisa diferente: a regra em português, a conta da porcentagem e a combinação das duas. É o tipo de exercício que aparece em entrevista de emprego, e a razão é simples: ele parece fácil e tem três lugares para errar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A transformar uma promoção escrita em português numa regra de programa.</li>
+  <li>A montar a versão 1: um desconto só, com <code>se</code>.</li>
+  <li>A calcular o valor final com porcentagem, sem cair na armadilha de subtrair o número do desconto.</li>
+  <li>A montar a versão 2: a escada de descontos com <code>senao se</code>.</li>
+  <li>Por que a ordem dos degraus importa (100 antes de 50).</li>
+  <li>O limite "a partir de 100" e o erro de usar <code>&gt;</code>.</li>
+  <li>A montar a versão 3: o cupom da semana somando desconto.</li>
+  <li>Como arredondar o valor em reais com <code>arredonde()</code>.</li>
+  <li>O teste de mesa com 120, 80 e 30 — as três faixas.</li>
+  <li>Os erros reais: valor como texto, variável criada só num ramo e a conta com o desconto errado.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>). Cada saída desta página foi copiada do terminal, e as mensagens de erro também.</p>
+
+<hr>
+
+<h2>1. O problema: a promoção da Ana</h2>
+
+<p>Antes de pensar em código, escreva a regra como você explicaria para um funcionário novo. A promoção tem três faixas de desconto e um bônus condicional:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Compra</th><th>Desconto</th><th>Exemplo</th></tr>
+<tr><td>100 reais ou mais</td><td>10%</td><td>120 → paga 108</td></tr>
+<tr><td>de 50 a 99,99</td><td>5%</td><td>80 → paga 76</td></tr>
+<tr><td>abaixo de 50</td><td>nenhum</td><td>30 → paga 30</td></tr>
+<tr><td>tem o cupom da semana</td><td>mais 5%</td><td>120 com cupom → paga 102</td></tr>
+</table>
+</div>
+
+<p>Repare que a tabela já responde às perguntas mais difíceis. Ela diz que as faixas são <strong>exclusivas</strong> (ninguém tem 10% e 5% ao mesmo tempo), que o limite de baixo é <strong>inclusivo</strong> ("100 ou mais") e que o cupom é <strong>independente</strong> da faixa (soma com o que já houver). Sem essa tabela, você escreveria o programa três vezes e ainda ficaria na dúvida.</p>
+
+<p>O custo de fazer a tabela antes é de dez minutos e uma folha de papel. O custo de não fazer é descobrir, no meio do código, que você não sabia se o desconto de 5% era para compras "acima de 50" ou "de 50 a 100" — e reescrever metade do programa. Programas de dinheiro vivem ou morrem nesses detalhes.</p>
+
+<hr>
+
+<h2>2. Versão 1: um desconto só</h2>
+
+<p>Comece pelo caso mais simples: só a faixa dos 100 reais. O programa guarda o percentual numa variável e aplica depois da decisão.</p>
+
+<pre class="file" data-file="v1.alg">total = 120
+desconto = 0
+
+se total &gt;= 100 entao
+  desconto = 10
+fimse
+
+valor_final = total - total * desconto / 100
+escreval("Desconto: ", desconto, "%")
+escreval("A pagar: ", valor_final)</pre>
+
+<dl class="anatomy">
+  <dt>total = 120</dt><dd>o valor da compra. Na versão final, vem do <code>leia()</code>.</dd>
+  <dt>desconto = 0</dt><dd>o percentual, começando em zero. Inicializar aqui evita o erro de variável que não existe quando a compra não tem desconto.</dd>
+  <dt>se total &gt;= 100 entao</dt><dd>a decisão: a compra passa de 100 (inclusive)? Se sim, o percentual vira 10.</dd>
+  <dt>total * desconto / 100</dt><dd>a conta da porcentagem: 120 × 10 ÷ 100 = 12. É esse valor que é subtraído do total.</dd>
+  <dt>valor_final</dt><dd>o resultado, guardado numa variável com nome claro, para poder ser usado depois (mostrar, somar, comparar).</dd>
+</dl>
+
+<pre class="term">$ logica v1.alg
+Desconto: 10%
+A pagar: 108
+$ logica v1.alg        « com total = 80
+Desconto: 0%
+A pagar: 80</pre>
+
+<p>O programa calculou 12 de desconto e mostrou 108. Note a linha <code>desconto = 0</code> antes da decisão: ela garante que a variável existe mesmo quando a condição é falsa. Sem ela, uma compra de 80 faria o programa parar com <code>a variável "desconto" não existe</code> — porque o bloco do <code>se</code> nunca teria rodado.</p>
+
+<hr>
+
+<h2>3. A conta da porcentagem</h2>
+
+<p>Aqui está o erro que derruba mais gente do que qualquer outro nesta aula: subtrair o <strong>número do desconto</strong> em vez de calcular a porcentagem. Veja a diferença:</p>
+
+<pre class="file" data-file="errado.alg">total = 120
+desconto = 10
+valor_final = total - desconto
+escreval("A pagar: ", valor_final)</pre>
+
+<pre class="term">$ logica errado.alg
+A pagar: 110</pre>
+
+<p>O programa mostrou 110, como se o desconto fosse de 10 <em>reais</em>. O desconto é de 10 <strong>por cento</strong>, o que dá 12 reais — e o valor certo é 108. O sinal de menos não sabe o que é porcentagem; ele só subtrai os dois números que você mandar. A conta completa é sempre <code>total - total * desconto / 100</code>, e vale a pena ler como uma frase: "o total, menos o total vezes o desconto dividido por cem".</p>
+
+<p>O mesmo cuidado vale para a soma, quando você tem acréscimo (juros, taxa de entrega em percentual). O padrão é sempre <code>valor * percentual / 100</code>, e não o percentual sozinho. Se você se pegar somando ou subtraindo o percentual direto, pare: a conta está errada.</p>
+
+<div class="trylogica" data-goal="out:A pagar: 108;;semerro">
+<p class="try-task"><strong>Missão:</strong> o desconto é de 10% (12 reais), mas o programa subtraiu 10 reais e mostrou 110. Corrija a conta para <code>total - total * desconto / 100</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = 120
+desconto = 10
+valor_final = total - desconto
+escreval("A pagar: ", valor_final)
+</pre>
+<pre class="solucao" data-file="programa.alg">total = 120
+desconto = 10
+valor_final = total - total * desconto / 100
+escreval("A pagar: ", valor_final)
+</pre>
+</div>
+
+<hr>
+
+<h2>4. Versão 2: a escada de descontos</h2>
+
+<p>Agora as três faixas. Como são categorias exclusivas, a estrutura certa é a escada de <code>senao se</code>, do maior valor para o menor:</p>
+
+<pre class="file" data-file="v2.alg">total = 120
+
+se total &gt;= 100 entao
+  desconto = 10
+senao se total &gt;= 50 entao
+  desconto = 5
+senao
+  desconto = 0
+fimse
+
+valor_final = total - total * desconto / 100
+escreval("Desconto: ", desconto, "%")
+escreval("A pagar: ", valor_final)</pre>
+
+<pre class="term">$ logica v2.alg
+Desconto: 10%
+A pagar: 108</pre>
+
+<p>O desconto começa em 10% e o programa nem testa as faixas de baixo: a primeira condição já deu verdadeiro. Rodando com outros valores, a escada mostra o seu valor:</p>
+
+<pre class="term">$ logica v2.alg         « com total = 80
+Desconto: 5%
+A pagar: 76
+$ logica v2.alg         « com total = 30
+Desconto: 0%
+A pagar: 30</pre>
+
+<p>Repare que o pé da escada atribui zero em vez de ficar vazio. Isso não é preciosismo: se o <code>senao</code> não atribuísse, a variável <code>desconto</code> não existiria para compras de 30 reais, e a linha do <code>valor_final</code> quebraria. Todo caminho da decisão precisa deixar as variáveis que o resto do programa usa.</p>
+
+<div class="trylogica" data-goal="out:Desconto: 5%;;semerro">
+<p class="try-task"><strong>Missão:</strong> uma compra de 80 reais deveria receber 5% de desconto, mas o programa só conhece a faixa dos 100 e mostra 0%. Acrescente o degrau <code>senao se total &gt;= 50 entao</code> com <code>desconto = 5</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = 80
+
+se total &gt;= 100 entao
+  desconto = 10
+senao
+  desconto = 0
+fimse
+
+escreval("Desconto: ", desconto, "%")
+</pre>
+<pre class="solucao" data-file="programa.alg">total = 80
+
+se total &gt;= 100 entao
+  desconto = 10
+senao se total &gt;= 50 entao
+  desconto = 5
+senao
+  desconto = 0
+fimse
+
+escreval("Desconto: ", desconto, "%")
+</pre>
+</div>
+
+<hr>
+
+<h2>5. O limite: "a partir de 100"</h2>
+
+<p>A tabela da promoção diz "100 reais ou mais". Com <code>&gt;</code>, a compra de exatamente 100 fica sem desconto — e nem sempre alguém percebe:</p>
+
+<pre class="file" data-file="limite.alg">total = 100
+
+se total &gt; 100 entao
+  desconto = 10
+senao
+  desconto = 0
+fimse
+
+escreval("A pagar: ", total - total * desconto / 100)</pre>
+
+<pre class="term">$ logica limite.alg
+A pagar: 100</pre>
+
+<p>O cliente gastou exatamente 100, tinha direito a 10%, e o programa cobrou o valor cheio. Com <code>&gt;=</code>, a saída vira 90. Esse é o defeito de borda clássico: o programa funciona para todos os valores "normais" (120, 80, 30) e falha só no número redondo, que é justamente o valor que os clientes gostam de gastar.</p>
+
+<div class="trylogica" data-goal="out:A pagar: 90;;semerro">
+<p class="try-task"><strong>Missão:</strong> a regra vale <strong>a partir de</strong> 100 reais, incluindo os 100. O programa cobrou o valor cheio de uma compra de 100. Corrija o sinal da comparação e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = 100
+
+se total &gt; 100 entao
+  desconto = 10
+senao
+  desconto = 0
+fimse
+
+escreval("A pagar: ", total - total * desconto / 100)
+</pre>
+<pre class="solucao" data-file="programa.alg">total = 100
+
+se total &gt;= 100 entao
+  desconto = 10
+senao
+  desconto = 0
+fimse
+
+escreval("A pagar: ", total - total * desconto / 100)
+</pre>
+</div>
+
+<hr>
+
+<h2>6. Versão 3: o cupom da semana</h2>
+
+<p>O cupom dá 5% extras e é <strong>independente</strong> da faixa: soma com o desconto que a compra já tiver. São duas decisões separadas, com <code>fimse</code> próprios, uma depois da outra:</p>
+
+<pre class="file" data-file="v3.alg">total = 120
+cupom = "PAO10"
+desconto = 0
+
+se total &gt;= 100 entao
+  desconto = 10
+senao se total &gt;= 50 entao
+  desconto = 5
+fimse
+
+se maiusculo(cupom) == "PAO10" entao
+  desconto = desconto + 5
+fimse
+
+valor_final = total - total * desconto / 100
+escreval("Desconto: ", desconto, "%")
+escreval("A pagar: ", valor_final)</pre>
+
+<pre class="term">$ logica v3.alg
+Desconto: 15%
+A pagar: 102</pre>
+
+<p>Três detalhes importantes aqui. O primeiro: a segunda decisão é um <code>se</code> sozinho, sem <code>senao</code>, porque não ter cupom não é erro — é o caso normal. O segundo: o desconto é <strong>somado</strong> ao que já existia, com <code>desconto = desconto + 5</code>. O terceiro: a comparação usa <code>maiusculo()</code> nos dois lados, para o cupom valer digitado como <code>PAO10</code>, <code>pao10</code> ou <code>Pao10</code>.</p>
+
+<p>Se você tivesse colocado o cupom dentro da escada, com <code>senao</code>, o cliente que gastou 30 reais e tem cupom perderia o bônus. As duas regras são independentes, e o código precisa refletir isso: duas decisões separadas. Essa é a diferença prática entre esta versão e a anterior, e a razão pela qual ela é a única que atende a promoção inteira.</p>
+
+<hr>
+
+<h2>7. Arredondando o valor em reais</h2>
+
+<p>Nem toda conta de porcentagem dá um número redondo. Uma compra de 33,33 com 5% de desconto dá 31,6635 — quatro casas depois da vírgula, o que não existe em dinheiro:</p>
+
+<pre class="file" data-file="decimal.alg">total = 33.33
+desconto = 5
+valor_final = total - total * desconto / 100
+escreval("A pagar: ", valor_final)</pre>
+
+<pre class="term">$ logica decimal.alg
+A pagar: 31.6635</pre>
+
+<p>Para arredondar em reais, use <code>arredonde()</code>, que devolve o inteiro mais próximo. A receita é multiplicar por 100, arredondar e dividir por 100 de volta:</p>
+
+<pre class="file" data-file="centavos.alg">total = 33.33
+desconto = 5
+valor_final = total - total * desconto / 100
+valor_final = arredonde(valor_final * 100) / 100
+escreval("A pagar: ", valor_final)</pre>
+
+<pre class="term">$ logica centavos.alg
+A pagar: 31.66</pre>
+
+<p>Agora o valor tem duas casas, como uma nota fiscal. Repare que <code>arredonde(31.6635)</code> sozinho daria 32 — arredondar para o inteiro antes de dividir por 100 é o que preserva os centavos. E note que <code>arredonde()</code> arredonda o "meio" para cima: <code>arredonde(2.5)</code> dá 3 e <code>arredonde(107.5)</code> dá 108. Em dinheiro, essa diferença de um centavo pode virar discussão no balcão, então é bom saber qual regra o seu programa usa.</p>
+
+<hr>
+
+<h2>8. Teste de mesa com 120, 80 e 30</h2>
+
+<p>Três valores — um por faixa — cobrem a escada inteira. A tabela segue o programa da versão 2:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>total</code></th><th>Primeiro degrau</th><th>Segundo degrau</th><th><code>desconto</code></th><th><code>valor_final</code></th></tr>
+<tr><td>120</td><td>120 ≥ 100: verdadeiro</td><td>não avaliado</td><td>10</td><td>108</td></tr>
+<tr><td>80</td><td>80 ≥ 100: falso</td><td>80 ≥ 50: verdadeiro</td><td>5</td><td>76</td></tr>
+<tr><td>30</td><td>falso</td><td>falso</td><td>0</td><td>30</td></tr>
+</table>
+</div>
+
+<p>Faça também a conta à mão, na última coluna, sem olhar a saída do programa: 120 menos 10% é 108; 80 menos 5% é 76; 30 sem desconto é 30. Se o seu teste de mesa e a saída do programa divergirem, a diferença está numa linha — e você já sabe qual é a fórmula, então o defeito só pode estar no valor do percentual ou na condição que o escolheu.</p>
+
+<p>Se você quiser testar a versão 3, inclua a coluna do cupom: com cupom, o desconto de 120 vira 15% e o valor final, 102; sem cupom, 10% e 108. Duas linhas a mais na tabela, e a regra inteira fica coberta.</p>
+
+<hr>
+
+<h2>9. O custo da promoção</h2>
+
+<p>Um programa de desconto não é só um exercício de lógica: ele mexe no dinheiro da padaria. Vale usar o próprio interpretador para responder à pergunta que a Ana faria — "quanto isso me custa por dia?". Suponha 40 clientes, todos gastando 120 reais:</p>
+
+<pre class="file" data-file="custo.alg">clientes = 40
+media = 120
+desconto = 10
+
+perda_por_cliente = media * desconto / 100
+perda_no_dia = clientes * perda_por_cliente
+
+escreval("Desconto por cliente: ", perda_por_cliente)
+escreval("Total de desconto no dia: ", perda_no_dia)</pre>
+
+<pre class="term">$ logica custo.alg
+Desconto por cliente: 12
+Total de desconto no dia: 480</pre>
+
+<p>Quatrocentos e oitenta reais por dia. Com o cupom somando mais 5%, cada cliente deixa 18 reais e o dia fecha em 720 — e o programa mostra isso na hora, mudando uma linha:</p>
+
+<pre class="term">$ logica custo-cupom.alg
+Desconto por cliente: 18
+Total de desconto no dia: 720</pre>
+
+<p>Esse é o tipo de conta que justifica aprender a programar antes de aprender qualquer linguagem: a regra é a mesma, o que muda é quem faz as contas. Feita de cabeça, a Ana erraria uma vez por semana; feita pelo programa, ela confere a regra uma vez por mês e o resto é consequência. O custo de escrever o programa é uma tarde; o benefício é não errar mais o troco.</p>
+
+<p>E há um detalhe de projeto escondido nessa conta: o desconto é calculado a partir da <strong>média</strong>, não do total real do dia. Num sistema de verdade, você acumularia o valor de cada compra (assunto de acumulador, na trilha de repetições) e calcularia o desconto no fim. Aqui, a média serve para responder "quanto custa a promoção" antes de ligá-la — uma pergunta de planejamento, não de caixa.</p>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — o total entrou como texto</strong>
+<p>O <code>leia()</code> sem inicialização, o erro de sempre.</p>
+<pre class="file" data-file="texto.alg">leia(total)
+se total &gt;= 100 entao
+  desconto = 10
+fimse
+escreval("Desconto: ", desconto)</pre>
+<pre class="out">Erro na linha 2: não dá para comparar "120" com 100 usando &gt;=</pre>
+<p>As aspas em volta do <code>"120"</code> mostram que o valor é texto. Inicialize <code>total = 0</code> antes do <code>leia</code>. Note que o programa não avisa no momento da leitura: o erro só aparece na comparação.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a variável criada num ramo só</strong>
+<p>Sem o <code>senao</code>, o <code>desconto</code> só existe para quem teve desconto.</p>
+<pre class="file" data-file="semramo.alg">total = 80
+se total &gt;= 100 entao
+  desconto = 10
+fimse
+escreval("Desconto: ", desconto)</pre>
+<pre class="out">Erro na linha 5: a variável "desconto" não existe</pre>
+<p>Com 120 o programa funcionaria; com 80, o bloco do <code>se</code> não roda e a variável nunca é criada. Inicialize <code>desconto = 0</code> antes da decisão, ou trate todos os caminhos, inclusive o de "sem desconto".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a conta com o número em vez da porcentagem</strong>
+<p>O programa roda, mostra um valor plausível e está errado.</p>
+<pre class="file" data-file="contaerrada.alg">total = 120
+desconto = 10
+valor_final = total - desconto
+escreval("A pagar: ", valor_final)</pre>
+<pre class="out">A pagar: 110</pre>
+<p>Deveria ser 108. O desconto é percentual, não um valor em reais. Sempre <code>total - total * desconto / 100</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a ordem dos degraus invertida</strong>
+<p>A escada testando 50 antes de 100 — e todo mundo recebendo 5%.</p>
+<pre class="file" data-file="ordem.alg">total = 120
+se total &gt;= 50 entao
+  desconto = 5
+senao se total &gt;= 100 entao
+  desconto = 10
+fimse
+escreval("Desconto: ", desconto, "%")</pre>
+<pre class="out">Desconto: 5%</pre>
+<p>O comprador de 120 reais recebeu o desconto menor, porque a primeira condição já era verdadeira e a escada parou ali. Com <code>&gt;=</code>, o maior número vem primeiro.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th></tr>
+<tr><td><code>total * desconto / 100</code></td><td>o valor do desconto em reais</td></tr>
+<tr><td><code>total - total * desconto / 100</code></td><td>o valor a pagar</td></tr>
+<tr><td><code>total &gt;= 100</code></td><td>"a partir de 100", inclusive</td></tr>
+<tr><td><code>total &gt; 100</code></td><td>deixa o 100 de fora — defeito comum</td></tr>
+<tr><td><code>senao se total &gt;= 50</code></td><td>o degrau da faixa seguinte</td></tr>
+<tr><td><code>desconto = desconto + 5</code></td><td>soma o cupom ao desconto da faixa</td></tr>
+<tr><td><code>arredonde(v * 100) / 100</code></td><td>duas casas, como dinheiro</td></tr>
+<tr><td><code>maiusculo(cupom) == "PAO10"</code></td><td>aceita o cupom em qualquer caixa</td></tr>
+</table>
+</div>
+
+<p>O resumo da jornada: a versão 1 ensinou a estruturar (decisão + variável + conta); a versão 2 ensinou a escada e a ordem; a versão 3 ensinou a combinar regras independentes. Nenhuma delas usa comando novo — todas usam o que você já viu nas nove aulas anteriores deste grupo. É assim que um programa de verdade é feito: com peças conhecidas, montadas na ordem certa.</p>
+
+<hr>
+
+<h2>12. Desafios</h2>
+
+<p>Antes das perguntas de múltipla escolha, quatro desafios para fazer no editor. Todos usam só o que você já aprendeu.</p>
+
+<p><strong>Desafio 1.</strong> Troque o <code>total = 120</code> por <code>total = 0</code> e <code>leia(total)</code>, e teste a versão 3 com 60 (deve dar 5%), 60 com cupom (10%) e 40 (0%). Antes de rodar, preveja cada valor final no papel.</p>
+
+<p><strong>Desafio 2.</strong> Acrescente uma faixa nova: acima de 200 reais, 15%. Onde ela entra na escada? Se você a colocar embaixo, o que acontece com uma compra de 250?</p>
+
+<p><strong>Desafio 3.</strong> Faça o programa mostrar também <em>quanto</em> a pessoa economizou, em reais, e não só o percentual. A conta é a mesma da seção 3 — mas agora você precisa guardá-la numa variável com nome claro.</p>
+
+<p><strong>Desafio 4.</strong> Crie a mensagem "Frete grátis" para compras acima de 150 reais, independente do desconto. É uma decisão separada ou um degrau da escada? Justifique a escolha com a regra da padaria, e não com o código.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Uma compra de 120 reais com 10% de desconto: qual é o valor a pagar?</p><label><input type="radio" name="q1"> 110</label><label><input type="radio" name="q1"> 108</label><label><input type="radio" name="q1"> 100</label><label><input type="radio" name="q1"> 12</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que a escada de descontos começa pelo degrau dos 100?</p><label><input type="radio" name="q2"> porque 100 é maior que 50</label><label><input type="radio" name="q2"> porque o <code>senao se</code> exige ordem crescente</label><label><input type="radio" name="q2"> porque a primeira condição verdadeira vence, e o degrau mais exigente precisa vir antes</label><label><input type="radio" name="q2"> porque o programa testa todos os degraus e soma os descontos</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O cupom dá 5% extras. Qual estrutura está certa?</p><label><input type="radio" name="q3"> uma decisão separada, depois da escada, somando ao desconto</label><label><input type="radio" name="q3"> um <code>senao</code> dentro da escada, substituindo o desconto</label><label><input type="radio" name="q3"> um <code>se</code> antes do desconto, com <code>desconto = 5</code></label><label><input type="radio" name="q3"> um <code>fimse</code> a mais no fim do programa</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">total = 120<br>desconto = 10<br>valor_final = total - total * <input data-answer="desconto"> / 100<br>escreval("A pagar: ", valor_final)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Escreva a regra em português (tabela de faixas) antes de escrever o programa.</li>
+  <li>Desconto percentual se calcula com <code>total * desconto / 100</code>, nunca subtraindo o número do percentual.</li>
+  <li>Inicialize as variáveis antes da decisão: <code>desconto = 0</code> garante que ela exista em todos os caminhos.</li>
+  <li>Faixas exclusivas pedem escada de <code>senao se</code>, do maior valor para o menor quando se usa <code>&gt;=</code>.</li>
+  <li>"A partir de 100" é <code>&gt;= 100</code>; com <code>&gt;</code> o valor 100 fica sem desconto.</li>
+  <li>Regras independentes (o cupom) pedem decisões separadas, com o seu próprio <code>fimse</code>.</li>
+  <li>Somar desconto é <code>desconto = desconto + 5</code>, e não uma nova atribuição que apaga o anterior.</li>
+  <li>Para dinheiro com duas casas: <code>arredonde(v * 100) / 100</code>.</li>
+  <li>Teste uma compra por faixa (120, 80, 30) mais os valores de borda (100, 50).</li>
+  <li>Programa de dinheiro premia a conferência: cada erro de sinal vira cobrança errada na tela.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
