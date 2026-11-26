@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quando o Programa Não Roda — erros de sintaxe | Guia Lógica</title>
+<meta name="description" content="Erros de sintaxe no pseudocódigo em português: como ler a mensagem do interpretador, o que é a linha do erro e os casos reais de parêntese, aspas, entao e fimse esquecidos.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Quando o Programa Não Roda</span></h1>
+
+<p class="intro">A <strong>Ana</strong> deixou um bilhete para a funcionária nova: "feche o caixa e conte o dinhiero". A moça leu, entendeu a intenção e mesmo assim parou no meio — <em>dinhiero</em> não quer dizer nada. O computador é um leitor ainda mais rígido: ele não adivinha intenção nenhuma. Quando encontra uma palavra que não conhece, um parêntese sem par ou uma aspa aberta, ele <strong>para antes de executar qualquer coisa</strong> e devolve uma mensagem dizendo onde desistiu. Esse é o erro de <strong>sintaxe</strong>: o programa está escrito de um jeito que a linguagem não aceita. Nesta aula você aprende a ler essa mensagem sem pânico — e a consertar o programa olhando para o lugar certo.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é sintaxe e por que o computador não "entende a ideia" de um programa mal escrito.</li>
+  <li>A diferença entre o programa que <strong>não roda</strong> e o que roda e para no meio.</li>
+  <li>As três partes de uma mensagem de erro: o tipo, a linha e o que faltou.</li>
+  <li>Os casos mais comuns: parêntese, aspas, <code>entao</code> e <code>fimse</code>.</li>
+  <li>Por que <code>print</code>, <code>if</code> e <code>while</code> não funcionam aqui.</li>
+  <li>O que fazer com <code>;</code>, <code>{ }</code> e <code>:=</code> vindos de outra linguagem.</li>
+  <li>Como o número da linha é contado (comentários e linhas vazias entram na conta).</li>
+  <li>Por que aparece um erro por vez e o que fazer com isso.</li>
+  <li>Três mensagens que confundem, com a explicação de cada uma.</li>
+  <li>Uma tabela de consulta: mensagem, causa e conserto.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas com extensão <code>.alg</code> e o comando <code>logica</code> para rodar. As mensagens de erro estão copiadas do terminal, com o número da linha e tudo.</p>
+
+<hr>
+
+<h2>1. A ideia: a receita com a palavra trocada</h2>
+
+<p>Escrever um programa é parecido com escrever uma receita para alguém que nunca cozinhou. "Bata três ovos" funciona. "Bata três ovos até ficar fofo" funciona também. Mas "bata três ovso" não: quem está lendo para, volta e pergunta o que é <em>ovso</em>. A receita inteira fica parada por causa de uma letra.</p>
+
+<p>O computador faz exatamente isso, e sem a menor educação para adivinhar. Ele conhece um conjunto pequeno de palavras — <code>escreva</code>, <code>escreval</code>, <code>leia</code>, <code>se</code>, <code>entao</code>, <code>senao</code>, <code>fimse</code>, <code>enquanto</code>, <code>para</code> — e um conjunto de sinais com significado fixo: parênteses, aspas, vírgula, sinais de conta. Tudo o que não está nessa lista, ou está fora do lugar, quebra a leitura.</p>
+
+<p>Notícia ruim? Nem um pouco. É a melhor notícia do começo: como o computador é rígido e previsível, o erro <strong>sempre</strong> tem um lugar e uma causa. Você não precisa "sentir" onde está o problema: a mensagem aponta o lugar, e o conserto costuma ser de um caractere.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na receita da Ana</th><th>No programa</th></tr>
+<tr><td>Palavra que não existe: "ovso"</td><td>Comando que não existe: <code>print</code></td></tr>
+<tr><td>Frase que termina sem ponto</td><td>Comando que termina sem <code>)</code></td></tr>
+<tr><td>Instrução pela metade: "bata três"</td><td>Conta pela metade: <code>escreval(2 + )</code></td></tr>
+<tr><td>Alguém para e avisa: "não entendi essa palavra"</td><td>O interpretador para e mostra a mensagem de erro</td></tr>
+<tr><td>Nada foi para o forno</td><td>Nada apareceu na tela</td></tr>
+</table>
+</div>
+
+<p>Guarde a última linha da tabela: <strong>erro de sintaxe não produz saída nenhuma</strong>. Nem a primeira linha do programa chega a rodar. Você vai ver a prova na seção 3, e ela explica por que às vezes "o programa não faz nada" — ele não está lento, ele nem começou.</p>
+
+<hr>
+
+<h2>2. Sintaxe é a forma — e a forma vem antes do conteúdo</h2>
+
+<p>A palavra <strong>sintaxe</strong> vem da gramática: é o estudo da ordem das palavras numa frase. "A Ana comprou pão" tem sintaxe. "Pão comprou Ana a" não tem — as palavras são as mesmas, mas a ordem quebra a regra.</p>
+
+<p>Num programa, a sintaxe é o conjunto de regras de forma: parênteses que abrem e fecham, aspas em pares, blocos que começam com <code>entao</code> e terminam com <code>fimse</code>. O interpretador verifica essas regras <strong>antes</strong> de executar, linha por linha, do começo ao fim. Só depois de aprovar tudo é que ele começa a rodar.</p>
+
+<p>Isso tem uma consequência que surpreende: um erro na última linha impede a primeira de rodar. Se o programa tem dez linhas e a décima está errada, você não vê nada na tela. É por isso que "não apareceu nada" costuma significar sintaxe, e não "o programa está com preguiça".</p>
+
+<hr>
+
+<h2>3. "Não roda" × "roda e para no meio": dois problemas diferentes</h2>
+
+<p>Existem duas famílias de problema, e a mensagem de cada uma começa de um jeito diferente. A primeira começa com <strong>"Erro de sintaxe"</strong>:</p>
+
+<pre class="file" data-file="quebrado.alg">escreval("Um")
+escreval("Dois"
+escreval("Tres")</pre>
+
+<pre class="term">$ logica quebrado.alg
+Erro de sintaxe na linha 2: falta ")" no fim de "escreval"</pre>
+
+<p>Nem o <code>Um</code> apareceu. O interpretador leu a linha 1, achou correta, leu a linha 2, achou o problema e parou ali — sem executar nada.</p>
+
+<p>A segunda família começa só com <strong>"Erro na linha N"</strong>, sem a palavra sintaxe. Aí o programa <em>estava</em> rodando e tropeçou em algo que só dá para saber na hora, como usar uma variável que ainda não existe:</p>
+
+<pre class="file" data-file="parcial.alg">escreval("Um")
+escreval(x)</pre>
+
+<pre class="term">$ logica parcial.alg
+Um
+Erro na linha 2: a variável "x" não existe</pre>
+
+<p>Aqui o <code>Um</code> apareceu antes do erro. Isso não é inconsistência: é a prova de que o programa começou a rodar. O que já saiu, ficou.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você vê</th><th>Quando acontece</th><th>A tela mostra</th></tr>
+<tr><td><code>Erro de sintaxe na linha N</code></td><td>antes de executar: a forma do programa está errada</td><td>nada</td></tr>
+<tr><td><code>Erro na linha N</code></td><td>durante a execução: o programa tropeçou em algo</td><td>o que já tinha saído</td></tr>
+<tr><td>Nenhuma mensagem</td><td>tudo certo</td><td>a saída completa</td></tr>
+</table>
+</div>
+
+<p>Para saber qual dos dois aconteceu sem olhar a tela, existe um jeito de perguntar ao próprio programa. O modo <code>--testar</code> mostra a saída e o código de saída no fim:</p>
+
+<pre class="term">$ logica --testar quebrado.alg
+Erro de sintaxe na linha 2: falta ")" no fim de "escreval"
+
+---
+código de saída: 1   « 0 quer dizer "rodou até o fim"; 1, "parou no erro"</pre>
+
+<p>Esse número é o que os programas de verdade usam para saber se o outro terminou bem. Guarde a ideia: erro não é silêncio, é um recado com código.</p>
+
+<hr>
+
+<h2>4. A mensagem de erro, pedaço por pedaço</h2>
+
+<p>Toda mensagem de sintaxe deste guia segue o mesmo formato. Saber onde olhar economiza minutos:</p>
+
+<pre class="out">Erro de sintaxe na linha 4: falta ")" no fim de "escreval"</pre>
+
+<dl class="anatomy">
+  <dt>Erro de sintaxe</dt><dd>o <strong>tipo</strong> do problema. Diz que o programa não chegou a rodar. Sem a palavra "sintaxe", o erro aconteceu durante a execução.</dd>
+  <dt>na linha 4</dt><dd>o <strong>lugar</strong>. É a linha do arquivo, contando do topo — inclusive comentários e linhas em branco (seção 10).</dd>
+  <dt>falta ")"</dt><dd>o que o interpretador <strong>esperava encontrar</strong> e não encontrou. Nem sempre é o que está errado: às vezes é o que ficou faltando por causa de um erro anterior.</dd>
+  <dt>no fim de "escreval"</dt><dd>o <strong>contexto</strong>: qual comando ficou aberto. Esse pedaço é o que mais ajuda, porque aponta o comando específico.</dd>
+</dl>
+
+<p>Leia a mensagem sempre da esquerda para a direita, sem pular pedaços. O primeiro pedaço diz se você precisa procurar forma (sintaxe) ou valor (execução); o segundo diz onde colocar o dedo; os dois últimos dizem o que fazer.</p>
+
+<hr>
+
+<h2>5. Caso 1: o parêntese que não fecha</h2>
+
+<p>É o campeão de frequência. Todo comando que recebe valores usa parênteses, e eles vêm em par: um abre, um fecha. Esquecer o de fechar é fácil porque o teclado não avisa:</p>
+
+<pre class="file" data-file="aberto.alg">escreval("Bom dia"</pre>
+
+<pre class="term">$ logica aberto.alg
+Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+
+<p>A mensagem diz exatamente onde olhar e o que falta. O conserto é acrescentar um caractere: <code>escreval("Bom dia")</code>.</p>
+
+<p>Tem um detalhe que engana. O interpretador só percebe a falta quando chega ao fim da linha, então ele aponta a linha onde o parêntese foi aberto — que é a linha certa. Mas se você esquecer o parêntese e a linha seguinte também tiver parênteses, pode ficar a impressão de que o erro está na linha de baixo. Quando a mensagem falar de <code>)</code>, conte os parênteses da linha citada: abriu e não fechou é o caso mais comum.</p>
+
+<div class="trylogica" data-goal="semerro outre:^Bom dia">
+<p class="try-task"><strong>Missão:</strong> o programa não roda porque falta um parêntese. Conserte e clique em Rodar até aparecer <code>Bom dia</code>.</p>
+<pre class="script" data-file="programa.alg">escreval("Bom dia"</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Bom dia")</pre>
+</div>
+
+<hr>
+
+<h2>6. Caso 2: o bloco que abre e não fecha</h2>
+
+<p>Alguns comandos não cabem numa linha só: eles <strong>abrem um bloco</strong>, que contém outros comandos, e precisam de uma palavra para terminar. O <code>se</code> é o primeiro que você vai encontrar. Ele tem duas exigências: a palavra <code>entao</code> no fim da primeira linha e a palavra <code>fimse</code> depois do último comando do bloco.</p>
+
+<pre class="file" data-file="bloco.alg">nota = 7
+se nota &gt; 6 entao
+  escreval("aprovada")</pre>
+
+<pre class="term">$ logica bloco.alg
+Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+
+<p>O programa está incompleto: o <code>se</code> prometeu um bloco e nunca disse onde ele acaba. Repare que a mensagem aponta a linha 2 — a linha do <code>se</code>, onde o bloco começou — e não o fim do arquivo. É uma boa pista: quando a mensagem fala de <code>fimse</code>, procure o <code>se</code> que ficou sem par.</p>
+
+<p>Falta do <code>entao</code> dá uma mensagem parecida, no mesmo lugar:</p>
+
+<pre class="file" data-file="sementao.alg">se 5 &gt; 3
+  escreval("maior")
+fimse</pre>
+
+<pre class="term">$ logica sementao.alg
+Erro de sintaxe na linha 1: falta "entao" no fim do "se"</pre>
+
+<p>As duas palavras formam um par, como parênteses. Se você decorar só uma coisa desta seção, decore isto: <strong>bloco aberto, bloco fechado</strong>. <code>se</code> fecha com <code>fimse</code>; mais adiante você vai ver <code>enquanto</code> fechando com <code>fimenquanto</code> e <code>para</code> com <code>fimpara</code>. A regra é sempre a mesma, e a mensagem sempre diz qual palavra está faltando.</p>
+
+<p>A aula <a href="se.html">se … entao</a> ensina o comando por dentro; aqui o que importa é reconhecer a forma do erro.</p>
+
+<hr>
+
+<h2>7. Caso 3: as aspas que não fecham</h2>
+
+<p>As aspas marcam onde um texto começa e termina. Se a de fechar não vem, o interpretador continua lendo como se o texto não tivesse acabado — e o programa inteiro vira um texto só.</p>
+
+<pre class="file" data-file="aspas.alg">escreval("Total: 10)</pre>
+
+<pre class="term">$ logica aspas.alg
+Erro de sintaxe na linha 1: faltou fechar as aspas</pre>
+
+<p>O conserto é colocar a aspa antes do parêntese: <code>escreval("Total: 10")</code>. Note a diferença de redação: aqui a mensagem não fala de parêntese nem de comando, fala de <strong>aspas</strong>. Cada problema tem sua frase, e é isso que permite ir direto ao ponto.</p>
+
+<p>O hábito que evita 90% desses casos: feche as aspas <em>antes</em> de escrever o texto. Você digita <code>""</code>, coloca o cursor no meio e escreve dentro. O par já está formado, então não há como esquecer.</p>
+
+<div class="trylogica" data-goal="semerro outre:^Total: 10">
+<p class="try-task"><strong>Missão:</strong> a aspa de fechar ficou de fora. Conserte a linha e clique em Rodar até aparecer <code>Total: 10</code>.</p>
+<pre class="script" data-file="programa.alg">escreval("Total: 10)</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Total: 10")</pre>
+</div>
+
+<hr>
+
+<h2>8. Palavras de outra língua</h2>
+
+<p>Quase todo tutorial na internet usa inglês. Quem começa por lá tenta trazer as palavras de lá para cá, e o interpretador responde com uma mensagem que já entrega a tradução:</p>
+
+<pre class="file" data-file="linguas.alg">print("oi")
+if 5 &gt; 3 entao
+  escreval("maior")
+fimse</pre>
+
+<pre class="term">$ logica linguas.alg
+Erro de sintaxe na linha 1: não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</pre>
+
+<p>Só o primeiro erro aparece: o <code>if</code> da linha 2 nem chegou a ser reclamado, porque o programa para no primeiro problema. Rodando o segundo trecho sozinho, a mensagem muda e ensina a forma certa:</p>
+
+<pre class="term">$ logica if.alg
+Erro de sintaxe na linha 1: não entendi "if" — aqui é: se condição entao ... senao ... fimse</pre>
+
+<p>O mesmo acontece com outras palavras conhecidas de outras linguagens. Todas as mensagens abaixo são reais:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreveu</th><th>Mensagem real do interpretador</th></tr>
+<tr><td><code>print("oi")</code></td><td>não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</td></tr>
+<tr><td><code>console.log("oi")</code></td><td>não entendi "console" — aqui se escreve com escreva(...) ou escreval(...)</td></tr>
+<tr><td><code>if … entao</code></td><td>não entendi "if" — aqui é: se condição entao ... senao ... fimse</td></tr>
+<tr><td><code>while … faca</code></td><td>não entendi "while" — aqui o laço é: enquanto condição faca ... fimenquanto</td></tr>
+<tr><td><code>var x = 5</code></td><td>não entendi "var" — aqui a variável nasce sozinha: nome = valor</td></tr>
+</table>
+</div>
+
+<p>Repare no padrão: "não entendi X" seguido de "aqui é Y". O interpretador não está só reclamando — está traduzindo. Isso é de propósito, e é a razão de valer a pena ler a mensagem inteira em vez de olhar só a palavra "erro".</p>
+
+<p>Essa rigidez tem um custo real: quem já programa em Python vai errar por reflexo várias vezes. O ganho é não ter de aprender duas sintaxes ao mesmo tempo, e é por isso que este guia usa a palavra portuguesa em tudo.</p>
+
+<hr>
+
+<h2>9. Pontuação de outra língua: <code>;</code>, <code>{ }</code> e <code>:=</code></h2>
+
+<p>Não são só as palavras. O ponto e vírgula que termina quase toda linha em C e JavaScript não existe aqui, e o interpretador avisa com uma frase que explica a razão:</p>
+
+<pre class="file" data-file="ponto.alg">escreval("oi");</pre>
+
+<pre class="term">$ logica ponto.alg
+Erro de sintaxe na linha 1: não se usa ";" — aqui cada comando fica numa linha</pre>
+
+<p>A mesma ideia vale para as chaves e para a seta de atribuição:</p>
+
+<pre class="term">$ logica chaves.alg
+Erro de sintaxe na linha 1: aqui não se usam chaves { } — o bloco termina em fimse, fimpara, fimenquanto, fimfuncao
+
+$ logica seta.alg
+Erro de sintaxe na linha 1: para guardar valor use "=" — aqui não existe ":="</pre>
+
+<p>Essas três mensagens têm algo em comum: todas dizem qual é o substituto. O <code>;</code> é substituído por nada (o fim da linha já separa comandos), as chaves por palavras de fim, e o <code>:=</code> pelo sinal de igual. Quando a mensagem ensina o substituto, o conserto é mecânico — e você já sabe que não precisa pensar muito.</p>
+
+<div class="trylogica" data-goal="semerro outre:^Tchau">
+<p class="try-task"><strong>Missão:</strong> este programa veio de um tutorial de Python e não roda aqui. Troque o comando pelo equivalente em português e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">print("Tchau")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Tchau")</pre>
+</div>
+
+<hr>
+
+<h2>10. O número da linha: como ele é contado</h2>
+
+<p>O número que aparece na mensagem é a linha do <strong>arquivo</strong>, contada do topo, uma por uma. Comentários contam. Linhas em branco contam. Tudo o que ocupa uma linha ocupa um número.</p>
+
+<pre class="file" data-file="contagem.alg">// programa da padaria
+// versão 1
+
+escreval("Total: "
+escreval("fim")</pre>
+
+<pre class="term">$ logica contagem.alg
+Erro de sintaxe na linha 4: falta ")" no fim de "escreval"</pre>
+
+<p>Para quem olha o editor, o comando quebrado é "a segunda linha de código". Para o interpretador, é a linha 4. Quando as duas contagens não batem, quase sempre é por causa dos comentários e das linhas vazias acima.</p>
+
+<p>Uma consequência prática: se o número apontar uma linha em branco ou um comentário, o problema está <strong>antes</strong> — provavelmente um parêntese ou uma aspa aberta que fez o interpretador engolir as linhas seguintes. Nesse caso, comece a procurar de cima para baixo, não no lugar apontado.</p>
+
+<hr>
+
+<h2>11. Um erro por vez — e isso é uma vantagem</h2>
+
+<p>O interpretador para no primeiro problema e mostra uma mensagem só. Se o programa tem três erros, você vai consertar um, rodar de novo, e ver o segundo:</p>
+
+<pre class="file" data-file="dois.alg">escreval("Bom dia"
+print("Tchau")</pre>
+
+<pre class="term">$ logica dois.alg
+Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+
+<p>O <code>print</code> da linha 2 está errado também, mas não foi mencionado. Conserte o parêntese, rode de novo, e aí a segunda mensagem aparece. Parece lento, mas é o contrário: uma mensagem por vez evita a confusão de três avisos ao mesmo tempo, em que um erro pode ser consequência do outro.</p>
+
+<p>O ciclo é sempre o mesmo, e vale a pena decorá-lo: <strong>leia a mensagem → vá à linha citada → conserte uma coisa → rode de novo</strong>. Não conserte "de uma vez" o que você não entendeu; mexa no que a mensagem aponta e veja o que muda. Cada rodada é uma pergunta feita ao computador, e a resposta vem na hora.</p>
+
+<div class="tip">
+<strong>Se o erro sumiu e apareceu outro</strong>
+<p>Ótimo sinal: você resolveu o primeiro. Se a nova mensagem citar uma linha mais abaixo, o caminho é esse mesmo. Agora, se ela citar uma linha acima, desconfie: talvez você tenha apagado um caractere a mais no conserto.</p>
+</div>
+
+<hr>
+
+<h2>12. Quando dá errado: três mensagens que confundem</h2>
+
+<p>Nem toda mensagem é tão clara quanto as anteriores. Estas três aparecem de verdade e enganam bastante:</p>
+
+<div class="cenario">
+<strong>Confusão 1 — <code>fim se</code> com espaço no meio</strong>
+<p>A palavra é uma só: <code>fimse</code>. Com espaço, o interpretador vê duas coisas que não formam um comando.</p>
+<pre class="file" data-file="espaco.alg">se 5 &gt; 3 entao
+  escreval("maior")
+fim se</pre>
+<pre class="out">Erro de sintaxe na linha 3: não entendi "fim se" — para guardar um valor use nome = valor</pre>
+<p>A mensagem fala de guardar valor, o que não tem nada a ver com o problema. É o caso em que a dica ajuda mais que o texto: o trecho citado é <code>fim se</code>, e a correção é juntar as duas palavras. Quando a mensagem citar um trecho entre aspas, comece por ele.</p>
+</div>
+
+<div class="cenario">
+<strong>Confusão 2 — erro de digitação não é erro de sintaxe</strong>
+<p>Você escreveu o nome de uma variável com uma letra trocada. A forma está perfeita; o problema é o valor não existir.</p>
+<pre class="file" data-file="digito.alg">total = 10
+escreval(totl)</pre>
+<pre class="out">Erro na linha 2: a variável "totl" não existe</pre>
+<p>Repare: <strong>não</strong> aparece "de sintaxe". O programa começou a rodar, criou <code>total</code> e travou ao procurar <code>totl</code>. A mensagem repete o nome exato que foi procurado — compare letra por letra com o nome que você criou.</p>
+</div>
+
+<div class="cenario">
+<strong>Confusão 3 — o erro na linha certa, mas no comando errado</strong>
+<p>Uma linha com dois problemas mostra só um deles, e o conserto pode revelar o segundo na mesma linha.</p>
+<pre class="file" data-file="duplo.alg">escreval("Total: , 10)</pre>
+<pre class="out">Erro de sintaxe na linha 1: faltou fechar as aspas</pre>
+<p>Consertando só a aspa — <code>escreval("Total: , 10")</code> — o programa passa a rodar, mas mostra <code>Total: , 10</code> em vez de <code>Total: 10</code>, porque a vírgula ficou dentro do texto. O erro de sintaxe virou um erro de resultado, que é mais silencioso. Nem todo conserto mínimo resolve o problema de verdade: vale conferir o que saiu na tela.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida: mensagem, causa, conserto</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Causa comum</th><th>Conserto</th></tr>
+<tr><td>falta ")" no fim de "escreval"</td><td>parêntese aberto e não fechado</td><td>acrescentar <code>)</code></td></tr>
+<tr><td>faltou fechar as aspas</td><td>texto começou e não terminou</td><td>fechar com <code>"</code></td></tr>
+<tr><td>falta "entao" no fim do "se"</td><td>o <code>se</code> sem a palavra que abre o bloco</td><td>escrever <code>entao</code> no fim da linha</td></tr>
+<tr><td>falta "fimse" para fechar o "se"</td><td>bloco aberto sem fechamento</td><td>acrescentar <code>fimse</code> no fim</td></tr>
+<tr><td>não entendi "print"</td><td>comando de outra linguagem</td><td><code>escreva</code> ou <code>escreval</code></td></tr>
+<tr><td>não se usa ";"</td><td>ponto e vírgula no fim da linha</td><td>apagar o <code>;</code></td></tr>
+<tr><td>aqui não se usam chaves { }</td><td>bloco de outra linguagem</td><td>usar <code>fimse</code>, <code>fimpara</code>, <code>fimenquanto</code></td></tr>
+<tr><td>para guardar valor use "="</td><td><code>:=</code> ou <code>&lt;-</code></td><td>trocar por <code>=</code></td></tr>
+<tr><td>a variável "x" não existe</td><td>nome digitado errado (não é sintaxe)</td><td>corrigir o nome</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O programa tem um erro de sintaxe na linha 5. O que aparece na tela?</p><label><input type="radio" name="q1"> as quatro primeiras linhas de saída</label><label><input type="radio" name="q1"> nada: o programa não chega a rodar</label><label><input type="radio" name="q1"> metade da saída</label><label><input type="radio" name="q1"> a mensagem de erro e depois a saída</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. A mensagem <code>Erro de sintaxe na linha 3: falta "fimse" para fechar o "se"</code> quer dizer que…</p><label><input type="radio" name="q2"> a linha 3 tem uma palavra em inglês</label><label><input type="radio" name="q2"> falta fechar aspas na linha 3</label><label><input type="radio" name="q2"> o bloco do <code>se</code> começou na linha 3 e não foi fechado</label><label><input type="radio" name="q2"> a variável da linha 3 não existe</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual é o conserto para <code>escreval("oi")</code> quando o interpretador responde <code>não se usa ";"</code>?</p><label><input type="radio" name="q3"> apagar o ponto e vírgula do fim</label><label><input type="radio" name="q3"> trocar <code>escreval</code> por <code>print</code></label><label><input type="radio" name="q3"> acrescentar outro <code>)</code></label><label><input type="radio" name="q3"> usar chaves em vez de parênteses</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">escreval("Total: ", 10<input data-answer=")"></div><p>Complete a linha para o programa rodar e mostrar <code>Total: 10</code>.</p></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Sintaxe</strong> é a forma do programa: parênteses em par, aspas em par, blocos com começo e fim.</li>
+  <li>Erro de sintaxe acontece <strong>antes</strong> de executar: nada aparece na tela.</li>
+  <li>Erro na linha N, sem a palavra sintaxe, acontece durante a execução: o que já saiu, ficou.</li>
+  <li>A mensagem tem três partes: o tipo, a linha e o que faltou — leia as três.</li>
+  <li>Bloco aberto, bloco fechado: <code>se</code> com <code>fimse</code>, <code>enquanto</code> com <code>fimenquanto</code>.</li>
+  <li><code>print</code>, <code>if</code>, <code>while</code>, <code>;</code>, <code>{ }</code> e <code>:=</code> não existem aqui — e a mensagem diz qual é o substituto.</li>
+  <li>O número da linha conta comentários e linhas vazias.</li>
+  <li>Aparece um erro por vez: conserte, rode de novo, repita.</li>
+  <li>Quando a mensagem citar um trecho entre aspas, comece por ele: é ali que o interpretador desistiu.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

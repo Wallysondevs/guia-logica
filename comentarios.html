@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comentários — recados para quem lê o código | Guia Lógica</title>
+<meta name="description" content="Comentários no pseudocódigo em português: a marca //, o que o computador faz com ela, como desligar uma linha sem apagar e os erros reais de quem usa # ou /* */.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Comentários</span></h1>
+
+<p class="intro">A <strong>Ana</strong> guarda as receitas da padaria num caderno de capa dura. Ao lado da receita do pão ela escreveu, com outra cor: "a farinha é a do saco azul, a que já vem peneirada". Ninguém assa essa frase — ela não é ingrediente. Está ali para a Ana de amanhã não repetir um erro que a Ana de hoje já cometeu. Um <strong>comentário</strong> num programa é exatamente esse bilhete na margem: um recado que existe no arquivo, que os seus olhos leem, e que o interpretador joga fora sem executar. Nesta aula você aprende a marca que cria um comentário, onde colocá-la, o que ela esconde e os erros reais que aparecem quando alguém usa a marca errada.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <code>//</code> e o que acontece com o texto que vem depois dele.</li>
+  <li>Que o computador apaga o comentário antes de rodar — e a prova disso, com dois programas.</li>
+  <li>Comentar no fim de uma linha de código, aproveitando o mesmo espaço.</li>
+  <li>Desligar uma linha sem apagar, o jeito mais rápido de achar um defeito.</li>
+  <li>Por que <code>//</code> dentro de um texto não é comentário nenhum.</li>
+  <li>Como escrever um cabeçalho de várias linhas (e por que não existe comentário de bloco).</li>
+  <li>Que acento, aspas e símbolos ficam livres dentro de um comentário.</li>
+  <li>Os três erros clássicos: <code>#</code>, <code>/* */</code> e o <code>//</code> usado como conta.</li>
+  <li>Que a linha do comentário conta no número que aparece nas mensagens de erro.</li>
+  <li>Quando comentar ajuda e quando o comentário só faz barulho.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, programas com extensão <code>.alg</code> e o comando <code>logica</code> para rodar. As saídas estão copiadas do terminal — inclusive as mensagens de erro, com o número da linha.</p>
+
+<hr>
+
+<h2>1. A ideia: o bilhete na margem da receita</h2>
+
+<p>Um programa é lido por duas plateias diferentes. A primeira é o computador, que executa cada comando. A segunda é gente: você daqui a uma semana, a colega que veio ajudar no balcão, o professor que vai corrigir. As duas plateias precisam de coisas diferentes, e o comentário existe para servir só à segunda.</p>
+
+<p>O computador não tem opinião sobre o seu recado. Ele passa os olhos na linha, vê a marca <code>//</code> e considera que dali até o fim da linha não existe mais nada de útil. É como a professora que recebe a prova e ignora o "rascunho" escrito no canto: para a nota, aquilo não vale. Para quem estuda depois, vale ouro.</p>
+
+<p>Isso resolve um problema real da Ana. Ela mesma escreveu a receita do pão, mas três meses depois não lembrava por que a receita manda esperar dez minutos antes de assar. O bilhete na margem responde. Sem ele, a única saída seria refazer a descoberta — ou, pior, mudar a receita sem saber por quê.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno da Ana</th><th>No programa</th></tr>
+<tr><td>O bilhete escrito a lápis na margem</td><td>O comentário depois de <code>//</code></td></tr>
+<tr><td>A receita que a gente segue de verdade</td><td>Os comandos que o computador executa</td></tr>
+<tr><td>Apagar o bilhete não muda o gosto do pão</td><td>Tirar o comentário não muda a saída do programa</td></tr>
+<tr><td>Riscar um passo da receita para testar</td><td>Comentar uma linha para ela não rodar</td></tr>
+<tr><td>Bilhete que só diz "mexer a massa"</td><td>Comentário que repete o óbvio, sem explicar o porquê</td></tr>
+</table>
+</div>
+
+<p>Repare na última linha da tabela: comentário também tem custo. Um arquivo cheio de comentários que repetem o código fica mais longo, mais chato de ler e mais fácil de ficar desatualizado. Você vai ver na seção 11 como escolher o que vale a pena escrever.</p>
+
+<hr>
+
+<h2>2. O primeiro comentário</h2>
+
+<p>O comentário começa com duas barras inclinadas juntas, <code>//</code>, e vai até o fim da linha. Nada de fechar: o fim da linha é o fim do comentário, automaticamente. Duas formas de usar, o mesmo resultado:</p>
+
+<pre class="file" data-file="cabecalho.alg">// Padaria da Ana — fechamento do dia 12/03
+// Calcula o total de uma venda simples.
+preco = 4.5
+quantidade = 3
+total = preco * quantidade
+escreval("Total: ", total)   // mostra o total na tela</pre>
+
+<dl class="anatomy">
+  <dt>//</dt><dd>a <strong>marca do comentário</strong>. Duas barras inclinadas para a direita, sem espaço entre elas. Tudo o que vem depois, na mesma linha, é recado para gente.</dd>
+  <dt>Padaria da Ana — fechamento do dia 12/03</dt><dd>o texto do recado: livre, em português, com acento, número, travessão, o que você quiser. O computador não tenta entender nada disso.</dd>
+  <dt>fim da linha</dt><dd>o limite do comentário. Não existe símbolo para fechar: na linha seguinte, o código volta a valer.</dd>
+  <dt>escreval("Total: ", total)   // mostra…</dt><dd>a mesma marca pode vir <strong>depois</strong> de um comando, na mesma linha. Aí o comentário explica aquela linha específica.</dd>
+</dl>
+
+<pre class="term">$ logica cabecalho.alg
+Total: 13.5</pre>
+
+<p>A saída tem uma linha só. Duas linhas de comentário no começo e um comentário no fim: nada disso apareceu na tela. O programa que ficou para o computador foi este, na prática:</p>
+
+<pre class="file" data-file="o-que-sobra.alg">preco = 4.5
+quantidade = 3
+total = preco * quantidade
+escreval("Total: ", total)</pre>
+
+<p>Essa é a ideia central da aula, então vale dizer de outro jeito: o comentário não é um comando desligado, é <strong>texto que o interpretador remove antes de ler o programa</strong>. Ele some do arquivo que o computador executa, mas continua no arquivo que você edita.</p>
+
+<hr>
+
+<h2>3. A prova: com e sem comentário, a mesma saída</h2>
+
+<p>Não acredite na explicação, verifique. Os dois programas abaixo fazem a mesma coisa; o primeiro tem comentários, o segundo não tem nenhum:</p>
+
+<pre class="file" data-file="com.alg">// total de uma compra na padaria
+preco = 4.5
+quantidade = 3
+total = preco * quantidade
+escreval("Total: ", total)   // sai na tela</pre>
+
+<pre class="file" data-file="sem.alg">preco = 4.5
+quantidade = 3
+total = preco * quantidade
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica com.alg
+Total: 13.5
+$ logica sem.alg
+Total: 13.5</pre>
+
+<p>Byte por byte iguais na saída. É por isso que dá para comentar à vontade sem medo de quebrar o programa: se a saída mudar quando você acrescenta um comentário, o problema está em outro lugar — provavelmente em uma aspa que você deixou aberta dentro do recado.</p>
+
+<p>Essa prova também serve para o contrário. Quando alguém diz "o programa ficou mais lento depois que eu comentei", você já sabe: não foi o comentário. E quando o programa roda igual depois de você apagar três parágrafos de explicação, isso quer dizer que aquelas linhas eram só texto — nada de útil se perdeu.</p>
+
+<hr>
+
+<h2>4. Comentar no fim da linha</h2>
+
+<p>O uso mais frequente no dia a dia é o comentário curto, encostado no comando que ele explica. Ele cabe na mesma linha porque o interpretador só olha o que vem <strong>antes</strong> das duas barras:</p>
+
+<pre class="file" data-file="total.alg">total = 4.5 * 3   // preço do pão vezes a quantidade
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica total.alg
+Total: 13.5</pre>
+
+<p>O <code>4.5 * 3</code> rodou normalmente: o comentário começou depois. Se você inverter a ordem — comentário primeiro, conta depois — a conta some junto com o resto da linha. Isso é óbvio quando se pensa, mas é uma das distrações mais comuns: alguém comenta o fim de uma linha, erra o dedo e comenta o meio, e o programa passa a fazer menos do que devia sem dar nenhum erro.</p>
+
+<div class="tip">
+<strong>Alinhe os comentários ou não alinhe</strong>
+<p>Não existe regra. Alguns programadores alinham todos os comentários na mesma coluna, o que fica bonito em blocos de dez linhas e horroroso quando uma linha cresce. O guia usa dois ou três espaços antes do <code>//</code> e segue em frente: legibilidade vem do texto, não do alinhamento.</p>
+</div>
+
+<hr>
+
+<h2>5. Desligar uma linha sem apagar</h2>
+
+<p>Este é o uso que salva mais tempo no começo: quando um programa mostra algo estranho, você comenta uma linha de cada vez para descobrir qual delas é a culpada. A linha continua no arquivo, pronta para voltar.</p>
+
+<pre class="file" data-file="desligar.alg">escreval("Pão: ", 6)
+// escreval("Café: ", 0)
+escreval("Leite: ", 4)
+escreval("Total: ", 10)</pre>
+
+<pre class="term">$ logica desligar.alg
+Pão: 6
+Leite: 4
+Total: 10</pre>
+
+<p>A linha do café virou recado. Note que ela continua com a sintaxe intacta — parênteses, aspas, vírgulas —, e isso é ótimo: quando você quiser religar, basta apagar os dois caracteres do começo. Se tivesse apagado a linha inteira, teria de digitá-la de novo.</p>
+
+<p>Dá para comentar <strong>código que nem está certo</strong> também, e isso é útil de um jeito inesperado: o interpretador não olha o conteúdo de um comentário. Teste:</p>
+
+<pre class="file" data-file="invalido.alg">// print("isto não é daqui") e nem roda
+escreval("só o de baixo vale")</pre>
+
+<pre class="term">$ logica invalido.alg
+só o de baixo vale</pre>
+
+<p>Um <code>print</code> — palavra de outra linguagem — dentro de um comentário não causa erro nenhum, porque o interpretador nunca chega a vê-lo. É a diferença entre "está escrito no arquivo" e "faz parte do programa".</p>
+
+<div class="trylogica" data-goal="semerro outre:^Oi\nTchau">
+<p class="try-task"><strong>Missão:</strong> a linha do "Tchau" está desligada por um comentário. Tire a marca <code>//</code> do começo dela para as duas linhas aparecerem e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("Oi")
+// escreval("Tchau")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Oi")
+escreval("Tchau")</pre>
+</div>
+
+<hr>
+
+<h2>6. O que <em>não</em> é comentário: o <code>//</code> dentro do texto</h2>
+
+<p>Um <code>//</code> dentro de aspas é só um pedaço de texto. O interpretador primeiro reconhece onde o texto começa e termina, e só depois procura as marcas de comentário — então um endereço de site, por exemplo, atravessa a linha inteira:</p>
+
+<pre class="file" data-file="endereco.alg">escreval("veja // isso")
+escreval("cardápio em http://padariadaana.com.br")</pre>
+
+<pre class="term">$ logica endereco.alg
+veja // isso
+cardápio em http://padariadaana.com.br</pre>
+
+<p>Nenhum dos dois foi comentado. Isso importa porque o seu programa vai mostrar caminhos de arquivo, endereços e textos com barras — e eles precisam chegar inteiros à tela. A regra, então: as aspas mandam primeiro. Dentro delas, as duas barras são só duas barras.</p>
+
+<p>O contrário também vale: você não consegue comentar <em>dentro</em> de um texto. Se escrever <code>"Pão // o bom"</code>, o leitor vai ver as duas barras no meio do texto, porque para o programa elas fazem parte do valor.</p>
+
+<hr>
+
+<h2>7. Comentário de várias linhas: um <code>//</code> por linha</h2>
+
+<p>Não existe um "comentário de bloco" nesta linguagem. Para um cabeçalho de três linhas, você escreve três comentários:</p>
+
+<pre class="file" data-file="duaslinhas.alg">// Padaria da Ana
+// Fechamento do dia 12/03
+// Conta simples: preço vezes quantidade
+escreval("Total: 13.5")</pre>
+
+<pre class="term">$ logica duaslinhas.alg
+Total: 13.5</pre>
+
+<p>Custa três marcas em vez de uma. Em troca, você não precisa lembrar de fechar nada e nunca fica com um bloco aberto engolindo o programa inteiro por acidente. É o mesmo tipo de escolha do <code>fimse</code>: mais palavras, menos surpresa.</p>
+
+<p>Um cabeçalho útil responde a três perguntas, e nenhuma delas é "o que este comando faz": <strong>de quem é</strong> o programa, <strong>para que serve</strong> e <strong>que decisão estranha</strong> ele toma. A data só ajuda quando o programa guarda regra que muda com o tempo (preço, imposto, horário de verão).</p>
+
+<div class="trylogica" data-goal="cmd:^// outre:^Total: 13.5">
+<p class="try-task"><strong>Missão:</strong> o programa funciona, mas não diz de quem é. Acrescente uma linha de comentário no topo, com o nome da padaria, e clique em Rodar. Repare que a saída continua igual.</p>
+<pre class="script" data-file="programa.alg">preco = 4.5
+quantidade = 3
+total = preco * quantidade
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">// Padaria da Ana — fechamento do dia
+preco = 4.5
+quantidade = 3
+total = preco * quantidade
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>8. Acento, aspas e símbolos dentro do comentário</h2>
+
+<p>A partir das duas barras, tudo é texto livre. Acentos, cedilha, aspas duplas, dois-pontos, cifrão, emoji — nada disso precisa de tratamento especial, porque nada disso será executado:</p>
+
+<pre class="file" data-file="recado.alg">// a Ana disse "bom dia" e pediu: 3 pães, 2 cafés — total 13.50
+// ATENÇÃO: o preço do café muda na segunda-feira
+escreval("Total: 13.5")</pre>
+
+<pre class="term">$ logica recado.alg
+Total: 13.5</pre>
+
+<p>Compare com o aperto de escrever o mesmo texto dentro de um <code>escreval</code>: ali as aspas duplas teriam de ser escapadas com <code>\"</code>, senão o texto terminaria no meio. No comentário, não: as aspas são só aspas.</p>
+
+<p>Uma coisa o comentário <strong>não</strong> faz: ele não impede erro na linha seguinte. Se você comentar uma aspa e deixar a outra solta no código, o programa quebra do mesmo jeito. O comentário protege o texto que está dentro dele, e só.</p>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>As três mensagens abaixo são reais. Todas vêm de gente que aprendeu comentário em outra linguagem e trouxe a marca errada para cá.</p>
+
+<div class="cenario">
+<strong>Erro 1 — o <code>#</code> do Python e do shell</strong>
+<p>É a marca mais comum em scripts de terminal. Aqui ela não é comentário: é um caractere que o interpretador não conhece.</p>
+<pre class="file" data-file="cerquilha.alg"># total da compra
+escreval("oi")</pre>
+<pre class="out">Erro de sintaxe na linha 1: comentário aqui é com "//"</pre>
+<p>A mensagem é direta porque o caso é muito frequente. Troque o <code>#</code> por <code>//</code> e o programa roda: a primeira linha vira recado, a segunda mostra <code>oi</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o <code>/* */</code> do C e do JavaScript</strong>
+<p>O comentário de bloco de outras linguagens não existe aqui, nem para uma linha só.</p>
+<pre class="file" data-file="bloco.alg">/* bloco */
+escreval("oi")</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "/* bloco */"</pre>
+<p>Repare que a mensagem mostra o trecho inteiro que não fez sentido, não apenas o primeiro caractere. É uma pista boa: quando a mensagem cita um pedaço grande, o problema está no começo dele — neste caso, na barra seguida de asterisco.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o <code>//</code> usado como conta</strong>
+<p>Em algumas linguagens, <code>//</code> divide descartando as casas decimais. Aqui, <code>//</code> é comentário: o resto da linha desaparece — inclusive o fechamento do parêntese.</p>
+<pre class="file" data-file="divisao.alg">escreval(10 // 3)</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta ")" no fim de "escreval"</pre>
+<p>A mensagem fala de parêntese, mas o culpado é o comentário: o que o interpretador viu foi <code>escreval(10</code>. Esse é o tipo de erro que engana, e é a razão de a gente sempre olhar a linha inteira, não só a palavra citada. Para obter a parte inteira de uma divisão, use <code>inteiro(10 / 3)</code> — assunto da aula <a href="multiplicacao-divisao.html">Multiplicação e Divisão</a>.</p>
+</div>
+
+<hr>
+
+<h2>10. A linha do erro conta os comentários</h2>
+
+<p>Aqui está uma consequência prática de tudo o que você viu: como o comentário ocupa uma linha do arquivo, ele também <strong>ocupa um número</strong>. O interpretador conta as linhas como elas estão no arquivo, inclusive as comentadas e as vazias.</p>
+
+<pre class="file" data-file="contalinha.alg">// programa da padaria
+// versão 1
+
+escreval("Total: "
+escreval("fim")</pre>
+
+<pre class="term">$ logica contalinha.alg
+Erro de sintaxe na linha 4: falta ")" no fim de "escreval"</pre>
+
+<p>O erro está na quarta linha do arquivo — e não na segunda linha de código, que é onde o seu dedo estava. Duas linhas de comentário mais uma linha em branco empurraram o número. Quando a mensagem apontar uma linha que parece certa, conte a partir do topo do arquivo, sem pular nada: é assim que o interpretador conta.</p>
+
+<p>Um hábito que economiza tempo: deixe o comentário de cabeçalho no topo e evite comentários longos no meio do programa. Não porque seja proibido, mas porque cada linha que você acrescenta desloca todos os números seguintes — e você vai reler essas mensagens muitas vezes.</p>
+
+<hr>
+
+<h2>11. Comentar o quê (e o que é só barulho)</h2>
+
+<p>Comentário bom explica o <strong>porquê</strong>; comentário inútil repete o <strong>quê</strong>, que o código já diz. Compare:</p>
+
+<pre class="file" data-file="bom-ruim.alg">preco = 4.5        // preço do pão (ruim: o nome já diz isso)
+desconto = 0.9     // 10% de desconto para quem paga à vista (bom: explica o número)
+total = 4 * preco  // soma 4 vezes (ruim: qualquer um vê)
+total = total * desconto  // aplica o desconto antes de arredondar (bom: explica a ordem)
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica bom-ruim.alg
+Total: 16.2</pre>
+
+<p>O comentário ruim não é apenas inútil: ele envelhece mal. Se amanhã o desconto virar 15%, o <code>0.9</code> muda e o comentário "10%" fica mentindo no arquivo. Um comentário errado é pior do que comentário nenhum, porque ele faz você confiar em informação falsa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Comentar?</th><th>Por quê</th></tr>
+<tr><td>Um número que veio de uma regra do negócio</td><td>sim</td><td>o motivo não está escrito em lugar nenhum</td></tr>
+<tr><td>Uma ordem de cálculo que parece estranha</td><td>sim</td><td>evita que a próxima pessoa "conserte" o que está certo</td></tr>
+<tr><td>Um trecho desligado para teste</td><td>sim, e apague depois</td><td>código comentado esquecido vira lixo</td></tr>
+<tr><td>O óbvio: <code>// mostra na tela</code> ao lado de <code>escreval</code></td><td>não</td><td>usa espaço e não informa nada</td></tr>
+<tr><td>Um cabeçalho com autor, data e objetivo</td><td>sim, curto</td><td>ajuda quem abre o arquivo pela primeira vez</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="cmd:escreval\(\&quot;Café outre:^Pão: 6\nTotal: 10">
+<p class="try-task"><strong>Missão:</strong> a Ana não quer mais mostrar a linha do café, mas também não quer apagá-la. Comente essa linha com <code>//</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("Pão: ", 6)
+escreval("Café: ", 4)
+escreval("Total: ", 10)</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Pão: ", 6)
+// escreval("Café: ", 4)
+escreval("Total: ", 10)</pre>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>// um recado</code></td><td>a linha inteira é ignorada pelo computador</td></tr>
+<tr><td><code>x = 5  // cinco</code></td><td>o comando roda; o comentário é descartado</td></tr>
+<tr><td><code>// escreval("oi")</code></td><td>a linha fica desligada, pronta para religar</td></tr>
+<tr><td><code>escreval("a // b")</code></td><td>mostra <code>a // b</code>: dentro das aspas não é comentário</td></tr>
+<tr><td><code># recado</code></td><td>erro de sintaxe: aqui o comentário é com <code>//</code></td></tr>
+<tr><td><code>/* recado */</code></td><td>erro de sintaxe: não existe comentário de bloco</td></tr>
+<tr><td><code>escreval(10 // 3)</code></td><td>erro: o <code>//</code> engoliu o fechamento do parêntese</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que o computador faz com o texto que vem depois de <code>//</code>?</p><label><input type="radio" name="q1"> mostra na tela, em cinza</label><label><input type="radio" name="q1"> ignora: é recado para quem lê o código</label><label><input type="radio" name="q1"> guarda numa variável especial</label><label><input type="radio" name="q1"> executa mais devagar</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. Qual destas linhas mostra o texto <code>a // b</code> na tela?</p><label><input type="radio" name="q2"> <code>// escreval("a // b")</code></label><label><input type="radio" name="q2"> <code>escreval(a // b)</code></label><label><input type="radio" name="q2"> <code># escreval("a // b")</code></label><label><input type="radio" name="q2"> <code>escreval("a // b")</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Um programa tem duas linhas de comentário e depois, na terceira linha de código, um erro de sintaxe. Qual número a mensagem vai mostrar?</p><label><input type="radio" name="q3"> 3</label><label><input type="radio" name="q3"> 1</label><label><input type="radio" name="q3"> 5, contando os comentários</label><label><input type="radio" name="q3"> nenhum, comentário desliga o erro</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">escreval("Total: ", total) &nbsp;<input data-answer="// mostra o total"></div><p>Complete o fim da linha com um comentário que explique o comando.</p></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>//</code> começa um comentário que vai até o fim da linha; não há marca para fechar.</li>
+  <li>O interpretador <strong>remove o comentário</strong> antes de rodar: o computador nunca executa nem lê o recado.</li>
+  <li>Com ou sem comentário, a saída é idêntica — isso dá segurança para documentar o programa à vontade.</li>
+  <li>O comentário pode vir depois de um comando, na mesma linha, para explicar só aquela linha.</li>
+  <li>Comentar uma linha é o jeito mais rápido de desligá-la para achar um defeito, sem perder o código.</li>
+  <li>Dentro de aspas, <code>//</code> é texto normal: só as aspas mandam.</li>
+  <li>Não existe comentário de bloco: para três linhas, três <code>//</code>.</li>
+  <li><code>#</code>, <code>/* */</code> e o <code>//</code> usado como divisão dão erro — as mensagens reais estão na seção 9.</li>
+  <li>Comentário conta como linha no arquivo, então ele desloca os números das mensagens de erro.</li>
+  <li>Comente o porquê, não o quê: comentário que repete o código envelhece e mente.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
