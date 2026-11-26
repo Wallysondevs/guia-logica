@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>se … entao — o programa que decide sozinho | Guia Lógica</title>
+<meta name="description" content="O se … entao na lógica de programação para quem nunca programou: a condição de sim ou não, os sinais de comparação, o fimse, a indentação e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">se … entao</span></h1>
+
+<p class="intro">A <strong>Ana</strong> trabalha na padaria do bairro e tem uma porção de regras na cabeça: cliente que leva mais de dez pães ganha um café; compra acima de cem reais sai com frete grátis; pão que sobrou do dia anterior vai para o cesto de promoção. Ela cumpre essas regras quase sempre — mas quando a fila aperta, esquece uma, e o cliente reclama. Um programa não esquece. Nesta aula você conhece o comando que dá esse poder ao computador: o <code>se … entao</code>, o primeiro jeito de o programa <strong>decidir sozinho</strong>, olhando um valor e escolhendo o que fazer.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>condição</strong>: uma pergunta cuja resposta só pode ser sim ou não.</li>
+  <li>Os seis sinais de comparação — <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code> e <code>!=</code> — e por que <code>==</code> tem dois sinais de igual.</li>
+  <li>A escrever um <code>se … entao</code> e o que cada palavra faz: <code>se</code>, <code>entao</code> e <code>fimse</code>.</li>
+  <li>O que acontece quando a resposta é <strong>não</strong>: o bloco é pulado e o programa continua.</li>
+  <li>Por que todo <code>se</code> precisa de um <code>fimse</code>, e o que o interpretador diz quando ele falta.</li>
+  <li>Por que a indentação (os espaços do começo da linha) não muda a saída, mas muda a sua vida.</li>
+  <li>Como decidir a partir de um valor que o leitor digitou com <code>leia()</code>.</li>
+  <li>Guardar um <code>verdadeiro</code> ou <code>falso</code> numa variável e usar essa variável como condição.</li>
+  <li>Fazer o <strong>teste de mesa</strong> de um programa com decisão, marcando qual caminho foi escolhido.</li>
+  <li>Os erros reais desta aula: falta <code>entao</code>, falta <code>fimse</code> e o <code>=</code> usado no lugar de <code>==</code>.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong> — o mesmo motor que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code>, rodando com o comando <code>logica</code>. As saídas que você vê abaixo foram copiadas do terminal, linha por linha.</p>
+
+<hr>
+
+<h2>1. A ideia: uma pergunta de sim ou não</h2>
+
+<p>Pense no toldo da padaria. Existe uma regra escrita na parede: <em>"se estiver chovendo, feche o toldo"</em>. Repare no formato da regra. Ela tem duas partes. A primeira é uma <strong>pergunta</strong> que só admite duas respostas — está chovendo? sim ou não. A segunda é uma <strong>ação</strong> que só acontece quando a resposta é sim. Se o dia amanhece seco, a regra não faz nada: ninguém fecha o toldo, e a vida continua.</p>
+
+<p>Um programa funciona do mesmo jeito. Ele lê suas linhas de cima para baixo e executa uma atrás da outra, sempre. Quando encontra um <code>se</code>, ele faz uma pergunta sobre algum valor que já está guardado; se a resposta for sim, ele executa o trecho que está logo abaixo; se for não, ele <strong>pula</strong> esse trecho e segue da linha depois do <code>fimse</code>. Isso é a tal <strong>condição</strong>: uma pergunta de sim ou não que decide se um pedaço do programa roda ou não.</p>
+
+<p>O ganho é grande e vale dizer o preço. Sem decisão, o programa é uma receita fixa: faz sempre a mesma coisa, na mesma ordem, para qualquer cliente. Com decisão, o mesmo arquivo atende o cliente que comprou 8 pães e o que comprou 30, sem ninguém precisar lembrar da regra na hora da fila. O preço é que agora você precisa escrever a regra <strong>exata</strong>, com o sinal certo e o limite certo — e o computador não tem bom senso para corrigir o que você escreveu torto. Ele faz exatamente o que está escrito, inclusive quando está errado.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>"Está chovendo?" — sim ou não</td><td>A condição: <code>chuva &gt; 0</code></td></tr>
+<tr><td>A regra escrita na parede</td><td>O <code>se … entao</code></td></tr>
+<tr><td>Fechar o toldo</td><td>As linhas dentro do bloco</td></tr>
+<tr><td>"Se não estiver chovendo, esquece"</td><td>O bloco é pulado; o programa segue depois do <code>fimse</code></td></tr>
+<tr><td>Quem lê a regra e decide é a Ana</td><td>Quem lê a condição e decide é o interpretador</td></tr>
+</table>
+</div>
+
+<p>Há um detalhe de vocabulário que aparece em toda a documentação: a resposta da condição é um valor <strong>lógico</strong>, ou seja, <code>verdadeiro</code> ou <code>falso</code>. Não é texto, não é número. É o tipo de valor que só tem duas possibilidades, e ele tem aula própria no guia (<code>logico.html</code>, no grupo Variáveis). Aqui você vai usar esse tipo o tempo todo, mas quase sempre sem escrevê-lo à mão: quem produz o <code>verdadeiro</code> ou o <code>falso</code> é a comparação.</p>
+
+<hr>
+
+<h2>2. A condição é uma comparação</h2>
+
+<p>A pergunta do <code>se</code> não é escrita em português comum. Ela é escrita como uma <strong>comparação</strong> entre dois valores, e o resultado dessa comparação é justamente o <code>verdadeiro</code> ou <code>falso</code> de que falamos. Veja os seis sinais, um por um, porque cada um deles vai aparecer no seu código muitas vezes:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal</th><th>Como se lê</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>&gt;</code></td><td>maior que</td><td><code>10 &gt; 3</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;</code></td><td>menor que</td><td><code>10 &lt; 3</code></td><td><code>falso</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>maior ou igual a</td><td><code>10 &gt;= 10</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>menor ou igual a</td><td><code>7 &lt;= 5</code></td><td><code>falso</code></td></tr>
+<tr><td><code>==</code></td><td>igual a</td><td><code>"Ana" == "Ana"</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td><code>!=</code></td><td>diferente de</td><td><code>5 != 5</code></td><td><code>falso</code></td></tr>
+</table>
+</div>
+
+<p>Repare no <code>&gt;=</code>: são dois sinais colados, "maior" mais "igual". Ele responde sim tanto para o número maior quanto para o número exatamente igual — e essa diferença em relação ao <code>&gt;</code> sozinho é a origem de muitos bugs de borda, como você vai ver na seção 11. E repare no <code>==</code>: <strong>dois</strong> sinais de igual. Um sinal só, <code>=</code>, é a atribuição que guarda valor numa variável; dois sinais, <code>==</code>, perguntam se dois valores são iguais. Trocar um pelo outro é o erro mais comum de quem está começando, e o interpretador tem uma mensagem própria para ele.</p>
+
+<pre class="file" data-file="comparacoes.alg">escreval(10 &gt; 3)
+escreval(10 &lt; 3)
+escreval(10 &gt;= 10)
+escreval("Ana" == "Ana")
+escreval("Ana" == "ana")
+escreval(5 != 5)</pre>
+
+<pre class="term">$ logica comparacoes.alg
+verdadeiro
+falso
+verdadeiro
+verdadeiro
+falso
+falso</pre>
+
+<p>Duas linhas dessa saída merecem atenção. A quarta deu <code>verdadeiro</code> e a quinta deu <code>falso</code>, mesmo parecendo a mesma pergunta: para o programa, <code>"Ana"</code> e <code>"ana"</code> são textos diferentes, porque maiúscula e minúscula contam. Isso vale para texto sempre, e tem uma aula inteira nesta mesma trilha (a próxima depois desta é <code>comparar-textos.html</code>). E todas as respostas saíram como palavras na tela: <code>verdadeiro</code> e <code>falso</code> são valores de verdade, não enfeite de texto.</p>
+
+<div class="tip">
+<strong>Por que não usar vírgula decimal nem acento nos sinais?</strong>
+<p>Os sinais de comparação são sempre esses, em qualquer teclado: nada de <code>≥</code> nem de <code>≠</code>. Sinais "bonitos" de matemática não existem no código — o teclado do programador é o comum, e o programa só entende o que está na gramática da linguagem. O mesmo vale para as palavras-chave: <code>entao</code> se escreve sem acento e sem cedilha.</p>
+</div>
+
+<hr>
+
+<h2>3. O primeiro <code>se … entao</code></h2>
+
+<p>Agora o comando inteiro. O programa abaixo decide se uma pessoa pode entrar na festa da padaria, que é só para maiores de 18 anos.</p>
+
+<pre class="file" data-file="entrada.alg">idade = 20
+
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+fimse
+
+escreval("Fim do atendimento")</pre>
+
+<dl class="anatomy">
+  <dt>se</dt><dd>a palavra que abre a decisão. É a tradução literal do "if" de outras linguagens, e a partir dela o programa sabe que vem uma pergunta. Sempre em minúsculas neste guia, embora o interpretador aceite maiúsculas nas palavras-chave.</dd>
+  <dt>idade &gt;= 18</dt><dd>a <strong>condição</strong>: "a idade é maior ou igual a 18?". Ela é calculada na hora, com o valor que a variável tem naquele momento, e o resultado é <code>verdadeiro</code> ou <code>falso</code>.</dd>
+  <dt>entao</dt><dd>a palavra que fecha a pergunta e diz "e agora faça o que vem abaixo". Escreve-se <strong>sem acento</strong>: <code>entao</code>. Se você escrever <code>então</code>, o programa não reconhece e reclama.</dd>
+  <dt>escreval("Pode entrar")</dt><dd>o que acontece <strong>quando a resposta é sim</strong>. Este é o <em>bloco</em> do <code>se</code>. Podem ser várias linhas; aqui é só uma.</dd>
+  <dt>fimse</dt><dd>a palavra que fecha o bloco, numa palavra só. Tudo o que está entre o <code>se</code> e o <code>fimse</code> depende da condição. Depois dele, o programa volta a ser uma receita normal.</dd>
+</dl>
+
+<pre class="term">$ logica entrada.alg
+Pode entrar
+Fim do atendimento</pre>
+
+<p>O programa mostrou as duas linhas. Isso quer dizer que a condição deu <code>verdadeiro</code> (20 é maior ou igual a 18), o bloco rodou, e depois o programa seguiu para a linha de baixo do <code>fimse</code> e mostrou o fim do atendimento. Note que a palavra <code>fimse</code> não aparece na tela: como as aspas, ela é parte da estrutura, não da mensagem. Só o que está dentro de <code>escreval()</code> vira texto na tela.</p>
+
+<hr>
+
+<h2>4. Quando a resposta é "não", o bloco é pulado</h2>
+
+<p>Agora o mesmo programa com outra idade. Nada mais mudou — nem uma vírgula.</p>
+
+<pre class="file" data-file="entrada2.alg">idade = 15
+
+se idade &gt;= 18 entao
+  escreval("Pode entrar")
+fimse
+
+escreval("Fim do atendimento")</pre>
+
+<pre class="term">$ logica entrada2.alg
+Fim do atendimento</pre>
+
+<p>Saiu uma linha só. A condição deu <code>falso</code> (15 não é maior ou igual a 18), então o interpretador <strong>pulou</strong> o bloco inteiro e retomou depois do <code>fimse</code>. Isso é importante e costuma surpreender quem começa: o bloco não "rodou e não mostrou"; ele <em>não rodou</em>. Se dentro dele houvesse uma conta, uma atribuição, uma chamada de função, nada disso teria acontecido.</p>
+
+<p>É exatamente por isso que o <code>fimse</code> existe. Sem ele, o computador não saberia onde o bloco termina e o resto do programa começaria a depender da condição por acidente. A analogia da cerca ajuda: o <code>se … entao</code> abre a porteira, o <code>fimse</code> fecha. O que está dentro pode ou não ser visitado; o que está fora acontece sempre.</p>
+
+<div class="warning">
+<strong>O programa não avisa quando pula</strong>
+<p>Se a saída ficou "vazia demais", a primeira coisa a conferir é a condição: talvez ela esteja dando <code>falso</code> quando você esperava <code>verdadeiro</code>. Um <code>&gt;</code> que devia ser <code>&gt;=</code>, ou um texto com maiúscula diferente, bastam. Colocar um <code>escreval()</code> logo antes do <code>se</code>, mostrando o valor da variável, é a forma mais rápida de descobrir.</p>
+</div>
+
+<hr>
+
+<h2>5. O <code>fimse</code> fecha a cerca</h2>
+
+<p>Cada <code>se</code> que você abre precisa do seu próprio <code>fimse</code>. Dois <code>se</code> seguidos, um atrás do outro, são duas cercas separadas — e cada um tem o seu fecho:</p>
+
+<pre class="file" data-file="dois.alg">total = 130
+
+se total &gt;= 100 entao
+  escreval("Frete grátis")
+fimse
+
+se total &gt;= 200 entao
+  escreval("Ganhou um brinde")
+fimse
+
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica dois.alg
+Frete grátis
+Total: 130</pre>
+
+<p>A primeira condição deu <code>verdadeiro</code> (130 é maior ou igual a 100), a segunda deu <code>falso</code> (130 não chega a 200). As duas perguntas foram feitas, uma depois da outra, e o programa seguiu normalmente. Quando você tiver muitas regras independentes, é assim que elas ficam: uma cerca para cada regra, todas no mesmo nível.</p>
+
+<p>O que não pode acontecer é abrir uma cerca e esquecer de fechar. O interpretador percebe isso antes de executar qualquer coisa — ele lê o programa inteiro primeiro — e para com uma mensagem que aponta a linha do <code>se</code>:
+
+<pre class="file" data-file="semfim.alg">idade = 20
+se idade &gt;= 18 entao
+  escreval("Pode entrar")</pre>
+
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+
+<div class="trylogica" data-goal="out:atenção: compra alta;;semerro">
+<p class="try-task"><strong>Missão:</strong> o programa deveria avisar quando a compra passa de 50 reais, mas ele não roda: falta fechar a cerca. Acrescente a linha que falta e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">compra = 60
+se compra &gt; 50 entao
+  escreval("atenção: compra alta")
+</pre>
+<pre class="solucao" data-file="programa.alg">compra = 60
+se compra &gt; 50 entao
+  escreval("atenção: compra alta")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>6. A indentação é para você, não para o computador</h2>
+
+<p>Você já deve ter notado os dois espaços antes de <code>escreval</code> dentro do bloco. Eles têm nome: <strong>indentação</strong> (o recuo do começo da linha). E aqui vem uma novidade que surpreende: para o interpretador, esses espaços <strong>não fazem diferença nenhuma</strong>. Ele sabe o que está dentro do bloco pelo <code>se</code> e pelo <code>fimse</code>, não pelo alinhamento. Veja o mesmo programa sem recuo nenhum:</p>
+
+<pre class="file" data-file="semrecuo.alg">idade = 15
+se idade &gt;= 18 entao
+escreval("Pode entrar")
+fimse
+escreval("Fim do atendimento")</pre>
+
+<pre class="term">$ logica semrecuo.alg
+Fim do atendimento</pre>
+
+<p>Mesma saída, mesmo comportamento, nenhum erro. Então por que o guia insiste nos dois espaços? Porque quem lê o programa é você, daqui a três semanas, cansado, procurando um defeito. Com o recuo, o olho vê a forma da decisão: o que está mais para a direita depende do <code>se</code>; o que está alinhado com ele acontece sempre. Sem o recuo, essa informação desaparece e você passa a contar linhas com o dedo na tela para saber o que está dentro do quê.</p>
+
+<p>O custo é de dois toques na tecla de espaço por linha. O benefício é não perder meia hora entendendo o seu próprio código. O guia adota <strong>dois espaços</strong> por nível, e recomenda que você não misture espaços com a tecla Tab: os dois parecem iguais na tela e brigam entre si quando o programa cresce.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Resposta</th></tr>
+<tr><td>O interpretador liga para a indentação?</td><td>Não. Ele usa <code>se</code> e <code>fimse</code> para saber o que está dentro.</td></tr>
+<tr><td>Devo indentar?</td><td>Sim, sempre. É leitura, não sintaxe.</td></tr>
+<tr><td>Quantos espaços?</td><td>Dois por nível, iguais em todo o arquivo.</td></tr>
+<tr><td>Posso usar Tab?</td><td>Pode, mas escolha um e mantenha. Misturar os dois bagunça o alinhamento.</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Decidir com o que o leitor digitou</h2>
+
+<p>Até aqui a idade estava escrita no programa. Na vida real, ela vem de fora: o cliente digita. O comando de leitura é o <code>leia(variavel)</code>, que espera uma linha da entrada e guarda na variável. Para o <code>se</code>, não muda nada: a condição continua sendo uma comparação, só que agora com um valor que só existe na hora da execução.</p>
+
+<pre class="file" data-file="paes.alg">qtd = 0
+escreva("Quantos pães sobraram? ")
+leia(qtd)
+
+se qtd &gt; 10 entao
+  escreval("Sobrou muito: leve para o congelador")
+fimse
+
+escreval("Bom descanso!")</pre>
+
+<pre class="term">$ logica paes.alg
+Quantos pães sobraram? 12
+Sobrou muito: leve para o congelador
+Bom descanso!</pre>
+
+<p>Duas coisas a observar. A primeira é a linha <code>qtd = 0</code> antes do <code>leia</code>. Ela parece inútil — o valor vai ser substituído de qualquer jeito — mas não é: o <code>leia</code> olha o tipo que a variável já tem. Se ela já é número, o texto digitado é <strong>convertido em número</strong>; se não existe ainda, o valor lido entra como texto, e aí a comparação com número quebra. O interpretador avisa assim:</p>
+
+<pre class="file" data-file="seminicializar.alg">escreva("Quantos pães? ")
+leia(qtd)
+se qtd &gt; 10 entao
+  escreval("leva um café")
+fimse</pre>
+
+<pre class="out">Erro na linha 3: não dá para comparar "12" com 10 usando &gt;</pre>
+
+<p>A mensagem mostra o valor entre aspas — <code>"12"</code> — e isso é a pista: com aspas, é texto. Guardar <code>qtd = 0</code> antes resolve porque declara a intenção "aqui mora um número". A segunda coisa a observar é que o <code>escreva</code> (sem o "l" no fim) não pula linha, então o que a Ana digita aparece na mesma linha da pergunta. É o formato de prompt que os programas interativos usam.</p>
+
+<div class="trylogica" data-goal="out:não pode votar;;semerro" data-entrada="15">
+<p class="try-task"><strong>Missão:</strong> a regra é avisar <code>não pode votar</code> quando a idade for <strong>menor</strong> que 16. O programa lê 15 e não mostra nada, porque a comparação está invertida. Corrija o sinal e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 0
+leia(idade)
+se idade &gt; 16 entao
+  escreval("não pode votar")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = 0
+leia(idade)
+se idade &lt; 16 entao
+  escreval("não pode votar")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>8. Um <code>verdadeiro</code>/<code>falso</code> guardado numa variável</h2>
+
+<p>Nem toda condição nasce de uma comparação na hora. Às vezes a resposta já foi calculada antes e está guardada numa variável do tipo lógico. Nesse caso, o <code>se</code> aceita a variável sozinha:</p>
+
+<pre class="file" data-file="pronto.alg">pronto = verdadeiro
+
+se pronto entao
+  escreval("O pão saiu do forno")
+fimse</pre>
+
+<pre class="term">$ logica pronto.alg
+O pão saiu do forno</pre>
+
+<p>Isso é útil quando a mesma resposta vale para várias decisões: você calcula uma vez, guarda com um nome que explica o que ela significa (<code>pronto</code>, <code>cliente_vip</code>, <code>tem_troco</code>) e usa em quantos <code>se</code> quiser. O nome funciona como uma pergunta já respondida.</p>
+
+<div class="warning">
+<strong>Cuidado: número também "funciona" como condição</strong>
+<p>O interpretador aceita um número no lugar da condição, e a regra é silenciosa: <code>0</code> conta como falso, qualquer outro número conta como verdadeiro. Rodando de verdade:</p>
+<pre class="term">$ logica saldo.alg
+sem saldo
+tem saldo</pre>
+<p>O programa acima testa <code>se saldo entao</code> com <code>saldo = 0</code> (deu falso) e depois com <code>saldo = 3</code> (deu verdadeiro). Nenhum erro, nenhum aviso. <strong>Não faça isso.</strong> Quem lê <code>se saldo entao</code> não sabe se a pergunta é "tem saldo?", "o saldo é maior que zero?" ou "o saldo é diferente de zero?". Escreva a comparação: <code>se saldo &gt; 0 entao</code>. O programa fica maior por alguns caracteres e infinitamente mais claro.</p>
+</div>
+
+<hr>
+
+<h2>9. Teste de mesa com decisão</h2>
+
+<p>O teste de mesa é aquele hábito de anotar, linha por linha, o que cada variável está valendo. Com decisão, ele ganha uma coluna a mais: <strong>qual caminho foi escolhido</strong>. Veja o programa de frete da padaria, com uma compra de 80 reais:</p>
+
+<pre class="file" data-file="frete.alg">compra = 80
+frete = 0
+
+se compra &lt; 100 entao
+  frete = 15
+fimse
+
+total = compra + frete
+escreval("Frete: ", frete)
+escreval("Total: ", total)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>compra</code></th><th><code>frete</code></th><th>Decisão</th></tr>
+<tr><td><code>compra = 80</code></td><td>80</td><td>—</td><td>—</td></tr>
+<tr><td><code>frete = 0</code></td><td>80</td><td>0</td><td>—</td></tr>
+<tr><td><code>se compra &lt; 100 entao</code></td><td>80</td><td>0</td><td>80 &lt; 100 é <strong>verdadeiro</strong> → entra no bloco</td></tr>
+<tr><td><code>frete = 15</code></td><td>80</td><td>15</td><td>—</td></tr>
+<tr><td><code>total = compra + frete</code></td><td>80</td><td>15</td><td>95 guardado em <code>total</code></td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica frete.alg
+Frete: 15
+Total: 95</pre>
+
+<p>Agora faça o exercício ao contrário: troque <code>compra = 80</code> por <code>compra = 120</code> e preveja a saída <strong>antes</strong> de rodar. A condição fica falsa, o bloco é pulado, o frete continua 0 e o total fica 120. Se você acertou de cabeça, entendeu o comando. Se errou, o teste de mesa mostra exatamente em que linha o seu raciocínio se separou do programa — e essa é a única parte realmente difícil de aprender.</p>
+
+<div class="tip">
+<strong>Coluna de decisão: a que mais pega erro</strong>
+<p>Quando um programa com decisão não faz o que você espera, quase sempre o problema está na condição, não nas contas. Anotar "verdadeiro/falso" ao lado de cada <code>se</code>, com o valor que a variável tinha naquele instante, encontra o defeito em segundos.</p>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Estas são as três mensagens que você mais vai ver enquanto aprende <code>se</code>. Todas foram copiadas do interpretador, com o número da linha.</p>
+
+<div class="cenario">
+<strong>Erro 1 — esqueceu o <code>entao</code></strong>
+<p>A pergunta está lá, o bloco está lá, mas falta a palavra que liga uma coisa à outra.</p>
+<pre class="file" data-file="faltaentao.alg">idade = 18
+se idade &gt;= 18
+  escreval("maior")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "entao" no fim do "se"</pre>
+<p>O "de sintaxe" quer dizer que o programa nem chegou a executar: a forma estava errada. A mensagem diz a linha e a palavra que falta, então a correção é literal: acrescentar <code>entao</code> no fim da linha 2. Note que o acento não entra: <code>então</code> também é recusado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — esqueceu o <code>fimse</code></strong>
+<p>A cerca ficou aberta. O interpretador aponta a linha do <code>se</code>, e não a última linha do arquivo — o que confunde no começo.</p>
+<pre class="file" data-file="faltafim.alg">idade = 20
+se idade &gt;= 18 entao
+  escreval("Pode entrar")</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+<p>Leia a mensagem como "o <code>se</code> da linha 2 está sem fecho". A correção é acrescentar <code>fimse</code> na linha seguinte ao bloco. Se o programa tem vários <code>se</code>, confira se cada um tem o seu: um <code>fimse</code> a mais ou a menos é o defeito de estrutura mais comum.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — usou <code>=</code> no lugar de <code>==</code></strong>
+<p>Aqui o erro é de lógica, mas o interpretador também para, porque a linha deixa de fazer sentido como pergunta.</p>
+<pre class="file" data-file="umigual.alg">idade = 20
+se idade = 18 entao
+  escreval("dezoito")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "= 18 entao" — falta "entao" no fim do "se"</pre>
+<p>A mensagem fala em <code>entao</code>, o que parece estranho. O motivo: para o interpretador, <code>se idade</code> seguido de <code>=</code> não é uma pergunta, é uma atribuição disfarçada — e atribuição não pode aparecer no meio do <code>se</code>. Ele então entende que a pergunta terminou ali e cobra o <code>entao</code>. A correção é trocar por <code>==</code>: <code>se idade == 18 entao</code>. Vale decorar a diferença: um sinal guarda, dois sinais perguntam.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — colou sintaxe de outra linguagem</strong>
+<p>Quem já viu um tutorial de Python, JavaScript ou C tenta o <code>if</code>. Aqui a palavra é portuguesa.</p>
+<pre class="file" data-file="if.alg">nome = "Ana"
+if nome == "Ana"
+  escreval("oi")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: não entendi "if" — aqui é: se condição entao ... senao ... fimse</pre>
+<p>A mensagem já entrega o formato inteiro. Isso é de propósito: o interpretador do guia foi escrito para dizer o que fazer, em vez de só acusar "token inesperado". Leia a mensagem até o fim antes de mexer no código.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>se condição entao</code></td><td>abre a decisão e avalia a condição</td></tr>
+<tr><td><code>fimse</code></td><td>fecha o bloco; o que vem depois roda sempre</td></tr>
+<tr><td><code>se idade &gt;= 18 entao</code></td><td>pergunta se a idade é maior <em>ou igual</em> a 18</td></tr>
+<tr><td><code>se idade &gt; 18 entao</code></td><td>pergunta se é estritamente maior — quem tem 18 fica de fora</td></tr>
+<tr><td><code>se nome == "Ana" entao</code></td><td>compara texto; maiúscula e minúscula contam</td></tr>
+<tr><td><code>se nome != "Ana" entao</code></td><td>verdadeiro quando o texto é diferente</td></tr>
+<tr><td><code>se pronto entao</code></td><td>usa direto uma variável lógica já calculada</td></tr>
+<tr><td><code>se saldo &gt; 0 entao</code></td><td>o jeito claro de perguntar "tem saldo?"</td></tr>
+<tr><td><code>=</code> &nbsp;×&nbsp; <code>==</code></td><td>um guarda valor; dois perguntam se são iguais</td></tr>
+</table>
+</div>
+
+<p>Falta o caso de borda que mais derruba gente em prova e em produção: a diferença entre <code>&gt;</code> e <code>&gt;=</code> no limite. A regra da padaria é "frete grátis a partir de 100 reais, inclusive". Com <code>total = 100</code>, o programa abaixo não mostra nada — e a Ana jura que mostrou:</p>
+
+<pre class="file" data-file="limite.alg">total = 100
+se total &gt; 100 entao
+  escreval("Frete grátis")
+fimse
+escreval("Total: ", total)</pre>
+
+<pre class="term">$ logica limite.alg
+Total: 100</pre>
+
+<div class="trylogica" data-goal="cmd:&gt;=\s*100;;out:Frete grátis;;semerro">
+<p class="try-task"><strong>Missão:</strong> a regra é frete grátis <strong>a partir de</strong> 100 reais, incluindo os 100. O programa não mostra o frete. Troque o sinal de comparação para incluir o caso do total exatamente 100 e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = 100
+se total &gt; 100 entao
+  escreval("Frete grátis")
+fimse
+escreval("Total: ", total)
+</pre>
+<pre class="solucao" data-file="programa.alg">total = 100
+se total &gt;= 100 entao
+  escreval("Frete grátis")
+fimse
+escreval("Total: ", total)
+</pre>
+</div>
+
+<p>Esse tipo de defeito é o pior de todos para achar, porque o programa está "certo" em quase todos os casos: funciona com 120, funciona com 80, falha só com exatamente 100. É a razão pela qual o teste de mesa deve incluir os valores de borda — o menor valor que deve entrar e o maior que deve ficar de fora. Testar só com o caso do meio dá uma falsa sensação de segurança.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que acontece com o bloco entre <code>se</code> e <code>fimse</code> quando a condição é falsa?</p><label><input type="radio" name="q1"> roda do mesmo jeito, mas não mostra nada</label><label><input type="radio" name="q1"> é pulado; o programa continua depois do <code>fimse</code></label><label><input type="radio" name="q1"> o programa para com erro</label><label><input type="radio" name="q1"> roda duas vezes</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual linha pergunta corretamente se a idade é igual a 18?</p><label><input type="radio" name="q2"> <code>se idade = 18 entao</code></label><label><input type="radio" name="q2"> <code>se idade &lt;&gt; 18 entao</code></label><label><input type="radio" name="q2"> <code>se idade == 18 entao</code></label><label><input type="radio" name="q2"> <code>se idade igual 18 entao</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Com <code>total = 100</code>, qual condição faz o programa mostrar "Frete grátis" sabendo que a regra vale a partir de 100, inclusive?</p><label><input type="radio" name="q3"> <code>se total &gt;= 100 entao</code></label><label><input type="radio" name="q3"> <code>se total &gt; 100 entao</code></label><label><input type="radio" name="q3"> <code>se total &lt; 100 entao</code></label><label><input type="radio" name="q3"> <code>se total != 100 entao</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">idade = 16<br>se idade <input data-answer="&gt;="> 16 entao<br>&nbsp;&nbsp;escreval("pode tirar o título")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>se … entao</code> é a primeira forma de o programa <strong>decidir</strong>: ele faz uma pergunta e executa um bloco só se a resposta for sim.</li>
+  <li>A pergunta é uma <strong>comparação</strong> entre dois valores, e o resultado dela é <code>verdadeiro</code> ou <code>falso</code>.</li>
+  <li>Os sinais são <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code> e <code>!=</code> — nada de <code>≥</code> nem <code>≠</code>.</li>
+  <li><code>=</code> guarda valor; <code>==</code> pergunta se dois valores são iguais. Trocar um pelo outro quebra o programa.</li>
+  <li>Todo <code>se</code> fecha com <code>fimse</code>, numa palavra só. Sem ele: <code>falta "fimse" para fechar o "se"</code>.</li>
+  <li>Condição falsa <strong>pula</strong> o bloco; o programa continua na linha depois do <code>fimse</code>, sem avisar nada.</li>
+  <li>A indentação de dois espaços não muda a saída, mas mostra de longe o que depende do <code>se</code>.</li>
+  <li><code>leia()</code> traz um valor de fora; inicialize a variável como número (<code>qtd = 0</code>) antes de ler, ou a comparação com número falha.</li>
+  <li>Cuidado com o limite: <code>&gt;</code> e <code>&gt;=</code> diferem em exatamente um caso — o valor igual. Teste sempre os valores de borda.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>senao — o caminho que roda quando o se dá falso | Guia Lógica</title>
+<meta name="description" content="O senao na lógica de programação para quem nunca programou: as duas portas da decisão, por que só um caminho roda, senao × dois se e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">senao</span></h1>
+
+<p class="intro">A <strong>Ana</strong> fecha o caixa da padaria todas as noites e sempre faz a mesma pergunta: "o pagamento cobriu a compra?". Se cobriu, ela conta o troco e devolve; se não cobriu, ela diz quanto falta. Repare que não existe uma terceira opção e que ela nunca faz as duas coisas. O <code>senao</code> é exatamente isso dentro do programa: o <strong>outro caminho</strong> da decisão, o que roda quando a resposta é não. Nesta aula você aprende a fechar a decisão com as duas portas — e a diferença entre "escolher entre duas coisas" e "fazer duas perguntas".</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que o <code>senao</code> faz: o caminho do "caso contrário", sem pergunta própria.</li>
+  <li>A estrutura completa <code>se … entao … senao … fimse</code> e onde cada linha fica.</li>
+  <li>Por que <strong>um</strong> dos dois blocos roda sempre — nunca os dois, nunca nenhum.</li>
+  <li>Que o <code>senao</code> usa o mesmo <code>fimse</code> do <code>se</code>: não se fecha duas cercas.</li>
+  <li>Que o <code>senao</code> <strong>não leva condição</strong> — e o que o interpretador faz quando você escreve uma (a resposta surpreende).</li>
+  <li>A diferença entre <code>se/senao</code> (exclusivo) e dois <code>se</code> seguidos (independentes), com saídas reais.</li>
+  <li>Ler um valor com <code>leia()</code> e escolher entre devolver troco e cobrar o que falta.</li>
+  <li>O teste de mesa com dois caminhos: marcar qual ramo foi escolhido.</li>
+  <li>Os erros reais: <code>senao</code> sem <code>se</code>, <code>fimse</code> antes do <code>senao</code> e o <code>else</code> de outra linguagem.</li>
+  <li>Quando <em>não</em> usar <code>senao</code> — e por que um <code>senao</code> vazio é um defeito.</li>
+</ul>
+</div>
+
+<p>Como na aula anterior, todos os programas foram rodados no <strong>interpretador do guia</strong>, na máquina fictícia da Ana (<code>ana@notebook</code>), com arquivos <code>.alg</code> e o comando <code>logica</code>. As saídas e as mensagens de erro estão copiadas do terminal, do jeito que apareceram — inclusive quando apareceram do jeito errado.</p>
+
+<hr>
+
+<h2>1. A ideia: as duas portas</h2>
+
+<p>Pense num corredor com duas portas e uma placa antes delas: <em>"Se você é maior de 18 anos, entre à direita. Caso contrário, entre à esquerda."</em> Quem passa por esse corredor entra por uma porta e só uma. Não existe a possibilidade de entrar pelas duas, nem de ficar parado no corredor. A regra cobre tudo: uma pergunta, duas saídas.</p>
+
+<p>É assim que o <code>senao</code> funciona. O programa faz a pergunta uma vez. Se a resposta for sim, executa o bloco do <code>se</code> e <strong>ignora</strong> o bloco do <code>senao</code>. Se for não, ignora o bloco do <code>se</code> e executa o do <code>senao</code>. O <code>senao</code> não tem pergunta própria: ele é o "todo o resto", o complemento exato da condição que você escreveu.</p>
+
+<p>O ganho em relação a dois <code>se</code> separados é de <strong>garantia</strong>. Quando você escreve a decisão com <code>senao</code>, o programa sempre responde alguma coisa: não existe valor de entrada que faça ele ficar calado. É por isso que o <code>senao</code> é a escolha natural para mensagens de sim ou não (aprovado/reprovado, tem troco/falta troco, aberto/fechado). O custo é que os dois caminhos ficam amarrados: se amanhã a regra ganhar uma terceira possibilidade, você vai precisar de <code>senao se</code> (aula seguinte) ou de uma nova decisão.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No corredor</th><th>No programa</th></tr>
+<tr><td>A placa com a pergunta</td><td><code>se pago &gt;= total entao</code></td></tr>
+<tr><td>A porta da direita</td><td>O bloco do <code>se</code></td></tr>
+<tr><td>"Caso contrário, entre à esquerda"</td><td><code>senao</code></td></tr>
+<tr><td>A porta da esquerda</td><td>O bloco do <code>senao</code></td></tr>
+<tr><td>O fim do corredor, onde todos se encontram</td><td><code>fimse</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O primeiro <code>senao</code></h2>
+
+<p>O programa abaixo é o caso clássico das notas da turma. Ele decide entre duas mensagens, e sempre mostra uma delas.</p>
+
+<pre class="file" data-file="nota.alg">nota = 7.5
+
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse
+
+escreval("Nota registrada: ", nota)</pre>
+
+<dl class="anatomy">
+  <dt>se nota &gt;= 7 entao</dt><dd>a pergunta, feita <strong>uma vez só</strong>. Tudo o que vem depois depende da resposta dela.</dd>
+  <dt>escreval("Aprovado")</dt><dd>o bloco do <strong>sim</strong>. Roda quando a nota é 7 ou mais. Fica indentado dois espaços.</dd>
+  <dt>senao</dt><dd>o "caso contrário". Não tem pergunta, não tem <code>entao</code>, não tem parênteses: é uma linha com uma palavra e nada mais. Fica alinhado com o <code>se</code>.</dd>
+  <dt>escreval("Reprovado")</dt><dd>o bloco do <strong>não</strong>. Roda só quando a condição do <code>se</code> deu falso.</dd>
+  <dt>fimse</dt><dd>o fecho das duas portas. É <strong>um só</strong> para o par inteiro: não existe "fimsenao".</dd>
+</dl>
+
+<pre class="term">$ logica nota.alg
+Aprovado
+Nota registrada: 7.5</pre>
+
+<p>Com <code>nota = 7.5</code>, a comparação deu verdadeiro, o primeiro bloco rodou e o segundo foi pulado. Se você trocar o valor por <code>nota = 5</code>, o programa mostra a outra mensagem e continua igual. O que não muda em nenhum dos casos é a linha <code>escreval("Nota registrada: ", nota)</code>: ela está <strong>depois</strong> do <code>fimse</code>, então não depende da decisão e roda sempre.</p>
+
+<div class="tip">
+<strong>Alinhamento é o desenho da decisão</strong>
+<p><code>se</code>, <code>senao</code> e <code>fimse</code> ficam na mesma coluna. Os dois blocos ficam dois espaços à direita. Olhando o desenho, você vê na hora que existem dois caminhos possíveis e onde eles se juntam de novo. Se o seu <code>senao</code> está desalinhado, provavelmente ele pertence a outro <code>se</code> — e o programa vai fazer outra coisa.</p>
+</div>
+
+<hr>
+
+<h2>3. Um dos dois, nunca os dois</h2>
+
+<p>Essa é a regra que vale decorar: em <code>se/senao</code>, <strong>exatamente um</strong> dos blocos executa. Nunca os dois, nunca nenhum. Rode o mesmo arquivo duas vezes e compare:</p>
+
+<pre class="term">$ logica nota.alg          « com nota = 7.5
+Aprovado
+Nota registrada: 7.5
+$ logica nota2.alg         « com nota = 5
+Reprovado
+Nota registrada: 5</pre>
+
+<p>Nas duas execuções apareceu uma mensagem de decisão, e apenas uma. Isso pode parecer óbvio agora, mas é a diferença central em relação ao que vem na seção 6, e é a origem de muitos programas que mostram duas mensagens contraditórias na tela ("Aprovado" e "Reprovado" juntos, por exemplo).</p>
+
+<p>Há um efeito colateral importante dessa garantia: o <code>senao</code> é o lugar certo para o <strong>caso inesperado</strong>. Se a sua condição cobre o caso normal ("tem troco?"), o <code>senao</code> cobre tudo o que sobrou, inclusive valores que você não previu. Isso é bom quando o "resto" tem uma resposta clara e ruim quando ele é uma caixa-preta — e é por isso que, mais adiante no guia, você vai aprender a testar o caso inesperado <em>antes</em> de confiar nele.</p>
+
+<hr>
+
+<h2>4. Onde fica o <code>senao</code> e por que o <code>fimse</code> é um só</h2>
+
+<p>Quem vem de outras linguagens costuma errar a posição: colocar um <code>fimse</code> antes do <code>senao</code>, como se cada bloco tivesse o seu fecho. Não é assim. A ordem é sempre esta, sem exceção:</p>
+
+<pre class="file" data-file="estrutura.alg">se condição entao
+  // bloco do sim
+senao
+  // bloco do não
+fimse
+// daqui para baixo, roda sempre</pre>
+
+<p>O <code>senao</code> mora <strong>entre</strong> os dois blocos, e o <code>fimse</code> fecha o conjunto. Se você fechar antes, o programa reclama na hora:</p>
+
+<pre class="file" data-file="fechouantes.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+fimse
+senao
+  escreval("Reprovado")
+fimse</pre>
+
+<pre class="out">Erro de sintaxe na linha 5: "senao" sem um "se" antes dele</pre>
+
+<p>Repare no que a mensagem está dizendo: para o interpretador, o <code>se</code> da linha 2 <strong>já terminou</strong> na linha 4. O <code>senao</code> da linha 5 está sozinho no meio do programa, sem nenhuma decisão aberta para ele pertencer. A correção é remover o <code>fimse</code> da linha 4 e deixar o fecho só no fim. A mensagem aponta a linha do <code>senao</code> porque é ali que o problema aparece — mas a causa está uma linha acima.</p>
+
+<p>Vale a mesma contagem da aula de <code>se</code>: cada <code>se</code> tem exatamente um <code>fimse</code>. O <code>senao</code> não acrescenta fecho nenhum; ele só divide o miolo em dois caminhos.</p>
+
+<hr>
+
+<h2>5. <code>senao</code> não leva condição</h2>
+
+<p>O <code>senao</code> é o complemento da pergunta que já foi feita. Ele não pergunta nada. Se você tentar dar uma condição a ele, escrevendo algo como <code>senao nota &gt;= 5 entao</code>, o interpretador <strong>não reclama</strong> — e é aí que mora o perigo. Veja o programa, rodado de verdade com duas notas diferentes:</p>
+
+<pre class="file" data-file="senaocond.alg">nota = 2
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao nota &gt;= 5 entao
+  escreval("Recuperação")
+fimse</pre>
+
+<pre class="term">$ logica senaocond.alg
+Recuperação</pre>
+
+<p>A nota é 2. O programa mostrou "Recuperação". Deveria mostrar, não? Com 2, a aluna não está nem perto de recuperação — mas o texto extra depois do <code>senao</code> foi simplesmente <strong>ignorado</strong>: a linha virou um <code>senao</code> comum, e o bloco rodou porque a condição do <code>se</code> deu falso. Nenhum erro, nenhum aviso, resultado errado. Esse é o pior tipo de defeito que existe: o programa "funciona" e mente.</p>
+
+<div class="warning">
+<strong>A regra, escrita de outro jeito</strong>
+<p>Depois do <code>senao</code> só existem duas coisas aceitas: nada (a linha termina ali) ou a palavra <code>se</code>, formando <code>senao se</code> — que é a aula seguinte e testa uma condição de verdade. Qualquer outra coisa na linha do <code>senao</code> é lixo silencioso. Se você precisa testar uma segunda condição, escreva <code>senao se condição entao</code>; se precisa só do resto, escreva <code>senao</code> sozinho.</p>
+</div>
+
+<hr>
+
+<h2>6. <code>se/senao</code> × dois <code>se</code>: exclusivo ou independente</h2>
+
+<p>Esta é a decisão de projeto que separa quem entendeu o comando de quem só decorou. Duas perguntas: as regras são <strong>alternativas</strong> (uma exclui a outra) ou <strong>independentes</strong> (as duas podem valer ao mesmo tempo)? A resposta decide qual estrutura usar.</p>
+
+<p>Exemplo de regras alternativas: o desconto da padaria. Ou o cliente tem desconto, ou não tem. Não existe "os dois". Com <code>se/senao</code>:</p>
+
+<pre class="file" data-file="desconto.alg">total = 150
+se total &gt;= 100 entao
+  escreval("Desconto de 10%")
+senao
+  escreval("Sem desconto")
+fimse</pre>
+
+<pre class="term">$ logica desconto.alg
+Desconto de 10%</pre>
+
+<p>Agora as regras independentes: a padaria dá desconto para compras a partir de 100 <strong>e</strong> brinde para compras a partir de 50. São duas promoções diferentes, e o cliente de 150 reais tem direito às duas. Aqui, dois <code>se</code> separados são o certo:</p>
+
+<pre class="file" data-file="duas-promocoes.alg">total = 150
+se total &gt;= 100 entao
+  escreval("Desconto de 10%")
+fimse
+se total &gt;= 50 entao
+  escreval("Brinde")
+fimse</pre>
+
+<pre class="term">$ logica duas-promocoes.alg
+Desconto de 10%
+Brinde</pre>
+
+<p>Se você tivesse usado <code>senao</code> nesse segundo caso, o cliente de 150 reais sairia sem o brinde: o primeiro bloco rodaria e o segundo seria pulado. O programa estaria "funcionando" e a padaria estaria devendo brinde a metade dos clientes. É um erro silencioso, do mesmo tipo do anterior — e a diferença entre os dois casos não está no código, está na <strong>regra de negócio</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Use</th><th>Porque</th></tr>
+<tr><td>As opções se excluem? (aprovado × reprovado)</td><td><code>se … senao</code></td><td>garante que uma e só uma mensagem saia</td></tr>
+<tr><td>As regras podem valer juntas? (desconto × brinde)</td><td>dois <code>se</code></td><td>cada regra é testada por conta própria</td></tr>
+<tr><td>Quero a mensagem "nenhum dos casos"?</td><td><code>se … senao</code></td><td>o <code>senao</code> é justamente o resto</td></tr>
+<tr><td>São três ou mais faixas? (nota A/B/C)</td><td><code>senao se</code></td><td>a aula seguinte monta a escada de testes</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Ler um valor e escolher entre dois caminhos</h2>
+
+<p>O caso mais comum na vida real: o valor vem do teclado, e a resposta depende dele. O programa do caixa devolve troco ou diz quanto falta.</p>
+
+<pre class="file" data-file="troco.alg">total = 43.5
+pago = 50
+
+se pago &gt;= total entao
+  escreval("Troco: ", pago - total)
+senao
+  escreval("Faltam ", total - pago, " reais")
+fimse</pre>
+
+<pre class="term">$ logica troco.alg
+Troco: 6.5</pre>
+
+<p>Repare que a conta é diferente em cada caminho: no primeiro, <code>pago - total</code>; no segundo, <code>total - pago</code>. Não dá para calcular uma vez e usar nos dois, porque a subtração não é comutativa (10 − 8 é 2, 8 − 10 é −2). Cada bloco faz a sua conta, com a ordem que faz sentido para aquela situação. Rodando com o pagamento menor, a outra mensagem aparece:</p>
+
+<pre class="term">$ logica falta.alg
+Faltam 10 reais</pre>
+
+<p>Esse programa é o primeiro do guia em que os dois caminhos fazem <strong>trabalho diferente</strong>, e não só mostram texto diferente. Guarde o padrão: quando cada caminho tem uma conta própria, o <code>senao</code> é o lugar dela. E se a conta for a mesma nos dois casos, provavelmente ela deve ficar fora da decisão, depois do <code>fimse</code> — repetir código nos dois ramos é o começo de um programa em que um ramo é corrigido e o outro é esquecido.</p>
+
+<div class="trylogica" data-goal="out:Faltam 10 reais;;semerro" data-entrada="50&#10;40">
+<p class="try-task"><strong>Missão:</strong> a Ana digitou 50 de compra e recebeu 40. O programa fica calado, porque só tem o caminho do troco. Acrescente o <code>senao</code> com a mensagem <code>Faltam 10 reais</code> — a conta do quanto falta é <code>total - pago</code> — e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">total = 0
+pago = 0
+leia(total)
+leia(pago)
+
+se pago &gt;= total entao
+  escreval("Troco: ", pago - total)
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+pago = 0
+leia(total)
+leia(pago)
+
+se pago &gt;= total entao
+  escreval("Troco: ", pago - total)
+senao
+  escreval("Faltam ", total - pago, " reais")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>8. Teste de mesa com dois caminhos</h2>
+
+<p>O teste de mesa fica ainda mais útil quando existem dois caminhos, porque agora você precisa anotar <strong>qual</strong> deles foi escolhido. Veja o programa do troco com 43,5 de compra e 50 de pagamento:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha</th><th><code>total</code></th><th><code>pago</code></th><th>Caminho</th></tr>
+<tr><td><code>total = 43.5</code></td><td>43.5</td><td>—</td><td>—</td></tr>
+<tr><td><code>pago = 50</code></td><td>43.5</td><td>50</td><td>—</td></tr>
+<tr><td><code>se pago &gt;= total entao</code></td><td>43.5</td><td>50</td><td>50 ≥ 43,5 é verdadeiro → <strong>ramo do se</strong></td></tr>
+<tr><td><code>escreval("Troco: ", pago - total)</code></td><td>43.5</td><td>50</td><td>mostra <code>Troco: 6.5</code></td></tr>
+<tr><td><code>senao</code></td><td>43.5</td><td>50</td><td>pulado</td></tr>
+</table>
+</div>
+
+<p>Faça agora o mesmo com <code>pago = 40</code>, antes de rodar. A condição fica falsa, o ramo do <code>se</code> é pulado, o <code>senao</code> roda e mostra <code>Faltam 10 reais</code>. O valor de <code>total</code> não muda em nenhuma linha — só o caminho muda. Anotar o caminho evita o engano mais comum do teste de mesa, que é calcular a conta do ramo errado e concluir que o programa está quebrado.</p>
+
+<div class="tip">
+<strong>Três valores para testar toda decisão</strong>
+<p>Um valor que entra pelo caminho do sim, um que entra pelo caminho do não e um que fica em cima da linha de corte (no nosso caso, <code>pago == total</code>). Com esses três, você cobre as duas portas e o limite. É o mínimo que um programa com decisão precisa ter antes de você dizer que ele está pronto.</p>
+</div>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>Quatro mensagens reais, na ordem em que você provavelmente vai encontrá-las.</p>
+
+<div class="cenario">
+<strong>Erro 1 — <code>senao</code> sem um <code>se</code> antes</strong>
+<p>Alguém apagou o <code>se</code> e deixou o <code>senao</code>, ou pôs o fecho no lugar errado.</p>
+<pre class="file" data-file="sozinho.alg">escreval("oi")
+senao
+  escreval("tchau")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 2: "senao" sem um "se" antes dele</pre>
+<p>O <code>senao</code> não é um comando independente: ele é a metade de baixo de uma decisão. Sem o <code>se</code> para pertencer, não faz sentido nenhum. A correção é escrever a decisão inteira, com a pergunta que você queria fazer.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — <code>fimse</code> antes do <code>senao</code></strong>
+<p>O caso mais frequente de todos, porque o instinto manda "fechar" o <code>se</code> antes de começar outra coisa.</p>
+<pre class="file" data-file="fechouantes2.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+fimse
+senao
+  escreval("Reprovado")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 5: "senao" sem um "se" antes dele</pre>
+<p>Mesma mensagem do erro 1, causa diferente: o <code>se</code> já foi fechado na linha 4. A correção é apagar esse <code>fimse</code> intermediário. Leia a mensagem junto com o desenho do código: se existe um <code>fimse</code> entre o bloco e o <code>senao</code>, ele está no lugar errado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — falta o <code>fimse</code> do conjunto</strong>
+<p>Agora o contrário: as duas portas ficaram abertas.</p>
+<pre class="file" data-file="semfimse.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta "fimse" para fechar o "se"</pre>
+<p>A mensagem aponta a linha do <code>se</code>, não a última linha do arquivo. É o mesmo comportamento da aula anterior: o interpretador diz onde a estrutura começou. Acrescente <code>fimse</code> no fim, na mesma coluna do <code>se</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — <code>else</code>, de outra linguagem</strong>
+<p>Quem já viu Python ou JavaScript escreve o "else" por reflexo. Aqui a palavra é <code>senao</code>.</p>
+<pre class="file" data-file="else.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+else
+  escreval("Reprovado")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 4: não entendi "else" — aqui é: senao</pre>
+<p>A mensagem é curta e direta. Note que a estrutura maiúscula não muda: <code>se</code>, <code>entao</code>, <code>senao</code> e <code>fimse</code> são sempre as mesmas palavras, em português.</p>
+</div>
+
+<hr>
+
+<h2>10. Como escrever um <code>senao</code> que não se perde</h2>
+
+<p>Três hábitos pequenos que evitam quase todos os problemas desta aula. O primeiro: <strong>nunca deixe um bloco vazio</strong>. Se o <code>senao</code> não tem nada para fazer, ele não deve existir — o programa fica mais curto e mais honesto sem ele. Um <code>senao</code> vazio é um convite a alguém preencher depois com a mensagem errada.</p>
+
+<p>O segundo: <strong>escreva as duas mensagens pensando no par</strong>. "Aprovado"/"Reprovado", "Tem troco"/"Falta troco", "Aberto"/"Fechado". Quando as duas frases são simétricas, o leitor entende a regra sem precisar ler a condição, e você percebe na hora se trocou os lados (é o erro do exercício da caixa abaixo).</p>
+
+<p>O terceiro: <strong>deixe a conta fora da decisão quando ela é a mesma</strong>. Se os dois ramos só mudam o texto, calcule o valor uma vez antes do <code>se</code> e mostre dentro dos blocos. Menos código repetido significa menos lugares para corrigir depois.</p>
+
+<div class="trylogica" data-goal="out:menor de idade;;semerro">
+<p class="try-task"><strong>Missão:</strong> as duas mensagens estão nos ramos trocados: com 15 anos o programa anuncia "maior de idade". Inverta as mensagens para que a saída seja <code>menor de idade</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">idade = 15
+se idade &gt;= 18 entao
+  escreval("menor de idade")
+senao
+  escreval("maior de idade")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">idade = 15
+se idade &gt;= 18 entao
+  escreval("maior de idade")
+senao
+  escreval("menor de idade")
+fimse
+</pre>
+</div>
+
+<p>Esse tipo de erro — os ramos trocados — passa por qualquer teste que só verifique se "alguma coisa foi impressa". Ele só aparece quando você confere <strong>qual</strong> mensagem saiu para um valor conhecido. É por isso que a caixa mostra a saída esperada: o teste não é "rodou sem erro?", é "disse a coisa certa?".</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>se cond entao</code> … <code>senao</code> … <code>fimse</code></td><td>escolhe um dos dois blocos, sempre exatamente um</td></tr>
+<tr><td><code>senao</code> sozinho</td><td>o caminho do "todo o resto"; não pergunta nada</td></tr>
+<tr><td><code>senao se cond entao</code></td><td>testa uma segunda condição (aula <code>senao-se.html</code>)</td></tr>
+<tr><td><code>senao cond entao</code></td><td>a condição é <strong>ignorada</strong>: vira um <code>senao</code> comum, sem aviso</td></tr>
+<tr><td><code>fimse</code> antes do <code>senao</code></td><td>erro: <code>"senao" sem um "se" antes dele</code></td></tr>
+<tr><td>dois <code>se</code> separados</td><td>as duas regras podem rodar; use quando forem independentes</td></tr>
+<tr><td><code>else</code></td><td>não existe aqui: é <code>senao</code></td></tr>
+</table>
+</div>
+
+<p>Uma última comparação, para fixar a diferença entre os dois desenhos. O programa abaixo tem as duas promoções independentes e o cliente de 150 reais ganha as duas. Se você trocar o segundo <code>se</code> por <code>senao</code>, o brinde desaparece para esse mesmo cliente — e o programa continua rodando sem erro nenhum. Quem decide qual das duas versões está certa é a regra da padaria, não o interpretador.</p>
+
+<pre class="file" data-file="promocoes.alg">total = 150
+
+se total &gt;= 100 entao
+  escreval("Desconto de 10%")
+fimse
+
+se total &gt;= 50 entao
+  escreval("Brinde")
+fimse</pre>
+
+<pre class="term">$ logica promocoes.alg
+Desconto de 10%
+Brinde</pre>
+
+<div class="trylogica" data-goal="out:Reprovado;;semerro">
+<p class="try-task"><strong>Missão:</strong> com nota 5, o programa não mostra nada, porque só existe o caminho do "sim". Complete a decisão com o <code>senao</code> que mostra <code>Reprovado</code>, mantendo um único <code>fimse</code> no fim.</p>
+<pre class="script" data-file="programa.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+fimse
+</pre>
+<pre class="solucao" data-file="programa.alg">nota = 5
+se nota &gt;= 7 entao
+  escreval("Aprovado")
+senao
+  escreval("Reprovado")
+fimse
+</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Com <code>se pago &gt;= total entao … senao … fimse</code> e <code>pago = 50</code>, <code>total = 50</code>, quantos blocos rodam?</p><label><input type="radio" name="q1"> os dois</label><label><input type="radio" name="q1"> só o do <code>se</code></label><label><input type="radio" name="q1"> nenhum, porque o valor é igual</label><label><input type="radio" name="q1"> depende da indentação</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que acontece ao escrever <code>senao nota &gt;= 5 entao</code>?</p><label><input type="radio" name="q2"> o programa testa <code>nota &gt;= 5</code> antes de entrar no bloco</label><label><input type="radio" name="q2"> dá erro de sintaxe na linha do <code>senao</code></label><label><input type="radio" name="q2"> a condição é ignorada e o bloco roda sempre que o <code>se</code> der falso</label><label><input type="radio" name="q2"> o programa para na execução</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. A padaria dá desconto a partir de 100 reais e brinde a partir de 50. O cliente de 150 reais deve receber os dois. Qual estrutura está certa?</p><label><input type="radio" name="q3"> dois <code>se</code> separados, cada um com o seu <code>fimse</code></label><label><input type="radio" name="q3"> um <code>se</code> com <code>senao</code></label><label><input type="radio" name="q3"> um <code>se</code> com <code>senao se</code></label><label><input type="radio" name="q3"> um <code>se</code> só, com as duas mensagens dentro</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">nota = 4<br>se nota &gt;= 7 entao<br>&nbsp;&nbsp;escreval("Aprovado")<br><input data-answer="senao"><br>&nbsp;&nbsp;escreval("Reprovado")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>senao</code> é o caminho do "caso contrário": roda quando a condição do <code>se</code> dá <code>falso</code>.</li>
+  <li>Em <code>se/senao</code> roda <strong>exatamente um</strong> bloco: nunca os dois, nunca nenhum.</li>
+  <li>O par inteiro usa <strong>um</strong> <code>fimse</code>, no fim. <code>fimse</code> antes do <code>senao</code> é erro.</li>
+  <li><code>senao</code> não leva condição nem <code>entao</code>: é uma palavra sozinha na linha.</li>
+  <li>Condição escrita depois do <code>senao</code> é <strong>ignorada em silêncio</strong> — o programa roda e mente.</li>
+  <li><code>se/senao</code> serve para opções que se excluem; dois <code>se</code> servem para regras independentes que podem valer juntas.</li>
+  <li>Cada ramo pode ter a sua própria conta (troco × quanto falta), e ela deve ficar dentro do ramo certo.</li>
+  <li>Teste sempre três valores: um que entra pelo sim, um pelo não e um no limite.</li>
+  <li>Mensagens simétricas ("Aprovado"/"Reprovado") deixam o ramo trocado visível na hora.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
