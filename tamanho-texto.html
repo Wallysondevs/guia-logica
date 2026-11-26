@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamanho e Posições — contar letras e cortar pedaços exatos | Guia Lógica</title>
+<meta name="description" content="Tamanho e posições em textos: o mapa de índices de uma palavra, a regra do fim que não entra, como pegar as últimas letras e contar quantas vezes uma letra aparece.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Tamanho e Posições</span></h1>
+
+<p class="intro">O sistema da padaria — aquele que a <strong>Ana</strong> usa no balcão — precisa de três coisas simples e chatas: cortar o <strong>DDD</strong> de um telefone, conferir se o código do produto <strong>termina</strong> em "K" e gerar as <strong>iniciais</strong> do cliente para a etiqueta. As três dependem do mesmo conhecimento: saber onde cada letra está. Na aula anterior você conheceu <code>tamanho()</code> e <code>pedaco()</code>; agora você vai usá-los com precisão de relojoeiro. Vai desenhar o mapa de posições de uma palavra, aprender a regra do "fim que não entra", escrever as fórmulas que funcionam com qualquer texto — e ver o que o motor faz quando você pede uma posição que não existe.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Como desenhar o <strong>mapa de posições</strong> de uma palavra e não se perder mais.</li>
+  <li>Os três casos de <code>tamanho()</code>: texto vazio, texto de uma letra, texto comprido.</li>
+  <li>A regra de <code>pedaco()</code>: o início entra, o fim <strong>não</strong> entra.</li>
+  <li>As fórmulas genéricas <code>tamanho(t) - 1</code> e <code>tamanho(t)</code>, que funcionam com qualquer texto.</li>
+  <li>Como pegar as últimas letras de um texto (a extensão de um arquivo, o fim de um código).</li>
+  <li>Como testar se um texto <strong>começa</strong> ou <strong>termina</strong> com um trecho.</li>
+  <li>Como contar quantas vezes uma letra aparece, com um laço e um acumulador.</li>
+  <li>Como montar as iniciais de um nome olhando a letra anterior.</li>
+  <li>O que acontece com pedaços de tamanho zero: <code>pedaco(t, 7, 7)</code>.</li>
+  <li>Os erros reais: início negativo, início depois do fim e fim maior que o texto.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Se você ainda não viu <a href="strings.html">Textos por Dentro</a>, leia antes: lá está a ideia de que texto é uma fila de caracteres e a primeira explicação de <code>pedaco()</code>. Aqui o assunto é a <strong>aritmética das posições</strong>.</p>
+
+<hr>
+
+<h2>1. A ideia: cada letra tem um número de casa</h2>
+
+<p>Pense na rua da padaria. Cada casa tem um número, e a numeração começa no começo da rua. Para dizer onde fica algo, você fala o número da casa — não a distância em metros. Com texto é igual: cada caractere tem um número, e a contagem começa em <strong>0</strong>, não em 1.</p>
+
+<p>Por que começar em 0? Porque a posição não é "a quantos passos estou do início", é "quantas letras vêm antes de mim". A letra <code>A</code> de <code>"Ana"</code> tem zero letras antes: posição 0. O <code>n</code> tem uma: posição 1. Parece esquisito por uma semana e depois vira reflexo.</p>
+
+<p>A segunda ideia é que <code>pedaco()</code> trabalha com <strong>duas posições</strong>, e não com "quantidade de letras". Isso é uma escolha de projeto, e ela tem um custo: você precisa calcular o fim toda vez. O benefício: cortar do meio de um texto é tão fácil quanto cortar do começo, porque você só troca o número inicial. Em funções que pedem "quantidade", cortar do meio exige somar; aqui, não.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na rua da padaria</th><th>No texto <code>"padaria"</code></th></tr>
+<tr><td>O número da primeira casa</td><td>posição 0, a letra <code>p</code></td></tr>
+<tr><td>O número da última casa</td><td>posição 6, a letra <code>a</code></td></tr>
+<tr><td>Quantas casas a rua tem</td><td><code>tamanho("padaria")</code> = 7</td></tr>
+<tr><td>As casas 0, 1 e 2</td><td><code>pedaco("padaria", 0, 3)</code> = <code>"pad"</code></td></tr>
+<tr><td>Pegar da casa 3 até o fim</td><td><code>pedaco("padaria", 3, 7)</code> = <code>"aria"</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O mapa de uma palavra</h2>
+
+<p>Antes de escrever qualquer corte, desenhe o mapa. São duas linhas: em cima as letras, embaixo os números. Para <code>"padaria"</code>:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>letra</th><th>p</th><th>a</th><th>d</th><th>a</th><th>r</th><th>i</th><th>a</th></tr>
+<tr><td><strong>posição</strong></td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+</table>
+</div>
+
+<p>Sete letras, posições 0 a 6. A última posição é sempre <code>tamanho - 1</code>. Com esse mapa na frente, os cortes deixam de ser adivinhação:</p>
+
+<pre class="file" data-file="posicoes.alg">t = "padaria"
+escreval("tamanho: ", tamanho(t))
+escreval("0 a 3: [", pedaco(t, 0, 3), "]")
+escreval("3 a 7: [", pedaco(t, 3, 7), "]")
+escreval("0 a 1: [", pedaco(t, 0, 1), "]")
+escreval("6 a 7: [", pedaco(t, 6, 7), "]")
+escreval("7 a 7: [", pedaco(t, 7, 7), "]")</pre>
+
+<pre class="term">$ logica posicoes.alg
+tamanho: 7
+0 a 3: [pad]
+3 a 7: [aria]
+0 a 1: [p]
+6 a 7: [a]
+7 a 7: []</pre>
+
+<p>Vale conferir linha por linha. <code>0 a 3</code> pega as posições 0, 1 e 2 — três letras, <code>pad</code>. <code>3 a 7</code> pega 3, 4, 5 e 6 — quatro letras, <code>aria</code>. <code>6 a 7</code> pega só a posição 6: a última letra. E <code>7 a 7</code> não pega nada: sete é o fim do texto, e cortar do fim até o fim dá um texto vazio.</p>
+
+<p>Os colchetes em volta de cada pedaço não são enfeite. Eles mostram <strong>onde o pedaço começa e termina</strong> — e, no caso do texto vazio, provam que o resultado é vazio e não um espaço. Quando um corte seu sair estranho, ponha colchetes em volta: metade dos problemas aparece na hora.</p>
+
+<dl class="anatomy">
+  <dt>pedaco(t, 0, 3)</dt><dd>o corte mais comum de todos: <strong>do começo</strong> até a posição 3 (que não entra). Devolve <code>pad</code> — três letras.</dd>
+  <dt>pedaco(t, 3, 7)</dt><dd><strong>do meio até o fim</strong>. O 3 é a posição do primeiro <code>a</code>; o 7 é <code>tamanho(t)</code>, ou seja, "até acabar".</dd>
+  <dt>pedaco(t, 6, 7)</dt><dd>uma <strong>letra só</strong>: início e fim a uma posição de distância. É a forma de pegar a última letra quando você sabe o tamanho.</dd>
+  <dt>pedaco(t, 7, 7)</dt><dd><strong>zero letras</strong>. Início igual ao fim é permitido e devolve texto vazio; é útil para o caso em que "não há nada para cortar".</dd>
+  <dt>a conta</dt><dd>o tamanho do pedaço é sempre <code>fim - início</code>. Antes de rodar, faça essa subtração: se não der o número de letras que você quer, o fim está errado.</dd>
+</dl>
+
+<hr>
+
+<h2>3. <code>tamanho()</code> nos três casos que importam</h2>
+
+<p><code>tamanho()</code> é uma função simples, mas ela decide o comportamento de todo programa que mexe com texto. Vale conhecer os três casos de borda, porque é neles que o código quebra.</p>
+
+<pre class="file" data-file="tres-casos.alg">vazio = ""
+uma = "A"
+nome = "Ana Paula"
+escreval("vazio: ", tamanho(vazio))
+escreval("uma letra: ", tamanho(uma))
+escreval("com espaço: ", tamanho(nome))
+escreval("só espaço: ", tamanho(" "))</pre>
+
+<pre class="term">$ logica tres-casos.alg
+vazio: 0
+uma letra: 1
+com espaço: 9
+só espaço: 1</pre>
+
+<p>O caso do texto vazio é o mais importante. Com <code>tamanho = 0</code>, qualquer tentativa de cortar uma letra com <code>pedaco(t, 0, 1)</code> estoura: o fim (1) passa do tamanho (0). É por isso que todo programa que recebe texto de alguém começa testando <code>se tamanho(t) == 0 entao</code> e tratando o caso antes de seguir.</p>
+
+<p>O caso do espaço também engana. Um texto com um espaço tem tamanho 1 — ele não é vazio. E um texto com dois espaços tem tamanho 2. Quando você quer saber se a pessoa "digitou alguma coisa que vale", testar só o tamanho não basta: é preciso também conferir se sobrou algo depois de tirar os espaços. A aula <a href="validar-senha.html">Validando uma Senha</a> faz exatamente isso.</p>
+
+<hr>
+
+<h2>4. As fórmulas que funcionam com qualquer texto</h2>
+
+<p>Números fixos funcionam para um texto e falham no seguinte. As fórmulas abaixo valem para qualquer tamanho, e é com elas que você escreve programas de verdade.</p>
+
+<pre class="file" data-file="ultimas.alg">t = "padaria"
+n = tamanho(t)
+escreval("última: ", pedaco(t, n - 1, n))
+escreval("últimas 3: ", pedaco(t, n - 3, n))
+escreval("primeiras 3: ", pedaco(t, 0, 3))
+escreval("sem a última: ", pedaco(t, 0, n - 1))</pre>
+
+<pre class="term">$ logica ultimas.alg
+última: a
+últimas 3: ria
+primeiras 3: pad
+sem a última: padari</pre>
+
+<p>Repare no papel da variável <code>n</code>. Ela guarda o tamanho uma vez e é usada quatro vezes. Isso é mais legível do que repetir <code>tamanho(t)</code> em cada linha — e, se o texto mudar, não há nada para corrigir.</p>
+
+<p>A fórmula das últimas três letras, <code>n - 3</code>, tem uma armadilha: se o texto tiver menos de três letras, o início fica negativo e o programa para. Em código de verdade, você testaria antes:</p>
+
+<pre class="file" data-file="seguro.alg">t = "ab"
+n = tamanho(t)
+se n &gt;= 3 entao
+  escreval("últimas 3: ", pedaco(t, n - 3, n))
+senao
+  escreval("texto curto demais, mostro tudo: ", pedaco(t, 0, n))
+fimse</pre>
+
+<pre class="term">$ logica seguro.alg
+texto curto demais, mostro tudo: ab</pre>
+
+<p>Esse cuidado tem nome: <strong>guarda de tamanho</strong>. Você verifica o tamanho antes de calcular uma posição a partir dele. Sem a guarda, o programa funciona com todos os exemplos que você testou e quebra no primeiro caso real que for curto — o pior tipo de defeito, porque só aparece na mão do cliente.</p>
+
+<div class="trylogica" data-goal="outre:daria\b">
+<p class="try-task"><strong>Missão:</strong> o programa deveria mostrar <code>daria</code>, mas mostra <code>dar</code>. Ajuste o corte (a palavra é "padaria") e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">t = "padaria"
+escreval(pedaco(t, 2, 5))</pre>
+<pre class="solucao" data-file="programa.alg">t = "padaria"
+escreval(pedaco(t, 2, 7))</pre>
+</div>
+
+<hr>
+
+<h2>5. Começa com… / termina com…</h2>
+
+<p>Comparar pedaços com <code>==</code> é a forma de fazer duas perguntas que aparecem em todo cadastro: o texto começa com tal coisa? termina com tal coisa? Começar é fácil, porque o início é sempre 0. Terminar exige a fórmula das últimas letras.</p>
+
+<pre class="file" data-file="comeca.alg">t = "padaria"
+se pedaco(t, 0, 2) == "pa" entao
+  escreval("começa com pa")
+fimse
+se pedaco(t, tamanho(t) - 3, tamanho(t)) == "ria" entao
+  escreval("termina com ria")
+fimse
+se pedaco(t, tamanho(t) - 3, tamanho(t)) == "ado" entao
+  escreval("termina com ado")
+fimse</pre>
+
+<pre class="term">$ logica comeca.alg
+começa com pa
+termina com ria</pre>
+
+<p>A terceira pergunta não imprimiu nada porque o resultado foi <code>falso</code> — e o <code>se</code> sem <code>senao</code> simplesmente não faz nada. É o comportamento certo: <code>"padaria"</code> não termina com <code>"ado"</code>.</p>
+
+<p>O custo dessa técnica é que ela não pergunta <em>onde</em> o trecho está, só se está no começo ou no fim. Para "em qualquer lugar", existe <code>contem()</code>, da aula anterior. Escolha pelo que você precisa: começo, fim ou meio.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Como se escreve</th><th>Exemplo com <code>t = "caderno.pdf"</code></th></tr>
+<tr><td>Começa com…</td><td><code>pedaco(t, 0, tamanho(trecho)) == trecho</code></td><td><code>pedaco(t, 0, 6) == "cader"</code> → verdadeiro</td></tr>
+<tr><td>Termina com…</td><td><code>pedaco(t, tamanho(t) - tamanho(trecho), tamanho(t)) == trecho</code></td><td><code>pedaco(t, 7, 11) == ".pdf"</code> → verdadeiro</td></tr>
+<tr><td>Contém em qualquer lugar</td><td><code>contem(t, trecho)</code></td><td><code>contem(t, "der")</code> → verdadeiro</td></tr>
+<tr><td>A última letra</td><td><code>pedaco(t, tamanho(t) - 1, tamanho(t))</code></td><td><code>f</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Contar quantas vezes uma letra aparece</h2>
+
+<p>Contar é o primeiro programa desta aula que junta tudo: um laço, um pedaço de uma letra, uma comparação e um acumulador. A pergunta é "quantas letras <code>a</code> tem em <code>banana</code>?" — e a resposta é 3. O programa precisa olhar letra por letra, porque não existe atalho no motor.</p>
+
+<pre class="file" data-file="contar.alg">palavra = "banana"
+quantos = 0
+para i de 0 ate tamanho(palavra) - 1 faca
+  se pedaco(palavra, i, i + 1) == "a" entao
+    quantos = quantos + 1
+  fimse
+fimpara
+escreval("letras a: ", quantos)</pre>
+
+<pre class="term">$ logica contar.alg
+letras a: 3</pre>
+
+<dl class="anatomy">
+  <dt>quantos = 0</dt><dd>o <strong>contador</strong>, criado antes do laço. Contar é somar 1, então o valor inicial é zero.</dd>
+  <dt>para i de 0 ate tamanho(palavra) - 1 faca</dt><dd>o laço percorre <strong>todas as posições</strong>, da 0 à última. O limite é <code>tamanho - 1</code> porque a última posição é essa.</dd>
+  <dt>pedaco(palavra, i, i + 1)</dt><dd>recorta <strong>um caractere</strong> na posição <code>i</code>. É a forma de ler uma letra, já que texto não aceita colchete.</dd>
+  <dt>== "a"</dt><dd>compara o caractere recortado com a letra procurada. <strong>Aspas</strong>, sempre: <code>"a"</code> é texto, e a letra é texto.</dd>
+  <dt>quantos = quantos + 1</dt><dd>o que fazer quando encontra. Se a letra fosse "b", o contador não mudaria.</dd>
+  <dt>escreval(…)</dt><dd>fora do laço, mostra o total. Dentro, mostraria a contagem parcial a cada letra.</dd>
+</dl>
+
+<p>Esse bloco de seis linhas é a base de três aulas desta sequência. Para contar vogais, você troca a comparação por <code>contem("aeiou", letra)</code>. Para contar letras maiúsculas, compara com a versão maiúscula. Para validar senha, acumula várias contagens ao mesmo tempo. Quem entende esse laço resolve todos.</p>
+
+<div class="trylogica" data-goal="outre:letras\s*a:\s*3">
+<p class="try-task"><strong>Missão:</strong> conte quantas letras <code>a</code> existem em "abacaxi" e faça o programa mostrar 3. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">palavra = "abacaxi"
+quantos = 0
+para i de 0 ate tamanho(palavra) - 1 faca
+  se pedaco(palavra, i, i + 1) == "b" entao
+    quantos = quantos + 1
+  fimse
+fimpara
+escreval("letras a: ", quantos)</pre>
+<pre class="solucao" data-file="programa.alg">palavra = "abacaxi"
+quantos = 0
+para i de 0 ate tamanho(palavra) - 1 faca
+  se pedaco(palavra, i, i + 1) == "a" entao
+    quantos = quantos + 1
+  fimse
+fimpara
+escreval("letras a: ", quantos)</pre>
+</div>
+
+<hr>
+
+<h2>7. As iniciais de um nome</h2>
+
+<p>Um problema que parece difícil e fica fácil com o mapa de posições: pegar as iniciais de <code>"Ana Paula Silva"</code> e obter <code>"APS"</code>. A regra é "toda letra que vem no começo ou logo depois de um espaço". Então, para cada letra, você olha a <strong>anterior</strong>.</p>
+
+<pre class="file" data-file="iniciais.alg">nome = "Ana Paula Silva"
+iniciais = ""
+para i de 0 ate tamanho(nome) - 1 faca
+  letra = pedaco(nome, i, i + 1)
+  se i == 0 entao
+    iniciais = iniciais + letra
+  senao se pedaco(nome, i - 1, i) == " " entao
+    iniciais = iniciais + letra
+  fimse
+fimpara
+escreval("iniciais: ", iniciais)</pre>
+
+<pre class="term">$ logica iniciais.alg
+iniciais: APS</pre>
+
+<p>O <code>se i == 0</code> existe por causa de um caso de borda: a primeira letra não tem anterior, e <code>pedaco(nome, -1, 0)</code> seria erro de posição negativa. Tratar o começo à parte é o jeito mais simples de evitar isso.</p>
+
+<p>Repare também no <code>iniciais = iniciais + letra</code>. A variável nasce como texto vazio e vai crescendo — é a mesma ideia de acumulador, mas acumulando texto em vez de número. Em linguagens de verdade isso costuma ser lento em textos grandes; aqui, o que importa é o conceito: <strong>acumular é sempre variável que nasce vazia e recebe ela mesma mais algo</strong>.</p>
+
+<hr>
+
+<h2>8. Um telefone bonito, pedaço por pedaço</h2>
+
+<p>Um exemplo que junta tudo o que você viu e resolve um problema do balcão. O sistema guarda o telefone do jeito que veio da planilha, só números: <code>"11987654321"</code>. Na tela, a Ana quer ver <code>(11) 98765-4321</code>. Entre um e outro existe só <strong>posição</strong> — nenhuma conta, nenhum número mágico que não se explique pelo mapa.</p>
+
+<pre class="file" data-file="telefone.alg">telefone = "11987654321"
+ddd = pedaco(telefone, 0, 2)
+numero = pedaco(telefone, 2, 11)
+escreval("DDD: ", ddd)
+escreval("número: ", numero)
+escreval("bonito: (", ddd, ") ", pedaco(numero, 0, 5), "-", pedaco(numero, 5, 9))</pre>
+
+<pre class="term">$ logica telefone.alg
+DDD: 11
+número: 987654321
+bonito: (11) 98765-4321</pre>
+
+<p>Acompanhe com o mapa. O texto tem 11 caracteres, posições 0 a 10. O DDD são as posições 0 e 1, ou seja, <code>pedaco(…, 0, 2)</code>. O resto começa na posição 2 e vai até o fim: <code>pedaco(…, 2, 11)</code>. Já na variável <code>numero</code>, que tem 9 caracteres, o prefixo são as cinco primeiras (<code>0, 5</code>) e a linha final são as quatro últimas (<code>5, 9</code>).</p>
+
+<p>Repare que os números do último <code>escreval</code> não são os mesmos do começo do programa. Isso não é descuido: cada pedaço é calculado sobre o texto de onde ele sai. O <code>pedaco(numero, 0, 5)</code> começa em 0 porque está cortando <code>numero</code>, e não <code>telefone</code>. Trocar essa referência é um erro silencioso clássico — o programa roda e mostra um telefone truncado.</p>
+
+<p>O custo dessa formatação é que ela assume um tamanho fixo. Celular com 9 dígitos e fixo com 8 exigem dois caminhos diferentes, e a decisão de qual usar vem do <code>tamanho()</code>. É por isso que o mapa de posições e o tamanho caminham juntos: um diz <em>onde</em>, o outro diz <em>até onde</em>.</p>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>As três mensagens abaixo são todas de posição. Elas têm em comum informar o número que você pediu e o limite real — a informação que você precisa para corrigir.</p>
+
+<div class="cenario">
+<strong>Erro 1 — início negativo</strong>
+<p>Posição negativa não existe no mapa. O motor recusa antes mesmo de olhar o fim.</p>
+<pre class="file" data-file="negativo.alg">t = "padaria"
+escreval(pedaco(t, -1, 2))</pre>
+<pre class="out">Erro na linha 2: pedaco: o início (-1) não pode ser negativo</pre>
+<p>A causa quase sempre é uma conta que ficou negativa — por exemplo <code>tamanho(t) - 3</code> num texto de duas letras. É o caso que a "guarda de tamanho" da seção 4 previne. Quando aparecer <code>-1</code> na mensagem, procure a subtração que gerou o número.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — início depois do fim</strong>
+<p>Trocar os dois números de lugar é fácil, principalmente quando eles vêm de variáveis com nomes parecidos.</p>
+<pre class="file" data-file="invertido.alg">t = "padaria"
+escreval(pedaco(t, 5, 2))</pre>
+<pre class="out">Erro na linha 2: pedaco: o início (5) veio depois do fim (2)</pre>
+<p>A mensagem mostra os dois valores, e isso resolve a dúvida na hora. Note que <code>pedaco(t, 2, 5)</code> seria válido e devolveria <code>"dar"</code> — o programa não "corrige" a ordem para você, porque em muitos casos inverter mudaria o sentido do que foi pedido.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — fim maior que o texto</strong>
+<p>O caso do "coloco 99 e deixo cortar até o fim". O motor exige o tamanho exato.</p>
+<pre class="file" data-file="longe.alg">t = "padaria"
+escreval(pedaco(t, 0, 99))</pre>
+<pre class="out">Erro na linha 2: pedaco: o fim (99) passou do tamanho do texto (7)</pre>
+<p>O número entre parênteses no fim da mensagem é o tamanho real — use ele. A correção genérica é <code>pedaco(t, 0, tamanho(t))</code>. Vale lembrar que <code>tamanho(t)</code> é um fim <strong>válido</strong>: pedir 7 num texto de 7 letras devolve o texto inteiro, sem erro.</p>
+</div>
+
+<hr>
+
+<h2>10. O teste de mesa de um corte</h2>
+
+<p>Cortar texto é aritmética, e aritmética se confere no papel. A tabela abaixo é o que você deveria escrever antes de rodar o programa das iniciais. Ela mostra, passo a passo, o que cada variável guarda.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th><code>i</code></th><th><code>letra</code></th><th>anterior é espaço?</th><th><code>iniciais</code> depois</th></tr>
+<tr><td>0</td><td>A</td><td>não tem anterior</td><td><code>A</code></td></tr>
+<tr><td>1</td><td>n</td><td>não (é A)</td><td><code>A</code></td></tr>
+<tr><td>2</td><td>a</td><td>não</td><td><code>A</code></td></tr>
+<tr><td>3</td><td>(espaço)</td><td>não</td><td><code>A</code></td></tr>
+<tr><td>4</td><td>P</td><td>sim</td><td><code>AP</code></td></tr>
+<tr><td>9</td><td>(espaço)</td><td>não</td><td><code>AP</code></td></tr>
+<tr><td>10</td><td>S</td><td>sim</td><td><code>APS</code></td></tr>
+</table>
+</div>
+
+<p>A tabela pula as posições 5 a 8 de propósito: todas fazem a mesma coisa (nada). O que importa é ver que a decisão de acrescentar depende sempre da letra <em>anterior</em>, e que o espaço é um caractere como outro qualquer — ele ocupa a posição 3 e a 9, e é justamente por existir que as iniciais funcionam.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Objetivo</th><th>Código (com <code>t = "padaria"</code>)</th><th>Resultado</th></tr>
+<tr><td>tamanho</td><td><code>tamanho(t)</code></td><td><code>7</code></td></tr>
+<tr><td>primeiras n letras</td><td><code>pedaco(t, 0, 3)</code></td><td><code>pad</code></td></tr>
+<tr><td>da posição 3 ao fim</td><td><code>pedaco(t, 3, tamanho(t))</code></td><td><code>aria</code></td></tr>
+<tr><td>uma letra na posição 2</td><td><code>pedaco(t, 2, 3)</code></td><td><code>d</code></td></tr>
+<tr><td>a última letra</td><td><code>pedaco(t, tamanho(t) - 1, tamanho(t))</code></td><td><code>a</code></td></tr>
+<tr><td>as 3 últimas</td><td><code>pedaco(t, tamanho(t) - 3, tamanho(t))</code></td><td><code>ria</code></td></tr>
+<tr><td>pedaço vazio</td><td><code>pedaco(t, 7, 7)</code></td><td><code>""</code> (tamanho 0)</td></tr>
+<tr><td>começa com "pa"?</td><td><code>pedaco(t, 0, 2) == "pa"</code></td><td><code>verdadeiro</code></td></tr>
+<tr><td>termina com "ria"?</td><td><code>pedaco(t, tamanho(t) - 3, tamanho(t)) == "ria"</code></td><td><code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:rno\b">
+<p class="try-task"><strong>Missão final:</strong> mostre as <strong>três últimas</strong> letras de <code>"caderno"</code> (que são <code>rno</code>) usando <code>tamanho()</code>, sem escrever os números 4 e 7 no código. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">t = "caderno"
+escreval(pedaco(t, 0, 3))</pre>
+<pre class="solucao" data-file="programa.alg">t = "caderno"
+escreval(pedaco(t, tamanho(t) - 3, tamanho(t)))</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Em <code>"padaria"</code>, qual é a posição da última letra?</p><label><input type="radio" name="q1"> 7</label><label><input type="radio" name="q1"> 6</label><label><input type="radio" name="q1"> 5</label><label><input type="radio" name="q1"> 0</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. <code>pedaco("caderno", 2, 5)</code> devolve o quê?</p><label><input type="radio" name="q2"> <code>"cad"</code></label><label><input type="radio" name="q2"> <code>"ader"</code></label><label><input type="radio" name="q2"> <code>"der"</code></label><label><input type="radio" name="q2"> <code>"de"</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Quantas letras tem o texto <code>" "</code> (um espaço)?</p><label><input type="radio" name="q3"> 1</label><label><input type="radio" name="q3"> 0, porque espaço não conta</label><label><input type="radio" name="q3"> 2</label><label><input type="radio" name="q3"> dá erro</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">t = "caderno"<br>escreval("última letra: ", pedaco(t, tamanho(t) - <input data-answer="1">, tamanho(t)))<br>escreval("sem a última: ", pedaco(t, 0, tamanho(t) - <input data-answer="1">))</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Cada caractere tem uma <strong>posição</strong>, contada a partir de 0; a última é <code>tamanho - 1</code>.</li>
+  <li>O tamanho de um pedaço é <code>fim - início</code>; o início entra, o fim não entra.</li>
+  <li><code>pedaco(t, 0, 3)</code> pega o começo; <code>pedaco(t, tamanho(t) - 3, tamanho(t))</code> pega o fim.</li>
+  <li>Uma letra é <code>pedaco(t, i, i + 1)</code>; início igual ao fim devolve texto vazio.</li>
+  <li>Espaço é caractere: conta no tamanho e aparece nas posições.</li>
+  <li>Texto vazio tem tamanho 0 — teste antes de cortar qualquer coisa.</li>
+  <li>Guarda de tamanho: verifique <code>se n &gt;= 3</code> antes de calcular <code>n - 3</code>.</li>
+  <li>Contar letras é laço + <code>pedaco</code> + comparação + contador.</li>
+  <li>As iniciais de um nome saem olhando a letra anterior: começo ou depois de espaço.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maiúsculas e Minúsculas — comparar e exibir texto sem susto | Guia Lógica</title>
+<meta name="description" content="maiusculo e minusculo em pseudocódigo: comparar textos sem depender da caixa, normalizar o que a pessoa digita, montar nome próprio e contar letras maiúsculas de uma senha.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Maiúsculas e Minúsculas</span></h1>
+
+<p class="intro">Um cliente digita <strong>SIM</strong> na tela da padaria, com a tecla de maiúscula travada sem querer. O programa compara com <code>"sim"</code>, não reconhece, e cancela o pedido. A <strong>Ana</strong> perde cinco minutos explicando que "o sistema é assim mesmo". Não é: a comparação é que estava ingênua. Nesta aula você aprende as duas funções que resolvem isso — <code>maiusculo()</code> e <code>minusculo()</code> — e o hábito que elas ensinam, que vale para qualquer programa com gente do outro lado: <strong>normalize antes de comparar</strong>. De quebra, você vai montar nomes próprios com a primeira letra grande e contar letras maiúsculas numa senha.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que são caixa alta e caixa baixa e por que o programa as trata como coisas diferentes.</li>
+  <li>Como transformar um texto inteiro com <code>maiusculo()</code> e <code>minusculo()</code>.</li>
+  <li>Por que o acento continua certo depois da transformação.</li>
+  <li>Como comparar dois textos sem depender da caixa.</li>
+  <li>Como normalizar a resposta de quem digita, antes de decidir qualquer coisa.</li>
+  <li>Como procurar um trecho sem se importar com maiúscula.</li>
+  <li>Como deixar a primeira letra maiúscula — e o nome próprio com várias palavras.</li>
+  <li>Como normalizar uma lista inteira de nomes.</li>
+  <li>Como contar quantas letras maiúsculas existem num texto (a regra da senha forte).</li>
+  <li>O que essas funções <strong>não</strong> fazem: não tiram espaço e não tiram acento.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Você já precisa saber <code>tamanho()</code> e <code>pedaco()</code> — as aulas <a href="strings.html">Textos por Dentro</a> e <a href="tamanho-texto.html">Tamanho e Posições</a> cobrem isso. Aqui o assunto é o que acontece quando o texto muda de forma sem mudar de conteúdo.</p>
+
+<hr>
+
+<h2>1. A ideia: mesmas letras, formas diferentes</h2>
+
+<p>Para um leitor humano, <code>A</code> e <code>a</code> são a mesma letra em tamanhos diferentes. Para o programa, são <strong>dois caracteres diferentes</strong>, com posições diferentes na tabela de caracteres. Quando o computador compara <code>"Ana"</code> com <code>"ana"</code>, ele compara código por código e responde "diferente".</p>
+
+<p>Isso não é teimosia: é o que permite distinguir "Banco" de "banco" e "Papa" de "papa". Mas vira um problema quando a diferença não deveria importar — e ela quase nunca deveria, quando o texto vem digitado por alguém. A pessoa não sabe (nem quer saber) com que caixa o programador escreveu a palavra de comparação.</p>
+
+<p>A solução tem um nome chato e uma ideia simples: <strong>normalizar</strong>. Antes de comparar, você põe os dois lados na mesma forma — tudo maiúsculo ou tudo minúsculo. Aí a comparação volta a ser sobre o conteúdo, e não sobre a forma. O custo é uma chamada de função a mais; o benefício é que o programa para de recusar entrada legítima.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na vida real</th><th>No programa</th></tr>
+<tr><td>A etiqueta escrita "PÃO" e outra "pão"</td><td><code>"PÃO"</code> e <code>"pão"</code> são textos diferentes</td></tr>
+<tr><td>Ler as duas como o mesmo produto</td><td><code>maiusculo("pão") == maiusculo("PÃO")</code> → <code>verdadeiro</code></td></tr>
+<tr><td>O nome na lista telefônica, com inicial grande</td><td><code>nome_proprio("ana paula")</code> → <code>"Ana paula"</code></td></tr>
+<tr><td>Procurar "padaria" na frase, sem frescura de caixa</td><td><code>contem(minusculo(frase), "padaria")</code></td></tr>
+<tr><td>Conferir se a senha tem letra grande</td><td><code>letra != minusculo(letra)</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. As duas funções, num programa só</h2>
+
+<p><code>maiusculo(texto)</code> devolve o texto com todas as letras em caixa alta. <code>minusculo(texto)</code> faz o contrário. Nenhuma das duas altera o original: elas <strong>devolvem</strong> um texto novo, e você decide se guarda ou não.</p>
+
+<pre class="file" data-file="caixa.alg">nome = "ana paula"
+escreval(maiusculo(nome))
+escreval(minusculo("ANA PAULA"))
+escreval(maiusculo("coração"))
+escreval(minusculo("SÃO PAULO"))
+escreval("tamanho não muda: ", tamanho(maiusculo(nome)))</pre>
+
+<pre class="term">$ logica caixa.alg
+ANA PAULA
+ana paula
+CORAÇÃO
+são paulo
+tamanho não muda: 9</pre>
+
+<dl class="anatomy">
+  <dt>maiusculo(</dt><dd>a função que põe o texto em <strong>caixa alta</strong>. Recebe um texto e devolve outro; não modifica a variável original.</dd>
+  <dt>nome</dt><dd>o texto de entrada. Pode ser uma variável ou um texto escrito na hora, como <code>maiusculo("coração")</code>.</dd>
+  <dt>)</dt><dd>fecha a chamada. O resultado pode ir direto para o <code>escreval</code>, ou ser guardado numa variável.</dd>
+  <dt>maiusculo(nome)</dt><dd>o resultado: <code>"ANA PAULA"</code>. Nove caracteres, incluindo o espaço do meio — a função não mexe no que não é letra.</dd>
+  <dt>minusculo(</dt><dd>a função inversa, que devolve tudo em <strong>caixa baixa</strong>. Útil quando você quer comparar com uma palavra escrita em minúsculas.</dd>
+</dl>
+
+<p>A última linha do programa é a mais importante para o seu futuro: o tamanho não muda. <code>"ana paula"</code> e <code>"ANA PAULA"</code> têm nove caracteres cada. Isso significa que transformar caixa é seguro do ponto de vista de posição — as letras continuam nas mesmas casas, e um <code>pedaco()</code> feito depois devolve a mesma parte do texto, só que em outra caixa.</p>
+
+<p>Uma exceção que vale conhecer: a letra <code>ß</code> do alemão vira <code>SS</code> em caixa alta, e o tamanho muda. Em português não existe esse caso, e o motor resolve os acentos corretamente — como a terceira linha mostra.</p>
+
+<hr>
+
+<h2>3. O acento não se perde</h2>
+
+<p>Programas antigos tinham fama de transformar <code>"coração"</code> em <code>"CORAAO"</code> ou em algo pior. Isso acontece quando a conversão é feita byte a byte, sem conhecer a tabela de caracteres. O motor do guia trata o texto como você o lê, e a prova está na saída acima: <code>CORAÇÃO</code> e <code>são paulo</code>.</p>
+
+<p>Por que isso importa na prática? Porque nome de pessoa e nome de produto têm acento, e um programa que estraga acento é um programa que estraga dado. Se você transforma <code>"São Paulo"</code> em <code>"SÃO PAULO"</code> para exibir na nota fiscal, o resultado precisa continuar sendo "SÃO PAULO" de verdade. Aqui continua.</p>
+
+<div class="warning">
+<strong>O que essas funções não fazem</strong>
+<p>Elas não tiram espaço e não tiram acento. <code>maiusculo("  ana  ")</code> devolve <code>"  ANA  "</code>, com os quatro espaços. E não existe aqui uma função que transforme <code>"São"</code> em <code>"Sao"</code> — se você precisar comparar as duas formas, terá de tratar os acentos manualmente, trocando letra por letra. É trabalho de verdade, e é por isso que sistemas costumam guardar duas versões do nome: a bonita e a de busca.</p>
+</div>
+
+<hr>
+
+<h2>4. Comparar sem depender da caixa</h2>
+
+<p>Comparar é onde a caixa faz estrago. O programa abaixo mostra as três comparações possíveis entre <code>"Ana"</code> e <code>"ana"</code>: direta, com os dois lados em minúsculo e com os dois lados em maiúsculo.</p>
+
+<pre class="file" data-file="iguais.alg">a = "Ana"
+b = "ana"
+escreval("direto:      ", a == b)
+escreval("minusculo:   ", minusculo(a) == minusculo(b))
+escreval("maiusculo:   ", maiusculo(a) == maiusculo(b))</pre>
+
+<pre class="term">$ logica iguais.alg
+direto:      falso
+minusculo:   verdadeiro
+maiusculo:   verdadeiro</pre>
+
+<p>As três linhas dão respostas diferentes para a mesma pergunta, e nenhuma delas é "erro": são perguntas ligeiramente diferentes. A primeira pergunta "os textos são idênticos caractere por caractere?". As outras duas perguntam "os textos são iguais <em>ignorando</em> a caixa?".</p>
+
+<p>Qual usar? Depende do que o dado significa. Senha é o caso em que a caixa <strong>importa</strong>: <code>"Ana123"</code> e <code>"ana123"</code> devem ser senhas diferentes, senão o número de combinações possíveis cai pela metade. Já nome de cidade, nome de produto e resposta de sim/não são casos em que a caixa <strong>não</strong> deveria importar. A regra é: pergunte-se "se a pessoa digitar com outra caixa, o programa deveria recusar?". Se a resposta é não, normalize.</p>
+
+<div class="trylogica" data-goal="out:iguais">
+<p class="try-task"><strong>Missão:</strong> o programa diz que os dois nomes são diferentes, mas é a mesma pessoa. Normalize os dois lados para comparar sem depender da caixa e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">a = "Ana"
+b = "ANA"
+se a == b entao
+  escreval("iguais")
+senao
+  escreval("diferentes")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">a = "Ana"
+b = "ANA"
+se minusculo(a) == minusculo(b) entao
+  escreval("iguais")
+senao
+  escreval("diferentes")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>5. Normalizar o que a pessoa digita</h2>
+
+<p>Este é o uso mais comum de todos: a pessoa digita uma resposta, e o programa precisa decidir. Sem normalizar, você acaba escrevendo uma lista infinita de casos aceitos; com normalizar, escreve um só.</p>
+
+<pre class="file" data-file="menu.alg">resposta = "SIM"
+se minusculo(resposta) == "sim" entao
+  escreval("pedido confirmado")
+senao
+  escreval("pedido cancelado")
+fimse
+resposta = "Sim, por favor"
+se minusculo(resposta) == "sim" entao
+  escreval("aceitou de novo")
+senao
+  escreval("a frase inteira não casa")
+fimse</pre>
+
+<pre class="term">$ logica menu.alg
+pedido confirmado
+a frase inteira não casa</pre>
+
+<p>A primeira resposta foi aceita mesmo tendo sido digitada em caixa alta. A segunda não, e isso não é falha da função: <code>"Sim, por favor"</code> transformado em minúsculo é <code>"sim, por favor"</code>, que é diferente de <code>"sim"</code>. O <code>==</code> compara o texto inteiro, não um pedaço.</p>
+
+<p>Para aceitar a segunda, existem dois caminhos. O primeiro é <code>contem(minusculo(resposta), "sim")</code>, que procura o trecho em qualquer lugar — mas aceitaria também "não sim". O segundo é cortar as três primeiras letras e comparar: <code>pedaco(minusculo(resposta), 0, 3) == "sim"</code>. O segundo é mais preciso e é o que o guia usa quando a resposta pode vir com enfeite. O custo é ter de decidir quantas letras comparar; o benefício é não aceitar o contrário do que a pessoa quis dizer.</p>
+
+<div class="trylogica" data-goal="outre:pedido\s+confirmado">
+<p class="try-task"><strong>Missão:</strong> o atendente digitou a resposta em caixa alta e o programa cancelou o pedido. Faça a comparação aceitar <strong>qualquer</strong> caixa e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">resposta = "SIM"
+se resposta == "sim" entao
+  escreval("pedido confirmado")
+senao
+  escreval("pedido cancelado")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">resposta = "SIM"
+se minusculo(resposta) == "sim" entao
+  escreval("pedido confirmado")
+senao
+  escreval("pedido cancelado")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>6. Procurar sem se importar com a caixa</h2>
+
+<p>A função <code>contem()</code> também diferencia caixa: <code>contem("a padaria abre", "Padaria")</code> devolve <code>falso</code>. A correção é a mesma de sempre — normalizar os dois lados da busca.</p>
+
+<pre class="file" data-file="busca.alg">frase = "A Padaria Abre às Seis"
+palavra = "PADARIA"
+escreval("direto:     ", contem(frase, palavra))
+escreval("normalizado: ", contem(minusculo(frase), minusculo(palavra)))</pre>
+
+<pre class="term">$ logica busca.alg
+direto:     falso
+normalizado: verdadeiro</pre>
+
+<p>Esse padrão — <code>contem(minusculo(texto), minusculo(trecho))</code> — vai reaparecer sempre que você fizer busca em texto de gente. Vale a pena escrever uma função para não repetir:</p>
+
+<pre class="file" data-file="busca2.alg">funcao procura(t, trecho)
+  retorne contem(minusculo(t), minusculo(trecho))
+fimfuncao
+
+escreval(procura("A Padaria Abre às Seis", "PADARIA"))
+escreval(procura("A Padaria Abre às Seis", "farmácia"))</pre>
+
+<pre class="term">$ logica busca2.alg
+verdadeiro
+falso</pre>
+
+<p>A função tem duas linhas e economiza a repetição de <code>minusculo()</code> em cada chamada. O nome <code>procura</code> diz o que ela faz melhor do que <code>contem(minusculo(...), minusculo(...))</code> diria. Esse tipo de embrulho é o começo do que, no nível 2, se chama <em>biblioteca própria</em>: funções pequenas que resolvem os problemas recorrentes do seu programa.</p>
+
+<hr>
+
+<h2>7. Nome próprio: a primeira letra grande</h2>
+
+<p>O cadastro guarda <code>"ANA PAULA"</code>, digitado com a tecla travada, e a etiqueta precisa sair <code>"Ana Paula"</code>. A primeira tentativa é sempre a mesma: pegar a primeira letra, subir, e baixar o resto.</p>
+
+<pre class="file" data-file="proprio1.alg">funcao nome_proprio(t)
+  se tamanho(t) == 0 entao
+    retorne t
+  fimse
+  retorne maiusculo(pedaco(t, 0, 1)) + minusculo(pedaco(t, 1, tamanho(t)))
+fimfuncao
+
+escreval(nome_proprio("ANA PAULA"))
+escreval(nome_proprio("joão"))
+escreval(nome_proprio("M"))</pre>
+
+<pre class="term">$ logica proprio1.alg
+Ana paula
+João
+M</pre>
+
+<p>A primeira linha está quase certa: <code>"Ana paula"</code>. Só a primeira letra da <em>frase</em> ficou maiúscula, e o "P" de Paula virou minúsculo. É o comportamento correto do código que você escreveu — e é a diferença entre "capitalizar uma frase" e "capitalizar um nome".</p>
+
+<p>Para namoro próprio de verdade, é preciso olhar letra por letra e saber quando começa uma palavra nova. O marcador é o espaço: a letra seguinte a ele começa uma palavra.</p>
+
+<pre class="file" data-file="proprio2.alg">funcao nome_proprio(t)
+  saida = ""
+  novo = verdadeiro
+  para i de 0 ate tamanho(t) - 1 faca
+    letra = pedaco(t, i, i + 1)
+    se novo entao
+      saida = saida + maiusculo(letra)
+      novo = falso
+    senao
+      saida = saida + minusculo(letra)
+    fimse
+    se letra == " " entao
+      novo = verdadeiro
+    fimse
+  fimpara
+  retorne saida
+fimfuncao
+
+escreval(nome_proprio("ANA PAULA"))
+escreval(nome_proprio("joão da silva"))
+escreval(nome_proprio("mARIA"))</pre>
+
+<pre class="term">$ logica proprio2.alg
+Ana Paula
+João Da Silva
+Maria</pre>
+
+<p>O programa funciona e tem um defeito honesto: <code>"Da"</code> deveria ser minúsculo. A regra de verdade — preposições como "da", "de", "dos" ficam em minúscula — é uma lista de exceções, e listas de exceções são o começo de um problema maior. O guia mostra o resultado como ele é: <strong>capitalizar nome é mais difícil do que parece</strong>, e é por isso que sistemas grandes usam bibliotecas só para isso.</p>
+
+<p>O mecanismo, no entanto, vale aprender. A variável <code>novo</code> é uma <strong>bandeira</strong>: ela diz "a próxima letra começa palavra". Nasce verdadeira (o texto começa), fica falsa depois de cada letra e volta a verdadeira depois de um espaço. Bandeiras assim vão aparecer de novo em validação de dados e em análise de texto.</p>
+
+<hr>
+
+<h2>8. Normalizar uma lista de nomes</h2>
+
+<p>O passo seguinte é aplicar a função numa lista inteira. Você já sabe percorrer lista; o que muda é guardar o resultado <strong>de volta no mesmo lugar</strong>. Como a atribuição aceita um índice, isso é permitido e é o idioma certo aqui.</p>
+
+<pre class="file" data-file="lista-nomes.alg">funcao nome_proprio(t)
+  retorne maiusculo(pedaco(t, 0, 1)) + minusculo(pedaco(t, 1, tamanho(t)))
+fimfuncao
+
+nomes = ["ANA", "Bia", "carlos"]
+para i de 0 ate tamanho(nomes) - 1 faca
+  nomes[i] = nome_proprio(nomes[i])
+fimpara
+escreval(junta(nomes, ", "))</pre>
+
+<pre class="term">$ logica lista-nomes.alg
+Ana, Bia, Carlos</pre>
+
+<p>Três detalhes que fazem a diferença. Primeiro, <code>nomes[i] = …</code> troca o item da posição <code>i</code>; sem essa atribuição, a lista continuaria como estava e o resultado só apareceria se você imprimisse dentro do laço. Segundo, a atribuição usa a lista <em>original</em> na leitura e escreve nela mesma — funciona, porque a direita é calculada antes. Terceiro, <code>junta(nomes, ", ")</code> no fim é só para ver o resultado de uma vez.</p>
+
+<hr>
+
+<h2>9. Contar letras maiúsculas</h2>
+
+<p>Aqui está a aplicação que interessa para a próxima aula: descobrir se uma senha tem letra maiúscula. Não existe função que responda isso direto, mas existe um truque elegante: uma letra maiúscula é diferente de si mesma em minúsculo. Para <code>"P"</code>, <code>minusculo("P")</code> é <code>"p"</code>, e <code>"P" != "p"</code>. Para <code>"p"</code>, <code>minusculo("p")</code> é <code>"p"</code>, e são iguais.</p>
+
+<pre class="file" data-file="conta-maiusculas.alg">senha = "Padaria2024"
+grandes = 0
+para i de 0 ate tamanho(senha) - 1 faca
+  letra = pedaco(senha, i, i + 1)
+  se letra != minusculo(letra) entao
+    grandes = grandes + 1
+  fimse
+fimpara
+escreval("maiúsculas: ", grandes)</pre>
+
+<pre class="term">$ logica conta-maiusculas.alg
+maiúsculas: 1</pre>
+
+<p>Só o <code>P</code> é maiúsculo. Repare que os números <code>2024</code> não entram na conta: <code>minusculo("2")</code> é <code>"2"</code>, e a comparação diz que são iguais. Isso é exatamente o que você quer — a pergunta é sobre letras, e o teste não precisa de caso especial para dígitos.</p>
+
+<p>O truque tem um custo que vale registrar: ele depende de <code>minusculo()</code> não mudar o caractere quando ele não é letra. É uma suposição razoável e verdadeira aqui. Numa linguagem de verdade, você provavelmente usaria uma lista de letras maiúsculas e <code>contem()</code> — mais longo de escrever, mas sem suposição nenhuma.</p>
+
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>As três mensagens abaixo são de tipo: as funções de caixa só trabalham com texto. E há um quarto caso, sem mensagem, que é o mais perigoso de todos.</p>
+
+<div class="cenario">
+<strong>Erro 1 — passar número para <code>maiusculo()</code></strong>
+<p>A função espera texto e recebe um número. O motor não converte sozinho, porque a conversão poderia esconder um erro de lógica.</p>
+<pre class="file" data-file="numero.alg">escreval(maiusculo(42))</pre>
+<pre class="out">Erro na linha 1: maiusculo espera um texto, e recebeu 42</pre>
+<p>A correção é explícita: <code>maiusculo(texto(42))</code>. Números não têm maiúscula — se o seu programa chegou aqui, provavelmente a variável estava com o tipo errado desde antes.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — esquecer o argumento</strong>
+<p>Chamar a função sem nada dentro dos parênteses. O motor conta os argumentos antes de executar.</p>
+<pre class="file" data-file="vazio.alg">escreval(maiusculo())</pre>
+<pre class="out">Erro na linha 1: a função maiusculo espera 1 valor, mas recebeu 0</pre>
+<p>Repare no singular: "1 valor". A mensagem se ajusta ao número esperado, e isso ajuda a lembrar quantos parâmetros a função pede — <code>pedaco()</code>, por exemplo, diria "3 valores".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — passar a lista inteira</strong>
+<p>Você quer normalizar vários nomes e passa a lista, em vez de um nome por vez.</p>
+<pre class="file" data-file="lista.alg">nomes = ["ANA"]
+escreval(minusculo(nomes))</pre>
+<pre class="out">Erro na linha 2: minusculo espera um texto, e recebeu ["ANA"]</pre>
+<p>A mensagem mostra a lista com colchetes, o que identifica o problema na hora. A correção é o laço da seção 8: uma chamada para cada item, dentro do <code>para</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o defeito sem mensagem</strong>
+<p>O programa compara a resposta digitada com a palavra escrita em minúsculas, e a pessoa digitou em maiúsculas. Nada estoura: o pedido só é cancelado.</p>
+<pre class="file" data-file="ingenuo.alg">resposta = "SIM"
+se resposta == "sim" entao
+  escreval("pedido confirmado")
+senao
+  escreval("pedido cancelado")
+fimse</pre>
+<pre class="out">pedido cancelado</pre>
+<p>Este é o motivo de a aula existir. Defeitos que param o programa são fáceis: a mensagem aponta a linha. Defeitos que só produzem o resultado errado consomem horas, porque o programa "funciona". Quando o assunto é texto digitado por gente, normalize <em>sempre</em> — o hábito custa uma chamada e economiza o dia.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>Quando usar</th></tr>
+<tr><td><code>maiusculo("ana")</code></td><td><code>"ANA"</code></td><td>exibir em destaque, comparar ignorando caixa</td></tr>
+<tr><td><code>minusculo("ANA")</code></td><td><code>"ana"</code></td><td>normalizar antes de comparar ou buscar</td></tr>
+<tr><td><code>maiusculo("coração")</code></td><td><code>"CORAÇÃO"</code></td><td>acento continua correto</td></tr>
+<tr><td><code>tamanho(maiusculo(t))</code></td><td>igual a <code>tamanho(t)</code></td><td>transformar caixa não muda posições</td></tr>
+<tr><td><code>minusculo(a) == minusculo(b)</code></td><td><code>verdadeiro</code> se iguais a menos de caixa</td><td>comparar nome, cidade, produto</td></tr>
+<tr><td><code>contem(minusculo(t), minusculo(x))</code></td><td><code>verdadeiro</code> se o trecho está lá</td><td>buscar em texto digitado</td></tr>
+<tr><td><code>maiusculo(pedaco(t, 0, 1)) + minusculo(pedaco(t, 1, tamanho(t)))</code></td><td>primeira letra grande</td><td>capitalizar uma palavra</td></tr>
+<tr><td><code>letra != minusculo(letra)</code></td><td><code>verdadeiro</code> se a letra é maiúscula</td><td>validar senha, contar maiúsculas</td></tr>
+<tr><td><code>maiusculo(42)</code></td><td>erro</td><td>número não tem caixa</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^Ana\s*$">
+<p class="try-task"><strong>Missão final:</strong> o programa mostra <code>ANA</code>. Faça ele mostrar <code>Ana</code> — só a primeira letra grande, o resto pequeno — e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nome = "ANA"
+escreval(maiusculo(nome))</pre>
+<pre class="solucao" data-file="programa.alg">nome = "ANA"
+escreval(maiusculo(pedaco(nome, 0, 1)) + minusculo(pedaco(nome, 1, tamanho(nome))))</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que <code>"Ana" == "ana"</code> devolve?</p><label><input type="radio" name="q1"> <code>verdadeiro</code>, porque as letras são as mesmas</label><label><input type="radio" name="q1"> <code>falso</code>, porque maiúscula e minúscula são caracteres diferentes</label><label><input type="radio" name="q1"> erro, porque não se compara texto</label><label><input type="radio" name="q1"> <code>nulo</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é a forma de comparar dois nomes ignorando a caixa?</p><label><input type="radio" name="q2"> <code>a == b</code></label><label><input type="radio" name="q2"> <code>tamanho(a) == tamanho(b)</code></label><label><input type="radio" name="q2"> <code>minusculo(a) == minusculo(b)</code></label><label><input type="radio" name="q2"> <code>contem(a, b)</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que <code>maiusculo("  ana  ")</code> devolve?</p><label><input type="radio" name="q3"> <code>"  ANA  "</code>, com os espaços</label><label><input type="radio" name="q3"> <code>"ANA"</code>, sem os espaços</label><label><input type="radio" name="q3"> <code>"ana"</code></label><label><input type="radio" name="q3"> erro, porque tem espaço</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">resposta = "Sim"<br>se <input data-answer="minusculo(resposta)"> == "sim" entao<br>&nbsp;&nbsp;escreval("confirmado")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Para o programa, <code>A</code> e <code>a</code> são caracteres diferentes — e <code>"Ana" == "ana"</code> é <code>falso</code>.</li>
+  <li><code>maiusculo(t)</code> e <code>minusculo(t)</code> devolvem um texto novo, sem alterar o original.</li>
+  <li>Os acentos continuam certos: <code>"coração"</code> vira <code>"CORAÇÃO"</code>.</li>
+  <li>O tamanho não muda ao trocar a caixa: as posições continuam as mesmas.</li>
+  <li>Normalizar antes de comparar resolve o caso do "SIM" digitado com a tecla travada.</li>
+  <li><code>contem(minusculo(t), minusculo(x))</code> busca sem se importar com a caixa.</li>
+  <li>A primeira letra maiúscula é <code>maiusculo(pedaco(t, 0, 1)) + minusculo(pedaco(t, 1, tamanho(t)))</code>.</li>
+  <li>Nome com várias palavras exige olhar letra por letra e usar uma bandeira de "palavra nova".</li>
+  <li><code>letra != minusculo(letra)</code> é o teste de "esta letra é maiúscula".</li>
+  <li>Essas funções não tiram espaço nem acento — para isso, outro trabalho.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

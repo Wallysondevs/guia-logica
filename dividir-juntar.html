@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dividindo e Juntando — de texto para lista e de volta | Guia Lógica</title>
+<meta name="description" content="separa e junta em pseudocódigo: transformar uma linha de texto em lista, voltar da lista para o texto, separar por espaço e somar números que vieram dentro de um texto.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Dividindo e Juntando</span></h1>
+
+<p class="intro">A <strong>Ana</strong> recebe a lista de compras por mensagem, numa linha só: <code>"pão,leite,café"</code>. Para o programa, isso é um texto — e um texto não tem "itens". Ela precisa quebrar essa linha em pedaços, contar quantos são, mostrar um por um e, no fim, montar a lista de volta para o recibo. Duas funções fazem exatamente esse vaivém: <code>separa()</code>, que corta o texto nos marcadores e devolve uma <strong>lista</strong>, e <code>junta()</code>, que cola os itens de uma lista num <strong>texto</strong> só. Nesta aula você aprende as duas, os casos de borda que fazem a conta sair errada e como somar números que chegaram embrulhados em texto.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que uma linha de texto é uma lista disfarçada.</li>
+  <li>Como <code>separa(texto, separador)</code> devolve uma lista de itens.</li>
+  <li>Como <code>junta(lista, separador)</code> faz o caminho de volta.</li>
+  <li>A ida e a volta: transformar e reconstruir a mesma linha.</li>
+  <li>Como separar por espaço e contar <strong>palavras</strong> de uma frase.</li>
+  <li>Como separar por nada, com <code>""</code>, e obter as letras uma por uma.</li>
+  <li>O problema dos espaços em volta de cada item — e como limpar.</li>
+  <li>Como somar uma lista de preços que veio dentro de um texto, com <code>numero()</code>.</li>
+  <li>Os casos de borda: sem separador, separador repetido, separador no fim e texto vazio.</li>
+  <li>Os erros reais: <code>separa</code> com número, <code>junta</code> com texto e argumento faltando.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Você já precisa saber listas (a aula <a href="strings.html">Textos por Dentro</a> e as anteriores de vetor cobrem o básico) e <code>tamanho()</code>, que vai ser usado o tempo todo aqui.</p>
+
+<hr>
+
+<h2>1. A ideia: uma linha de texto é uma lista disfarçada</h2>
+
+<p>Quando alguém escreve <code>"pão,leite,café"</code>, cada vírgula está dizendo "aqui termina um item e começa outro". O separador é uma convenção — podia ser ponto e vírgula, espaço, barra vertical. O que importa é que o texto <strong>contém</strong> a lista; só não está no formato que o programa usa para percorrer.</p>
+
+<p>Separar é a tradução de um formato para outro. Juntar é a tradução de volta. Você vai fazer esse vaivém a vida inteira: uma planilha exporta CSV, o programa separa por <code>;</code>; o programa precisa gravar um arquivo, junta com <code>;</code>. É o mesmo par de funções em qualquer linguagem de programação, com nomes diferentes — em Python é <code>split</code> e <code>join</code>.</p>
+
+<p>Por que não guardar direto na lista? Porque o dado veio assim. Alguém digitou numa caixa de texto, ou colou de uma planilha, ou recebeu por mensagem. O programa não escolhe o formato da entrada; ele se adapta. E adaptar é o trabalho de <code>separa()</code>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>A lista escrita à mão numa linha só</td><td><code>"pão,leite,café"</code></td></tr>
+<tr><td>Recortar cada item pela vírgula</td><td><code>separa(linha, ",")</code></td></tr>
+<tr><td>Separar as palavras de um recado</td><td><code>separa(frase, " ")</code></td></tr>
+<tr><td>Colar a lista de volta para imprimir o recibo</td><td><code>junta(itens, ", ")</code></td></tr>
+<tr><td>Contar quantos itens vieram</td><td><code>tamanho(itens)</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. <code>separa()</code>: cortar nos marcadores</h2>
+
+<p>A função recebe dois textos: o texto grande e o separador. Devolve sempre uma <strong>lista</strong> — mesmo que não encontre separador nenhum, e mesmo que o texto esteja vazio. Esse "sempre uma lista" é o que permite percorrer o resultado sem testar o tipo antes.</p>
+
+<pre class="file" data-file="separa.alg">linha = "pão,leite,café"
+itens = separa(linha, ",")
+escreval(itens)
+escreval("itens: ", tamanho(itens))
+escreval("segundo: ", itens[1])
+escreval("de volta: ", junta(itens, " + "))</pre>
+
+<pre class="term">$ logica separa.alg
+["pão", "leite", "café"]
+itens: 3
+segundo: leite
+de volta: pão + leite + café</pre>
+
+<dl class="anatomy">
+  <dt>separa(</dt><dd>a função que <strong>quebra</strong> o texto. Ela não altera <code>linha</code>: devolve uma lista nova.</dd>
+  <dt>linha</dt><dd>o texto a quebrar. Pode ser uma variável ou um texto escrito na hora.</dd>
+  <dt>","</dt><dd>o <strong>separador</strong>: o marcador que diz onde cortar. Entre aspas, sempre — é texto. Se aparecer duas vezes seguidas, o item do meio vem vazio.</dd>
+  <dt>)</dt><dd>o resultado é uma lista. Repare nos colchetes na saída: é assim que o interpretador mostra uma lista de textos.</dd>
+  <dt>itens[1]</dt><dd>o segundo item, <code>leite</code>. A contagem começa em 0, igual a qualquer lista.</dd>
+</dl>
+
+<p>Repare no que <strong>não</strong> foi feito: o separador não aparece em nenhum item do resultado. Ele é consumido no corte. Se você precisar dele de volta, é o <code>junta()</code> que recoloca.</p>
+
+<p>Outro detalhe importante: o separador pode ter mais de um caractere. <code>separa("pão | leite", " | ")</code> funciona e devolve dois itens limpos. Quando o dado tem separador de vários caracteres, usar o separador completo é melhor do que usar só a barra — evita cortes onde não devia.</p>
+
+<hr>
+
+<h2>3. <code>junta()</code>: o caminho de volta</h2>
+
+<p><code>junta(lista, separador)</code> faz o inverso: pega uma lista, transforma cada item em texto e cola tudo com o separador escolhido. O resultado é <strong>um texto</strong>, e isso muda tudo o que você pode fazer com ele depois — não dá mais para usar índice, por exemplo.</p>
+
+<pre class="file" data-file="junta.alg">nomes = ["Ana", "Bia", "Carlos"]
+linha = junta(nomes, ";")
+escreval(linha)
+escreval("tamanho do texto: ", tamanho(linha))
+volta = separa(linha, ";")
+escreval("voltou como lista: ", volta)
+escreval("itens: ", tamanho(volta))</pre>
+
+<pre class="term">$ logica junta.alg
+Ana;Bia;Carlos
+tamanho do texto: 14
+voltou como lista: ["Ana", "Bia", "Carlos"]
+itens: 3</pre>
+
+<p>Três coisas para observar. Primeiro, o tamanho 14 é o do <strong>texto</strong> — 3 + 1 + 3 + 1 + 6 = 14, contando os dois pontos e vírgulas. Se você confundir e usar <code>tamanho(linha)</code> achando que conta itens, vai comparar 14 com 3 e ficar sem entender. Segundo, a volta devolve a lista original: separar e juntar com o mesmo separador é uma viagem de ida e volta sem perda. Terceiro, o separador pode ser qualquer texto, inclusive uma quebra de linha (<code>"\n"</code>) — útil para imprimir um item por linha.</p>
+
+<p>Aqui está um uso que vale a pena guardar: imprimir lista de um item por linha <em>sem</em> laço. <code>escreval(junta(itens, "\n"))</code> resolve. O custo é que você perde o controle sobre cada linha; o benefício é a legibilidade do código curto.</p>
+
+<hr>
+
+<h2>4. Separar por espaço: contando palavras</h2>
+
+<p>A frase da Ana <code>"a padaria abre cedo"</code> tem quatro palavras. O separador é o espaço — escrito como <code>" "</code>, com um espaço entre as aspas. Não é <code>""</code> (vazio) nem <code>"  "</code> (dois espaços).</p>
+
+<pre class="file" data-file="palavras.alg">frase = "a padaria abre cedo"
+palavras = separa(frase, " ")
+escreval("palavras: ", tamanho(palavras))
+escreval("segunda: ", palavras[1])
+escreval("quarta: ", palavras[3])
+escreval("primeira letra da segunda: ", pedaco(palavras[1], 0, 1))</pre>
+
+<pre class="term">$ logica palavras.alg
+palavras: 4
+segunda: padaria
+quarta: cedo
+primeira letra da segunda: p</pre>
+
+<p>A última linha mostra que as funções se encaixam: depois de separar, você tem uma lista de textos, e cada texto pode ser cortado com <code>pedaco()</code>. É assim que se monta as iniciais de uma frase inteira, ou se pega a primeira palavra de um nome completo sem saber quantas palavras existem.</p>
+
+<p>O custo de separar por espaço é que <strong>espaços repetidos contam</strong>. Duas palavras separadas por dois espaços produzem um item vazio no meio. Em texto digitado por gente, isso acontece o tempo todo — e é a razão de a próxima seção existir.</p>
+
+<div class="trylogica" data-goal="outre:palavras:\s*4">
+<p class="try-task"><strong>Missão:</strong> o programa diz que a frase tem 1 palavra, porque está usando um separador que não existe na frase. Use o separador certo e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">frase = "a padaria abre cedo"
+palavras = separa(frase, ",")
+escreval("palavras: ", tamanho(palavras))</pre>
+<pre class="solucao" data-file="programa.alg">frase = "a padaria abre cedo"
+palavras = separa(frase, " ")
+escreval("palavras: ", tamanho(palavras))</pre>
+</div>
+
+<hr>
+
+<h2>5. Separar por nada: as letras uma por uma</h2>
+
+<p>Existe um separador especial que não separa por marcador nenhum: o texto vazio, <code>""</code>. Ele quebra a palavra em <strong>um caractere por item</strong>, e resolve em uma linha o que o laço de <code>pedaco()</code> fazia em cinco.</p>
+
+<pre class="file" data-file="letras.alg">palavra = "abc"
+letras = separa(palavra, "")
+escreval(letras)
+escreval("quantas: ", tamanho(letras))
+escreval("a última: ", letras[tamanho(letras) - 1])</pre>
+
+<pre class="term">$ logica letras.alg
+["a", "b", "c"]
+quantas: 3
+a última: c</pre>
+
+<p>Vale comparar com o caminho antigo, para entender o custo de cada um:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Jeito</th><th>Código</th><th>Custo</th></tr>
+<tr><td>Separar por nada</td><td><code>letras = separa(t, "")</code></td><td>cria uma lista inteira na memória; ótimo quando você precisa acessar posições fora de ordem</td></tr>
+<tr><td>Laço com <code>pedaco</code></td><td><code>pedaco(t, i, i + 1)</code> dentro de <code>para</code></td><td>não cria lista; melhor quando é só para contar ou acumular</td></tr>
+</table>
+</div>
+
+<p>Para inverter um texto, a lista de letras é muito conveniente — e é o que a próxima aula usa. Para contar vogais, o laço basta e gasta menos. Não existe "melhor sempre"; existe melhor para o que você vai fazer com o resultado.</p>
+
+<hr>
+
+<h2>6. O problema dos espaços em volta</h2>
+
+<p>Aqui está o caso que pega todo mundo. A pessoa digita <code>"pão, leite, café"</code>, com espaço depois de cada vírgula — porque é assim que se escreve em português. O separador é a vírgula, e o espaço acaba <em>dentro</em> de cada item.</p>
+
+<pre class="file" data-file="espacos.alg">linha = "pão, leite, café"
+itens = separa(linha, ",")
+escreval(itens)
+escreval("segundo item: [", itens[1], "]")
+segundo = itens[1]
+se pedaco(segundo, 0, 1) == " " entao
+  segundo = pedaco(segundo, 1, tamanho(segundo))
+fimse
+escreval("limpo: [", segundo, "]")</pre>
+
+<pre class="term">$ logica espacos.alg
+["pão", " leite", " café"]
+segundo item: [ leite]
+limpo: [leite]</pre>
+
+<p>Os colchetes mostram o espaço que o olho não vê: <code>[ leite]</code>. Sem eles, o item pareceria certo e você compararia <code>" leite" == "leite"</code> e obteria <code>falso</code> — em busca, em ordenação, em tudo.</p>
+
+<p>A limpeza manual da última parte funciona: se o primeiro caractere é espaço, corte do 1 até o fim. Para uma lista inteira, é o mesmo laço de normalização da aula <a href="maiusculas.html">Maiúsculas e Minúsculas</a>, aplicado a cada item. Duas saídas honestas para esse problema: limpar item por item (mais código, funciona com qualquer entrada) ou usar <code>separa(linha, ", ")</code> e exigir que a pessoa digite sempre com espaço (menos código, quebra se ela não digitar). A primeira é a escolha de sistemas de verdade.</p>
+
+<hr>
+
+<h2>7. Montando um recibo, linha por linha</h2>
+
+<p>Juntar não serve só para desfazer uma separação. Serve para <strong>montar</strong> texto a partir de muitos pedaços — e esse é o uso mais frequente no dia a dia. O recibo da padaria tem uma linha por produto, e cada linha é uma colagem de nome, pontilhado e preço.</p>
+
+<pre class="file" data-file="recibo.alg">itens = ["pão", "leite", "café"]
+precos = [7.5, 4.25, 18]
+linhas = []
+para i de 0 ate tamanho(itens) - 1 faca
+  acrescente(linhas, itens[i] + " ... " + texto(precos[i]))
+fimpara
+escreval(junta(linhas, "\n"))</pre>
+
+<pre class="term">$ logica recibo.alg
+pão ... 7.5
+leite ... 4.25
+café ... 18</pre>
+
+<p>Aqui aparecem três técnicas juntas. A primeira é a <strong>lista paralela</strong>: <code>itens</code> e <code>precos</code> têm o mesmo tamanho, e a posição <code>i</code> vale para as duas. Funciona, e é o que se faz quando os dados chegam assim — mas o custo é que nada garante que as duas listas tenham o mesmo tamanho; se faltar um preço, o programa para com erro de índice.</p>
+
+<p>A segunda é a <strong>colagem</strong>: <code>itens[i] + " ... " + texto(precos[i])</code>. Note o <code>texto()</code>: sem ele, o <code>+</code> com número também colaria, mas o guia prefere converter explicitamente, porque deixa claro que ali havia um número virando texto. A terceira é o <strong>acúmulo em lista</strong>: cada linha pronta vai para <code>linhas</code> com <code>acrescente()</code>, e no fim <code>junta(linhas, "\n")</code> imprime tudo de uma vez.</p>
+
+<p>Por que não imprimir dentro do laço? Poderia: <code>escreval(itens[i], " ... ", precos[i])</code> daria o mesmo na tela. A diferença aparece quando você quer <em>guardar</em> o recibo — mandar por e-mail, salvar num arquivo, mostrar depois. Texto montado numa variável serve para tudo; impressão dentro do laço serve só para a tela.</p>
+
+<div class="trylogica" data-goal="outre:pão\s*\.\.\.\s*7\.5\s*\n">
+<p class="try-task"><strong>Missão:</strong> o recibo está saindo numa linha só, tudo grudado. Use <code>junta(linhas, "\n")</code> para imprimir uma linha por produto e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">itens = ["pão", "leite"]
+precos = [7.5, 4.25]
+linhas = []
+para i de 0 ate tamanho(itens) - 1 faca
+  acrescente(linhas, itens[i] + " ... " + texto(precos[i]))
+fimpara
+escreval(linhas)</pre>
+<pre class="solucao" data-file="programa.alg">itens = ["pão", "leite"]
+precos = [7.5, 4.25]
+linhas = []
+para i de 0 ate tamanho(itens) - 1 faca
+  acrescente(linhas, itens[i] + " ... " + texto(precos[i]))
+fimpara
+escreval(junta(linhas, "\n"))</pre>
+</div>
+
+<hr>
+
+<h2>8. Somar números que vieram em texto</h2>
+
+<p>Este é o uso que mais rende no dia a dia: uma linha com valores separados por ponto e vírgula, e a necessidade de somar tudo. Cada item sai de <code>separa()</code> como <strong>texto</strong>, então é preciso convertê-lo com <code>numero()</code> antes de somar.</p>
+
+<pre class="file" data-file="precos.alg">linha = "3.50;2.00;7.25"
+valores = separa(linha, ";")
+total = 0
+para i de 0 ate tamanho(valores) - 1 faca
+  total = total + numero(valores[i])
+fimpara
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica precos.alg
+total: 12.75</pre>
+
+<p>Sem o <code>numero()</code>, o <code>+</code> faria o que ele faz com texto: colaria. O resultado seria <code>"03.502.007.25"</code>, um texto enorme e sem sentido — e nenhuma mensagem de erro. Conversão explícita é o que separa "somar" de "colar".</p>
+
+<p>Repare também no <code>+ 0</code> inicial: <code>total = 0</code> precisa ser número antes da primeira soma. Se você começasse com <code>total = ""</code>, tudo viraria texto e o programa colaria tudo. O tipo do acumulador decide o que o <code>+</code> faz, e essa decisão é sua.</p>
+
+<p>E se um dos valores não for número? <code>numero("dois")</code> para o programa com a mensagem <code>"dois" não é um número</code>, que aparece na seção 10. Em dados de gente, isso vai acontecer — e é melhor parar com mensagem clara do que somar lixo.</p>
+
+<hr>
+
+<h2>9. Casos de borda que mudam a contagem</h2>
+
+<p>Quatro situações em que a lista devolvida não tem o tamanho que você espera. Nenhuma delas é erro: são regras da função, e você precisa conhecê-las para não contar item a mais.</p>
+
+<pre class="file" data-file="bordas.alg">escreval("sem separador: ", separa("abc", ","))
+escreval("separador repetido: ", separa("a,,b", ","))
+escreval("separador no fim: ", separa("a,b,", ","))
+escreval("texto vazio: ", separa("", ","))
+escreval("tamanho do vazio: ", tamanho(separa("", ",")))</pre>
+
+<pre class="term">$ logica bordas.alg
+sem separador: ["abc"]
+separador repetido: ["a", "", "b"]
+separador no fim: ["a", "b", ""]
+texto vazio: [""]
+tamanho do vazio: 1</pre>
+
+<p>A última linha é a que mais confunde: separar um texto vazio devolve uma lista com <strong>um item vazio</strong>, e não uma lista vazia. Isso significa que <code>tamanho(separa("", ","))</code> é <code>1</code>, não <code>0</code>. Se o seu programa conta itens e recebe uma linha em branco, ele vai dizer "1 item" — e o item é vazio.</p>
+
+<p>A defesa é testar o texto antes de separar:</p>
+
+<pre class="file" data-file="defesa.alg">linha = ""
+se tamanho(linha) == 0 entao
+  escreval("nenhum item informado")
+senao
+  itens = separa(linha, ",")
+  escreval("itens: ", tamanho(itens))
+fimse</pre>
+
+<pre class="term">$ logica defesa.alg
+nenhum item informado</pre>
+
+<p>A mesma ideia vale para os itens vazios do meio e do fim. Ao percorrer a lista, teste <code>se tamanho(itens[i]) &gt; 0 entao</code> antes de usar o item — assim vírgula sobrando não vira produto fantasma no recibo.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Três mensagens reais desta aula, todas de tipo ou de quantidade de argumentos. A quarta é uma armadilha silenciosa que vale conhecer.</p>
+
+<div class="cenario">
+<strong>Erro 1 — separar um número</strong>
+<p><code>separa()</code> só trabalha com texto. Um número no lugar do texto para o programa antes de qualquer corte.</p>
+<pre class="file" data-file="numero.alg">escreval(separa(123, ","))</pre>
+<pre class="out">Erro na linha 1: separa espera um texto, e recebeu 123</pre>
+<p>Se o dado veio de uma conta ou de um <code>leia()</code> em variável numérica, converta: <code>separa(texto(123), ",")</code>. E note que o resultado seria uma lista com um item só, <code>["123"]</code> — porque não há vírgula nenhuma no número.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — juntar um texto</strong>
+<p>O contrário do anterior: <code>junta()</code> espera uma lista. Um texto no primeiro argumento é recusado — e a mensagem mostra as aspas, o que identifica o tipo na hora.</p>
+<pre class="file" data-file="texto.alg">escreval(junta("abc", ","))</pre>
+<pre class="out">Erro na linha 1: junta espera uma lista, e recebeu "abc"</pre>
+<p>Para transformar um texto em lista antes de juntar, use <code>separa()</code>: <code>junta(separa("abc", ""), "-")</code> devolve <code>"a-b-c"</code>. Parece bobo, mas é exatamente o que se faz para inserir separador entre letras.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — esquecer o separador</strong>
+<p>As duas funções exigem dois argumentos. Sem o segundo, o motor conta os valores e para.</p>
+<pre class="file" data-file="falta.alg">escreval(separa("a,b"))</pre>
+<pre class="out">Erro na linha 1: a função separa espera 2 valores, mas recebeu 1</pre>
+<p>A mensagem já diz quantos faltam. Vale o hábito de escrever os dois argumentos sempre, mesmo quando o separador é o espaço: <code>separa(t, " ")</code> é mais claro do que qualquer atalho.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a soma que virou colagem</strong>
+<p>Sem <code>numero()</code>, o <code>+</code> concatena. Nenhuma mensagem aparece, e o resultado é um texto absurdo.</p>
+<pre class="file" data-file="colagem.alg">linha = "3.50;2.00"
+valores = separa(linha, ";")
+total = 0
+para i de 0 ate tamanho(valores) - 1 faca
+  total = total + valores[i]
+fimpara
+escreval("total: ", total)</pre>
+<pre class="out">total: 03.502.00</pre>
+<p>Zero, três, ponto… o programa colou tudo em ordem. A pista está na forma: quando o "total" tem zeros à esquerda e pontos no meio, você somou texto. Converta cada item com <code>numero()</code> e o resultado passa a ser <code>5.5</code>.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Resultado</th><th>Observação</th></tr>
+<tr><td><code>separa("pão,leite", ",")</code></td><td><code>["pão", "leite"]</code></td><td>devolve lista</td></tr>
+<tr><td><code>separa("a padaria", " ")</code></td><td><code>["a", "padaria"]</code></td><td>separa por espaço</td></tr>
+<tr><td><code>separa("abc", "")</code></td><td><code>["a", "b", "c"]</code></td><td>um caractere por item</td></tr>
+<tr><td><code>separa("abc", ",")</code></td><td><code>["abc"]</code></td><td>sem separador, um item só</td></tr>
+<tr><td><code>separa("a,,b", ",")</code></td><td><code>["a", "", "b"]</code></td><td>item vazio no meio</td></tr>
+<tr><td><code>separa("", ",")</code></td><td><code>[""]</code></td><td>tamanho 1, e não 0</td></tr>
+<tr><td><code>junta(["a","b"], "-")</code></td><td><code>"a-b"</code></td><td>devolve texto</td></tr>
+<tr><td><code>junta(itens, "\n")</code></td><td>um item por linha</td><td>imprime sem laço</td></tr>
+<tr><td><code>numero(itens[i])</code></td><td>o item como número</td><td>necessário antes de somar</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:total:\s*12.75">
+<p class="try-task"><strong>Missão final:</strong> o programa soma os preços como se fossem texto e mostra <code>03.502.007.25</code>. Converta cada item em número e clique em Rodar. O total tem de ser <code>12.75</code>.</p>
+<pre class="script" data-file="programa.alg">linha = "3.50;2.00;7.25"
+valores = separa(linha, ";")
+total = 0
+para i de 0 ate tamanho(valores) - 1 faca
+  total = total + valores[i]
+fimpara
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">linha = "3.50;2.00;7.25"
+valores = separa(linha, ";")
+total = 0
+para i de 0 ate tamanho(valores) - 1 faca
+  total = total + numero(valores[i])
+fimpara
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que <code>separa("a;b;c", ";")</code> devolve?</p><label><input type="radio" name="q1"> o texto <code>"abc"</code></label><label><input type="radio" name="q1"> a lista <code>["a", "b", "c"]</code></label><label><input type="radio" name="q1"> o número 3</label><label><input type="radio" name="q1"> a lista <code>["a;b;c"]</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é o tamanho de <code>separa("", ",")</code>?</p><label><input type="radio" name="q2"> 0</label><label><input type="radio" name="q2"> dá erro, porque o texto está vazio</label><label><input type="radio" name="q2"> 1, porque devolve uma lista com um item vazio</label><label><input type="radio" name="q2"> 2, um para cada lado da vírgula</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que falta para somar os itens de <code>separa("3.50;2.00", ";")</code>?</p><label><input type="radio" name="q3"> converter cada item com <code>numero()</code> antes de somar</label><label><input type="radio" name="q3"> usar <code>junta()</code> antes</label><label><input type="radio" name="q3"> converter a lista com <code>texto()</code></label><label><input type="radio" name="q3"> nada, o <code>+</code> soma textos automaticamente</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">frase = "a padaria abre cedo"<br>palavras = separa(frase, <input data-answer="&quot; &quot;">)<br>escreval("palavras: ", <input data-answer="tamanho(palavras)">)<br>escreval(junta(palavras, " | "))</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>separa(texto, separador)</code> quebra um texto e devolve sempre uma <strong>lista</strong>.</li>
+  <li><code>junta(lista, separador)</code> faz o caminho de volta e devolve sempre um <strong>texto</strong>.</li>
+  <li>Separar por <code>" "</code> dá palavras; por <code>""</code> dá letras; por <code>","</code> dá os campos de uma linha.</li>
+  <li>O separador é consumido no corte — quem o recoloca é o <code>junta()</code>.</li>
+  <li>Espaços em volta de cada item entram no item: <code>" leite"</code> é diferente de <code>"leite"</code>.</li>
+  <li>Itens que vêm de <code>separa()</code> são texto: use <code>numero()</code> antes de somar.</li>
+  <li>Sem separador, a lista tem um item; separador repetido cria item vazio; separador no fim cria item vazio no fim.</li>
+  <li><code>separa("", ",")</code> tem tamanho <strong>1</strong> — teste <code>tamanho(t) == 0</code> antes de separar.</li>
+  <li><code>junta(itens, "\n")</code> imprime um item por linha sem precisar de laço.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
