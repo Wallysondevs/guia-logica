@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Estoque — o caderno da Ana vira programa | Guia Lógica</title>
+<meta name="description" content="Projeto completo de controle de estoque em pseudocódigo: listas de produtos e quantidades, entrada pelo teclado, menu com funções e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Controle de Estoque</span></h1>
+
+<p class="intro">A <strong>Ana</strong> tem uma padaria e um caderno. Na primeira página do caderno está o estoque: pão francês, leite, café, manteiga — e, ao lado de cada nome, quantos ainda tem na prateleira. O caderno funciona até a semana em que ela vende o último leite sem perceber, e o cliente seguinte pede café com leite. Ninguém morre por isso, mas a Ana perde o cliente. O problema não é falta de memória: é que o caderno <strong>não avisa</strong>. Neste projeto você vai construir, em três versões, o programa que avisa — e vai ver cada versão rodando de verdade, com a saída do interpretador do guia.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Como transformar uma tabela de papel em <strong>duas listas que andam juntas</strong>.</li>
+  <li>Ler uma lista inteira com <code>para</code> e <code>tamanho()</code>, sem escrever quatro vezes a mesma linha.</li>
+  <li>Como decidir o que é "pouco" com uma variável (<code>minimo</code>) em vez de um número solto no código.</li>
+  <li>Guardar dado novo na lista com <code>acrescente()</code> e criar lista vazia do jeito certo.</li>
+  <li>Ler número e texto com <code>leia()</code> — e por que a caixa precisa nascer com <code>0</code> antes.</li>
+  <li>Montar um <strong>menu</strong> com <code>enquanto</code> e uma variável de controle.</li>
+  <li>Guardar trabalho repetido em funções: <code>relatorio()</code>, <code>dinheiro_parado()</code>.</li>
+  <li>Conferir se um número digitado existe antes de usar como índice.</li>
+  <li>Os três erros reais deste projeto, com a mensagem exata do interpretador.</li>
+  <li>O custo de cada versão: o que a v1 resolve, o que a v2 melhora e o que só a v3 entrega.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta página foram escritos em <code>.alg</code> e rodados no interpretador do guia, o mesmo que executa as caixas "Experimente" logo abaixo. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, e o comando é <code>logica</code>. O que aparece nos quadros de terminal é a saída real, copiada da tela — inclusive os espaços e as linhas em branco.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: a ficha da prateleira</h2>
+
+<p>Pense na prateleira de uma padaria de verdade. Cada produto tem um lugar fixo e uma etiqueta. A etiqueta não guarda a quantidade: ela só diz <em>o que</em> é aquilo. A quantidade está no que existe atrás da etiqueta, e muda várias vezes por dia.</p>
+
+<p>Um programa de estoque tem exatamente essas duas informações separadas. Uma lista guarda os <strong>nomes</strong>; outra lista guarda as <strong>quantidades</strong>. O nome do produto é a etiqueta; a quantidade é o conteúdo. Se você guardar tudo numa frase só — <code>"leite: 3"</code> —, na hora de comparar com o mínimo você precisa recortar o texto para achar o número. Separado, comparar é uma conta simples.</p>
+
+<p>Isso tem um preço, e é bom saber qual: as duas listas precisam ficar <strong>na mesma ordem</strong>. O leite é o item 2 da lista de nomes? Então a quantidade do leite é o item 2 da lista de quantidades. Se alguém acrescentar um nome no fim de uma lista e esquecer a outra, o programa passa a mostrar o preço do café ao lado do leite. Esse desalinhamento é o defeito mais comum de quem começa — e ele não dá erro nenhum, o que o torna pior.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>O nome escrito na etiqueta</td><td><code>produtos = ["leite", "café"]</code></td></tr>
+<tr><td>Quantos tem atrás da etiqueta</td><td><code>quantidades = [3, 8]</code></td></tr>
+<tr><td>"Está acabando" — o aviso do gerente</td><td><code>se quantidades[i] &lt; minimo entao</code></td></tr>
+<tr><td>Passar por todas as prateleiras, uma por uma</td><td><code>para i de 0 ate tamanho(produtos) - 1 faca</code></td></tr>
+<tr><td>Anotar num papel quantos itens faltam</td><td><code>faltando = faltando + 1</code></td></tr>
+<tr><td>Chegou mercadoria nova</td><td><code>acrescente(produtos, "queijo")</code></td></tr>
+</table>
+</div>
+
+<p>Repare que o programa não "sabe" o que é leite. Ele sabe que existe uma posição 0, 1, 2 e 3, e que em cada posição há um texto e um número. Toda a inteligência do controle de estoque está em <strong>três perguntas</strong>: o que está acabando, quanto tem no total e quanto dinheiro está parado na prateleira. As três versões deste projeto respondem a essas perguntas, cada uma com mais autonomia que a anterior.</p>
+
+<hr>
+
+<h2>2. O que o programa precisa responder</h2>
+
+<p>Antes de escrever a primeira linha, a Ana anota no papel o que ela quer saber ao abrir o programa. Isso se chama <strong>requisito</strong>: a lista do que o programa tem que fazer, escrita em português, sem código.</p>
+
+<ol>
+  <li>Quais produtos estão abaixo do mínimo e precisam ser comprados?</li>
+  <li>Quantas unidades existem no total, somando todas as prateleiras?</li>
+  <li>Quanto dinheiro está parado no estoque, a preço de venda?</li>
+  <li>Quando alguém vende, o programa desconta. Quando chega mercadoria, ele soma.</li>
+</ol>
+
+<p>A pergunta 3 é a que mais dá dinheiro: a Ana descobre que tem R$ 208,70 em mercadoria na prateleira, e que R$ 151,20 disso é café. Um produto caro ocupando espaço. Sem a conta, ela não veria isso.</p>
+
+<p>Agora as decisões de projeto, que são escolhas com custo:</p>
+
+<p><strong>Onde ficam os dados?</strong> Na v1, dentro do programa: quatro produtos escritos no código. Custa pouco para escrever e serve para aprender o laço, mas para trocar uma quantidade a Ana precisa editar o programa — e ela não é programadora. Na v2 os dados vêm do teclado, e é a própria Ana quem digita o estoque do dia.</p>
+
+<p><strong>Uma lista ou duas?</strong> Duas listas paralelas é o jeito mais simples de guardar nome + número, porque a linguagem do guia não tem "registro" (uma ficha com campos). O custo é manter o alinhamento na mão. A vantagem é que dá para ler cada lista com um <code>para</code> e entender o que está acontecendo.</p>
+
+<p><strong>Onde fica o mínimo?</strong> Numa variável chamada <code>minimo</code>, não espalhado como <code>5</code> no meio do código. Assim, quando a Ana decidir que café precisa de 10 unidades, ela muda uma linha só. Número solto no meio do programa ganha um apelido na profissão: <em>número mágico</em> — porque ninguém sabe de onde veio.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Decisão</th><th>Escolha deste projeto</th><th>O que se ganha</th><th>O que se paga</th></tr>
+<tr><td>Onde ficam os dados</td><td>v1 no código, v2 e v3 pelo teclado</td><td>a Ana atualiza sem programar</td><td>alguém precisa digitar tudo</td></tr>
+<tr><td>Como guardar nome + número</td><td>duas listas paralelas</td><td>simples de ler e de percorrer</td><td>alinhamento na mão</td></tr>
+<tr><td>O mínimo</td><td>variável <code>minimo</code></td><td>muda em um lugar só</td><td>uma linha a mais no começo</td></tr>
+<tr><td>O relatório</td><td>função <code>relatorio()</code> na v3</td><td>chamado de qualquer lugar</td><td>precisa entender função</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. v1 — quatro prateleiras, um laço</h2>
+
+<p>A primeira versão é a menor coisa que já resolve alguma coisa: quatro produtos fixos, um aviso e dois totais. Repare que não há nenhuma linha repetida quatro vezes — o <code>para</code> faz o trabalho.</p>
+
+<pre class="file" data-file="estoque.alg">// estoque.alg — versão 1: as quatro prateleiras da Ana
+produtos = ["pão francês", "leite", "café", "manteiga"]
+quantidades = [40, 3, 8, 2]
+minimo = 5
+
+escreval("ESTOQUE DA PADARIA")
+escreval("===================")
+para i de 0 ate tamanho(produtos) - 1 faca
+  se quantidades[i] &lt; minimo entao
+    escreval(produtos[i], ": ", quantidades[i], "   * comprar")
+  senao
+    escreval(produtos[i], ": ", quantidades[i])
+  fimse
+fimpara
+
+faltando = 0
+unidades = 0
+para i de 0 ate tamanho(produtos) - 1 faca
+  unidades = unidades + quantidades[i]
+  se quantidades[i] &lt; minimo entao
+    faltando = faltando + 1
+  fimse
+fimpara
+escreval("-------------------")
+escreval("Itens na prateleira: ", unidades)
+escreval("Itens para comprar: ", faltando)</pre>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate tamanho(produtos) - 1 faca</dt><dd>o <strong>laço</strong>: repete o bloco uma vez para cada posição da lista. Como o índice começa em 0 e a última posição é o tamanho menos 1, o fim é <code>tamanho(produtos) - 1</code>. Escrever <code>ate tamanho(produtos)</code> seria um erro clássico: a posição 4 não existe numa lista de 4 itens.</dd>
+  <dt>quantidades[i]</dt><dd>o conteúdo da posição <code>i</code>. Na primeira volta <code>i</code> vale 0, então o programa lê a quantidade do primeiro produto; na segunda, do segundo, e assim por diante. O nome do produto e a quantidade usam o <strong>mesmo</strong> <code>i</code> — é isso que mantém as duas listas alinhadas.</dd>
+  <dt>se … entao / senao / fimse</dt><dd>a <strong>decisão</strong>: só escreve o aviso quando a quantidade está abaixo do mínimo. O <code>senao</code> trata o outro caso, e o <code>fimse</code> fecha o bloco.</dd>
+  <dt>faltando = faltando + 1</dt><dd>o <strong>contador</strong>: começa em 0 e cresce de um em um cada vez que o programa encontra um produto abaixo do mínimo. É a diferença entre "quantas unidades faltam" (a soma) e "quantos produtos estão abaixo do mínimo" (a contagem).</dd>
+  <dt>unidades = unidades + quantidades[i]</dt><dd>o <strong>acumulador</strong>: soma o conteúdo de cada posição. Depois da última volta, tem o total da prateleira inteira.</dd>
+</dl>
+
+<pre class="term">$ logica estoque.alg
+ESTOQUE DA PADARIA
+===================
+pão francês: 40
+leite: 3   * comprar
+café: 8
+manteiga: 2   * comprar
+-------------------
+Itens na prateleira: 53
+Itens para comprar: 2</pre>
+
+<p>Leia a saída com calma, porque ela conta a história toda. Quarenta pães não têm aviso: passaram do mínimo. Três leites e duas manteigas têm. E os dois totais do fim vêm de acumular durante o laço, não de uma conta escrita à mão — se amanhã a quantidade de café virar 1, o programa continua certo, sem edição.</p>
+
+<p>O custo dessa versão está na primeira linha de dados: <strong>trocar um número exige editar o programa</strong>. Para a Ana, isso é o mesmo que pedir que ela mexa no motor do carro para calibrar o pneu. Funciona para aprender o laço; não funciona no balcão.</p>
+
+<div class="trylogica" data-goal="out:leite: 3 * comprar">
+<p class="try-task"><strong>Missão:</strong> o programa avisa os produtos abaixo do mínimo, mas está avisando os errados — o leite tem 3 unidades e ficou sem aviso. Conserte a comparação e clique em Rodar: o leite precisa aparecer com <code>* comprar</code>, e o pão francês (40) sem aviso.</p>
+<pre class="script" data-file="programa.alg">produtos = ["pão francês", "leite", "manteiga"]
+quantidades = [40, 3, 2]
+minimo = 5
+para i de 0 ate tamanho(produtos) - 1 faca
+  se quantidades[i] &gt; minimo entao
+    escreval(produtos[i], ": ", quantidades[i], "   * comprar")
+  senao
+    escreval(produtos[i], ": ", quantidades[i])
+  fimse
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">produtos = ["pão francês", "leite", "manteiga"]
+quantidades = [40, 3, 2]
+minimo = 5
+para i de 0 ate tamanho(produtos) - 1 faca
+  se quantidades[i] &lt; minimo entao
+    escreval(produtos[i], ": ", quantidades[i], "   * comprar")
+  senao
+    escreval(produtos[i], ": ", quantidades[i])
+  fimse
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>4. Onde a v1 quebra — e por que a v2 existe</h2>
+
+<p>Rode a v1 na cabeça com um detalhe diferente: a padaria agora tem trinta produtos. O programa continua funcionando, porque o laço não se importa com o tamanho da lista. O problema é outro: alguém precisa <strong>digitar trinta nomes e trinta números dentro do código</strong>, entre aspas e vírgulas, sem errar nenhuma. Toda vez que chega mercadoria, de novo.</p>
+
+<p>É o mesmo raciocínio da aula de repetição: o laço resolve o trabalho repetido <em>dentro</em> do programa. O que a v1 não resolve é o trabalho repetido <em>fora</em> — o de alimentar o programa com dados. Para isso existe <code>leia()</code>: o programa pergunta, a pessoa responde, o valor entra na lista.</p>
+
+<p>Antes de seguir, vale fazer o teste de mesa da v1. A tabela abaixo mostra o que acontece em cada volta do segundo laço, que é o que produz os dois números do fim. Um teste de mesa é isso: uma coluna por variável, uma linha por volta.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>i</code></th><th><code>quantidades[i]</code></th><th><code>unidades</code></th><th><code>faltando</code></th></tr>
+<tr><td>antes do laço</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>
+<tr><td>1ª</td><td>0</td><td>40</td><td>40</td><td>0</td></tr>
+<tr><td>2ª</td><td>1</td><td>3</td><td>43</td><td>1</td></tr>
+<tr><td>3ª</td><td>2</td><td>8</td><td>51</td><td>1</td></tr>
+<tr><td>4ª</td><td>3</td><td>2</td><td>53</td><td>2</td></tr>
+</table>
+</div>
+
+<p>Se o programa imprimisse <code>Itens na prateleira: 51</code>, você saberia na hora que uma volta foi pulada — e não precisaria adivinhar. Esse é o valor do teste de mesa: ele transforma "está errado" em "está errado na terceira volta".</p>
+
+<hr>
+
+<h2>5. v2 — o estoque vem do teclado</h2>
+
+<p>A segunda versão começa com duas listas vazias e um número que a Ana digita: quantos produtos ela quer cadastrar. A partir daí, o programa pergunta nome, quantidade e preço de cada um, e guarda com <code>acrescente()</code>.</p>
+
+<pre class="file" data-file="estoque.alg">// estoque.alg — versão 2: quem digita o estoque é a Ana
+minimo = 5
+quantos = 0
+
+escreva("Quantos produtos? ")
+leia(quantos)
+escreval(quantos)
+
+produtos = []
+quantidades = []
+precos = []
+
+para i de 1 ate quantos faca
+  escreva("Nome do produto ", i, ": ")
+  leia(nome)
+  escreval(nome)
+  acrescente(produtos, nome)
+
+  quantidade = 0
+  escreva("Quantidade: ")
+  leia(quantidade)
+  escreval(quantidade)
+  acrescente(quantidades, quantidade)
+
+  preco = 0
+  escreva("Preço: ")
+  leia(preco)
+  escreval(preco)
+  acrescente(precos, preco)
+fimpara
+
+escreval("")
+escreval("ESTOQUE DA PADARIA")
+escreval("===================")
+unidades = 0
+faltando = 0
+valor = 0
+para i de 0 ate tamanho(produtos) - 1 faca
+  unidades = unidades + quantidades[i]
+  valor = valor + quantidades[i] * precos[i]
+  se quantidades[i] &lt; minimo entao
+    escreval(produtos[i], ": ", quantidades[i], "   * comprar")
+    faltando = faltando + 1
+  senao
+    escreval(produtos[i], ": ", quantidades[i])
+  fimse
+fimpara
+escreval("-------------------")
+escreval("Unidades: ", unidades)
+escreval("Para comprar: ", faltando)
+escreval("Dinheiro parado: ", valor)</pre>
+
+<dl class="anatomy">
+  <dt>quantos = 0</dt><dd>a caixa nasce com <strong>número</strong> dentro. Isso muda o comportamento do <code>leia()</code>: ele vê que a variável é numérica e converte o texto digitado em número. Sem essa linha, a caixa nasceria como texto e <code>para i de 1 ate quantos</code> receberia <code>"3"</code> em vez de <code>3</code>.</dd>
+  <dt>produtos = []</dt><dd>uma <strong>lista vazia</strong>, de tamanho zero. É o ponto de partida do cadastro: cada volta do laço enfia mais um item no fim.</dd>
+  <dt>leia(nome)</dt><dd>lê <strong>uma linha</strong> do teclado e guarda. Se a caixa é texto (ou ainda não existe), o que vem é texto puro — inclusive espaços e acentos, como <code>pão francês</code>.</dd>
+  <dt>escreval(nome)</dt><dd>repete na tela o que foi lido. Parece redundante, mas é de propósito: num programa de balcão, a pessoa precisa <em>ver</em> o que entrou antes de continuar. É o eco de conferência da Ana.</dd>
+  <dt>acrescente(produtos, nome)</dt><dd>põe o valor no <strong>fim</strong> da lista e devolve a própria lista, agora maior. O primeiro nome vira a posição 0, o segundo a posição 1 — a ordem de digitação é a ordem do relatório.</dd>
+  <dt>valor = valor + quantidades[i] * precos[i]</dt><dd>o dinheiro parado: quantidade vezes preço unitário, somado ao longo das prateleiras. A multiplicação acontece antes da soma, como na matemática.</dd>
+</dl>
+
+<pre class="term">$ logica estoque.alg --digitar "3\npão francês\n40\n0.5\nleite\n3\n4.5\ncafé\n8\n18.9"
+Quantos produtos? 3
+Nome do produto 1: pão francês
+Quantidade: 40
+Preço: 0.5
+Nome do produto 2: leite
+Quantidade: 3
+Preço: 4.5
+Nome do produto 3: café
+Quantidade: 8
+Preço: 18.9
+
+ESTOQUE DA PADARIA
+===================
+pão francês: 40
+leite: 3   * comprar
+café: 8
+-------------------
+Unidades: 51
+Para comprar: 1
+Dinheiro parado: 184.7</pre>
+
+<p>Uma explicação sobre esse comando, porque ele vai aparecer em todas as páginas de projeto. Quando o programa usa <code>leia()</code>, alguém precisa responder. Aqui as respostas vão depois de <code>--digitar</code>, na ordem em que o programa pergunta, separadas por <code>\n</code>. É o equivalente a alguém digitando no teclado: cada linha alimenta um <code>leia()</code>. As linhas que aparecem na saída — <code>Nome do produto 1: pão francês</code> — são o eco de conferência que o próprio programa escreve.</p>
+
+<div class="trylogica" data-goal="out:Para comprar: 2">
+<p class="try-task"><strong>Missão:</strong> o programa deveria dizer quantos <em>produtos</em> estão abaixo do mínimo (dois: leite e manteiga), mas está somando as unidades que faltam. Conserte o contador e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">quantidades = [40, 3, 8, 2]
+minimo = 5
+faltando = 0
+para i de 0 ate tamanho(quantidades) - 1 faca
+  se quantidades[i] &lt; minimo entao
+    faltando = faltando + quantidades[i]
+  fimse
+fimpara
+escreval("Para comprar: ", faltando)</pre>
+<pre class="solucao" data-file="programa.alg">quantidades = [40, 3, 8, 2]
+minimo = 5
+faltando = 0
+para i de 0 ate tamanho(quantidades) - 1 faca
+  se quantidades[i] &lt; minimo entao
+    faltando = faltando + 1
+  fimse
+fimpara
+escreval("Para comprar: ", faltando)</pre>
+</div>
+
+<p>O contador é uma das duas ideias que mais aparecem em programa de verdade. A outra é o acumulador. A diferença é de uma linha e de um significado: <code>+ 1</code> conta <strong>quantas vezes</strong>; <code>+ quantidades[i]</code> soma <strong>quanto</strong>. Trocar um pelo outro não dá erro — dá um número plausível e errado, que é o tipo de defeito mais caro de achar.</p>
+
+<hr>
+
+<h2>6. v3 — o menu do balcão</h2>
+
+<p>A terceira versão é a que a Ana usaria de verdade. Ela abre o programa, vê o relatório, e escolhe o que fazer: registrar uma venda, repor mercadoria, ver o relatório de novo ou sair. O programa fica em loop até ela digitar 0.</p>
+
+<pre class="file" data-file="estoque.alg">// estoque.alg — versão 3: o menu do balcão
+produtos = ["pão francês", "leite", "café", "manteiga"]
+quantidades = [40, 3, 8, 2]
+precos = [0.5, 4.5, 18.9, 12.0]
+minimo = 5
+
+funcao dinheiro_parado()
+  total = 0
+  para i de 0 ate tamanho(produtos) - 1 faca
+    total = total + quantidades[i] * precos[i]
+  fimpara
+  retorne total
+fimfuncao
+
+funcao itens_para_comprar()
+  quantos = 0
+  para i de 0 ate tamanho(produtos) - 1 faca
+    se quantidades[i] &lt; minimo entao
+      quantos = quantos + 1
+    fimse
+  fimpara
+  retorne quantos
+fimfuncao
+
+funcao relatorio()
+  escreval("ESTOQUE DA PADARIA")
+  escreval("===================")
+  para i de 0 ate tamanho(produtos) - 1 faca
+    se quantidades[i] &lt; minimo entao
+      escreval(i + 1, ") ", produtos[i], ": ", quantidades[i], "   * comprar")
+    senao
+      escreval(i + 1, ") ", produtos[i], ": ", quantidades[i])
+    fimse
+  fimpara
+  escreval("-------------------")
+  quantos = itens_para_comprar()
+  rotulo = "itens"
+  se quantos == 1 entao
+    rotulo = "item"
+  fimse
+  escreval("Para comprar: ", quantos, " ", rotulo)
+  escreval("Dinheiro parado: ", dinheiro_parado())
+fimfuncao
+
+relatorio()
+terminou = falso
+enquanto terminou == falso faca
+  escreval("")
+  escreval("1) relatório   2) venda   3) repor   0) sair")
+  escreva("Opção: ")
+  leia(opcao)
+  escreval(opcao)
+
+  se opcao == nulo entao
+    terminou = verdadeiro
+  senao se opcao == "0" entao
+    terminou = verdadeiro
+  senao se opcao == "1" entao
+    relatorio()
+  senao se opcao == "2" entao
+    numero = 0
+    escreva("Número do produto: ")
+    leia(numero)
+    escreval(numero)
+    vendidos = 0
+    escreva("Quantos venderam: ")
+    leia(vendidos)
+    escreval(vendidos)
+    indice = numero - 1
+    se indice &lt; 0 ou indice &gt;= tamanho(quantidades) entao
+      escreval("Não existe produto ", numero)
+    senao se quantidades[indice] &lt; vendidos entao
+      escreval("Faltou: só tem ", quantidades[indice], " em estoque")
+    senao
+      quantidades[indice] = quantidades[indice] - vendidos
+      escreval("Venda registrada. Sobrou ", quantidades[indice], " de ", produtos[indice])
+    fimse
+  senao se opcao == "3" entao
+    numero = 0
+    escreva("Número do produto: ")
+    leia(numero)
+    escreval(numero)
+    chegaram = 0
+    escreva("Quantos chegaram: ")
+    leia(chegaram)
+    escreval(chegaram)
+    indice = numero - 1
+    se indice &lt; 0 ou indice &gt;= tamanho(quantidades) entao
+      escreval("Não existe produto ", numero)
+    senao
+      quantidades[indice] = quantidades[indice] + chegaram
+      escreval("Reposto. Agora tem ", quantidades[indice], " de ", produtos[indice])
+    fimse
+  senao
+    escreval("Opção ", opcao, " não existe — use 0, 1, 2 ou 3")
+  fimse
+fimenquanto
+escreval("Fechando a padaria. Até amanhã!")</pre>
+
+<p>Três coisas mudaram de verdade nesta versão, e nenhuma delas é enfeite. A primeira: o relatório virou <strong>função</strong>, então pode ser chamado no começo e de novo a cada consulta, sem copiar dezoito linhas. A segunda: o menu é um <code>enquanto</code> controlado por uma variável <code>terminou</code>, que só vira <code>verdadeiro</code> quando a Ana digita 0 — ou quando a entrada acaba. A terceira: o programa <strong>confere o número do produto</strong> antes de usar como índice. Sem essa conferência, digitar 9 num estoque de 4 produtos derruba o programa.</p>
+
+<pre class="term">$ logica estoque.alg --digitar "2\n2\n3\n1\n3\n2\n6\n1\n0"
+ESTOQUE DA PADARIA
+===================
+1) pão francês: 40
+2) leite: 3   * comprar
+3) café: 8
+4) manteiga: 2   * comprar
+-------------------
+Para comprar: 2 itens
+Dinheiro parado: 208.7
+
+1) relatório   2) venda   3) repor   0) sair
+Opção: 2
+Número do produto: 2
+Quantos venderam: 3
+Venda registrada. Sobrou 0 de leite
+
+1) relatório   2) venda   3) repor   0) sair
+Opção: 1
+ESTOQUE DA PADARIA
+===================
+1) pão francês: 40
+2) leite: 0   * comprar
+3) café: 8
+4) manteiga: 2   * comprar
+-------------------
+Para comprar: 2 itens
+Dinheiro parado: 195.2
+
+1) relatório   2) venda   3) repor   0) sair
+Opção: 3
+Número do produto: 2
+Quantos chegaram: 6
+Reposto. Agora tem 6 de leite
+
+1) relatório   2) venda   3) repor   0) sair
+Opção: 1
+ESTOQUE DA PADARIA
+===================
+1) pão francês: 40
+2) leite: 6
+3) café: 8
+4) manteiga: 2   * comprar
+-------------------
+Para comprar: 1 item
+Dinheiro parado: 222.2
+
+1) relatório   2) venda   3) repor   0) sair
+Opção: 0
+Fechando a padaria. Até amanhã!</pre>
+
+<p>Acompanhe o dinheiro: começa em 208,70, cai para 195,20 quando três leites saem, e sobe para 222,20 quando chegam seis. As três contas usam a mesma função <code>dinheiro_parado()</code>, que recalcula tudo do zero cada vez. Isso é lento? Para quatro produtos, nada. Para quatro mil, seria melhor manter um total atualizado — mas aí entra o risco de o total guardado não bater com as quantidades. Recalcular é mais chato e mais confiável; é a escolha que o guia recomenda enquanto o programa é pequeno.</p>
+
+<p>Repare também no plural: <code>Para comprar: 1 item</code>. O programa decide o texto conforme o número, com um <code>se</code> de duas linhas. É o tipo de detalhe que separa um programa que funciona de um programa que dá gosto de usar.</p>
+
+<div class="trylogica" data-goal="semerro out:Não existe produto 9">
+<p class="try-task"><strong>Missão:</strong> a Ana digitou 9 no número do produto, mas o estoque só tem 4. Faça o programa <em>avisar</em> em vez de travar: a saída precisa ter <code>Não existe produto 9</code> e nenhum erro.</p>
+<pre class="script" data-file="programa.alg">quantidades = [40, 3, 8, 2]
+numero = 9
+indice = numero - 1
+quantidades[indice] = quantidades[indice] - 1
+escreval("Venda registrada")</pre>
+<pre class="solucao" data-file="programa.alg">quantidades = [40, 3, 8, 2]
+numero = 9
+indice = numero - 1
+se indice &lt; 0 ou indice &gt;= tamanho(quantidades) entao
+  escreval("Não existe produto ", numero)
+senao
+  quantidades[indice] = quantidades[indice] - 1
+  escreval("Venda registrada")
+fimse</pre>
+</div>
+
+<p>O teste <code>indice &lt; 0 ou indice &gt;= tamanho(quantidades)</code> é o <strong>teste de limites</strong>. Os dois lados importam: menor que zero protege contra o número 0 (que viraria índice −1) e maior ou igual ao tamanho protege contra o número 5 numa lista de quatro. Um programa que só testa um dos lados funciona em quase todos os casos — e trava no dia do cliente.</p>
+
+<hr>
+
+<h2>7. Teste de mesa: uma venda, linha por linha</h2>
+
+<p>Vamos seguir a primeira venda da sessão acima. A Ana escolheu a opção 2, informou o produto 2 (leite) e vendeu 3. A tabela mostra o conteúdo das variáveis a cada passo. Note que <code>indice</code> é <code>numero - 1</code>: o que a Ana chama de "produto 2" é a posição 1 da lista, porque o programa conta a partir de 0.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th><code>numero</code></th><th><code>indice</code></th><th><code>vendidos</code></th><th><code>quantidades</code></th></tr>
+<tr><td>antes da venda</td><td>—</td><td>—</td><td>—</td><td><code>[40, 3, 8, 2]</code></td></tr>
+<tr><td>leu o produto</td><td>2</td><td>—</td><td>—</td><td><code>[40, 3, 8, 2]</code></td></tr>
+<tr><td>leu a quantidade</td><td>2</td><td>—</td><td>3</td><td><code>[40, 3, 8, 2]</code></td></tr>
+<tr><td>calculou o índice</td><td>2</td><td>1</td><td>3</td><td><code>[40, 3, 8, 2]</code></td></tr>
+<tr><td>conferiu os limites</td><td>2</td><td>1</td><td>3</td><td><code>[40, 3, 8, 2]</code></td></tr>
+<tr><td>conferiu o estoque</td><td>2</td><td>1</td><td>3</td><td>3 &gt;= 3, pode vender</td></tr>
+<tr><td>deu baixa</td><td>2</td><td>1</td><td>3</td><td><code>[40, 0, 8, 2]</code></td></tr>
+</table>
+</div>
+
+<p>Se a Ana tivesse pedido 5 leites, a linha "conferiu o estoque" falharia e o programa escreveria <code>Faltou: só tem 3 em estoque</code> — sem alterar nada. Isso é o que se chama de <strong>validação antes da ação</strong>: primeiro confira, depois mexa. O contrário — mexer e depois conferir — deixa o estoque negativo, e desfazer isso no dia seguinte é trabalho manual.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>As três mensagens abaixo foram copiadas do interpretador, com o número da linha. Todas são erros que este projeto provoca de verdade.</p>
+
+<div class="cenario">
+<strong>Erro 1 — índice que passa do fim da lista</strong>
+<p>Acontece quando o programa acessa uma posição que não existe. No estoque, é o clássico "digitei 4 para o quarto produto e a lista só tem 3".</p>
+<pre class="file" data-file="erro.alg">produtos = ["pão", "leite", "manteiga"]
+escreval(produtos[3])</pre>
+<pre class="out">Erro na linha 2: índice 3 fora da lista (tamanho 3)</pre>
+<p>A mensagem dá o número que você pediu e o tamanho real. Quase sempre a correção é <code>tamanho(produtos) - 1</code> ou um teste de limites antes da linha. E note: o programa já tinha rodado a linha 1; ele parou no meio, não desfez nada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — letra onde o programa esperava número</strong>
+<p>O <code>leia()</code> só converte quando a caixa já é numérica. Se o dedo escorrega e digita "tres", o programa não tem o que fazer com isso.</p>
+<pre class="file" data-file="erro.alg">quantidade = 0
+escreva("Quantidade: ")
+leia(quantidade)
+escreval(quantidade)</pre>
+<pre class="out">Quantidade: Erro de entrada na linha 3: "tres" não é um número</pre>
+<p>Repare que a mensagem é "de entrada", não "de sintaxe": o programa estava rodando, o problema veio do teclado. Numa versão comercial, o programa perguntaria de novo; aqui ele para, e isso é aceitável para aprender. O importante é saber que a culpa não é do <code>leia()</code>: é do dado.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — um <code>fimse</code> esquecido</strong>
+<p>Você abre um <code>se</code> dentro do <code>para</code>, esquece o <code>fimse</code> e fecha o <code>para</code>. O interpretador reclama do fechamento errado, não do que faltou:</p>
+<pre class="file" data-file="erro.alg">quantidades = [40, 3, 8]
+para i de 0 ate 2 faca
+  se quantidades[i] &lt; 5 entao
+    escreval("comprar")
+fimpara</pre>
+<pre class="out">Erro de sintaxe na linha 5: "fimpara" sem um "para" para fechar</pre>
+<p>Parece que o erro é no <code>fimpara</code>, mas o problema está uma linha acima: sem o <code>fimse</code>, o <code>fimpara</code> é interpretado como parte do <code>se</code>. Ao ler "sem um para para fechar", olhe para <strong>cima</strong>: quase sempre há um bloco aberto que ninguém fechou. Uma dica prática: enquanto escreve, feche o bloco na hora e preencha o meio depois.</p>
+</div>
+
+<p>Existe também o erro que o programa trata sozinho, e que não é erro de programa: a Ana digitar 9 num estoque de 4 produtos. Nesse caso a saída é uma frase em português — <code>Não existe produto 9</code> — e o programa continua vivo, pronto para a próxima opção. Um programa bom não é o que nunca recebe dado errado; é o que não morre quando recebe.</p>
+
+<hr>
+
+<h2>9. As três versões lado a lado</h2>
+
+<p>Nenhuma das três versões é "a certa". Cada uma resolve um problema do tamanho da padaria de ontem. A tabela é o resumo honesto do custo de cada degrau.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão</th><th>O que faz</th><th>O que melhora</th><th>O que ainda falta</th></tr>
+<tr><td>v1</td><td>lista fixa, aviso de mínimo, dois totais</td><td>mostra o laço e a decisão trabalhando juntos</td><td>dado preso no código; ninguém atualiza sem editar</td></tr>
+<tr><td>v2</td><td>cadastro pelo teclado, preços, dinheiro parado</td><td>a Ana alimenta o programa sozinha</td><td>só cadastra: não dá baixa nem repõe</td></tr>
+<tr><td>v3</td><td>menu com relatório, venda, reposição e saída</td><td>o programa dura o dia inteiro no balcão</td><td>nada fica salvo ao fechar; a lista some</td></tr>
+</table>
+</div>
+
+<p>O "ainda falta" da v3 é o mais importante da página. Quando o programa termina, as listas somem da memória — amanhã a Ana começa do zero, digitando tudo outra vez. Guardar dados entre uma execução e outra é assunto de <strong>arquivo</strong> e de <strong>banco de dados</strong>, que vêm muito depois na vida de um programador. Saber onde o seu programa termina é tão importante quanto saber escrevê-lo.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>produtos = ["leite", "café"]</code></td><td>cria a lista com dois itens; o leite é a posição 0</td></tr>
+<tr><td><code>tamanho(produtos)</code></td><td>quantos itens a lista tem</td></tr>
+<tr><td><code>produtos[i]</code></td><td>o item da posição <code>i</code>; índice começa em 0</td></tr>
+<tr><td><code>acrescente(lista, valor)</code></td><td>põe o valor no fim da lista</td></tr>
+<tr><td><code>remova(lista, i)</code></td><td>tira o item da posição <code>i</code> e puxa os outros para trás</td></tr>
+<tr><td><code>leia(x)</code></td><td>lê uma linha; converte para número se <code>x</code> já era número</td></tr>
+<tr><td><code>para i de 0 ate tamanho(l) - 1 faca</code></td><td>passa por todas as posições de <code>l</code>, da primeira à última</td></tr>
+<tr><td><code>se a &lt; b entao … senao … fimse</code></td><td>escolhe um dos dois caminhos</td></tr>
+<tr><td><code>funcao f() … retorne v fimfuncao</code></td><td>guarda um trecho com nome e devolve um valor</td></tr>
+<tr><td><code>enquanto condicao faca … fimenquanto</code></td><td>repete enquanto a condição for verdadeira</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Ordem das listas é contrato</strong>
+<p>Se um dia você acrescentar um produto numa lista, acrescente nas outras na mesma linha do programa — de preferência, na linha seguinte, antes de qualquer outra coisa. O desalinhamento não dá erro: ele só mostra o preço errado. E preço errado, no balcão, é discussão com cliente.</p>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Numa lista de 4 produtos, qual é a última posição válida?</p><label><input type="radio" name="e1"> 4</label><label><input type="radio" name="e1"> 3</label><label><input type="radio" name="e1"> 5</label><label><input type="radio" name="e1"> depende do produto</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Para que serve a linha <code>quantidade = 0</code> antes de <code>leia(quantidade)</code>?</p><label><input type="radio" name="e2"> para apagar o que estava na tela</label><label><input type="radio" name="e2"> para o programa contar as voltas do laço</label><label><input type="radio" name="e2"> para a caixa nascer numérica e o texto digitado virar número</label><label><input type="radio" name="e2"> não serve para nada, pode apagar</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que <code>faltando = faltando + 1</code> faz dentro do laço?</p><label><input type="radio" name="e3"> conta quantos produtos passaram pelo teste, um por um</label><label><input type="radio" name="e3"> soma as unidades que faltam</label><label><input type="radio" name="e3"> guarda o nome do último produto</label><label><input type="radio" name="e3"> reinicia a contagem a cada volta</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">produtos = ["pão", "leite"]<br>quantidades = [40, 3]<br>escreval(<input data-answer="tamanho(produtos)">) &nbsp;// deve mostrar 2</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Estoque é <strong>duas listas alinhadas</strong>: nomes numa, quantidades na outra — o mesmo índice fala do mesmo produto.</li>
+  <li><code>para i de 0 ate tamanho(lista) - 1</code> percorre todas as posições sem repetir código.</li>
+  <li><code>minimo</code> é variável, não número solto: muda em um lugar e vale para o programa todo.</li>
+  <li><strong>Contador</strong> conta ocorrências (<code>+ 1</code>); <strong>acumulador</strong> soma valores (<code>+ quantidades[i]</code>). Trocar um pelo outro gera número errado sem erro na tela.</li>
+  <li><code>leia()</code> converte para número quando a variável já é numérica — por isso a caixa nasce com <code>0</code>.</li>
+  <li><code>acrescente()</code> cadastra; <code>remova()</code> tira; o índice sempre começa em 0.</li>
+  <li>Menu é <code>enquanto</code> com uma variável de controle que só vira <code>verdadeiro</code> na saída.</li>
+  <li>Confira os limites (<code>&lt; 0</code> e <code>&gt;= tamanho</code>) antes de usar um número digitado como índice.</li>
+  <li>Erro de sintaxe aponta para o fechamento; o problema costuma estar no bloco aberto acima.</li>
+  <li>A v3 não salva nada: ao fechar, as listas somem. Guardar dados é o próximo assunto.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

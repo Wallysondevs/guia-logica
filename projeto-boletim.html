@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boletim da Turma — média, situação e resumo em três versões | Guia Lógica</title>
+<meta name="description" content="Projeto de boletim escolar em pseudocódigo: média com arredondamento, escada de decisões, listas paralelas, funções com retorne e o resumo da turma inteira.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Projetos · <span class="hl">Boletim da Turma</span></h1>
+
+<p class="intro">Todo fim de bimestre a <strong>Ana</strong> passa uma tarde com a calculadora. São três notas por aluno, trinta e dois alunos, e a mesma conta repetida noventa e seis vezes. No fim, ela soma as médias para achar a média da turma, conta quantos ficaram em recuperação e ainda precisa descobrir quem tirou a maior nota. É trabalho de máquina, feito à mão. Neste projeto você vai escrever o boletim em três versões: uma para uma aluna, uma para a turma inteira e uma que a escola digita e o programa resolve sozinho.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Calcular <strong>média</strong> e arredondar sem perder a conta original.</li>
+  <li>Montar uma <strong>escada de decisões</strong> com <code>se</code>, <code>senao se</code> e <code>senao</code> — e por que a ordem importa.</li>
+  <li>Guardar a turma em <strong>listas paralelas</strong> e percorrer todas ao mesmo tempo.</li>
+  <li>Contar aprovados, reprovados e recuperação com contadores independentes.</li>
+  <li>Achar o <strong>maior valor</strong> de uma lista guardando o campeão provisório.</li>
+  <li>Escrever funções com <code>retorne</code>: <code>media3()</code> e <code>situacao()</code>.</li>
+  <li>Devolver texto de dentro de uma função e usar esse texto numa comparação.</li>
+  <li>Juntar nomes com <code>junta()</code> para escrever uma frase de verdade.</li>
+  <li>Ler a turma inteira pelo teclado com <code>leia()</code> dentro de um laço.</li>
+  <li>Os erros reais deste projeto: texto na conta, turma vazia, <code>elif</code> e <code>retorne</code> fora do lugar.</li>
+</ul>
+</div>
+
+<p>Como na página anterior, tudo aqui foi rodado no interpretador do guia. A Ana usa o computador <code>notebook</code>, a pasta dela é <code>/home/ana</code> e os programas terminam em <code>.alg</code>. As saídas dos quadros de terminal são cópias fiéis da tela, com os números e os acentos do jeito que saíram.</p>
+
+<hr>
+
+<h2>1. A ideia antes do código: média é decisão, não conta</h2>
+
+<p>A média em si é fácil: soma as três notas e divide por três. O que dá trabalho no boletim não é a conta — é a <strong>decisão</strong> que vem depois dela. Sete e meio é aprovado? Cinco e meio é recuperação? Quatro e nove é reprovado? Cada escola responde diferente, e o programa precisa saber a resposta antes de escrever a primeira linha.</p>
+
+<p>Repare numa coisa: a média pode ser 4,999999. Se a regra diz "cinco ou mais vai para recuperação", esse aluno por pouco não vai. Arredondar antes de decidir é uma escolha, e escolha tem consequência: arredondar para cima salva o aluno; arredondar para baixo o condena. O programa não tem opinião — ele faz o que você mandar. Por isso a ordem dos passos importa: <strong>calcule, arredonde, decida, mostre</strong>.</p>
+
+<p>Tem também a escada de decisões. Uma média só pode cair em um dos três casos, e o programa precisa testar do mais exigente para o mais folgado — ou usar condições que não se sobreponham. Se você testar "maior ou igual a 5" primeiro, todo mundo que tirou 9 entra em recuperação e o programa nunca chega a testar o 7. Você vai ver isso acontecer, com a mensagem real, na primeira caixa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No colégio</th><th>No programa</th></tr>
+<tr><td>A soma das três notas dividida por três</td><td><code>(a + b + c) / 3</code></td></tr>
+<tr><td>A média com uma casa, como no boletim de papel</td><td><code>arredonde(m * 10) / 10</code></td></tr>
+<tr><td>A régua da escola: 7 passa, 5 segura, abaixo disso não</td><td><code>se m &gt;= 7 … senao se m &gt;= 5 … senao …</code></td></tr>
+<tr><td>A lista de chamada</td><td><code>nomes = ["Ana", "Bia", "Caio"]</code></td></tr>
+<tr><td>A média da turma inteira</td><td><code>soma / tamanho(nomes)</code></td></tr>
+<tr><td>Quem tirou a maior nota</td><td>guardar <code>melhor_media</code> e trocar quando aparecer maior</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O que o boletim precisa responder</h2>
+
+<p>Antes do código, a lista de perguntas. É curta, e cada item vira uma parte do programa:</p>
+
+<ol>
+  <li>Qual é a média de cada aluno, com uma casa decimal?</li>
+  <li>Cada aluno está aprovado, em recuperação ou reprovado?</li>
+  <li>Qual é a média da turma?</li>
+  <li>Quantos ficaram em cada situação?</li>
+  <li>Quem tirou a maior média — e quanto foi?</li>
+</ol>
+
+<p>A pergunta 5 é a mais interessante, porque não existe função pronta para "quem é o maior". O jeito é manter um <strong>campeão provisório</strong>: começa com o primeiro aluno, e cada vez que aparece alguém com média maior, o campeão é trocado. No fim do laço, o campeão é o campeão de verdade. É assim que se acha máximo e mínimo em qualquer linguagem.</p>
+
+<p>As decisões de projeto, com o custo de cada uma:</p>
+
+<p><strong>Guardar a média ou recalcular?</strong> A v1 recalcula a média toda vez que precisa dela. A v3 guarda numa lista <code>medias</code>. Guardar evita conta repetida, mas cria duas fontes de verdade: se alguém mudar uma nota e esquecer de recalcular a média, o boletim passa a mentir. Neste projeto guardamos, porque a média é usada três vezes (mostrar, somar para a turma, comparar com a melhor).</p>
+
+<p><strong>Uma lista de notas por bimestre ou uma por aluno?</strong> Como a linguagem não tem ficha com campos, o jeito é uma lista de nomes e três listas de notas, alinhadas pelo índice. A v1 mostra o custo de não usar lista nenhuma: código copiado.</p>
+
+<p><strong>Onde ficam as réguas da escola?</strong> Nos <code>se</code>. Se a escola mudar o critério no ano que vem, você mexe em um lugar só — dentro da função <code>situacao()</code>.</p>
+
+<hr>
+
+<h2>3. v1 — uma aluna, três notas, uma escada</h2>
+
+<p>A primeira versão resolve o problema de uma pessoa. Ela é pequena de propósito: mostra a conta, o arredondamento e a escada de decisões funcionando juntos, antes de qualquer lista.</p>
+
+<pre class="file" data-file="boletim.alg">// boletim.alg — versão 1: uma aluna, uma conta, uma decisão
+nota1 = 7
+nota2 = 9
+nota3 = 6
+media = arredonde((nota1 + nota2 + nota3) / 3 * 10) / 10
+
+escreval("BOLETIM DA ANA")
+escreval("Notas: ", nota1, ", ", nota2, ", ", nota3)
+escreval("Média: ", media)
+se media &gt;= 7 entao
+  escreval("Situação: aprovada")
+senao se media &gt;= 5 entao
+  escreval("Situação: recuperação")
+senao
+  escreval("Situação: reprovada")
+fimse
+
+// a Bia: a mesma conta, copiada
+nota1 = 4
+nota2 = 7
+nota3 = 3
+media = arredonde((nota1 + nota2 + nota3) / 3 * 10) / 10
+
+escreval("")
+escreval("BOLETIM DA BIA")
+escreval("Notas: ", nota1, ", ", nota2, ", ", nota3)
+escreval("Média: ", media)
+se media &gt;= 7 entao
+  escreval("Situação: aprovada")
+senao se media &gt;= 5 entao
+  escreval("Situação: recuperação")
+senao
+  escreval("Situação: reprovada")
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>arredonde((nota1 + nota2 + nota3) / 3 * 10) / 10</dt><dd>o arredondamento em duas etapas. Primeiro soma e divide: 22 dividido por 3 dá 7,3333… Depois multiplica por 10 (73,333…), arredonda para inteiro (73) e divide por 10 de volta (7,3). O <code>arredonde()</code> do guia só trabalha com inteiros, então esse truque é o jeito de pedir "uma casa decimal".</dd>
+  <dt>se media &gt;= 7 entao</dt><dd>a primeira pergunta da escada. <code>&gt;=</code> significa "maior ou igual": quem tirou exatamente 7 entra aqui. Escrever <code>&gt;</code> deixaria o 7 de fora, e o aluno de média 7 viraria recuperação — um erro de um caractere com consequência real.</dd>
+  <dt>senao se media &gt;= 5 entao</dt><dd>a segunda pergunta, feita <strong>só</strong> quando a primeira deu falso. Quem chegou aqui já se sabe que tem menos de 7; então basta testar se tem 5 ou mais. É por isso que a ordem da escada importa: de cima para baixo, cada teste elimina um caso.</dd>
+  <dt>senao</dt><dd>o resto. Se o programa chegou aqui, a média é menor que 5 — não é preciso testar nada. Um <code>senao</code> sem condição é o fecho natural de uma escada.</dd>
+  <dt>fimse</dt><dd>fecha o bloco inteiro, incluindo os <code>senao se</code>. Um <code>fimse</code> só, no fim: os <code>senao se</code> não abrem blocos novos.</dd>
+</dl>
+
+<pre class="term">$ logica boletim.alg
+BOLETIM DA ANA
+Notas: 7, 9, 6
+Média: 7.3
+Situação: aprovada
+
+BOLETIM DA BIA
+Notas: 4, 7, 3
+Média: 4.7
+Situação: reprovada</pre>
+
+<p>A média da Ana é 7,3333… e aparece como 7.3: arredondada para uma casa, como no papel. A da Bia é 4,6666… e aparece 4.7. Note que a Bia ficou perto de 5 — se a escola arredondasse para cima, ela iria para recuperação. Esse é o tipo de decisão que o programador não toma sozinho: ele pergunta para quem manda.</p>
+
+<div class="trylogica" data-goal="out:Ana: aprovado">
+<p class="try-task"><strong>Missão:</strong> a Ana tirou 7,3 e o programa a colocou em recuperação. A escada de decisões está na ordem errada. Conserte e clique em Rodar, até a saída ter <code>Ana: aprovado</code>.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana"
+media = 7.3
+escreva(nome, ": ")
+se media &gt;= 5 entao
+  escreval("recuperação")
+senao se media &gt;= 7 entao
+  escreval("aprovado")
+senao
+  escreval("reprovado")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana"
+media = 7.3
+escreva(nome, ": ")
+se media &gt;= 7 entao
+  escreval("aprovado")
+senao se media &gt;= 5 entao
+  escreval("recuperação")
+senao
+  escreval("reprovado")
+fimse</pre>
+</div>
+
+<p>Entenda o que aconteceu, porque é o erro mais comum de quem começa. Com <code>media = 7.3</code>, o primeiro teste é "7.3 é maior ou igual a 5?" — verdadeiro. O programa entra ali, escreve "recuperação" e <strong>nunca olha o resto da escada</strong>. A condição mais exigente tem de vir primeiro; as mais folgadas, depois. Se você inverter, o programa não dá erro: ele dá a resposta errada com toda a confiança do mundo.</p>
+
+<hr>
+
+<h2>4. O preço da cópia — e o que a v2 resolve</h2>
+
+<p>Olhe a v1 de novo e conte quantas linhas falam de nota, média e situação: são catorze, repetidas duas vezes. Para trinta e dois alunos seriam 448 linhas, e a chance de errar uma delas é enorme. Pior: se a régua da escola mudar de 7 para 6, você precisa achar <strong>todas</strong> as cópias. Esquecer uma é garantido.</p>
+
+<p>Esse é o mesmo problema que a padaria tinha com o caderno: trabalho repetido feito à mão. E a solução é a mesma das aulas de repetição: transformar os dados em <strong>listas</strong> e o trabalho num <strong>laço</strong>. A cópia sai do programa; o que fica é uma linha de código que serve para qualquer quantidade de alunos.</p>
+
+<p>Tem um ganho escondido nessa mudança. Quando os dados estão em listas, o programa pode fazer perguntas que a v1 não conseguia: qual é a média da turma? quantos ficaram em recuperação? quem tirou mais? Todas essas respostas saem de <em>passar pela mesma lista</em> e ir acumulando. Com variáveis soltas (<code>nota1</code>, <code>nota2</code>…), essas perguntas não têm nem como ser escritas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Com variáveis soltas (v1)</th><th>Com listas (v2)</th></tr>
+<tr><td>uma linha por aluno em cada bloco</td><td>uma linha no laço, para todos</td></tr>
+<tr><td>32 alunos = 448 linhas</td><td>32 alunos = mesmas 14 linhas</td></tr>
+<tr><td>mudar a régua exige achar todas as cópias</td><td>mudar a régua é mudar uma comparação</td></tr>
+<tr><td>não dá para calcular a média da turma</td><td><code>soma / tamanho(nomes)</code></td></tr>
+<tr><td>não dá para contar aprovados</td><td>um contador dentro do laço</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. v2 — a turma inteira em listas paralelas</h2>
+
+<p>Agora os nomes e as três notas ficam em quatro listas alinhadas pelo índice. O laço percorre as quatro ao mesmo tempo, calcula a média de cada aluno, conta a situação e guarda o campeão provisório.</p>
+
+<pre class="file" data-file="boletim.alg">// boletim.alg — versão 2: a turma inteira em quatro listas
+nomes = ["Ana", "Bia", "Caio", "Duda"]
+nota1 = [7, 9, 6, 4]
+nota2 = [9, 8, 5, 7]
+nota3 = [6, 10, 7, 3]
+
+aprovados = 0
+recuperacao = 0
+reprovados = 0
+soma_medias = 0
+melhor_nome = ""
+melhor_media = 0
+
+escreval("BOLETIM DA TURMA")
+escreval("=================")
+para i de 0 ate tamanho(nomes) - 1 faca
+  media = arredonde((nota1[i] + nota2[i] + nota3[i]) / 3 * 10) / 10
+  soma_medias = soma_medias + media
+  se media &gt;= 7 entao
+    escreval(nomes[i], ": ", media, " - aprovado")
+    aprovados = aprovados + 1
+  senao se media &gt;= 5 entao
+    escreval(nomes[i], ": ", media, " - recuperação")
+    recuperacao = recuperacao + 1
+  senao
+    escreval(nomes[i], ": ", media, " - reprovado")
+    reprovados = reprovados + 1
+  fimse
+  se media &gt; melhor_media entao
+    melhor_media = media
+    melhor_nome = nomes[i]
+  fimse
+fimpara
+escreval("-----------------")
+escreval("Média da turma: ", arredonde(soma_medias / tamanho(nomes) * 10) / 10)
+escreval("Aprovados: ", aprovados, "  Recuperação: ", recuperacao, "  Reprovados: ", reprovados)
+escreval("Melhor média: ", melhor_nome, " com ", melhor_media)</pre>
+
+<dl class="anatomy">
+  <dt>aprovados = 0</dt><dd>o contador nasce <strong>antes</strong> do laço. Se você colocar essa linha dentro do laço, a contagem volta a zero a cada aluno e o resultado será sempre 1 ou 0. A posição da linha é o programa: um contador zerado no lugar errado dá um número plausível e falso.</dd>
+  <dt>media = arredonde(…)</dt><dd>uma variável criada dentro do laço e usada nas linhas seguintes. Ela é recalculada a cada volta, e o valor da volta anterior não é aproveitado para nada — o que está certo, porque cada aluno tem a sua média.</dd>
+  <dt>soma_medias = soma_medias + media</dt><dd>o acumulador da turma. No fim do laço, tem a soma das quatro médias; dividida pelo tamanho da lista, dá a média da turma. Repare que é a média <strong>das médias arredondadas</strong>, não a média de todas as notas. São números ligeiramente diferentes — mais um caso em que a ordem das contas é uma decisão, não um detalhe.</dd>
+  <dt>se media &gt; melhor_media entao</dt><dd>o campeão provisório. <code>melhor_media</code> começa em 0 e vai subindo toda vez que alguém tem média maior. Quem começa com 0 nunca é campeão se todas as médias forem negativas — detalhe que só importa em prova com nota negativa, mas que vale saber.</dd>
+  <dt>melhor_nome = nomes[i]</dt><dd>guarda o nome junto com a média. Guardar só a média não responde "quem"; guardar só o nome perde o valor. Duas variáveis mudam sempre juntas, na mesma linha do <code>se</code>.</dd>
+</dl>
+
+<pre class="term">$ logica boletim.alg
+BOLETIM DA TURMA
+=================
+Ana: 7.3 - aprovado
+Bia: 9 - aprovado
+Caio: 6 - recuperação
+Duda: 4.7 - reprovado
+-----------------
+Média da turma: 6.8
+Aprovados: 2  Recuperação: 1  Reprovados: 1
+Melhor média: Bia com 9</pre>
+
+<p>Quatro alunos, quatro linhas, e os contadores fechando em 2 + 1 + 1 = 4 — uma conferência que vale a pena fazer sempre: <strong>a soma das categorias tem de dar o total</strong>. Se desse 5, você saberia que alguém foi contado duas vezes.</p>
+
+<p>Repare na Bia: a média dela é 9, e aparece <code>9</code>, não <code>9.0</code>. O interpretador não guarda zeros à direita, porque <code>9</code> e <code>9.0</code> são o mesmo número. No papel, o boletim pede duas casas; na tela, o programa mostra o número. Formatar é outro assunto — e é o que a seção 9 discute.</p>
+
+<div class="trylogica" data-goal="out:Aprovados: 3">
+<p class="try-task"><strong>Missão:</strong> a turma tem três aprovados, mas o programa conta só um. Descubra por que o contador não cresce e conserte — a saída precisa ter <code>Aprovados: 3</code>.</p>
+<pre class="script" data-file="programa.alg">medias = [7.3, 9, 6, 4.7, 8]
+aprovados = 0
+para i de 0 ate tamanho(medias) - 1 faca
+  aprovados = 0
+  se medias[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("Aprovados: ", aprovados)</pre>
+<pre class="solucao" data-file="programa.alg">medias = [7.3, 9, 6, 4.7, 8]
+aprovados = 0
+para i de 0 ate tamanho(medias) - 1 faca
+  se medias[i] &gt;= 7 entao
+    aprovados = aprovados + 1
+  fimse
+fimpara
+escreval("Aprovados: ", aprovados)</pre>
+</div>
+
+<hr>
+
+<h2>6. v3 — a escola digita, o programa decide</h2>
+
+<p>A terceira versão resolve o problema de verdade: ninguém edita o programa. A secretaria digita quantos alunos, o nome e as três notas de cada um, e o programa devolve o boletim e o resumo. As duas contas que se repetem — a média e a situação — saem do meio do código e viram funções com nome.</p>
+
+<pre class="file" data-file="boletim.alg">// boletim.alg — versão 3: a escola digita a turma toda
+funcao media3(a, b, c)
+  retorne arredonde((a + b + c) / 3 * 10) / 10
+fimfuncao
+
+funcao situacao(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  senao se m &gt;= 5 entao
+    retorne "recuperação"
+  fimse
+  retorne "reprovado"
+fimfuncao
+
+quantos = 0
+escreva("Quantos alunos? ")
+leia(quantos)
+escreval(quantos)
+
+nomes = []
+medias = []
+recuperacao = []
+aprovados = 0
+melhor_nome = ""
+melhor_media = 0
+soma = 0
+
+para i de 1 ate quantos faca
+  escreva("Nome do aluno ", i, ": ")
+  leia(nome)
+  escreval(nome)
+  acrescente(nomes, nome)
+
+  a = 0
+  escreva("Nota 1: ")
+  leia(a)
+  escreval(a)
+  b = 0
+  escreva("Nota 2: ")
+  leia(b)
+  escreval(b)
+  c = 0
+  escreva("Nota 3: ")
+  leia(c)
+  escreval(c)
+
+  m = media3(a, b, c)
+  acrescente(medias, m)
+  soma = soma + m
+  escreval("  ", nome, ": média ", m, " - ", situacao(m))
+  se situacao(m) == "aprovado" entao
+    aprovados = aprovados + 1
+  senao se situacao(m) == "recuperação" entao
+    acrescente(recuperacao, nome)
+  fimse
+  se m &gt; melhor_media entao
+    melhor_media = m
+    melhor_nome = nome
+  fimse
+fimpara
+
+escreval("")
+escreval("RESUMO DA TURMA")
+escreval("Alunos: ", tamanho(nomes))
+escreval("Média da turma: ", arredonde(soma / tamanho(nomes) * 10) / 10)
+escreval("Aprovados: ", aprovados, " de ", tamanho(nomes))
+escreval("Melhor média: ", melhor_nome, " com ", melhor_media)
+se tamanho(recuperacao) &gt; 0 entao
+  escreval("Em recuperação: ", junta(recuperacao, ", "))
+fimse</pre>
+
+<dl class="anatomy">
+  <dt>funcao media3(a, b, c)</dt><dd>a <strong>definição</strong>: um trecho de programa com nome e três entradas. Os nomes <code>a</code>, <code>b</code> e <code>c</code> só existem dentro da função. Quem chama passa valores; a função devolve um resultado.</dd>
+  <dt>retorne arredonde(…)</dt><dd>a <strong>saída</strong> da função. <code>retorne</code> encerra a execução na hora e entrega o valor para quem chamou. Uma função sem <code>retorne</code> devolve <code>nulo</code> — e <code>nulo</code> na conta vira erro.</dd>
+  <dt>retorne "aprovado"</dt><dd>função também devolve <strong>texto</strong>. A palavra entre aspas é o resultado, não uma mensagem na tela: nada é impresso aqui. Quem imprime é o <code>escreval()</code> de fora.</dd>
+  <dt>retorne "reprovado"</dt><dd>a última linha antes do <code>fimfuncao</code>. Se a média não passou em nenhum dos testes, a função chega aqui. Esse <code>retorne</code> final é o que o <code>senao</code> faria numa escada — sem ele, a função devolveria <code>nulo</code> para os reprovados.</dd>
+  <dt>junta(recuperacao, ", ")</dt><dd>transforma a lista de nomes num texto só, separado por vírgula e espaço: <code>Caio</code> ou <code>Ana, Caio</code>. Serve para escrever frase com lista sem montar um laço só para isso.</dd>
+</dl>
+
+<pre class="term">$ logica boletim.alg --digitar "3\nAna\n7\n9\n6\nCaio\n5\n6\n4\nDuda\n8\n9\n10"
+Quantos alunos? 3
+Nome do aluno 1: Ana
+Nota 1: 7
+Nota 2: 9
+Nota 3: 6
+  Ana: média 7.3 - aprovado
+Nome do aluno 2: Caio
+Nota 1: 5
+Nota 2: 6
+Nota 3: 4
+  Caio: média 5 - recuperação
+Nome do aluno 3: Duda
+Nota 1: 8
+Nota 2: 9
+Nota 3: 10
+  Duda: média 9 - aprovado
+
+RESUMO DA TURMA
+Alunos: 3
+Média da turma: 7.1
+Aprovados: 2 de 3
+Melhor média: Duda com 9
+Em recuperação: Caio</pre>
+
+<p>O comando tem as respostas na ordem em que o programa pergunta: primeiro quantos alunos, depois nome e três notas de cada um, aluno por aluno. Cada resposta alimenta um <code>leia()</code>; as linhas que aparecem na saída, como <code>Nome do aluno 1: Ana</code>, são o eco de conferência que o programa escreve para a secretaria ver o que entrou.</p>
+
+<p>Atenção a um detalhe da leitura: <code>a = 0</code> antes de <code>leia(a)</code>. Sem essa linha, a caixa <code>a</code> não existiria e o <code>leia()</code> guardaria texto. Aí <code>media3("7", 9, 6)</code> somaria texto com número e daria <code>"796"</code>, que não é divisível — você vai ver a mensagem exata na seção 8. Iniciar com <code>0</code> é o que faz o <code>leia()</code> converter.</p>
+
+<div class="trylogica" data-goal="out:Duda: reprovado">
+<p class="try-task"><strong>Missão:</strong> a função <code>situacao()</code> esqueceu o caso dos reprovados e devolve <code>nulo</code>. Complete a função para a Duda aparecer como <code>Duda: reprovado</code>.</p>
+<pre class="script" data-file="programa.alg">funcao situacao(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  senao se m &gt;= 5 entao
+    retorne "recuperação"
+  fimse
+fimfuncao
+escreval("Ana: ", situacao(7.3))
+escreval("Duda: ", situacao(4.7))</pre>
+<pre class="solucao" data-file="programa.alg">funcao situacao(m)
+  se m &gt;= 7 entao
+    retorne "aprovado"
+  senao se m &gt;= 5 entao
+    retorne "recuperação"
+  fimse
+  retorne "reprovado"
+fimfuncao
+escreval("Ana: ", situacao(7.3))
+escreval("Duda: ", situacao(4.7))</pre>
+</div>
+
+<hr>
+
+<h2>7. Teste de mesa: a média da Ana, passo a passo</h2>
+
+<p>A média é uma conta curta, mas tem três passos que se atrapalham com facilidade. A tabela segue o programa com as notas 7, 9 e 6, mostrando o valor em cada etapa. Faça isso no papel antes de rodar: se a saída não bater com a sua previsão, você descobre onde o entendimento saiu do trilho.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>Conta</th><th>Valor</th></tr>
+<tr><td>soma das notas</td><td><code>7 + 9 + 6</code></td><td>22</td></tr>
+<tr><td>divide por 3</td><td><code>22 / 3</code></td><td>7.333333333333333</td></tr>
+<tr><td>multiplica por 10</td><td><code>7.3333… * 10</code></td><td>73.33333333333333</td></tr>
+<tr><td>arredonda</td><td><code>arredonde(73.3333…)</code></td><td>73</td></tr>
+<tr><td>divide por 10</td><td><code>73 / 10</code></td><td>7.3</td></tr>
+<tr><td>compara com 7</td><td><code>7.3 &gt;= 7</code></td><td>verdadeiro</td></tr>
+</table>
+</div>
+
+<p>Note que o número feio (7,3333…) existe durante o programa e não aparece na tela: ele é arredondado antes de qualquer impressão. Se você imprimisse a média sem arredondar, sairia <code>7.333333333333333</code> — feio e, pior, instável: dependendo das notas, o número de casas muda. Arredondar é uma decisão de apresentação que também protege a comparação: 7,3 é sempre maior ou igual a 7, enquanto 6,9999999 é menor que 7 e manda o aluno para recuperação por causa de um erro de conta de máquina.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Quatro mensagens reais, todas provocadas por programas parecidos com os desta página.</p>
+
+<div class="cenario">
+<strong>Erro 1 — nota guardada como texto</strong>
+<p>Uma nota entre aspas entra na soma e o <code>+</code> junta texto em vez de somar. A conta seguinte recebe uma string e para.</p>
+<pre class="file" data-file="erro.alg">nota1 = "7"
+nota2 = 9
+nota3 = 6
+media = (nota1 + nota2 + nota3) / 3
+escreval(media)</pre>
+<pre class="out">Erro na linha 4: não dá para dividir "796" com 3</pre>
+<p>A mensagem mostra <code>"796"</code> com aspas — é a prova de que o problema começou antes, na linha 1. Quando aparecer um texto onde devia haver número, procure aspas e <code>leia()</code> sem inicialização. Consertar a linha 4 não adianta nada.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — turma vazia</strong>
+<p>A secretaria digitou 0 alunos e o programa tentou calcular a média da turma assim mesmo. Dividir por <code>tamanho(nomes)</code>, que vale 0, é divisão por zero.</p>
+<pre class="file" data-file="erro.alg">nomes = []
+soma = 10
+escreval(soma / tamanho(nomes))</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>Na v3, a proteção é simples: <code>se tamanho(nomes) &gt; 0 entao</code> antes do resumo. Programa de verdade trata o caso vazio — e o caso vazio é sempre o que o teste com dados reais esquece.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — a palavra de outra linguagem</strong>
+<p>Quem já viu Python escreve <code>elif</code>. O interpretador não aceita, mas diz o que usar no lugar.</p>
+<pre class="file" data-file="erro.alg">media = 8
+se media &gt;= 7 entao
+  escreval("aprovado")
+elif media &gt;= 5 entao
+  escreval("recuperação")
+fimse</pre>
+<pre class="out">Erro de sintaxe na linha 4: não entendi "elif" — aqui é: senao se condição entao</pre>
+<p>A tradução está na própria mensagem. Isso vale para <code>print</code>, <code>while</code>, <code>for</code> e <code>else</code>: aqui as palavras são portuguesas, e o motor prefere ensinar a reclamar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — <code>retorne</code> fora da função</strong>
+<p>Devolver valor só faz sentido dentro de uma função. No meio do programa, não existe "quem recebeu".</p>
+<pre class="file" data-file="erro.alg">nota = 7
+retorne nota</pre>
+<pre class="out">Erro de sintaxe na linha 2: o "retorne" só funciona dentro de uma função</pre>
+<p>Repare no "de sintaxe": o programa nem começou. A correção é colocar o <code>retorne</code> dentro de um <code>funcao … fimfuncao</code>, ou trocar por <code>escreval(nota)</code> se a intenção era só mostrar.</p>
+</div>
+
+<hr>
+
+<h2>9. Arredondar, formatar e o zero que desaparece</h2>
+
+<p>Três coisas diferentes costumam ser chamadas de "arrumar o número", e vale separar:</p>
+
+<p><strong>Arredondar</strong> muda o valor: 7,3333 vira 7,3 e o programa passa a trabalhar com 7,3. É o que a v1 faz, e é irreversível — a informação das casas seguintes se perde. Use quando a decisão depende do valor (comparar com 7, por exemplo).</p>
+
+<p><strong>Formatar</strong> mantém o valor e muda só a aparência: 9 continua 9, mas aparece como <code>9.0</code>. A linguagem do guia não tem função de formatação; o número é impresso do jeito que é. Se você precisa de duas casas na tela, o caminho é montar o texto na mão — e essa é uma limitação honesta do motor, não um erro seu.</p>
+
+<p><strong>Truncar</strong> joga fora as casas, sem arredondar: <code>inteiro(7.9)</code> dá 7, não 8. Serve para "quantos grupos inteiros", não para nota.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Use</th><th>Resultado com 7.3333</th></tr>
+<tr><td>uma casa, decidindo pelo resto</td><td><code>arredonde(x * 10) / 10</code></td><td>7.3</td></tr>
+<tr><td>uma casa, jogando o resto fora</td><td><code>inteiro(x * 10) / 10</code></td><td>7.3</td></tr>
+<tr><td>duas casas</td><td><code>arredonde(x * 100) / 100</code></td><td>7.33</td></tr>
+<tr><td>o número inteiro mais próximo</td><td><code>arredonde(x)</code></td><td>7</td></tr>
+<tr><td>só a parte inteira</td><td><code>inteiro(x)</code></td><td>7</td></tr>
+<tr><td>zeros à direita na tela</td><td>não existe no guia — monte o texto</td><td>7.3</td></tr>
+</table>
+</div>
+
+<p>Por que <code>inteiro(x * 10) / 10</code> dá o mesmo que arredondar neste caso? Porque 73,333 truncado é 73 — e 73 dividido por 10 é 7,3. A diferença aparece com 7,36: arredondando, 7,4; truncando, 7,3. Uma casa de diferença que, na média de um aluno, decide a aprovação.</p>
+
+<hr>
+
+<h2>10. As três versões lado a lado</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão</th><th>O que faz</th><th>O que melhora</th><th>O que ainda falta</th></tr>
+<tr><td>v1</td><td>duas alunas escritas no código, média e situação</td><td>mostra a conta, o arredondamento e a escada</td><td>código copiado; mudar a régua é caçar cópias</td></tr>
+<tr><td>v2</td><td>turma em listas, contadores, média da turma, campeão</td><td>uma linha para qualquer número de alunos</td><td>as notas continuam dentro do programa</td></tr>
+<tr><td>v3</td><td>leitura pelo teclado, funções, lista de recuperação</td><td>a secretaria usa sozinha, sem programar</td><td>não confere nota inválida nem salva o boletim</td></tr>
+</table>
+</div>
+
+<p>O que falta na v3 é o próximo passo natural de qualquer projeto: <strong>validação</strong> e <strong>persistência</strong>. Validar é recusar nota 15 ou −3; persistir é gravar o boletim para não digitar tudo de novo amanhã. Os dois assuntos aparecem mais adiante no guia, e nenhum deles cabe em três versões de uma página.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>(a + b + c) / 3</code></td><td>soma e divide; o resultado é real, mesmo quando dá inteiro</td></tr>
+<tr><td><code>arredonde(x)</code></td><td>inteiro mais próximo; <code>arredonde(4.5)</code> dá 5</td></tr>
+<tr><td><code>inteiro(x)</code></td><td>joga fora a parte decimal, sem arredondar</td></tr>
+<tr><td><code>se m &gt;= 7 … senao se m &gt;= 5 … senao</code></td><td>escada: teste o mais exigente primeiro</td></tr>
+<tr><td><code>soma = soma + media</code></td><td>acumula valores dentro do laço</td></tr>
+<tr><td><code>contador = 0</code> antes do laço</td><td>zera uma vez só; dentro do laço, zera toda volta</td></tr>
+<tr><td><code>se media &gt; melhor_media entao</code></td><td>troca o campeão provisório pelo novo maior</td></tr>
+<tr><td><code>funcao f(a, b) … retorne v fimfuncao</code></td><td>define uma função que devolve valor</td></tr>
+<tr><td><code>junta(lista, ", ")</code></td><td>transforma lista de textos numa frase separada</td></tr>
+<tr><td><code>tamanho(lista)</code></td><td>quantidade de itens; divide por ele com cuidado quando pode ser 0</td></tr>
+</table>
+</div>
+
+<div class="tip">
+<strong>Escreva a régua uma vez</strong>
+<p>As notas de corte (7 e 5) aparecem em dois lugares na v3: dentro de <code>situacao()</code> e na contagem de aprovados, que chama <code>situacao()</code> outra vez. Sempre que puder, faça o programa <strong>perguntar à mesma função</strong> em vez de repetir a comparação. Regra duplicada é regra que vai divergir — e o boletim é o documento que ninguém quer errado.</p>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a Ana tirou 7,3 e apareceu como recuperação na primeira caixa?</p><label><input type="radio" name="b1"> porque 7,3 é menor que 7</label><label><input type="radio" name="b1"> porque o teste do 5 vinha primeiro e capturava todo mundo</label><label><input type="radio" name="b1"> porque faltou um <code>fimse</code></label><label><input type="radio" name="b1"> porque o arredondamento estava errado</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Onde fica <code>aprovados = 0</code> numa contagem dentro de laço?</p><label><input type="radio" name="b2"> dentro do laço, antes do <code>se</code></label><label><input type="radio" name="b2"> depois do laço, junto do <code>escreval</code></label><label><input type="radio" name="b2"> antes do laço, uma vez só</label><label><input type="radio" name="b2"> não importa onde</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. O que uma função devolve quando termina sem <code>retorne</code>?</p><label><input type="radio" name="b3"> o último valor calculado</label><label><input type="radio" name="b3"> nulo</label><label><input type="radio" name="b3"> zero</label><label><input type="radio" name="b3"> dá erro de sintaxe</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [7, 9, 6]<br>soma = 7 + 9 + 6<br>escreval(<input data-answer="soma / tamanho(notas)">) &nbsp;// deve mostrar 7.333333333333333</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Média é conta; situação é <strong>decisão</strong> — e a régua da escola precisa estar escrita no programa.</li>
+  <li>Arredondar para uma casa: <code>arredonde(x * 10) / 10</code>. Muda o valor, não só a aparência.</li>
+  <li>Escada de decisões: <strong>do mais exigente para o mais folgado</strong>, com um <code>fimse</code> só no fim.</li>
+  <li>Listas paralelas (nomes, nota1, nota2, nota3) andam juntas pelo mesmo índice.</li>
+  <li>Contador nasce <strong>fora</strong> do laço; acumulador também. Dentro do laço, o contador zeraria a cada volta.</li>
+  <li>Campeão provisório: comece com o primeiro valor e troque sempre que aparecer maior.</li>
+  <li>Função com <code>retorne</code> devolve valor ou texto; sem <code>retorne</code>, devolve <code>nulo</code>.</li>
+  <li><code>junta(lista, ", ")</code> escreve uma lista dentro de uma frase.</li>
+  <li>A soma das categorias tem de fechar com o total — é a conferência mais barata do boletim.</li>
+  <li>Turma vazia e nota como texto são os dois acidentes que mais derrubam este programa.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
