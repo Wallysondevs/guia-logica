@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do Pseudocódigo para Python — a mesma lógica, outra roupa | Guia Lógica</title>
+<meta name="description" content="Do pseudocódigo para Python: o mesmo algoritmo escrito nas três formas, rodado de verdade, com a tabela de tradução, a armadilha do range e os erros reais do Python.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Do Pseudocódigo para Python</span></h1>
+
+<p class="intro">A <strong>Ana</strong> sabe fazer pão na receita do caderno, escrita em português. Um dia ela compra um forno novo, com manual em outra língua e botões diferentes — e descobre que o pão é o mesmo. A farinha, a água, o tempo de descanso: nada disso mudou. Mudou onde fica o botão. Com programação é igual: o pseudocódigo deste guia e o Python resolvem os mesmos problemas com as mesmas ideias. Nesta aula você vê o <strong>mesmo algoritmo escrito nas três formas</strong> — pseudocódigo, Python e JavaScript —, cada um rodado de verdade, com a saída de cada um. O objetivo não é decorar Python: é reconhecer a lógica por trás da roupa.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que muda e o que <strong>não</strong> muda quando você passa do pseudocódigo para Python.</li>
+  <li>Como rodar Python nesta máquina e ver a saída real.</li>
+  <li>A tradução palavra por palavra: <code>escreval</code>, <code>se</code>, <code>para</code>, <code>funcao</code>, <code>retorne</code>.</li>
+  <li>Por que a <strong>indentação</strong> deixa de ser estilo e passa a ser regra.</li>
+  <li>A armadilha do <code>range</code>: por que ele para um número antes do que você espera.</li>
+  <li>Por que <code>8</code> vira <code>8.0</code> na média e o que fazer com isso.</li>
+  <li>Como ler dado do teclado com <code>input()</code> e por que <code>int()</code> aparece junto.</li>
+  <li>Como comparar o mesmo algoritmo nas três linguagens, lado a lado.</li>
+  <li>Os erros reais do Python: falta de parêntese, indentação, conversão e soma de texto com número.</li>
+  <li>Um roteiro de treino: reescrever os programas do guia em Python.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram de verdade. O pseudocódigo rodou no <strong>interpretador do guia</strong> (<code>logica arquivo.alg</code>), o Python rodou no <code>python3</code> desta máquina e o JavaScript no <code>node</code>. As saídas estão coladas exatamente como apareceram. Quando houver diferença entre elas, a aula explica o motivo em vez de esconder.</p>
+
+<hr>
+
+<h2>1. A ideia: a mesma receita, outra cozinha</h2>
+
+<p>Toda linguagem de programação tem as mesmas quatro peças: guardar valor, decidir, repetir e agrupar em função. O que muda é a <strong>gramática</strong> — as palavras e os sinais — e às vezes o <strong>ambiente</strong>, isto é, onde o programa roda e o que ele tem à disposição.</p>
+
+<p>Você já sabe a parte difícil. A parte fácil é a tradução, e ela é quase sempre mecânica: uma palavra por outra, um sinal por outro. O que exige atenção são três coisas: a indentação do Python (que passa a valer como regra), os detalhes de contagem (o <code>range</code>) e as diferenças de tipo (número inteiro contra decimal).</p>
+
+<p>Por isso a aula mostra o mesmo algoritmo três vezes. Não para você aprender três linguagens — para você ver, com os próprios olhos, que a <strong>lógica é a mesma</strong> e que a diferença mora na superfície.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça da lógica</th><th>Pseudocódigo</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>guardar</td><td><code>x = 7</code></td><td><code>x = 7</code></td><td><code>const x = 7;</code></td></tr>
+<tr><td>mostrar</td><td><code>escreval(x)</code></td><td><code>print(x)</code></td><td><code>console.log(x)</code></td></tr>
+<tr><td>decidir</td><td><code>se … entao</code></td><td><code>if …:</code></td><td><code>if (…) { }</code></td></tr>
+<tr><td>repetir contado</td><td><code>para i de 1 ate 5</code></td><td><code>for i in range(1, 6)</code></td><td><code>for (let i = 1; i &lt;= 5; i++)</code></td></tr>
+<tr><td>repetir com condição</td><td><code>enquanto … faca</code></td><td><code>while …:</code></td><td><code>while (…) { }</code></td></tr>
+<tr><td>função</td><td><code>funcao f(a)</code></td><td><code>def f(a):</code></td><td><code>function f(a) { }</code></td></tr>
+<tr><td>devolver</td><td><code>retorne x</code></td><td><code>return x</code></td><td><code>return x;</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O primeiro programa nas três formas</h2>
+
+<p>O algoritmo é o mesmo de sempre: duas notas, a média, mostrar na tela. Primeiro no pseudocódigo do guia:</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7
+nota2 = 9
+escreval("Média: ", (nota1 + nota2) / 2)</pre>
+
+<pre class="term">$ logica media.alg
+Média: 8</pre>
+
+<p>Agora o mesmo algoritmo em Python, no arquivo <code>media.py</code>:</p>
+
+<pre class="file" data-file="media.py">nota1 = 7
+nota2 = 9
+print("Média:", (nota1 + nota2) / 2)</pre>
+
+<pre class="term">$ python3 media.py
+Média: 8.0</pre>
+
+<p>E em JavaScript, no arquivo <code>media.js</code>:</p>
+
+<pre class="file" data-file="media.js">const nota1 = 7;
+const nota2 = 9;
+console.log("Média:", (nota1 + nota2) / 2);</pre>
+
+<pre class="term">$ node media.js
+Média: 8</pre>
+
+<p>Três saídas, duas iguais e uma diferente. A diferença do Python não é erro: em Python 3, a divisão com <code>/</code> <strong>sempre</strong> produz decimal, mesmo quando o resultado é exato. 16 dividido por 2 é <code>8.0</code>, não <code>8</code>. Se você quer o número inteiro, usa <code>//</code>:</p>
+
+<pre class="file" data-file="divisao.py">print(10 / 3)
+print(10 // 3)
+print(2 ** 10)</pre>
+
+<pre class="term">$ python3 divisao.py
+3.3333333333333335
+3
+1024</pre>
+
+<p>Três operadores que você vai usar desde o primeiro dia: <code>/</code> é divisão real, <code>//</code> é divisão inteira (descarta a parte decimal) e <code>**</code> é potenciação. No pseudocódigo do guia, a divisão real é <code>/</code> e a parte inteira se obtém com <code>inteiro()</code> — mesma ideia, outra escrita.</p>
+
+<dl class="anatomy">
+  <dt>nota1 = 7</dt><dd>em Python não se declara tipo nem se escreve palavra antes. É igual ao pseudocódigo.</dd>
+  <dt>print(</dt><dd>o comando de mostrar. Sempre com parênteses: em Python 3, <code>print</code> é uma função, não uma palavra solta.</dd>
+  <dt>"Média:"</dt><dd>o texto com dois-pontos embutido. Note que aqui não há espaço no fim: o Python coloca um espaço sozinho entre os argumentos.</dd>
+  <dt>,</dt><dd>separa os pedaços. O <code>print</code> junta tudo com um espaço e pula a linha no fim — como o <code>escreval</code>.</dd>
+  <dt>(nota1 + nota2) / 2</dt><dd>a mesma conta, com os mesmos parênteses. Precedência igual.</dd>
+  <dt>8.0</dt><dd>o resultado decimal. É a única diferença visível desta linha: o Python mostra o decimal mesmo quando ele é zero.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:Média: 8">
+<p class="try-task"><strong>Missão:</strong> escreva no pseudocódigo do guia o mesmo programa que o Python acima: duas notas valendo 7 e 9, a média mostrada como <code>Média: 8</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("Média: 0")</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 7
+nota2 = 9
+escreval("Média: ", (nota1 + nota2) / 2)</pre>
+</div>
+
+<hr>
+
+<h2>3. Decisão: <code>se</code> vira <code>if</code>, e a indentação vira regra</h2>
+
+<p>No pseudocódigo do guia, a indentação é livre: o bloco termina em <code>fimse</code>. Em Python não existe <code>fimse</code>: o bloco é definido pela <strong>indentação</strong>, e o dois-pontos avisa que um bloco começa.</p>
+
+<pre class="file" data-file="aprovado.alg">nota = 4
+se nota &gt;= 6 entao
+  escreval("aprovado")
+senao
+  escreval("reprovado")
+fimse</pre>
+
+<pre class="term">$ logica aprovado.alg
+reprovado</pre>
+
+<p>O mesmo em Python:</p>
+
+<pre class="file" data-file="aprovado.py">nota = 4
+if nota &gt;= 6:
+    print("aprovado")
+else:
+    print("reprovado")</pre>
+
+<pre class="term">$ python3 aprovado.py
+reprovado</pre>
+
+<p>E em JavaScript, onde as chaves fazem o papel da indentação:</p>
+
+<pre class="file" data-file="aprovado.js">const nota = 4;
+if (nota &gt;= 6) {
+  console.log("aprovado");
+} else {
+  console.log("reprovado");
+}</pre>
+
+<pre class="term">$ node aprovado.js
+reprovado</pre>
+
+<p>Repare no que sumiu e no que apareceu. Sumiram <code>entao</code>, <code>senao</code> como palavra separada e <code>fimse</code>. Apareceram o dois-pontos no fim da condição e a indentação obrigatória. Em JavaScript apareceram chaves e o <code>else</code> colado na chave de fechamento.</p>
+
+<p>A consequência prática é importante: <strong>em Python, indentação errada é erro de sintaxe</strong>. No guia, uma linha mal indentada só engana o leitor; em Python, o programa nem roda. É a seção 10 que mostra a mensagem.</p>
+
+<hr>
+
+<h2>4. Repetição: o <code>range</code> que para um antes</h2>
+
+<p>Aqui está a pegadinha que mais atrapalha quem vem do pseudocódigo. No guia, <code>para i de 1 ate 5</code> inclui o 5. Em Python, <code>range(1, 6)</code> inclui o 5 — mas <code>range(1, 5)</code> <strong>não</strong>. O <code>range</code> para um número antes do segundo argumento.</p>
+
+<pre class="file" data-file="tabuada.alg">para i de 1 ate 5 faca
+  escreval("3 x ", i, " = ", 3 * i)
+fimpara</pre>
+
+<pre class="term">$ logica tabuada.alg
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15</pre>
+
+<p>Agora em Python, com o segundo argumento valendo 6:</p>
+
+<pre class="file" data-file="tabuada.py">for i in range(1, 6):
+    print("3 x", i, "=", 3 * i)</pre>
+
+<pre class="term">$ python3 tabuada.py
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15</pre>
+
+<p>Mesma saída, e agora a versão errada — a que todo mundo escreve primeiro:</p>
+
+<pre class="file" data-file="tabuada-curta.py">for i in range(1, 5):
+    print("3 x", i, "=", 3 * i)</pre>
+
+<pre class="term">$ python3 tabuada-curta.py
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12</pre>
+
+<p>Faltou a última linha, e <strong>não houve erro nenhum</strong>. O programa rodou, mostrou quatro linhas e ficou por isso. É o mesmo defeito de limite que a aula de revisão ensinou a procurar: laço que para um antes.</p>
+
+<p>O motivo é histórico: em Python, <code>range(a, b)</code> significa "de <code>a</code> até <code>b</code>, sem incluir <code>b</code>". Isso tem uma vantagem: <code>range(0, len(lista))</code> percorre a lista inteira sem "-1". Em JavaScript, <code>for (let i = 1; i &lt;= 5; i++)</code> inclui o 5, do jeito do pseudocódigo:</p>
+
+<pre class="file" data-file="tabuada.js">for (let i = 1; i &lt;= 5; i++) {
+  console.log("3 x", i, "=", 3 * i);
+}</pre>
+
+<pre class="term">$ node tabuada.js
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15</pre>
+
+<p>Três formas de contar a mesma coisa, e três convenções diferentes: o pseudocódigo inclui os extremos, o Python exclui o fim, o JavaScript decide pela condição que você escreve. Nenhuma é melhor — mas só uma delas é a que você está lendo agora.</p>
+
+<div class="trylogica" data-goal="outre:^3 x 1 = 3[\s\S]*3 x 5 = 15">
+<p class="try-task"><strong>Missão:</strong> escreva no pseudocódigo a tabuada de 3, de 1 a 5, uma linha por número, no formato <code>3 x 1 = 3</code>. A última linha precisa ser <code>3 x 5 = 15</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("3 x 1 = 3")
+escreval("3 x 2 = 6")</pre>
+<pre class="solucao" data-file="programa.alg">para i de 1 ate 5 faca
+  escreval("3 x ", i, " = ", 3 * i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>5. Função: <code>def</code>, <code>return</code> e o mesmo parâmetro</h2>
+
+<p>A função é a peça que traduz quase sem mudança. O guia usa <code>funcao</code> e <code>retorne</code>; o Python usa <code>def</code> e <code>return</code>. Parâmetros e chamada são idênticos.</p>
+
+<pre class="file" data-file="total.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+escreval("Total: ", calcular_total(3.5, 4))</pre>
+
+<pre class="term">$ logica total.alg
+Total: 14</pre>
+
+<pre class="file" data-file="total.py">def calcular_total(preco, quantidade):
+    return preco * quantidade
+
+print("Total:", calcular_total(3.5, 4))</pre>
+
+<pre class="term">$ python3 total.py
+Total: 14.0</pre>
+
+<p>Em JavaScript, a função ganha a palavra <code>function</code>, parênteses obrigatórios e chaves:</p>
+
+<pre class="file" data-file="total.js">function calcularTotal(preco, quantidade) {
+  return preco * quantidade;
+}
+
+console.log("Total:", calcularTotal(3.5, 4));</pre>
+
+<pre class="term">$ node total.js
+Total: 14</pre>
+
+<p>Repare no nome: o Python aceita <code>calcular_total</code> com sublinhado (é a convenção da língua), e o JavaScript usa <code>calcularTotal</code> com maiúscula no meio (a convenção dele). A regra de nome claro continua valendo nas duas — só muda o estilo do separador. Foi por isso que a aula de <a href="nomes.html">Nomes Claros</a> insistiu no assunto: nome bom é o que atravessa a troca de linguagem sem perder sentido.</p>
+
+<dl class="anatomy">
+  <dt>def</dt><dd>abre a definição da função em Python. Equivale ao <code>funcao</code> do guia.</dd>
+  <dt>calcular_total</dt><dd>o nome, igual nos dois. Em JavaScript vira <code>calcularTotal</code> por convenção da comunidade.</dd>
+  <dt>(preco, quantidade)</dt><dd>os parâmetros, entre parênteses, na mesma ordem.</dd>
+  <dt>:</dt><dd>o dois-pontos que anuncia o bloco. Não existe no pseudocódigo.</dd>
+  <dt>return</dt><dd>devolve o valor e encerra a função. Igual ao <code>retorne</code>.</dd>
+  <dt>indentação</dt><dd>as quatro linhas do corpo ficam deslocadas. É o que diz ao Python onde a função começa e termina.</dd>
+</dl>
+
+<hr>
+
+<h2>6. Entrada: <code>leia</code> vira <code>input</code>, e o <code>int()</code> vem junto</h2>
+
+<p>Ler do teclado é o ponto onde o Python cobra uma conversão explícita. O <code>input()</code> <strong>sempre</strong> devolve texto; se você quer número, precisa converter com <code>int()</code> (inteiro) ou <code>float()</code> (decimal).</p>
+
+<pre class="file" data-file="idade.py">print("Idade:")
+idade = int(input())
+print("Você tem", idade, "anos")</pre>
+
+<pre class="term">$ python3 idade.py
+Idade:
+Você tem 28 anos</pre>
+
+<p>A resposta 28 foi digitada, e não aparece ecoada na sessão porque aqui a entrada veio por um tubo, não pelo teclado. Num terminal interativo, o número apareceria depois da pergunta. O importante é a linha do meio: sem <code>int()</code>, <code>idade</code> seria o texto "28", e qualquer conta com ele daria erro.</p>
+
+<p>No pseudocódigo do guia, a conversão é automática quando a variável já é número — é por isso que a aula de entrada insistiu em <code>idade = 0</code> antes do <code>leia</code>. Em Python não existe essa mágica: você diz o tipo na hora.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você quer</th><th>Pseudocódigo</th><th>Python</th></tr>
+<tr><td>ler texto</td><td><code>leia(nome)</code></td><td><code>nome = input()</code></td></tr>
+<tr><td>ler número inteiro</td><td><code>n = 0</code> + <code>leia(n)</code></td><td><code>n = int(input())</code></td></tr>
+<tr><td>ler número decimal</td><td><code>x = 0.0</code> + <code>leia(x)</code></td><td><code>x = float(input())</code></td></tr>
+<tr><td>pergunta e leitura juntas</td><td><code>escreva("Idade: ")</code> + <code>leia(idade)</code></td><td><code>idade = int(input("Idade: "))</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Texto e número: cada linguagem tem sua regra</h2>
+
+<p>No guia, o <code>+</code> com texto <strong>junta</strong>: <code>"Total: " + 5</code> vira "Total: 5". Em Python, a mesma linha dá erro, porque o Python não converte texto em número nem número em texto por conta própria:</p>
+
+<pre class="file" data-file="concatenar.py">print("Total: " + 5)</pre>
+
+<pre class="term">$ python3 concatenar.py
+TypeError: can only concatenate str (not "int") to str</pre>
+
+<p>A mensagem parece dura, mas é precisa: "só posso concatenar texto com texto, e você me deu um número". A solução é converter com <code>str()</code> ou — melhor — usar a vírgula, que já formata:</p>
+
+<pre class="file" data-file="concatenar2.py">print("Total: " + str(5))
+print("Total:", 5)</pre>
+
+<pre class="term">$ python3 concatenar2.py
+Total: 5
+Total: 5</pre>
+
+<p>Em JavaScript, o <code>+</code> faz o que o guia faz: junta. E isso é uma armadilha da linguagem, não uma facilidade:</p>
+
+<pre class="file" data-file="concatenar.js">console.log("Total: " + 5);
+console.log("5" + 5);</pre>
+
+<pre class="term">$ node concatenar.js
+Total: 5
+55</pre>
+
+<p>As duas saídas são a mesma regra: se um dos lados é texto, o outro vira texto e os dois se colam. No pseudocódigo do guia acontece igual — e é por isso que a aula de variáveis avisou sobre o "acidente" de guardar número como texto. Cada linguagem escolheu um comportamento: o Python reclama, o JavaScript cola. Nenhuma escolha é gratuita: a do Python evita defeito silencioso, a do JavaScript facilita montar texto.</p>
+
+<div class="trylogica" data-goal="out:Total: 14">
+<p class="try-task"><strong>Missão:</strong> escreva no pseudocódigo a mesma função do exemplo: <code>calcular_total(preco, quantidade)</code> que devolve a multiplicação, chamada com 3.5 e 4, mostrando <code>Total: 14</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao calcular_total(preco, quantidade)
+  retorne preco + quantidade
+fimfuncao
+
+escreval("Total: ", calcular_total(3.5, 4))</pre>
+<pre class="solucao" data-file="programa.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+escreval("Total: ", calcular_total(3.5, 4))</pre>
+</div>
+
+<hr>
+
+<h2>8. O mesmo algoritmo, lado a lado</h2>
+
+<p>Esta é a tabela para consultar sempre que bater dúvida. Ela mostra o algoritmo do desconto, que você já viu nas aulas de funções, nas três linguagens — e a saída de cada um.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Pseudocódigo</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>entrada</td><td><code>preco = 100</code></td><td><code>preco = 100</code></td><td><code>const preco = 100;</code></td></tr>
+<tr><td>regra</td><td><code>percentual = 10</code></td><td><code>percentual = 10</code></td><td><code>const percentual = 10;</code></td></tr>
+<tr><td>conta</td><td><code>total = preco - preco * percentual / 100</code></td><td><code>total = preco - preco * percentual / 100</code></td><td><code>const total = preco - preco * percentual / 100;</code></td></tr>
+<tr><td>saída</td><td><code>escreval("Total: ", total)</code></td><td><code>print("Total:", total)</code></td><td><code>console.log("Total:", total);</code></td></tr>
+<tr><td>resultado</td><td>Total: 90</td><td>Total: 90.0</td><td>Total: 90</td></tr>
+</table>
+</div>
+
+<p>O Python mostra <code>90.0</code> porque a divisão por 100 produziu decimal. Se isso incomodar na saída, use <code>//</code> quando a divisão for exata ou formate com <code>round()</code> na hora de mostrar. Mas cuidado: arredondar para exibir é diferente de arredondar o valor guardado. Guarde o número preciso; formate só na hora de falar com a pessoa.</p>
+
+<pre class="file" data-file="desconto.py">preco = 100
+percentual = 10
+total = preco - preco * percentual / 100
+print("Total:", total)
+print("Total:", int(total))
+print("Total:", round(total, 2))</pre>
+
+<pre class="term">$ python3 desconto.py
+Total: 90.0
+Total: 90
+Total: 90.0</pre>
+
+<p>Três formas de mostrar o mesmo valor. <code>int()</code> corta a parte decimal (cuidado: 90,7 viraria 90), <code>round()</code> arredonda para o número de casas pedido. O valor guardado em <code>total</code> continuou o mesmo nas três linhas.</p>
+
+<hr>
+
+<h2>9. O que treinar em Python</h2>
+
+<p>Você não precisa de um curso novo para começar. Os programas deste guia são um roteiro pronto: reescreva-os em Python, um por aula, e compare a saída com a do interpretador. Quando as duas saídas baterem, você entendeu a tradução; quando não baterem, você achou um detalhe de linguagem para aprender.</p>
+
+<p>A ordem que funciona: primeiro os programas de variável e saída; depois os de decisão; depois os de repetição (aí o <code>range</code> aparece); depois os de lista; por último os de função. São cerca de trinta programas pequenos, e cada um leva dez minutos.</p>
+
+<pre class="file" data-file="boletim.py">notas = [7, 9, 10]
+soma = 0
+for nota in notas:
+    soma = soma + nota
+media = soma / len(notas)
+print("Média da turma:", media)</pre>
+
+<pre class="term">$ python3 boletim.py
+Média da turma: 8.666666666666666</pre>
+
+<p>Duas coisas novas nesse exemplo, e as duas são boas notícias. Primeira: <code>for nota in notas</code> percorre a lista <strong>sem índice</strong> — não há risco de "-1" errado. Segunda: <code>len(notas)</code> é o <code>tamanho(notas)</code> do guia. O Python resolveu, à sua maneira, dois dos defeitos que a aula de revisão mandou procurar.</p>
+
+<p>Repare também na saída: <code>8.666666666666666</code>, com 16 dígitos, contra <code>8.66666666666667</code> do guia. O valor é o mesmo; a formatação é diferente. É o tipo de diferença que não vale a pena perseguir — e é uma boa lembrança de que "a saída tem de ser idêntica" vale dentro de uma linguagem, não entre linguagens.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Os quatro erros abaixo são os que você vai encontrar na primeira semana de Python. Todos foram copiados do interpretador.</p>
+
+<div class="cenario">
+<strong>Erro 1 — <code>print</code> sem parênteses</strong>
+<p>O hábito do Python 2, ou de quem escreveu pseudocódigo a vida toda. O Python 3 exige parênteses.</p>
+<pre class="file" data-file="erro1.py">print "oi"</pre>
+<pre class="out">SyntaxError: Missing parentheses in call to 'print'. Did you mean print(...)?</pre>
+<p>A mensagem é uma das mais gentis do Python: ela diz o que faltou e mostra a forma certa. Corrija para <code>print("oi")</code>. Note que o erro é de <strong>sintaxe</strong>: a linha nem chegou a executar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — indentação faltando</strong>
+<p>Em Python, o corpo do <code>if</code> precisa estar deslocado. Sem o deslocamento, o programa não roda.</p>
+<pre class="file" data-file="erro2.py">nota = 7
+if nota &gt;= 6:
+print("aprovado")</pre>
+<pre class="out">IndentationError: expected an indented block after 'if' statement on line 2</pre>
+<p>A mensagem diz "esperava um bloco indentado depois do <code>if</code> da linha 2". A correção é deslocar a linha do <code>print</code> com quatro espaços. Aqui está a diferença central em relação ao pseudocódigo do guia: lá a indentação era estilo; aqui é regra.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — converter texto que não é número</strong>
+<p>O cliente digita "dez" e o <code>int()</code> não sabe o que fazer. É o mesmo caso da aula de tratamento de erro, com outra roupa.</p>
+<pre class="file" data-file="erro3.py">x = int("dez")</pre>
+<pre class="out">ValueError: invalid literal for int() with base 10: 'dez'</pre>
+<p>"Valor inválido para <code>int()</code> na base 10". O dado veio do mundo e não está no formato. Em Python, a defesa é a mesma do guia: conferir antes ou tratar com mensagem — e existem bibliotecas para isso, que ficam para depois.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — somar texto com número</strong>
+<p>Este erro não existe no pseudocódigo do guia, porque lá o <code>+</code> junta. Em Python, ele para o programa.</p>
+<pre class="file" data-file="erro4.py">total = "Total: " + 5
+print(total)</pre>
+<pre class="out">TypeError: can only concatenate str (not "int") to str</pre>
+<p>A correção é <code>str(5)</code> ou usar a vírgula no <code>print</code>. A lição maior: cada linguagem tem uma regra de mistura de tipos, e a regra do guia não é a do Python. Ler a mensagem — "só posso concatenar texto com texto" — é o que resolve em dez segundos.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pseudocódigo</th><th>Python</th><th>Observação</th></tr>
+<tr><td><code>escreval(a, b)</code></td><td><code>print(a, b)</code></td><td>junta com espaço e pula linha</td></tr>
+<tr><td><code>escreva(a)</code></td><td><code>print(a, end="")</code></td><td>sem pular linha</td></tr>
+<tr><td><code>se … entao</code> … <code>fimse</code></td><td><code>if …:</code></td><td>bloco por indentação, sem <code>fimse</code></td></tr>
+<tr><td><code>senao se</code></td><td><code>elif</code></td><td>palavra única</td></tr>
+<tr><td><code>enquanto … faca</code> … <code>fimenquanto</code></td><td><code>while …:</code></td><td>mesma condição de parada</td></tr>
+<tr><td><code>para i de 1 ate 5</code></td><td><code>for i in range(1, 6)</code></td><td>o fim é <strong>exclusivo</strong></td></tr>
+<tr><td><code>funcao f(a)</code> / <code>retorne</code></td><td><code>def f(a):</code> / <code>return</code></td><td>mesma ideia</td></tr>
+<tr><td><code>tamanho(lista)</code></td><td><code>len(lista)</code></td><td>conta os itens</td></tr>
+<tr><td><code>acrescente(l, x)</code></td><td><code>l.append(x)</code></td><td>adiciona no fim</td></tr>
+<tr><td><code>inteiro(x)</code></td><td><code>int(x)</code></td><td>corta a parte decimal</td></tr>
+<tr><td><code>texto(x)</code></td><td><code>str(x)</code></td><td>converte para texto</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Python</th><th>Não confunda com</th></tr>
+<tr><td>divisão real</td><td><code>10 / 3</code> → 3.333…</td><td><code>//</code>, que dá 3</td></tr>
+<tr><td>resto</td><td><code>10 % 3</code> → 1</td><td>divisão, que dá 3.33…</td></tr>
+<tr><td>potência</td><td><code>2 ** 10</code> → 1024</td><td><code>2 ^ 10</code> não é potência</td></tr>
+<tr><td>arredondar para mostrar</td><td><code>round(x, 2)</code></td><td><code>int(x)</code>, que corta</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. O que o Python mostra para <code>print((7 + 9) / 2)</code>?</p><label><input type="radio" name="q1"> 8</label><label><input type="radio" name="q1"> 16</label><label><input type="radio" name="q1"> 8.0</label><label><input type="radio" name="q1"> dá erro</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Quantas linhas o programa <code>for i in range(1, 5): print(i)</code> escreve?</p><label><input type="radio" name="q2"> cinco, de 1 a 5</label><label><input type="radio" name="q2"> quatro, de 1 a 4</label><label><input type="radio" name="q2"> cinco, de 0 a 4</label><label><input type="radio" name="q2"> nenhuma</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Em Python, o que faz o bloco de um <code>if</code> começar e terminar?</p><label><input type="radio" name="q3"> a palavra <code>fimse</code></label><label><input type="radio" name="q3"> as chaves <code>{ }</code></label><label><input type="radio" name="q3"> o ponto e vírgula</label><label><input type="radio" name="q3"> a indentação, com o dois-pontos abrindo o bloco</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">for i in range(1, <input data-answer="6">):<br>&nbsp;&nbsp;&nbsp;&nbsp;print("3 x", i, "=", 3 * i)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A lógica é a mesma; muda a gramática e, às vezes, o ambiente onde o programa roda.</li>
+  <li><code>escreval</code> vira <code>print</code>; <code>se</code> vira <code>if</code>; <code>para</code> vira <code>for</code>; <code>funcao</code> vira <code>def</code>; <code>retorne</code> vira <code>return</code>.</li>
+  <li>Em Python a indentação é <strong>regra</strong>: o bloco começa no dois-pontos e termina quando a indentação acaba.</li>
+  <li><code>range(1, 6)</code> vai de 1 a 5; o segundo número é <strong>exclusivo</strong> — e errar isso não gera mensagem.</li>
+  <li>Em Python 3 a divisão <code>/</code> sempre dá decimal; <code>//</code> dá a parte inteira.</li>
+  <li><code>input()</code> devolve texto; para número, use <code>int()</code> ou <code>float()</code>.</li>
+  <li>O <code>+</code> do Python não mistura texto e número; o do JavaScript cola, como no pseudocódigo.</li>
+  <li>Erros reais: <code>print</code> sem parênteses, indentação faltando, <code>int("dez")</code> e texto somado com número.</li>
+  <li><code>len()</code> é <code>tamanho()</code>; <code>append()</code> é <code>acrescente()</code>; <code>for nota in notas</code> percorre sem índice.</li>
+  <li>Treine reescrevendo os programas deste guia em Python e comparando as saídas.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Que Vem Depois — o mapa depois da lógica | Guia Lógica</title>
+<meta name="description" content="O que vem depois da lógica de programação: escolher uma linguagem, aprender as ferramentas, firmar os fundamentos, escolher uma área e montar um plano de estudo de 90 dias.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">O Que Vem Depois</span></h1>
+
+<p class="intro">A <strong>Ana</strong> aprendeu a fazer pão, e agora quer aprender a fazer bolo, croissant e pão de fermentação natural. Ela não larga o pão: usa o que já sabe — medir, sovar, assar — para aprender o próximo. Com programação é igual. Você terminou a lógica: variável, decisão, repetição, lista, função, revisão. O passo seguinte não é "aprender tudo"; é escolher <strong>uma</strong> linguagem de verdade, aprender as ferramentas do ofício e firmar os fundamentos que não mudam de nome. Nesta aula você vê o mapa inteiro, com o custo e o ganho de cada caminho.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que você já sabe de verdade — e que serve em qualquer linguagem.</li>
+  <li>Por que escolher uma linguagem primeiro e não cinco ao mesmo tempo.</li>
+  <li>O que muda (e o que não muda) quando você passa para Python ou JavaScript.</li>
+  <li>As ferramentas do ofício: editor, terminal e controle de versão.</li>
+  <li>Os fundamentos que sobrevivem à moda: estruturas de dados, banco, rede e testes.</li>
+  <li>As áreas de trabalho e o que cada uma pede no começo.</li>
+  <li>Três perguntas para escolher o próximo passo sem se perder.</li>
+  <li>Um plano de 90 dias escrito em pseudocódigo — e rodado.</li>
+  <li>O custo realista de cada caminho: tempo, prática e matemática.</li>
+  <li>Os erros de quem começa a aprender sozinho e como evitá-los.</li>
+</ul>
+</div>
+
+<p>Os comandos desta aula foram executados nesta máquina, e as versões mostradas são as reais. O interpretador do guia continua sendo o mesmo das outras aulas — <code>logica arquivo.alg</code> —, e é ele que executa as caixas "Experimente". Quando aparecer <code>python3</code> ou <code>node</code>, é um programa diferente rodando de verdade, com a saída colada aqui.</p>
+
+<hr>
+
+<h2>1. A ideia: o mapa depois do primeiro trecho</h2>
+
+<p>Quem aprende a dirigir não começa pela estrada: começa pelo estacionamento. Você fez isso com a lógica. Agora vem a estrada, e a estrada tem quatro faixas: a <strong>linguagem</strong> (como se escreve), as <strong>ferramentas</strong> (com o que se trabalha), os <strong>fundamentos</strong> (o que nunca muda) e a <strong>área</strong> (para que serve).</p>
+
+<p>A ordem importa, mas não é rígida. O erro mais comum é começar pela área — "quero fazer site" — e pular direto para o framework da moda, sem linguagem nem fundamentos. Funciona por duas semanas e trava na terceira, quando o tutorial acaba e é preciso resolver um problema que o tutorial não previu.</p>
+
+<p>A outra tentação é querer tudo ao mesmo tempo: Python de manhã, JavaScript à tarde, banco de dados à noite. O resultado é que nada fica firme. Aprender programação é como aprender a sovar: você precisa repetir a mesma coisa muitas vezes até o corpo saber. Trocar de receita a cada dia atrapalha o corpo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Faixa</th><th>Pergunta que ela responde</th><th>Exemplo</th></tr>
+<tr><td>linguagem</td><td>como eu escrevo as ordens?</td><td>Python, JavaScript, Java</td></tr>
+<tr><td>ferramentas</td><td>com o que eu trabalho?</td><td>editor, terminal, Git</td></tr>
+<tr><td>fundamentos</td><td>o que vale em qualquer lugar?</td><td>estruturas, banco, rede, testes</td></tr>
+<tr><td>área</td><td>para que serve o que eu faço?</td><td>web, dados, mobile, infra</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O que você já sabe</h2>
+
+<p>Vale fazer o inventário, porque a lista é maior do que parece quando se está no meio do caminho. Você sabe guardar valor em variável com nome claro, decidir com <code>se</code>, repetir com <code>para</code> e <code>enquanto</code>, acumular, percorrer lista, comparar, escrever função com parâmetro e retorno, dividir problema em partes, tratar caso vazio, revisar com checklist e ler mensagem de erro.</p>
+
+<p>Isso não é "o básico que não serve para nada". É exatamente o que separa quem consegue aprender uma linguagem em duas semanas de quem trava no primeiro exercício. A sintaxe de Python é curta; a dificuldade real é saber <em>o que</em> escrever — e isso você já treinou.</p>
+
+<p>O que você <strong>não</strong> sabe ainda, e é honesto dizer: como um programa roda fora de um interpretador de estudo; como os dados ficam guardados depois que o programa fecha; como duas pessoas mexem no mesmo arquivo; como um programa conversa com outro pela rede; como se testa de forma automática. Cada um desses assuntos tem um capítulo à frente neste guia.</p>
+
+<dl class="anatomy">
+  <dt>variável</dt><dd>caixa com etiqueta. Em Python, JavaScript, Java — o conceito é o mesmo, muda a palavra e a regra de tipo.</dd>
+  <dt>decisão</dt><dd>pergunta de sim ou não. Muda a palavra (<code>if</code>), não a ideia.</dd>
+  <dt>repetição</dt><dd>fazer de novo enquanto fizer sentido. <code>for</code>, <code>while</code>, <code>range</code> — mesma ideia, roupa diferente.</dd>
+  <dt>lista</dt><dd>fila de valores com índice começando em 0. Igual em quase toda linguagem.</dd>
+  <dt>função</dt><dd>tarefa com nome, entrada e saída. O conceito mais transferível de todos.</dd>
+  <dt>revisão</dt><dd>conferir a saída com a conta à mão. Nenhuma linguagem faz isso por você.</dd>
+</dl>
+
+<hr>
+
+<h2>3. Faixa 1: uma linguagem de verdade</h2>
+
+<p>Escolha <strong>uma</strong>. As duas mais usadas para começar são Python e JavaScript, e as duas rodam nesta máquina. Veja as versões:</p>
+
+<pre class="term">$ python3 --version
+Python 3.12.3
+$ node --version
+v22.23.5</pre>
+
+<p>Repare que o número da versão tem três partes. A primeira (3 e 22) é a que importa: muda de década em década e pode quebrar programas antigos. As outras duas mudam toda hora e trazem correções. Quando alguém diz "use Python 3", está falando da primeira parte.</p>
+
+<p>Para sentir a diferença, veja o mesmo programa nas três formas. Primeiro no pseudocódigo do guia:</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7
+nota2 = 9
+escreval("Média: ", (nota1 + nota2) / 2)</pre>
+
+<pre class="term">$ logica media.alg
+Média: 8</pre>
+
+<p>Agora em Python, no arquivo <code>media.py</code>:</p>
+
+<pre class="file" data-file="media.py">nota1 = 7
+nota2 = 9
+print("Média:", (nota1 + nota2) / 2)</pre>
+
+<pre class="term">$ python3 media.py
+Média: 8.0</pre>
+
+<p>E em JavaScript, no arquivo <code>media.js</code>:</p>
+
+<pre class="file" data-file="media.js">const nota1 = 7;
+const nota2 = 9;
+console.log("Média:", (nota1 + nota2) / 2);</pre>
+
+<pre class="term">$ node media.js
+Média: 8</pre>
+
+<p>Três programas, mesma lógica, três saídas quase iguais. As diferenças são pequenas e todas explicáveis: <code>escreval</code> virou <code>print</code> e <code>console.log</code>; o Python mostrou <code>8.0</code> porque lá a divisão sempre produz decimal; o JavaScript exigiu <code>const</code> antes do nome e ponto e vírgula no fim. Nenhuma dessas coisas muda o raciocínio — muda a roupa.</p>
+
+<p>Qual escolher? Uma regra prática que funciona: <strong>Python</strong> se o seu interesse é dado, automação, planilha, inteligência artificial ou aprender com menos barulho de sintaxe. <strong>JavaScript</strong> se o seu interesse é site, aplicativo que roda no navegador ou produto visual rápido. Se você não tem preferência, comece por Python: a sintaxe é menor e a leitura é mais próxima do pseudocódigo que você já escreve.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Conceito</th><th>Pseudocódigo</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>mostrar</td><td><code>escreval(x)</code></td><td><code>print(x)</code></td><td><code>console.log(x)</code></td></tr>
+<tr><td>ler</td><td><code>leia(x)</code></td><td><code>x = input()</code></td><td>depende do ambiente</td></tr>
+<tr><td>decisão</td><td><code>se … entao</code></td><td><code>if …:</code></td><td><code>if (…) { }</code></td></tr>
+<tr><td>repetição contada</td><td><code>para i de 1 ate 5</code></td><td><code>for i in range(1, 6)</code></td><td><code>for (let i = 1; i &lt;= 5; i++)</code></td></tr>
+<tr><td>função</td><td><code>funcao f(a)</code></td><td><code>def f(a):</code></td><td><code>function f(a) { }</code></td></tr>
+<tr><td>devolver</td><td><code>retorne x</code></td><td><code>return x</code></td><td><code>return x;</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Faixa 2: as ferramentas do ofício</h2>
+
+<p>Linguagem é o martelo; ferramenta é a bancada. Três coisas valem aprender cedo, porque você vai usá-las todos os dias:</p>
+
+<p><strong>Um editor de código.</strong> Não é o bloco de notas. Ele colore as palavras, avisa quando falta parêntese, mostra a pasta do projeto e executa o programa com um atalho. A diferença de produtividade é grande, e o custo de aprender é de uma tarde.</p>
+
+<p><strong>O terminal.</strong> Aquela janela preta onde se escreve <code>python3 media.py</code>. Você já usou o terminal nesta aula — o <code>logica arquivo.alg</code> é comando de terminal. Saber navegar em pastas, rodar programa e ver mensagem de erro é pré-requisito para tudo o que vem depois.</p>
+
+<p><strong>Controle de versão.</strong> O Git guarda a história do projeto: cada versão, o que mudou, quando e por quê. Ele resolve o problema do "caixa-v2-final-agora-vai". Tem aula própria neste nível, e é a ferramenta que mais rápido se paga: em uma semana você não vive sem.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ferramenta</th><th>Para que serve</th><th>Quanto tempo para o básico</th></tr>
+<tr><td>editor de código</td><td>escrever com cor e conferência</td><td>uma tarde</td></tr>
+<tr><td>terminal</td><td>rodar, navegar, ver erro</td><td>uma semana de uso</td></tr>
+<tr><td>Git</td><td>guardar versões e voltar atrás</td><td>um fim de semana</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. Faixa 3: os fundamentos que não mudam</h2>
+
+<p>Fundamento é o que continua valendo quando a linguagem da moda muda. Quatro assuntos aparecem em todo lugar:</p>
+
+<p><strong>Estruturas de dados.</strong> Lista, pilha, fila, dicionário (uma lista com etiqueta em vez de posição). Saber qual usar resolve metade dos problemas de desempenho antes de eles existirem. A escolha errada custa tempo de execução e tempo de leitura.</p>
+
+<p><strong>Banco de dados.</strong> Onde os dados vivem depois que o programa fecha. Tabela, linha, coluna, chave, consulta. Sem isso, todo programa é de brinquedo: fecha e esquece.</p>
+
+<p><strong>Rede e web.</strong> Como um programa pede dados a outro. Endereço, pedido, resposta, código de erro. É o que transforma um programa local num serviço que outras pessoas usam.</p>
+
+<p><strong>Testes.</strong> Como provar que o programa continua certo depois de cada mudança. Você já fez teste à mão nesta trilha inteira; o próximo passo é automatizar — escrever os casos uma vez e rodar sempre.</p>
+
+<p>Nenhum desses assuntos é "avançado" no sentido de inatingível. São avançados no sentido de que só fazem sentido <em>depois</em> que você sabe escrever programa. Agora você sabe.</p>
+
+<hr>
+
+<h2>6. Faixa 4: a área de trabalho</h2>
+
+<p>Área é o lugar onde a programação encontra o mundo. Escolher cedo ajuda a dar direção ao estudo; escolher tarde não é problema. O importante é saber que cada área puxa um conjunto diferente de fundamentos.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Área</th><th>O que se faz</th><th>Primeiro passo</th></tr>
+<tr><td>web (frente)</td><td>a parte visível do site</td><td>HTML, CSS e JavaScript</td></tr>
+<tr><td>web (back)</td><td>a parte que guarda e calcula</td><td>Python ou JavaScript + banco</td></tr>
+<tr><td>dados</td><td>ler, limpar e analisar informação</td><td>Python + planilha + banco</td></tr>
+<tr><td>mobile</td><td>aplicativo de celular</td><td>linguagem da plataforma + lógica</td></tr>
+<tr><td>infra</td><td>servidores e automação</td><td>terminal + rede + script</td></tr>
+<tr><td>qualidade</td><td>provar que funciona</td><td>testes + leitura de requisito</td></tr>
+</table>
+</div>
+
+<p>Repare que todas as áreas pedem a mesma base: lógica, uma linguagem, terminal e Git. É por isso que a escolha da área pode esperar. O que não pode esperar é a prática: sem programa escrito e rodado, nenhuma área abre porta.</p>
+
+<hr>
+
+<h2>7. Três perguntas para escolher o próximo passo</h2>
+
+<p><strong>1. Que problema eu quero resolver?</strong> Guardar as contas da padaria, organizar a lista de clientes, fazer um site para a vizinha, analisar uma planilha. A resposta indica a linguagem e a área de uma vez. Problema concreto vale mais que "quero ser programador".</p>
+
+<p><strong>2. Quanto tempo por semana eu tenho de verdade?</strong> Duas horas por semana pedem um plano modesto: uma linguagem, um projeto pequeno, seis meses. Dez horas por semana permitem três meses. Plano que não cabe na sua semana não é plano, é culpa.</p>
+
+<p><strong>3. Eu prefiro ver ou calcular?</strong> Quem gosta de ver o resultado na tela se dá bem com web e interface. Quem gosta de números e regras se dá bem com dados e back. Não é destino, é ponto de partida — e ponto de partida escolhido errado só custa algumas semanas.</p>
+
+<div class="tip">
+<strong>A regra do projeto único</strong>
+<p>Escolha um projeto pequeno e real (a padaria, a lista de livros, o controle de gastos) e faça <em>ele</em> em cada tecnologia nova que aprender. O mesmo problema, reescrito três vezes, ensina mais que três tutoriais diferentes. E no fim você tem algo para mostrar.</p>
+</div>
+
+<hr>
+
+<h2>8. O plano de 90 dias, em programa</h2>
+
+<p>Nada melhor que escrever o plano na própria linguagem que você aprendeu. O programa abaixo monta a lista de etapas e numera cada uma:</p>
+
+<pre class="file" data-file="plano.alg">escreval("PLANO DE 90 DIAS")
+escreval()
+
+etapas = ["lógica: 30 dias", "Python básico: 30 dias", "projeto pequeno: 30 dias"]
+
+para i de 0 ate tamanho(etapas) - 1 faca
+  escreval(i + 1, ". ", etapas[i])
+fimpara</pre>
+
+<pre class="term">$ logica plano.alg
+PLANO DE 90 DIAS
+
+1. lógica: 30 dias
+2. Python básico: 30 dias
+3. projeto pequeno: 30 dias</pre>
+
+<p>O programa é bobo de propósito: ele não decide nada, só apresenta o plano. Mas ele faz três coisas que você vai repetir para sempre — guarda dados numa lista, percorre a lista com o índice certo e formata a saída. E tem um detalhe de qualidade: a numeração vem de <code>i + 1</code>, não de um número escrito à mão. Se você acrescentar uma quarta etapa, a lista se renumera sozinha.</p>
+
+<dl class="anatomy">
+  <dt>etapas</dt><dd>uma lista de textos. Em Python seria <code>etapas = [...]</code>, em JavaScript <code>const etapas = [...];</code> — mesma estrutura.</dd>
+  <dt>tamanho(etapas) - 1</dt><dd>o último índice válido. O "-1" é o mesmo de sempre, e continua sendo o erro mais comum de quem começa.</dd>
+  <dt>i + 1</dt><dd>o número mostrado ao leitor, que começa em 1. O índice do programa começa em 0; a conversão é feita na hora de mostrar.</dd>
+  <dt>". "</dt><dd>o separador entre número e texto. Escolha estética, não regra — mas mantida igual em todas as linhas.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:faltam 60 dias">
+<p class="try-task"><strong>Missão:</strong> o plano tem 90 dias e a Ana já fez 30. Complete a conta para a saída ser <code>faltam 60 dias</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">dias_do_plano = 90
+dias_feitos = 30
+escreval("faltam ", dias_feitos, " dias")</pre>
+<pre class="solucao" data-file="programa.alg">dias_do_plano = 90
+dias_feitos = 30
+escreval("faltam ", dias_do_plano - dias_feitos, " dias")</pre>
+</div>
+
+<hr>
+
+<h2>9. O custo de cada caminho</h2>
+
+<p>Todo caminho tem preço, e o preço não é só dinheiro: é tempo, é matemática, é paciência com detalhe chato. Vale olhar a tabela antes de escolher, para não descobrir o preço no meio.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caminho</th><th>Tempo até o primeiro resultado</th><th>O que cobra</th></tr>
+<tr><td>Python para dados</td><td>dias</td><td>estatística básica e limpeza de dados</td></tr>
+<tr><td>JavaScript no navegador</td><td>horas</td><td>HTML e CSS junto; muita tentativa e erro visual</td></tr>
+<tr><td>back-end com banco</td><td>semanas</td><td>modelagem de dados e segurança</td></tr>
+<tr><td>mobile</td><td>semanas</td><td>instalar ferramentas pesadas e entender a plataforma</td></tr>
+<tr><td>infra e automação</td><td>dias</td><td>terminal, rede e cuidado com o que se apaga</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:total: 12 horas">
+<p class="try-task"><strong>Missão:</strong> a Ana estuda 2 horas na segunda, 2 na quarta, 3 na sexta e 5 no sábado, mas o programa esqueceu o sábado e mostra 7. Some as quatro variáveis para a saída ser <code>total: 12 horas</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">segunda = 2
+quarta = 2
+sexta = 3
+sabado = 5
+escreval("total: ", segunda + quarta + sexta, " horas")</pre>
+<pre class="solucao" data-file="programa.alg">segunda = 2
+quarta = 2
+sexta = 3
+sabado = 5
+escreval("total: ", segunda + quarta + sexta + sabado, " horas")</pre>
+</div>
+
+<p>Duas observações que economizam meses. Primeira: <strong>o primeiro resultado rápido não é sinal de que o caminho é fácil</strong>. Fazer um site aparecer leva uma tarde; fazer um site que aguenta mil pessoas é outro assunto. Segunda: <strong>a área que cobra mais matemática não é necessariamente a mais difícil</strong> — ela só cobra antes. Dados cobra estatística no começo; web cobra depois, quando o problema é de escala.</p>
+
+<div class="trylogica" data-goal="outre:^6 áreas">
+<p class="try-task"><strong>Missão:</strong> o mapa tem seis áreas de trabalho, mas o programa mostra o número errado. Use a função de contagem da lista para a saída ser <code>6 áreas</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">areas = ["web", "dados", "mobile", "jogos", "infra", "qualidade"]
+escreval(5, " áreas")</pre>
+<pre class="solucao" data-file="programa.alg">areas = ["web", "dados", "mobile", "jogos", "infra", "qualidade"]
+escreval(tamanho(areas), " áreas")</pre>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Aqui os erros não são do programa: são de percurso. Mas todos aparecem na tela como mensagem real, então dá para reconhecer cada um.</p>
+
+<div class="cenario">
+<strong>Erro 1 — escrever pseudocódigo no arquivo .py</strong>
+<p>O hábito de escrever <code>se … entao</code> acompanha. Ao rodar no Python, o programa nem começa.</p>
+<pre class="file" data-file="pseud.alg">se idade &gt;= 18 entao
+  print("maior")
+fimse</pre>
+<pre class="out">  File "pseud.alg", line 1
+    se idade &gt;= 18 entao
+       ^^^^^
+SyntaxError: invalid syntax</pre>
+<p>O <code>^</code> aponta onde o Python desistiu de entender. Não é que o pseudocódigo esteja errado: é que ele não é Python. Cada linguagem tem sua gramática, e o primeiro mês é justamente aprender a gramática nova.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — usar comando de Python no arquivo .alg</strong>
+<p>O caminho inverso, e igualmente comum. Depois de aprender <code>print</code>, a mão escreve <code>print</code> no guia.</p>
+<pre class="file" data-file="com-print.alg">print("oi")</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)</pre>
+<p>A mensagem já dá a solução. Esse tipo de erro é bom: ele mostra que você está com duas gramáticas na cabeça ao mesmo tempo — e isso é sinal de progresso, não de confusão.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — acreditar que o tutorial ensina tudo</strong>
+<p>Você segue um tutorial de JavaScript que usa <code>prompt</code> para pedir dado. Roda no navegador e funciona. Roda no Node e quebra:</p>
+<pre class="file" data-file="idade.js">const idade = prompt("Idade: ");
+console.log("Você tem", idade, "anos");</pre>
+<pre class="out">ReferenceError: prompt is not defined</pre>
+<p>O programa está certo; o ambiente é outro. <code>prompt</code> existe no navegador, não no Node. Tutorial sempre assume um ambiente — e descobrir qual é faz parte de aprender. A pergunta certa não é "por que não funciona?", é "onde isso foi feito para rodar?".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — copiar sem rodar</strong>
+<p>O clássico de quem estuda por vídeo: o código parece igual ao do vídeo, mas não roda. Muitas vezes é um caractere invisível, uma aspa "curva" copiada de página bonita, ou uma indentação perdida.</p>
+<pre class="file" data-file="quebrado.py">nota = 7
+if nota &gt;= 6:
+print("aprovado")</pre>
+<pre class="out">  File "quebrado.py", line 3
+    print("aprovado")
+    ^
+IndentationError: expected an indented block after 'if' statement on line 2</pre>
+<p>Em Python a indentação faz parte da regra: o corpo do <code>if</code> precisa estar deslocado para a direita. Se você copiou de uma página que comeu os espaços, o programa quebra. Rodar cada trecho copiado, na hora, é o hábito que evita perder uma tarde com um problema de quatro espaços.</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Se o seu objetivo é…</th><th>Comece por</th><th>Depois</th></tr>
+<tr><td>automatizar tarefa e planilha</td><td>Python</td><td>arquivos e bibliotecas prontas</td></tr>
+<tr><td>site e interface</td><td>HTML, CSS, JavaScript</td><td>consumo de dados e banco</td></tr>
+<tr><td>dados e relatório</td><td>Python + planilha</td><td>banco e estatística</td></tr>
+<tr><td>aplicativo de celular</td><td>linguagem da plataforma</td><td>API e banco</td></tr>
+<tr><td>servidor e automação</td><td>terminal + script</td><td>rede e nuvem</td></tr>
+<tr><td>não sei ainda</td><td>Python + um projeto pequeno</td><td>decidir depois de 30 dias</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal de que está indo bem</th><th>Sinal de que precisa mudar o rumo</th></tr>
+<tr><td>você quebra o código de propósito e entende o erro</td><td>você copia e reza para rodar</td></tr>
+<tr><td>você termina um projeto pequeno, feio e funcionando</td><td>você começa cinco projetos e não termina nenhum</td></tr>
+<tr><td>você explica o que fez para alguém</td><td>você não sabe dizer por que aquela linha está ali</td></tr>
+<tr><td>os erros ficam mais rápidos de resolver</td><td>os erros são sempre os mesmos e você não lembra a correção</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é a ordem recomendada neste guia?</p><label><input type="radio" name="q1"> framework, depois linguagem, depois lógica</label><label><input type="radio" name="q1"> lógica, depois uma linguagem, depois ferramentas e fundamentos</label><label><input type="radio" name="q1"> cinco linguagens ao mesmo tempo</label><label><input type="radio" name="q1"> banco de dados antes de tudo</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que o programa em Python mostrou <code>8.0</code> e o pseudocódigo mostrou <code>8</code>?</p><label><input type="radio" name="q2"> porque o Python tem um defeito</label><label><input type="radio" name="q2"> porque 8.0 é maior que 8</label><label><input type="radio" name="q2"> porque em Python a divisão sempre produz decimal, mesmo quando dá exato</label><label><input type="radio" name="q2"> porque faltou arredondar no pseudocódigo</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que fazer quando um código de tutorial não roda na sua máquina?</p><label><input type="radio" name="q3"> descobrir para qual ambiente o tutorial foi escrito</label><label><input type="radio" name="q3"> desistir da linguagem</label><label><input type="radio" name="q3"> copiar de outro tutorial</label><label><input type="radio" name="q3"> apagar o arquivo e começar de novo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">etapas = ["lógica", "Python", "projeto"]<br>para i de 0 ate <input data-answer="tamanho(etapas) - 1"> faca<br>&nbsp;&nbsp;escreval(i + 1, ". ", etapas[i])<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O que você aprendeu é transferível: variável, decisão, repetição, lista, função e revisão existem em toda linguagem.</li>
+  <li>Escolha <strong>uma</strong> linguagem para começar: Python para dados e automação, JavaScript para web e interface.</li>
+  <li>A sintaxe muda; a lógica não. Trocar de linguagem depois é semanas, não anos.</li>
+  <li>Ferramentas cedo: editor de código, terminal e Git — as três se pagam em uma semana.</li>
+  <li>Fundamentos que não mudam: estruturas de dados, banco, rede e testes.</li>
+  <li>A área pode esperar; a prática não. Programa escrito e rodado é o que abre porta.</li>
+  <li>Três perguntas decidem o rumo: que problema, quanto tempo, prefiro ver ou calcular.</li>
+  <li>Um projeto único, reescrito a cada tecnologia nova, ensina mais que vários tutoriais.</li>
+  <li>Erro de "ambiente errado" é comum: descubra onde o código deveria rodar antes de duvidar de você.</li>
+  <li>Rodar cada trecho copiado, na hora, evita perder uma tarde com quatro espaços.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
