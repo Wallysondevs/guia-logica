@@ -47,7 +47,7 @@
 
 <p>No papel, com as notas <code>7, 9, 5, 10, 8</code>, funciona assim: o 7 começa como campeão. O 9 desafia e ganha (9 &gt; 7). O 5 desafia e perde. O 10 desafia e ganha. O 8 desafia e perde. No fim, o campeão é 10. Uma passada pela lista, cinco comparações, nenhuma volta atrás.</p>
 
-<p>O que torna essa receita boa é que ela <strong>não precisa guardar todos os candidatos</strong>: em cada momento existe um único campeão, e é ele que você carrega. A memória necessária é a de um valor só. O custo é uma comparação por item — com mil itens, mil comparações; com um milhão, um milhão. Não existe jeito mais barato sem ordenar antes, e ordenar custa mais (aula <strong>Ordenando</strong>).</p>
+<p>O que torna essa receita boa é que ela <strong>não precisa guardar todos os candidatos</strong>: em cada momento existe um único campeão, e é ele que você carrega. A memória necessária é a de um valor só. O custo é uma comparação por item — com mil itens, mil comparações; com um milhão, um milhão. Não existe jeito mais barato sem ordenar antes, e ordenar custa mais (aula <a href="ordenar.html">Ordenando</a>).</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -182,7 +182,7 @@ escreval("maior: ", maior, " na casa ", posicao)</pre>
 <pre class="term">$ logica posicao.alg
 maior: 10 na casa 3</pre>
 
-<p>O erro tentador é atualizar só o valor e esquecer a posição (ou o contrário). Se as duas linhas não estiverem dentro do mesmo <code>se</code>, o programa termina com o maior valor de um item e a posição de outro — sem nenhum aviso. Uma forma de evitar: em vez de guardar a posição, guarde o valor e descubra a posição depois, com uma busca (aula <strong>Procurando um Item</strong>). Custa uma passada extra e não tem como dessincronizar.</p>
+<p>O erro tentador é atualizar só o valor e esquecer a posição (ou o contrário). Se as duas linhas não estiverem dentro do mesmo <code>se</code>, o programa termina com o maior valor de um item e a posição de outro — sem nenhum aviso. Uma forma de evitar: em vez de guardar a posição, guarde o valor e descubra a posição depois, com uma busca (aula <a href="procurar.html">Procurando um Item</a>). Custa uma passada extra e não tem como dessincronizar.</p>
 
 <p>Aqui a posição é a <strong>casa</strong> (0 a 4). Para mostrar ao usuário, some 1 — "aluno 4" em vez de "casa 3". A regra é a mesma da aula anterior: some 1 só na hora de mostrar.</p>
 

@@ -283,7 +283,7 @@ fimse</pre>
 <pre class="term">$ logica maiuscula.alg
 não achou: ana</pre>
 
-<p>Para uma busca que não ligue para maiúsculas, compare as duas versões em minúsculas: <code>se minusculo(nomes[i]) == minusculo(procurado) entao</code>. A função <code>minusculo()</code> é da aula <strong>Listas de Texto</strong>, e resolve o caso de o usuário digitar "ANA" ou "ana". Cuidado com acentos: a comparação é exata também neles, então "café" e "cafe" são diferentes.</p>
+<p>Para uma busca que não ligue para maiúsculas, compare as duas versões em minúsculas: <code>se minusculo(nomes[i]) == minusculo(procurado) entao</code>. A função <code>minusculo()</code> é da aula <a href="listas-de-texto.html">Listas de Texto</a>, e resolve o caso de o usuário digitar "ANA" ou "ana". Cuidado com acentos: a comparação é exata também neles, então "café" e "cafe" são diferentes.</p>
 
 <p>Espaços contam do mesmo jeito. Um nome lido do teclado pode vir com espaço no fim, e aí a comparação falha por um caractere invisível. Quando a busca "não acha" um valor que você vê na lista, desconfie de espaço, acento ou maiúscula — nessa ordem.</p>
 
@@ -310,7 +310,7 @@ fimse</pre>
 <pre class="term">$ logica vazia.alg
 Ana não está na lista</pre>
 
-<p>Sem erro, sem exceção: a resposta certa. Isso é consequência de a bandeira começar em <code>-1</code> e de o laço não rodar em lista vazia. Compare com o programa da aula <strong>Maior e Menor</strong>, que quebrava na lista vazia porque começava lendo <code>v[0]</code> — a diferença é que a busca não precisa de nenhum item para começar.</p>
+<p>Sem erro, sem exceção: a resposta certa. Isso é consequência de a bandeira começar em <code>-1</code> e de o laço não rodar em lista vazia. Compare com o programa da aula <a href="maior-menor.html">Maior e Menor</a>, que quebrava na lista vazia porque começava lendo <code>v[0]</code> — a diferença é que a busca não precisa de nenhum item para começar.</p>
 
 <p>Quando o item não está, o que mostrar depende do programa. Num caixa de padaria, "não temos café" e um botão para cadastrar. Num sistema de ponto, "funcionário não encontrado" e nada mais. O que não pode acontecer é seguir adiante como se tivesse achado — o assunto dos erros da seção 11.</p>
 
@@ -367,7 +367,8 @@ café custa 18.9</pre>
 <div class="cenario">
 <strong>Erro 1 — tentar parar com <code>pare</code></strong>
 <p>Quem vem de outra linguagem procura um comando de interromper o laço. Nesta linguagem não existe: o jeito é pedir a parada na condição do <code>enquanto</code>.</p>
-<pre class="file" data-file="pare.alg">para i de 0 ate 1 faca
+<pre class="file" data-file="pare.alg">nomes = ["Ana", "Bia"]
+para i de 0 ate 1 faca
   se nomes[i] == "Bia" entao
     pare
   fimse
@@ -379,7 +380,9 @@ fimpara</pre>
 <div class="cenario">
 <strong>Erro 2 — um sinal de igual na comparação</strong>
 <p><code>=</code> guarda; <code>==</code> pergunta. Trocar um pelo outro é um dos erros de digitação mais comuns.</p>
-<pre class="file" data-file="iguais.alg">para i de 0 ate 1 faca
+<pre class="file" data-file="iguais.alg">nomes = ["Ana", "Bia"]
+procurado = "Ana"
+para i de 0 ate 1 faca
   se nomes[i] = procurado entao
     escreval("achou")
   fimse

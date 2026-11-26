@@ -218,7 +218,7 @@ fimenquanto</pre>
 1: 9
 2: 5</pre>
 
-<p>Três diferenças que importam. Primeira: você <strong>cria</strong> o contador (<code>i = 0</code>) e você o <strong>incrementa</strong> (<code>i = i + 1</code>) — o <code>para</code> fazia isso por você. Esquecer o incremento é laço infinito na certa. Segunda: a condição é testada <strong>antes</strong> de cada volta, e pode ser qualquer coisa, não só um intervalo — <code>enquanto i &lt; tamanho(notas) e nao achou</code> é o que você vai usar para parar a busca assim que achar (aula <strong>Procurando um Item</strong>). Terceira: como o limite é reavaliado a cada teste, mexer no tamanho da lista durante o laço muda o comportamento — o que é flexibilidade ou armadilha, dependendo do caso.</p>
+<p>Três diferenças que importam. Primeira: você <strong>cria</strong> o contador (<code>i = 0</code>) e você o <strong>incrementa</strong> (<code>i = i + 1</code>) — o <code>para</code> fazia isso por você. Esquecer o incremento é laço infinito na certa. Segunda: a condição é testada <strong>antes</strong> de cada volta, e pode ser qualquer coisa, não só um intervalo — <code>enquanto i &lt; tamanho(notas) e nao achou</code> é o que você vai usar para parar a busca assim que achar (aula <a href="procurar.html">Procurando um Item</a>). Terceira: como o limite é reavaliado a cada teste, mexer no tamanho da lista durante o laço muda o comportamento — o que é flexibilidade ou armadilha, dependendo do caso.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -252,7 +252,7 @@ fimenquanto</pre>
 
 <p>Em outras linguagens existe um laço que diz "para cada item da lista, faça". Aqui não existe: o único jeito é com índice. Quem vem de fora estranha, então vale entender o porquê.</p>
 
-<p>Com o índice, você tem <strong>duas informações</strong> por volta: o item e a posição. Isso permite numerar a saída, comparar com outra lista na mesma casa, trocar o item de lugar (aula <strong>Ordenando</strong>) e saber "em que posição estava o maior" (aula <strong>Maior e Menor</strong>). O "para cada" esconde a posição; quando você precisa dela, tem que pedir de novo. O custo do índice é escrever <code>v[i]</code> em vez de <code>item</code>; o benefício é não ficar sem a posição na hora em que ela importa.</p>
+<p>Com o índice, você tem <strong>duas informações</strong> por volta: o item e a posição. Isso permite numerar a saída, comparar com outra lista na mesma casa, trocar o item de lugar (aula <a href="ordenar.html">Ordenando</a>) e saber "em que posição estava o maior" (aula <a href="maior-menor.html">Maior e Menor</a>). O "para cada" esconde a posição; quando você precisa dela, tem que pedir de novo. O custo do índice é escrever <code>v[i]</code> em vez de <code>item</code>; o benefício é não ficar sem a posição na hora em que ela importa.</p>
 
 <p>Há um caso em que o índice atrapalha: quando o corpo do laço é longo e você só quer o valor. A saída é guardar numa variável local logo na primeira linha do bloco — <code>nota = notas[i]</code> — e trabalhar com <code>nota</code> dali para baixo. Fica mais legível e o índice aparece uma vez só.</p>
 
@@ -330,7 +330,8 @@ Erro na linha 3: índice 2 fora da lista (tamanho 2)</pre>
   escreval(i)
   i = i + 1
 fimpara</pre>
-<pre class="out">Erro na linha 3: o contador do "para" não pode ser alterado</pre>
+<pre class="out">0
+Erro na linha 3: o contador do "para" não pode ser alterado</pre>
 <p>A mensagem é didática de propósito. Se você precisa pular casas, use <code>passo</code> (<code>para i de 0 ate 8 passo 2</code>) ou troque para <code>enquanto</code>, em que o contador é seu.</p>
 </div>
 
@@ -345,7 +346,10 @@ fimpara</pre>
 para i de 0 ate tamanho(notas) faca
   escreval(notas[i])
 fimpara</pre>
-<pre class="out">Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<pre class="out">7
+9
+5
+Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
 <p>Corrija o limite para <code>tamanho(notas) - 1</code>. E note que, no terminal, as três notas aparecem antes da mensagem — o erro não desfaz o que já foi escrito.</p>
 </div>
 

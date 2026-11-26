@@ -47,7 +47,7 @@
 
 <p>Uma lista num programa é exatamente essa folha. Ela tem <strong>um nome</strong> (o título), guarda <strong>vários valores</strong> (as linhas) e mantém a <strong>ordem</strong> em que você escreveu. Os valores ficam entre colchetes, separados por vírgula: os colchetes são as bordas da folha, e a vírgula é a dobra entre uma linha e outra.</p>
 
-<p>Repare no que muda. Sem lista, cada item precisa de um nome próprio, e o programa nunca "sabe" que aqueles nomes formam um conjunto. Com lista, existe <strong>um</strong> nome e uma quantidade. Você pode perguntar "quantos itens?", pode pedir "o terceiro", pode mandar "mostre todos" — e essa última pergunta, sozinha, é o que torna a lista valiosa: com um laço (aula <strong>Percorrendo uma Lista</strong>), uma linha de código visita quarenta itens.</p>
+<p>Repare no que muda. Sem lista, cada item precisa de um nome próprio, e o programa nunca "sabe" que aqueles nomes formam um conjunto. Com lista, existe <strong>um</strong> nome e uma quantidade. Você pode perguntar "quantos itens?", pode pedir "o terceiro", pode mandar "mostre todos" — e essa última pergunta, sozinha, é o que torna a lista valiosa: com um laço (aula <a href="percorrer.html">Percorrendo uma Lista</a>), uma linha de código visita quarenta itens.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -62,7 +62,7 @@
 </table>
 </div>
 
-<p>Tem uma diferença importante entre o papel e o programa, e ela aparece já na primeira posição: no papel, a primeira linha é "a linha 1". No programa, a primeira casa é a <strong>0</strong>. Guarde isso por enquanto; a aula <strong>Índices</strong> explica o motivo com calma.</p>
+<p>Tem uma diferença importante entre o papel e o programa, e ela aparece já na primeira posição: no papel, a primeira linha é "a linha 1". No programa, a primeira casa é a <strong>0</strong>. Guarde isso por enquanto; a aula <a href="indices.html">Índices</a> explica o motivo com calma.</p>
 
 <hr>
 
@@ -150,7 +150,7 @@ escreval("soma: ", precos[0] + precos[1] + precos[2])</pre>
 [0.5, 4.2, 18.9]
 soma: 23.6</pre>
 
-<p>Repare que a soma foi feita item por item, escrevendo três posições à mão. Isso funciona para três preços; para quarenta, ninguém faz. Na aula <strong>Somando uma Lista</strong> você soma tudo com um laço de três linhas. Por enquanto, o que importa é: <strong>cada item é um valor normal</strong>, e você pode somá-lo, compará-lo, mostrá-lo.</p>
+<p>Repare que a soma foi feita item por item, escrevendo três posições à mão. Isso funciona para três preços; para quarenta, ninguém faz. Na aula <a href="somar-lista.html">Somando uma Lista</a> você soma tudo com um laço de três linhas. Por enquanto, o que importa é: <strong>cada item é um valor normal</strong>, e você pode somá-lo, compará-lo, mostrá-lo.</p>
 
 <p>E dá para misturar tipos na mesma lista. O programa aceita:</p>
 
@@ -196,7 +196,7 @@ pão
 leite
 café</pre>
 
-<p>Três itens, três casas: 0, 1 e 2. A primeira casa é zero, e por isso a última é <code>tamanho(compras) - 1</code> — com três itens, a última casa é 2. Essa é a conta que mais aparece em programas com listas, e a que mais gente erra no começo. A aula <strong>Índices</strong> é toda sobre ela.</p>
+<p>Três itens, três casas: 0, 1 e 2. A primeira casa é zero, e por isso a última é <code>tamanho(compras) - 1</code> — com três itens, a última casa é 2. Essa é a conta que mais aparece em programas com listas, e a que mais gente erra no começo. A aula <a href="indices.html">Índices</a> é toda sobre ela.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -208,13 +208,13 @@ café</pre>
 </table>
 </div>
 
-<p>Pedir um item é <strong>barato</strong>: o programa vai direto na casa, sem procurar. Isso vale para a casa 0 e para a casa 999. É diferente de procurar um valor (aula <strong>Procurando um Item</strong>), em que o programa precisa olhar uma por uma até achar. Guarde a diferença: <em>índice</em> é "vá na casa 7"; <em>busca</em> é "onde está o pão?".</p>
+<p>Pedir um item é <strong>barato</strong>: o programa vai direto na casa, sem procurar. Isso vale para a casa 0 e para a casa 999. É diferente de procurar um valor (aula <a href="procurar.html">Procurando um Item</a>), em que o programa precisa olhar uma por uma até achar. Guarde a diferença: <em>índice</em> é "vá na casa 7"; <em>busca</em> é "onde está o pão?".</p>
 
 <hr>
 
 <h2>6. Quantos itens: <code>tamanho()</code></h2>
 
-<p><code>tamanho()</code> conta. Para lista, conta itens; para texto, conta letras (isso volta na aula <strong>Listas de Texto</strong>). O resultado é um número comum, que você pode mostrar, guardar numa variável ou usar numa conta.</p>
+<p><code>tamanho()</code> conta. Para lista, conta itens; para texto, conta letras (isso volta na aula <a href="listas-de-texto.html">Listas de Texto</a>). O resultado é um número comum, que você pode mostrar, guardar numa variável ou usar numa conta.</p>
 
 <pre class="file" data-file="contando.alg">compras = ["pão", "leite", "café"]
 quantos = tamanho(compras)
@@ -307,7 +307,7 @@ itens: 2</pre>
 
 <p>O custo é o inverso do <code>acrescente()</code>. Tirar o último item é barato. Tirar o primeiro de uma lista de mil itens obriga o programa a mover os outros 999 uma casa para a esquerda. Em listas pequenas, nada disso é problema; em listas enormes, é a diferença entre instantâneo e lento.</p>
 
-<p>E atenção a um detalhe que confunde: <code>remova()</code> quer a <strong>posição</strong>, não o valor. <code>remova(compras, "leite")</code> não remove o leite — dá erro, porque "leite" não é um número de casa. Para remover pelo valor, primeiro descubra a posição (aula <strong>Procurando um Item</strong>) e só então remova.</p>
+<p>E atenção a um detalhe que confunde: <code>remova()</code> quer a <strong>posição</strong>, não o valor. <code>remova(compras, "leite")</code> não remove o leite — dá erro, porque "leite" não é um número de casa. Para remover pelo valor, primeiro descubra a posição (aula <a href="procurar.html">Procurando um Item</a>) e só então remova.</p>
 
 <hr>
 
@@ -362,7 +362,7 @@ escreval(nomes[2])</pre>
 <p>Lista não entra em conta. <code>+</code> soma números ou junta textos; com lista de um lado, o programa para.</p>
 <pre class="file" data-file="somar.alg">v = [1, 2, 3] + 4</pre>
 <pre class="out">Erro na linha 1: não dá para somar [1, 2, 3] com 4</pre>
-<p>Para somar os itens de uma lista, você soma <strong>item por item</strong> dentro de um laço (aula <strong>Somando uma Lista</strong>). Não existe atalho <code>soma(lista)</code> nesta linguagem — e o guia prefere assim: você vê a conta acontecendo.</p>
+<p>Para somar os itens de uma lista, você soma <strong>item por item</strong> dentro de um laço (aula <a href="somar-lista.html">Somando uma Lista</a>). Não existe atalho <code>soma(lista)</code> nesta linguagem — e o guia prefere assim: você vê a conta acontecendo.</p>
 </div>
 
 <p>Há ainda um erro que não aparece na tela: <code>acrescente(compras)</code>, sem o valor, para o programa na hora — <code>Erro na linha 2: a função acrescente espera 2 valores, mas recebeu 1</code>. A mensagem diz quantos valores a função espera, o que resolve metade dos casos de cara.</p>

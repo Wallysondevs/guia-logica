@@ -45,7 +45,7 @@
 
 <p>Imagine uma rua pequena, com casas enfileiradas. A casa 0 fica na esquina, a casa 1 vem depois, a casa 2 em seguida. Para entregar uma carta, o carteiro não precisa saber o nome de quem mora: basta o <strong>número</strong>. Numa lista é assim. O item tem um valor ("pão") e uma casa (0). O índice é o número da casa.</p>
 
-<p>Isso separa duas perguntas que parecem a mesma e não são. "Onde está o pão?" é uma pergunta de <strong>busca</strong> — o programa precisa olhar item por item até achar, e isso custa tempo (aula <strong>Procurando um Item</strong>). "O que tem na casa 0?" é uma pergunta de <strong>índice</strong> — o programa vai direto, sem olhar o resto. É a diferença entre procurar um nome na lista telefônica e ir na página que você já sabe.</p>
+<p>Isso separa duas perguntas que parecem a mesma e não são. "Onde está o pão?" é uma pergunta de <strong>busca</strong> — o programa precisa olhar item por item até achar, e isso custa tempo (aula <a href="procurar.html">Procurando um Item</a>). "O que tem na casa 0?" é uma pergunta de <strong>índice</strong> — o programa vai direto, sem olhar o resto. É a diferença entre procurar um nome na lista telefônica e ir na página que você já sabe.</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -196,7 +196,7 @@ escreval("dobro do primeiro: ", precos[0] * 2)</pre>
 [4.5, 3.75, 10]
 dobro do primeiro: 9</pre>
 
-<p>A troca substitui o que estava na casa 1 (2.25) por 3.75. Não aumenta a lista, não cria item novo: só troca o conteúdo do pote. É o comando que você vai usar para corrigir um preço, marcar uma nota como revisada ou trocar dois itens de lugar (aula <strong>Ordenando</strong>).</p>
+<p>A troca substitui o que estava na casa 1 (2.25) por 3.75. Não aumenta a lista, não cria item novo: só troca o conteúdo do pote. É o comando que você vai usar para corrigir um preço, marcar uma nota como revisada ou trocar dois itens de lugar (aula <a href="ordenar.html">Ordenando</a>).</p>
 
 <p>Uma armadilha de digitação: <code>precos[1] == 3.75</code> (com dois sinais de igual) é uma <strong>comparação</strong>, não uma atribuição — e uma comparação sozinha na linha não faz nada útil. O sinal de atribuição é um só.</p>
 
@@ -260,7 +260,7 @@ escreval(v[1.5])</pre>
 <p>Com texto a mensagem muda um pouco: <code>o índice precisa ser um número inteiro, e veio "0"</code>. Se o número veio do teclado como texto, converta com <code>numero()</code> antes de usar — ou leia direto numa variável que já é número.</p>
 </div>
 
-<p>Existe ainda um quarto caso, que confunde por parecer lista: <code>"Ana"[0]</code> não funciona nesta linguagem. Texto não tem índice; para pegar letras use <code>pedaco()</code>, na aula <strong>Listas de Texto</strong>. A mensagem é <code>"Ana" é texto, não lista — não dá para usar índice</code>, e ela diz exatamente isso.</p>
+<p>Existe ainda um quarto caso, que confunde por parecer lista: <code>"Ana"[0]</code> não funciona nesta linguagem. Texto não tem índice; para pegar letras use <code>pedaco()</code>, na aula <a href="listas-de-texto.html">Listas de Texto</a>. A mensagem é <code>"Ana" é texto, não lista — não dá para usar índice</code>, e ela diz exatamente isso.</p>
 
 <hr>
 
