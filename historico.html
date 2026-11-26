@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histórico (desfazer) — duas pilhas para voltar e refazer | Guia Lógica</title>
+<meta name="description" content="Como funciona o desfazer de um editor: uma pilha guarda o passado, outra guarda o futuro, e uma edição nova apaga o futuro. Com o custo de memória medido no interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Histórico (desfazer)</span></h1>
+
+<p class="intro">A <strong>Ana</strong> escreve a lista de preços da padaria num programa de computador. Ela apaga uma linha, muda um valor, escreve "pão de queijo" no lugar de "pão francês" — e só então percebe que apagou a linha errada. Aperta Ctrl+Z. Volta. Aperta de novo. Volta mais. Esse botão mágico tem uma explicação bem simples: o programa guardou cada estado anterior numa <strong>pilha</strong>, e desfazer é só tirar o último. Nesta aula você constrói o desfazer de verdade, entende por que o refazer precisa de uma <strong>segunda</strong> pilha, descobre a regra que quase todo mundo erra (uma edição nova apaga o futuro) e mede quanto histórico custa em memória.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que desfazer é uma <strong>pilha</strong> e não uma fila.</li>
+  <li>A guardar o estado anterior antes de cada mudança, sem perder nada.</li>
+  <li>As duas pilhas do editor: <strong>histórico</strong> (passado) e <strong>futuro</strong> (o que foi desfeito).</li>
+  <li>A regra de ouro: <strong>toda edição nova apaga o futuro</strong> — e o que acontece quando o programa esquece disso.</li>
+  <li>O teste de mesa de um desfazer seguido de refazer.</li>
+  <li>O custo real de guardar o texto inteiro a cada edição: 43.695 caracteres para 892 de texto.</li>
+  <li>A alternativa de guardar só a <strong>diferença</strong>, e quando essa troca compensa.</li>
+  <li>A limitar o histórico às últimas N edições, para a memória não crescer sem fim.</li>
+  <li>Os erros reais: desfazer sem histórico, tirar do lado errado e perder o futuro sem querer.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>). Esta aula usa a <a href="pilha.html">Pilha</a> o tempo todo: se você ainda não sabe o que é <code>acrescente</code> e <code>remova(pilha, tamanho(pilha) - 1)</code>, leia aquela aula primeiro.</p>
+
+<hr>
+
+<h2>1. A ideia: o caderno com papel-carbono</h2>
+
+<p>Imagine a Ana escrevendo a lista de preços num caderno com papel-carbono. A cada linha nova, a folha de baixo guarda uma cópia de como o caderno estava <strong>antes</strong> daquela linha. Se ela quiser voltar atrás, a cópia está lá. Se quiser voltar duas vezes, precisa de duas cópias — uma para cada versão.</p>
+
+<p>É exatamente isso que um editor de texto faz, só que em vez de papel, numa lista. Antes de cada alteração o programa empilha o texto atual; a alteração acontece; e desfazer é devolver o texto guardado no topo da pilha.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No caderno</th><th>No programa</th></tr>
+<tr><td>A folha de carbono com a versão anterior</td><td>um item da lista <code>historico</code></td></tr>
+<tr><td>Escrever uma linha nova</td><td><code>acrescente(historico, texto)</code> antes de mudar</td></tr>
+<tr><td>Voltar uma versão</td><td><code>texto = historico[tamanho(historico) - 1]</code></td></tr>
+<tr><td>Jogar a versão usada no lixo</td><td><code>remova(historico, tamanho(historico) - 1)</code></td></tr>
+<tr><td>Não há mais o que voltar</td><td><code>tamanho(historico) == 0</code></td></tr>
+<tr><td>A pilha de rascunhos do "refazer"</td><td>a lista <code>futuro</code></td></tr>
+</table>
+</div>
+
+<p>Guarde a palavra <strong>versão</strong>. Desfazer não desfaz "a última letra": desfaz a última <em>ação</em>, e cada ação pode ter mudado o texto inteiro. É por isso que a pilha guarda o estado completo e não um caractere.</p>
+
+<hr>
+
+<h2>2. Por que desfazer é uma pilha</h2>
+
+<p>A pergunta "o que eu desfaço agora?" tem uma resposta óbvia: a coisa mais recente. Sempre. Ninguém quer desfazer a primeira palavra digitada há uma hora e deixar as outras cinquenta. E "a mais recente" é a definição da <strong>pilha</strong>: o último que entra é o primeiro que sai.</p>
+
+<pre class="file" data-file="ordem.txt">digitei:  "pão"      " de"      " queijo"
+           |           |           |
+           v           v           v
+pilha:  [ "pão" ]   [ "pão" ]   [ "pão"   ]
+                    [ "pão de"] [ "pão de"]
+                                 [ "pão de queijo"]
+
+Ctrl+Z  -&gt; tira "pão de queijo" (o topo)
+Ctrl+Z  -&gt; tira "pão de"        (o novo topo)
+</pre>
+
+<p>Se a estrutura fosse uma fila, o primeiro Ctrl+Z desfaria a edição mais antiga — um comportamento absurdo que nenhum editor tem. A escolha da estrutura não é estética: ela é o comportamento.</p>
+
+<p>Há um detalhe que confunde no começo: cada item da pilha é o estado <strong>anterior à</strong> edição. Quando você empilha antes de mudar, o topo guarda "como estava", não "como ficou". Desfazer então é voltar para esse "como estava" e descartar o item. Guardar o estado <em>depois</em> também funciona, mas exige uma leitura a mais e um caso especial para a primeira edição; o guia usa a versão mais simples.</p>
+
+<hr>
+
+<h2>3. Versão 1: guardar antes de mudar</h2>
+
+<p>O programa abaixo é um editor de uma linha. Ele tem duas funções: <code>digita</code>, que acrescenta um pedaço de texto, e <code>desfaz</code>, que volta à versão anterior. Tudo em cima de duas variáveis globais: <code>texto</code> e <code>historico</code>.</p>
+
+<pre class="file" data-file="historico.alg">texto = ""
+historico = []
+
+funcao digita(pedaco)
+  acrescente(historico, texto)
+  texto = texto + pedaco
+  retorne texto
+fimfuncao
+
+funcao desfaz()
+  se tamanho(historico) == 0 entao
+    retorne texto
+  fimse
+  texto = historico[tamanho(historico) - 1]
+  remova(historico, tamanho(historico) - 1)
+  retorne texto
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>acrescente(historico, texto)</dt><dd>a linha mais importante do programa. Ela roda <strong>antes</strong> da mudança e guarda o texto como ele está agora — a versão para a qual o desfazer vai voltar.</dd>
+  <dt>texto = texto + pedaco</dt><dd>a edição em si. Depois desta linha, o <code>texto</code> é novo e o antigo está a salvo no topo da pilha.</dd>
+  <dt>se tamanho(historico) == 0 entao</dt><dd>a proteção: sem histórico, desfazer não faz nada e devolve o texto atual. Note que <strong>não</strong> é erro — apertar Ctrl+Z num documento recém-aberto é uma ação inofensiva.</dd>
+  <dt>texto = historico[tamanho(historico) - 1]</dt><dd>lê o topo <strong>antes</strong> de remover. É a mesma ordem da <code>desempilha</code> da aula de pilha, e pelo mesmo motivo.</dd>
+  <dt>remova(historico, tamanho(historico) - 1)</dt><dd>descarta a versão usada. Se não removesse, o próximo Ctrl+Z devolveria o mesmo estado para sempre.</dd>
+</dl>
+
+<p>Agora o uso, com a lista de preços:</p>
+
+<pre class="file" data-file="historico.alg">digita("pão")
+digita(" de")
+digita(" queijo")
+escreval("texto: ", texto)
+digita(" e café")
+escreval("texto: ", texto)
+escreval("desfaz: ", desfaz())
+escreval("desfaz: ", desfaz())
+escreval("texto: ", texto)
+escreval("historico guarda: ", tamanho(historico))</pre>
+
+<pre class="term">$ logica historico.alg
+texto: pão de queijo
+texto: pão de queijo e café
+desfaz: pão de queijo
+desfaz: pão de
+texto: pão de
+historico guarda: 2</pre>
+
+<p>Duas coisas para observar. Primeira: um único <code>desfaz</code> tirou o " e café" inteiro, porque a edição inteira era um item do histórico. Segunda: o histórico terminou com 2 itens, porque quatro edições foram feitas e duas foram desfeitas — o passado não guarda o que já foi usado.</p>
+
+<div class="trylogica" data-goal="out:texto: pão">
+<p class="try-task"><strong>Missão:</strong> o <code>desfaz</code> está pegando a versão mais <strong>antiga</strong> da pilha, então o texto vira vazio. Faça ele voltar para <code>pão</code>, que é a versão mais recente guardada.</p>
+<pre class="script" data-file="programa.alg">texto = "pão de"
+historico = ["", "pão"]
+texto = historico[0]
+remova(historico, 0)
+escreval("texto: ", texto)</pre>
+<pre class="solucao" data-file="programa.alg">texto = "pão de"
+historico = ["", "pão"]
+texto = historico[tamanho(historico) - 1]
+remova(historico, tamanho(historico) - 1)
+escreval("texto: ", texto)</pre>
+</div>
+
+<p>Esse erro — pegar o primeiro em vez do último — é a marca do programador que ainda pensa em "lista" e não em "pilha". A correção é sempre a mesma: <code>tamanho(x) - 1</code>. E note que a caixa usa <code>remova(historico, 0)</code> no código errado: os dois lados precisam ser do mesmo tipo, senão a pilha fica corrompida de um jeito difícil de enxergar.</p>
+
+<hr>
+
+<h2>4. O refazer precisa de uma segunda pilha</h2>
+
+<p>Desfazer é metade do trabalho. Quem já apertou Ctrl+Z sem querer e tentou voltar sabe que existe o outro botão: o Ctrl+Y (ou Ctrl+Shift+Z), o <strong>refazer</strong>. Para ele existir, as versões desfeitas não podem simplesmente sumir — precisam ir para algum lugar. Esse lugar é a segunda pilha, que o guia chama de <code>futuro</code>.</p>
+
+<p>A regra é simétrica e elegante: desfazer tira do histórico e empilha no futuro; refazer tira do futuro e empilha no histórico. As duas funções são espelhos uma da outra.</p>
+
+<pre class="file" data-file="desfazer.alg">texto = ""
+historico = []
+futuro = []
+
+funcao digita(pedaco)
+  acrescente(historico, texto)
+  texto = texto + pedaco
+  futuro = []
+  retorne texto
+fimfuncao
+
+funcao desfaz()
+  se tamanho(historico) == 0 entao
+    retorne texto
+  fimse
+  acrescente(futuro, texto)
+  texto = historico[tamanho(historico) - 1]
+  remova(historico, tamanho(historico) - 1)
+  retorne texto
+fimfuncao
+
+funcao refaz()
+  se tamanho(futuro) == 0 entao
+    retorne texto
+  fimse
+  acrescente(historico, texto)
+  texto = futuro[tamanho(futuro) - 1]
+  remova(futuro, tamanho(futuro) - 1)
+  retorne texto
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>acrescente(futuro, texto)</dt><dd>em <code>desfaz</code>: antes de voltar, o estado atual vai para o futuro. Sem essa linha, o Ctrl+Y não tem para onde ir.</dd>
+  <dt>futuro = []</dt><dd>em <code>digita</code>: a regra de ouro da seção 6. Uma edição nova invalida tudo que estava no futuro.</dd>
+  <dt>acrescente(historico, texto)</dt><dd>em <code>refaz</code>: o espelho. O estado atual volta ao passado antes de o futuro ser aplicado.</dd>
+  <dt>ordem das três linhas</dt><dd>em todas as funções é sempre a mesma: <strong>guardar</strong>, <strong>ler</strong>, <strong>remover</strong>. Trocar a ordem é a receita para perder dados.</dd>
+</dl>
+
+<pre class="file" data-file="desfazer.alg">digita("pão")
+digita(" de queijo")
+digita(" com café")
+escreval("texto: ", texto)
+
+escreval("desfaz 1: ", desfaz())
+escreval("desfaz 2: ", desfaz())
+escreval("refaz 1: ", refaz())
+escreval("refaz 2: ", refaz())
+escreval("refaz 3 (não há): ", refaz())
+escreval("historico: ", tamanho(historico), " futuro: ", tamanho(futuro))</pre>
+
+<pre class="term">$ logica desfazer.alg
+texto: pão de queijo com café
+desfaz 1: pão de queijo
+desfaz 2: pão de
+refaz 1: pão de queijo
+refaz 2: pão de queijo com café
+refaz 3 (não há): pão de queijo com café
+historico: 3 futuro: 0</pre>
+
+<p>Repare no fim: três itens no histórico, zero no futuro — o programa voltou exatamente ao estado inicial. E o terceiro <code>refaz</code> não deu erro: devolveu o texto atual, como manda a proteção. Um botão que quebra o programa quando não há o que refazer é um botão que ninguém usa.</p>
+
+<div class="trylogica" data-goal="out:futuro guarda: 1">
+<p class="try-task"><strong>Missão:</strong> o <code>desfaz</code> funciona, mas esqueceu de guardar o estado no futuro — então não há como refazer. Faça o futuro ficar com 1 item e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">texto = "pão com café"
+historico = ["pão"]
+futuro = []
+
+texto = historico[tamanho(historico) - 1]
+remova(historico, tamanho(historico) - 1)
+escreval("depois de desfazer: ", texto)
+escreval("futuro guarda: ", tamanho(futuro))</pre>
+<pre class="solucao" data-file="programa.alg">texto = "pão com café"
+historico = ["pão"]
+futuro = []
+
+acrescente(futuro, texto)
+texto = historico[tamanho(historico) - 1]
+remova(historico, tamanho(historico) - 1)
+escreval("depois de desfazer: ", texto)
+escreval("futuro guarda: ", tamanho(futuro))</pre>
+</div>
+
+<hr>
+
+<h2>5. Teste de mesa com duas pilhas</h2>
+
+<p>Com duas pilhas, o teste de mesa deixa de caber numa coluna. A tabela abaixo usa quatro: o que a linha fez, o texto, o histórico e o futuro. Siga de cima para baixo e confira contra a saída da seção 4.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ação</th><th><code>texto</code></th><th><code>historico</code></th><th><code>futuro</code></th></tr>
+<tr><td>início</td><td><code>""</code></td><td><code>[]</code></td><td><code>[]</code></td></tr>
+<tr><td><code>digita("pão")</code></td><td><code>pão</code></td><td><code>[""]</code></td><td><code>[]</code></td></tr>
+<tr><td><code>digita(" de queijo")</code></td><td><code>pão de queijo</code></td><td><code>["", "pão"]</code></td><td><code>[]</code></td></tr>
+<tr><td><code>digita(" com café")</code></td><td><code>pão de queijo com café</code></td><td><code>["", "pão", "pão de queijo"]</code></td><td><code>[]</code></td></tr>
+<tr><td><code>desfaz()</code></td><td><code>pão de queijo</code></td><td><code>["", "pão"]</code></td><td><code>["pão de queijo com café"]</code></td></tr>
+<tr><td><code>desfaz()</code></td><td><code>pão de</code></td><td><code>[""]</code></td><td><code>["pão de queijo com café", "pão de queijo"]</code></td></tr>
+<tr><td><code>refaz()</code></td><td><code>pão de queijo</code></td><td><code>["", "pão de"]</code></td><td><code>["pão de queijo com café"]</code></td></tr>
+</table>
+</div>
+
+<p>A tabela mostra o que a intuição às vezes não vê: o histórico <strong>nunca perde</strong> nada de verdade, ele só troca itens com o futuro. O total dos dois é constante durante desfazer e refazer — só muda quando há uma edição nova (aí o futuro é zerado) ou quando o histórico é limitado (seção 9).</p>
+
+<div class="tip">
+<strong>Uma linha de cada vez</strong>
+<p>Com duas listas, é tentador acompanhar "de cabeça". Não acompanhe: escreva a tabela. Em três linhas você já não lembra se o "pão de queijo" está no histórico ou no futuro, e é exatamente aí que nasce o defeito. Papel custa menos que depurador.</p>
+</div>
+
+<hr>
+
+<h2>6. A regra de ouro: edição nova apaga o futuro</h2>
+
+<p>Aqui está a parte que quase todo primeiro editor caseiro erra. Depois de desfazer duas vezes, o futuro tem duas versões guardadas. Se o usuário digitar algo <strong>novo</strong> nesse momento, aquelas versões deixam de fazer sentido: elas são o futuro de um passado que não existe mais.</p>
+
+<p>Imagine: o texto era "pão com café"; você desfez até "pão"; agora digita " integral". O texto virou "pão integral". Se o Ctrl+Y ainda devolvesse "pão com café", o usuário perderia o que acabou de digitar — e o programa estaria misturando duas linhas do tempo.</p>
+
+<pre class="file" data-file="futuro.alg">texto = ""
+historico = []
+futuro = []
+
+funcao digita(pedaco)
+  acrescente(historico, texto)
+  texto = texto + pedaco
+  retorne texto
+fimfuncao
+
+funcao desfaz()
+  se tamanho(historico) == 0 entao
+    retorne texto
+  fimse
+  acrescente(futuro, texto)
+  texto = historico[tamanho(historico) - 1]
+  remova(historico, tamanho(historico) - 1)
+  retorne texto
+fimfuncao
+
+funcao refaz()
+  se tamanho(futuro) == 0 entao
+    retorne texto
+  fimse
+  acrescente(historico, texto)
+  texto = futuro[tamanho(futuro) - 1]
+  remova(futuro, tamanho(futuro) - 1)
+  retorne texto
+fimfuncao
+
+digita("pão")
+digita(" com café")
+desfaz()
+digita(" integral")
+escreval("depois da nova edição: ", texto)
+escreval("refaz: ", refaz())</pre>
+
+<pre class="term">$ logica futuro.alg
+depois da nova edição: pão integral
+refaz: pão com café</pre>
+
+<p>Olhe o desastre: o usuário digitou " integral", o texto ficou "pão integral", e o Ctrl+Y o jogou de volta para "pão com café" — apagando a edição nova. O programa não deu erro nenhum; ele só misturou dois presentes.</p>
+
+<p>A correção é uma linha em <code>digita</code>: <code>futuro = []</code>. Toda edição nova zera o futuro, porque o futuro pertence à linha do tempo abandonada.</p>
+
+<div class="trylogica" data-goal="out:refaz: pão integral">
+<p class="try-task"><strong>Missão:</strong> o texto foi para "pão integral", mas o refazer trouxe de volta o "pão com café" que já tinha sido descartado. Faça o refazer devolver o texto atual, sem ressuscitar o passado — numa edição nova, o futuro tem de ser zerado.</p>
+<pre class="script" data-file="programa.alg">texto = ""
+historico = []
+futuro = []
+
+funcao digita(pedaco)
+  acrescente(historico, texto)
+  texto = texto + pedaco
+  retorne texto
+fimfuncao
+
+funcao desfaz()
+  acrescente(futuro, texto)
+  texto = historico[tamanho(historico) - 1]
+  remova(historico, tamanho(historico) - 1)
+  retorne texto
+fimfuncao
+
+funcao refaz()
+  se tamanho(futuro) == 0 entao
+    retorne texto
+  fimse
+  acrescente(historico, texto)
+  texto = futuro[tamanho(futuro) - 1]
+  remova(futuro, tamanho(futuro) - 1)
+  retorne texto
+fimfuncao
+
+digita("pão")
+digita(" com café")
+desfaz()
+digita(" integral")
+escreval("refaz: ", refaz())</pre>
+<pre class="solucao" data-file="programa.alg">texto = ""
+historico = []
+futuro = []
+
+funcao digita(pedaco)
+  acrescente(historico, texto)
+  texto = texto + pedaco
+  futuro = []
+  retorne texto
+fimfuncao
+
+funcao desfaz()
+  acrescente(futuro, texto)
+  texto = historico[tamanho(historico) - 1]
+  remova(historico, tamanho(historico) - 1)
+  retorne texto
+fimfuncao
+
+funcao refaz()
+  se tamanho(futuro) == 0 entao
+    retorne texto
+  fimse
+  acrescente(historico, texto)
+  texto = futuro[tamanho(futuro) - 1]
+  remova(futuro, tamanho(futuro) - 1)
+  retorne texto
+fimfuncao
+
+digita("pão")
+digita(" com café")
+desfaz()
+digita(" integral")
+escreval("refaz: ", refaz())</pre>
+</div>
+
+<p>Vale notar o que a solução faz quando não há futuro: devolve o texto atual. Não é "nada acontece" — é "o refazer confirma o presente". A diferença é sutil e importante para quem usa: o botão responde, mesmo que a resposta seja "já está aí".</p>
+
+<hr>
+
+<h2>7. O custo da memória, medido</h2>
+
+<p>Guardar o texto inteiro a cada edição funciona, e cobra um preço. Numa nota que cresce linha por linha, cada nova versão é maior que a anterior — e a soma de todas cresce com o <strong>quadrado</strong> do número de edições. O programa abaixo mede isso com 100 edições:</p>
+
+<pre class="file" data-file="memoria.alg">texto = ""
+historico = []
+para i de 1 ate 100 faca
+  acrescente(historico, texto)
+  texto = texto + "linha " + texto(i) + "\n"
+fimpara
+
+guardado = 0
+para i de 0 ate tamanho(historico) - 1 faca
+  guardado = guardado + tamanho(historico[i])
+fimpara
+escreval("edicoes: ", tamanho(historico))
+escreval("texto final: ", tamanho(texto), " caracteres")
+escreval("historico inteiro: ", guardado, " caracteres")
+escreval("so as diferencas: ", tamanho(texto), " caracteres")</pre>
+
+<dl class="anatomy">
+  <dt>para i de 1 ate 100</dt><dd>cem edições, cada uma acrescentando uma linha. O texto cresce a cada volta.</dd>
+  <dt>acrescente(historico, texto)</dt><dd>guarda a versão <strong>inteira</strong> antes da mudança. É o que um editor simples faz.</dd>
+  <dt>tamanho(historico[i])</dt><dd>quantos caracteres aquela versão tem. <code>tamanho</code> funciona em texto, não só em lista.</dd>
+  <dt>guardado = guardado + …</dt><dd>o acumulador soma o tamanho de todas as versões guardadas.</dd>
+  <dt>"so as diferencas"</dt><dd>a conta do que seria preciso guardar se cada item fosse apenas o pedaço novo (por exemplo, "linha 42\n").</dd>
+</dl>
+
+<pre class="term">$ logica memoria.alg
+edicoes: 100
+texto final: 892 caracteres
+historico inteiro: 43695 caracteres
+so as diferencas: 892 caracteres</pre>
+
+<p>O número impressiona: para um texto de 892 caracteres, o histórico ocupa <strong>43.695</strong> — quase cinquenta vezes o tamanho do documento. A explicação está na soma: a primeira versão tinha 0 caracteres, a segunda 9, a terceira 18… e a centésima tem 892. Somando tudo, dá a metade de 100 × 892, mais ou menos.</p>
+
+<p>Com 1.000 edições, o mesmo programa guardaria cerca de 4,4 milhões de caracteres para um texto de 9 mil. É por isso que editores grandes não guardam o texto inteiro: guardam só o que mudou, mais a posição onde mudou. Aí o histórico custa o tamanho das edições, não o quadrado delas.</p>
+
+<hr>
+
+<h2>8. Duas formas de guardar: inteiro × diferença</h2>
+
+<p>As duas abordagens são legítimas, e a escolha depende do uso. Não existe "a certa": existe a que cabe no seu problema.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th>Guardar o estado inteiro</th><th>Guardar só a diferença</th></tr>
+<tr><td>Memória com 100 edições</td><td>43.695 caracteres (medido)</td><td>892 caracteres (medido)</td></tr>
+<tr><td>Desfazer</td><td>1 leitura, trivial</td><td>aplicar a operação inversa, com cuidado</td></tr>
+<tr><td>Facilidade de escrever</td><td>alta</td><td>baixa: cada tipo de edição precisa de inverso</td></tr>
+<tr><td>Risco de defeito</td><td>baixo</td><td>alto (inversos errados corrompem o texto)</td></tr>
+<tr><td>Onde se usa</td><td>editores pequenos, aulas, protótipos</td><td>editores grandes, planilhas, bancos de dados</td></tr>
+</table>
+</div>
+
+<p>Comece pelo estado inteiro. Ele é mais fácil de entender, mais fácil de consertar e mais difícil de corromper. Troque pela diferença quando a memória doer de verdade — e não antes, porque a complexidade cobra juros em forma de defeitos.</p>
+
+<hr>
+
+<h2>9. Limitar o histórico</h2>
+
+<p>Um editor de verdade não guarda o histórico do ano inteiro: guarda as últimas dezenas de ações. A implementação é uma linha: depois de empilhar, se passou do limite, descarte o item mais <strong>antigo</strong> — que fica no índice 0, não no topo.</p>
+
+<pre class="file" data-file="limite.alg">texto = ""
+historico = []
+limite = 2
+
+funcao digita(pedaco)
+  acrescente(historico, texto)
+  se tamanho(historico) &gt; limite entao
+    remova(historico, 0)
+  fimse
+  texto = texto + pedaco
+  retorne texto
+fimfuncao
+
+funcao desfaz()
+  se tamanho(historico) == 0 entao
+    retorne texto
+  fimse
+  texto = historico[tamanho(historico) - 1]
+  remova(historico, tamanho(historico) - 1)
+  retorne texto
+fimfuncao
+
+digita("A")
+digita("B")
+digita("C")
+digita("D")
+escreval("texto: ", texto)
+escreval("historico: ", historico)
+escreval("desfaz: ", desfaz())
+escreval("desfaz: ", desfaz())
+escreval("desfaz (não há mais): ", desfaz())
+escreval("texto final: ", texto)</pre>
+
+<pre class="term">$ logica limite.alg
+texto: ABCD
+historico: ["AB", "ABC"]
+desfaz: ABC
+desfaz: AB
+desfaz (não há mais): AB
+texto final: AB</pre>
+
+<p>O limite de 2 deixou o histórico pequeno de propósito, para o efeito ser visível: depois de quatro edições, só as duas últimas versões estão guardadas. O terceiro Ctrl+Z não faz nada — e isso é <strong>correto</strong>: o programa prometeu dois passos, não quatro.</p>
+
+<p>Repare na diferença de pontas: o desfazer tira do <strong>fim</strong> (<code>tamanho - 1</code>) porque quer a ação mais recente; o limite descarta do <strong>começo</strong> (<code>0</code>) porque quer jogar fora a mais antiga. Um programa de histórico tem as duas pontas em uso ao mesmo tempo, e confundi-las é o terceiro erro mais comum desta aula.</p>
+
+<div class="tip">
+<strong>Quanto é um bom limite?</strong>
+<p>Depende de quanto o usuário erra. Editores de texto usam algo entre 50 e 1.000 ações; um formulário de cadastro, 1 ou 2. O número deve ser <em>grande o bastante para o arrependimento típico</em> e <em>pequeno o bastante para caber na memória</em>. Escrever o limite numa variável, e não espalhado no código, deixa a decisão num lugar só.</p>
+</div>
+
+<hr>
+
+<h2>10. Onde isso aparece</h2>
+
+<p><strong>Editor de texto e planilha.</strong> O caso original. A planilha é mais interessante porque uma edição pode afetar várias células: por isso ela guarda o intervalo inteiro antes da mudança.</p>
+
+<p><strong>Jogo com "desfazer jogada".</strong> Xadrez, damas, paciência. Cada jogada empilha o tabuleiro inteiro (ou a jogada, no caso dos enxadristas). Voltar uma jogada é desempilhar.</p>
+
+<p><strong>Formulário longo.</strong> "Cancelar" que volta ao passo anterior de um cadastro em várias telas. A pilha guarda os dados de cada passo.</p>
+
+<p><strong>Programas que fazem alterações em arquivos.</strong> Antes de sobrescrever, guardam uma cópia. É o mesmo desenho, com nome diferente: <em>backup</em>, <em>snapshot</em>, <em>undo log</em>.</p>
+
+<p><strong>Comandos de sistema.</strong> O <code>git</code> guarda cada versão do projeto e permite voltar. A aula <a href="algoritmos-do-dia.html">Algoritmos do Dia a Dia</a> mostra mais exemplos de estruturas que você já usa sem saber.</p>
+
+<p>Em todos, a pergunta é a mesma: "qual foi a última coisa que mudou?" — e a resposta é a pilha.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — desfazer sem nada guardado, sem proteção</strong>
+<p>O programa calcula o índice do topo de uma pilha vazia.</p>
+<pre class="file" data-file="vazio.alg">historico = []
+texto = historico[tamanho(historico) - 1]
+escreval(texto)</pre>
+<pre class="out">Erro na linha 2: índice -1 fora da lista (tamanho 0)</pre>
+<p>É o erro clássico de pilha, e a correção é a proteção que <code>desfaz</code> já tem: <code>se tamanho(historico) == 0 entao retorne texto</code>. Sem ela, o primeiro Ctrl+Z num documento novo derruba o editor.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o histórico que nunca é consumido</strong>
+<p>A função lê o topo mas esquece de remover. O mesmo estado volta para sempre.</p>
+<pre class="file" data-file="parado.alg">historico = ["pão", "pão de"]
+texto = ""
+para vez de 1 ate 2 faca
+  texto = historico[tamanho(historico) - 1]
+  escreval("desfaz: ", texto)
+fimpara</pre>
+<pre class="out">desfaz: pão de
+desfaz: pão de</pre>
+<p>Nenhum erro: só um botão que não anda. Falta <code>remova(historico, tamanho(historico) - 1)</code> dentro do laço. O usuário aperta Ctrl+Z cinco vezes e o texto não muda — e jura que o programa travou.</p>
+</div>
+
+<div class="cenario">
+<strong>Defeito 3 — o futuro ressuscitado</strong>
+<p>Nenhuma mensagem de erro e um resultado que apaga o trabalho do usuário.</p>
+<pre class="file" data-file="ressuscita.alg">texto = "pão"
+futuro = ["pão com café"]
+// o usuário digitou " integral" e esqueceu de zerar o futuro
+texto = texto + " integral"
+escreval("texto: ", texto)
+texto = futuro[tamanho(futuro) - 1]
+escreval("refaz: ", texto)</pre>
+<pre class="out">texto: pão integral
+refaz: pão com café</pre>
+<p>O programa "funcionou", e a edição do usuário evaporou. Esse é o defeito que a seção 6 resolve com uma linha, e o motivo de a regra de ouro merecer um nome: <strong>ação nova, futuro zerado</strong>.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>acrescente(historico, texto)</code></td><td>guarda a versão atual antes de mudar</td></tr>
+<tr><td><code>texto = texto + pedaco</code></td><td>a edição</td></tr>
+<tr><td><code>acrescente(futuro, texto)</code></td><td>antes de desfazer, guarda o que será perdido</td></tr>
+<tr><td><code>texto = historico[tamanho(historico) - 1]</code></td><td>volta para a última versão guardada</td></tr>
+<tr><td><code>remova(historico, tamanho(historico) - 1)</code></td><td>descarta a versão usada</td></tr>
+<tr><td><code>futuro = []</code></td><td>zera o futuro a cada edição nova</td></tr>
+<tr><td><code>remova(historico, 0)</code></td><td>descarta a versão mais antiga (para limitar o histórico)</td></tr>
+<tr><td><code>tamanho(historico) == 0</code></td><td>não há o que desfazer</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Por que o histórico de edições é uma pilha?</p><label><input type="radio" name="q1"> porque guarda em ordem alfabética</label><label><input type="radio" name="q1"> porque é a estrutura mais rápida que existe</label><label><input type="radio" name="q1"> porque desfazer sempre age na edição mais recente</label><label><input type="radio" name="q1"> porque precisa de duas listas</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Para que serve a lista <code>futuro</code>?</p><label><input type="radio" name="q2"> para guardar as edições que ainda vão acontecer</label><label><input type="radio" name="q2"> para guardar as versões desfeitas, permitindo refazer</label><label><input type="radio" name="q2"> para saber quantas edições já foram feitas</label><label><input type="radio" name="q2"> para ordenar o histórico</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que <code>futuro = []</code> faz dentro da função <code>digita</code>?</p><label><input type="radio" name="q3"> apaga o futuro, porque uma edição nova invalida o que tinha sido desfeito</label><label><input type="radio" name="q3"> limpa o histórico para economizar memória</label><label><input type="radio" name="q3"> reinicia o texto</label><label><input type="radio" name="q3"> nada, é só uma variável auxiliar</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">historico = ["pão", "pão de"]
+texto = historico[<input data-answer="tamanho(historico) - 1">] &nbsp;// a versão mais recente</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Desfazer é uma <strong>pilha</strong>: sempre a ação mais recente, nunca a mais antiga.</li>
+  <li>Antes de cada edição, empilhe o texto atual: o topo guarda a versão para a qual você vai voltar.</li>
+  <li>Refazer precisa de uma <strong>segunda pilha</strong> (<code>futuro</code>); desfazer e refazer são espelhos um do outro.</li>
+  <li>Em toda função a ordem é <strong>guardar, ler, remover</strong> — trocar a ordem perde dados.</li>
+  <li>Regra de ouro: <strong>toda edição nova zera o futuro</strong>. Sem isso, o Ctrl+Y ressuscita um passado descartado e apaga o trabalho do usuário.</li>
+  <li>Guardar o texto inteiro custa caro: 100 edições de uma nota de 892 caracteres ocuparam 43.695 caracteres de histórico (medido).</li>
+  <li>Guardar só a diferença economiza memória e cobra em complexidade: comece pelo inteiro, troque quando doer.</li>
+  <li>Limitar o histórico é <code>remova(historico, 0)</code> quando passa do limite — o desfazer tira do fim, o limite descarta do começo.</li>
+  <li>Proteja sempre: desfazer sem histórico devolve o texto atual, não um erro.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila de Atendimento — senhas, espera e prioridade | Guia Lógica</title>
+<meta name="description" content="Monte uma fila de atendimento em pseudocódigo: gerar senha, guardar nomes, medir a espera de cada cliente, calcular a média do dia e respeitar a preferencial sem parar a normal.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Fila de Atendimento</span></h1>
+
+<p class="intro">Sete da manhã na padaria da <strong>Ana</strong>, e a fila do pão quente já dobra o balcão. Ela tenta organizar num papel: anota o nome de quem chega, risca quem já foi atendido, conta quantos faltam. Funciona com cinco pessoas; com cinquenta, a Ana perde o papel, atende duas vezes a mesma senhora e esquece o rapaz do canto. Este é o projeto completo da aula: transformar aquele papel num programa que dá senha, guarda quem chegou, mede quanto cada um esperou e ainda respeita a fila preferencial. Vamos em quatro versões, cada uma resolvendo um problema da anterior — do jeito que um programa nasce de verdade.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>A construir o programa em <strong>quatro versões</strong>, cada uma com um problema novo resolvido.</li>
+  <li>A usar um <strong>contador de senha</strong> separado do conteúdo da fila.</li>
+  <li>A ler nomes do teclado com <code>leia()</code> e guardá-los numa fila.</li>
+  <li>A medir a <strong>espera</strong> de cada cliente guardando o minuto de chegada junto do nome.</li>
+  <li>A calcular <strong>média</strong> e <strong>maior espera</strong> do dia sem perder nenhum caso.</li>
+  <li>A manter duas filas (preferencial e normal) com uma regra de prioridade clara.</li>
+  <li>Os defeitos mais comuns: tempo que não anda, conta de espera invertida e fila que para quando uma das duas esvazia.</li>
+  <li>O custo do programa com 200 clientes por dia, medido no interpretador.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no <strong>interpretador do guia</strong>, na máquina fictícia da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). Esta aula usa o que as anteriores ensinaram: a <a href="fila.html">Fila</a> (entrar no fim, sair do começo) e a <a href="pilha.html">Pilha</a>. Se você ainda não sabe o que é uma lista, comece por <a href="variavel.html">Variáveis</a>.</p>
+
+<hr>
+
+<h2>1. A ideia: o papel da Ana</h2>
+
+<p>O sistema que a Ana usa hoje é uma folha de caderno com três colunas: <em>senha</em>, <em>nome</em> e <em>hora que chegou</em>. Cada linha é um cliente. Atender é olhar a primeira linha, anotar a hora do atendimento e riscar. A folha é uma <strong>fila</strong>: quem está em cima é o próximo.</p>
+
+<p>O que o programa precisa fazer é exatamente isso — e mais uma coisa que o papel não faz: <strong>somar</strong>. No fim do dia a Ana quer saber a espera média e o recorde de espera, para decidir se contrata mais uma pessoa no sábado. Papel não calcula; programa calcula.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No papel da Ana</th><th>No programa</th></tr>
+<tr><td>A coluna de nomes, de cima para baixo</td><td>a lista <code>nomes</code>, do índice 0 para o fim</td></tr>
+<tr><td>A coluna de horas de chegada</td><td>a lista <code>chegadas</code>, na mesma posição</td></tr>
+<tr><td>Riscar a primeira linha</td><td><code>remova(nomes, 0)</code></td></tr>
+<tr><td>O número da próxima senha</td><td>uma variável <code>senha</code> que só cresce</td></tr>
+<tr><td>O relógio da parede</td><td>uma variável <code>agora</code> em minutos</td></tr>
+<tr><td>O total de espera do dia</td><td><code>total_espera</code></td></tr>
+</table>
+</div>
+
+<p>Repare que o relógio virou uma variável. Isso é uma decisão didática importante: em vez de perguntar as horas ao sistema (o que o guia não faz), o programa <strong>simula</strong> o tempo — cada atendimento leva 5 minutos, e o relógio anda de 5 em 5. Todo o raciocínio sobre espera continua igual; só o "tic-tac" é feito por você.</p>
+
+<hr>
+
+<h2>2. Versão 1: só a senha, sem fila</h2>
+
+<p>A primeira versão é a mais simples possível: um contador que entrega senhas. Não guarda nome, não guarda ordem — só responde "qual é a próxima?". Parece pouco, e é: serve para mostrar que <strong>senha não é fila</strong>. Um número crescente não sabe quem está esperando.</p>
+
+<pre class="file" data-file="senha.alg">ultima = 0
+
+funcao nova_senha()
+  ultima = ultima + 1
+  retorne ultima
+fimfuncao
+
+escreval("senha ", nova_senha())
+escreval("senha ", nova_senha())
+escreval("senha ", nova_senha())
+escreval("ultima entregue: ", ultima)</pre>
+
+<dl class="anatomy">
+  <dt>ultima = 0</dt><dd>o contador começa em zero: nenhuma senha entregue hoje. Ele fica <strong>fora</strong> da função para não ser zerado a cada chamada.</dd>
+  <dt>funcao nova_senha()</dt><dd>os parênteses vazios dizem que a função não precisa de dado nenhum para trabalhar. Ela usa o contador que já existe.</dd>
+  <dt>ultima = ultima + 1</dt><dd>o coração do contador: soma 1 ao valor antigo e guarda. Cada chamada entrega um número novo, e nenhum se repete.</dd>
+  <dt>retorne ultima</dt><dd>devolve a senha recém-criada. Quem chamou pode mostrar, guardar ou comparar.</dd>
+  <dt>escreval("senha ", nova_senha())</dt><dd>mostra o texto e o resultado da função na mesma linha. A função é executada antes de o <code>escreval</code> montar a saída.</dd>
+</dl>
+
+<pre class="term">$ logica senha.alg
+senha 1
+senha 2
+senha 3
+ultima entregue: 3</pre>
+
+<p>Três senhas, em ordem, sem repetição. O que essa versão <strong>não</strong> responde: quem tem a senha 2? Se a pessoa não aparece quando é chamada, a padaria não tem como saber que ela ainda está ali. A próxima versão resolve isso guardando os nomes.</p>
+
+<div class="tip">
+<strong>Por que a variável fica fora da função</strong>
+<p>Se <code>ultima = 0</code> estivesse dentro de <code>nova_senha()</code>, cada chamada recomeçaria do zero e todas as senhas seriam 1. Variável criada dentro da função nasce e morre com ela; a que fica fora dura o programa inteiro. Essa é a mesma ideia de <a href="variavel.html">escopo</a> que a aula de variáveis apresenta, agora com consequência prática.</p>
+</div>
+
+<hr>
+
+<h2>3. Versão 2: guardar quem chegou</h2>
+
+<p>Agora a fila entra em cena. Cada cliente que chega é acrescentado no <strong>fim</strong> da lista; cada atendimento tira do <strong>começo</strong>. O programa pergunta quantos chegaram, lê os nomes e atende na ordem, carimbando o minuto de cada atendimento.</p>
+
+<pre class="file" data-file="atendimento.alg">nomes = []
+escreval("Quantos clientes chegaram?")
+quantos = 0
+leia(quantos)
+
+para i de 1 ate quantos faca
+  nome = ""
+  leia(nome)
+  acrescente(nomes, nome)
+fimpara
+
+senha = 0
+agora = 0
+enquanto tamanho(nomes) &gt; 0 faca
+  senha = senha + 1
+  escreval("senha ", senha, " - ", nomes[0], " as ", agora, " min")
+  remova(nomes, 0)
+  agora = agora + 5
+fimenquanto
+escreval("atendidos: ", senha)</pre>
+
+<dl class="anatomy">
+  <dt>leia(quantos)</dt><dd>lê <strong>uma linha</strong> da entrada e guarda na variável. Como <code>quantos</code> já é número, o texto lido é convertido; se não for número, o programa para com erro (seção 10).</dd>
+  <dt>para i de 1 ate quantos</dt><dd>repete uma vez por cliente. Repare que o <code>i</code> não é usado dentro do laço: ele só conta as voltas. Quando o contador não serve para nada além de contar, isso é normal.</dd>
+  <dt>nome = ""</dt><dd>cria a variável vazia <strong>antes</strong> do <code>leia</code>. O <code>leia</code> precisa de uma variável que já exista para saber onde guardar.</dd>
+  <dt>acrescente(nomes, nome)</dt><dd>o cliente entra no fim da fila, preservando a ordem de chegada. É a única operação de entrada da fila.</dd>
+  <dt>nomes[0]</dt><dd>o próximo a ser atendido. Sempre o índice 0, nunca o último.</dd>
+  <dt>remova(nomes, 0)</dt><dd>risca a primeira linha da folha. A partir daqui, o segundo cliente passa a ser o primeiro.</dd>
+</dl>
+
+<p>Como o guia precisa de saídas repetíveis, a entrada vai junto do comando, na opção <code>--digitar</code> — uma linha por resposta:</p>
+
+<pre class="term">$ logica atendimento.alg --digitar "3
+Ana
+Bruno
+Carla"
+Quantos clientes chegaram?
+senha 1 - Ana as 0 min
+senha 2 - Bruno as 5 min
+senha 3 - Carla as 10 min
+atendidos: 3</pre>
+
+<p>No seu terminal, o programa pergunta e você digita cada nome; aqui as respostas entram de uma vez e a saída fica registrada. Repare que o "Quantos clientes chegaram?" aparece sozinho porque o <code>escreval</code> pula linha — e o número 3 não é mostrado, ele foi só consumido. É por isso que a primeira senha sai em 0 min: a Ana abriu a padaria e já tinha gente esperando.</p>
+
+<div class="trylogica" data-goal="out:senha 3 - Carla as 10 min">
+<p class="try-task"><strong>Missão:</strong> as três senhas saem todas no minuto 0, porque o relógio nunca anda. Faça cada atendimento gastar 5 minutos, para a terceira senha sair às 10. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla"]
+senha = 0
+agora = 0
+enquanto tamanho(nomes) &gt; 0 faca
+  senha = senha + 1
+  escreval("senha ", senha, " - ", nomes[0], " as ", agora, " min")
+  remova(nomes, 0)
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla"]
+senha = 0
+agora = 0
+enquanto tamanho(nomes) &gt; 0 faca
+  senha = senha + 1
+  escreval("senha ", senha, " - ", nomes[0], " as ", agora, " min")
+  remova(nomes, 0)
+  agora = agora + 5
+fimenquanto</pre>
+</div>
+
+<p>Uma linha muda o programa inteiro. Sem <code>agora = agora + 5</code>, o relógio fica parado e todas as senhas recebem o mesmo horário — um defeito que não dá erro e por isso passa batido em qualquer teste que só olhe se o programa "rodou".</p>
+
+<hr>
+
+<h2>4. Versão 3: medir a espera</h2>
+
+<p>Para saber quanto alguém esperou, é preciso guardar <strong>quando chegou</strong>. Duas informações por cliente, então duas listas paralelas: <code>nomes</code> e <code>chegadas</code>. Elas andam juntas — quem está no índice 0 de uma está no índice 0 da outra. Isso se chama lista paralela, e a regra é sagrada: <strong>toda operação feita numa tem de ser feita na outra</strong>.</p>
+
+<pre class="file" data-file="espera.alg">nomes = []
+chegadas = []
+acrescente(nomes, "Ana")
+acrescente(chegadas, 0)
+acrescente(nomes, "Bruno")
+acrescente(chegadas, 3)
+acrescente(nomes, "Carla")
+acrescente(chegadas, 9)
+acrescente(nomes, "dona Zilda")
+acrescente(chegadas, 10)
+acrescente(nomes, "seu José")
+acrescente(chegadas, 11)
+
+agora = 0
+total_espera = 0
+maior_espera = 0
+senha = 0
+enquanto tamanho(nomes) &gt; 0 faca
+  nome = nomes[0]
+  chegou = chegadas[0]
+  remova(nomes, 0)
+  remova(chegadas, 0)
+  se agora &lt; chegou entao
+    agora = chegou
+  fimse
+  espera = agora - chegou
+  senha = senha + 1
+  total_espera = total_espera + espera
+  se espera &gt; maior_espera entao
+    maior_espera = espera
+  fimse
+  escreval("senha ", senha, " - ", nome, ": esperou ", espera, " min")
+  agora = agora + 5
+fimenquanto
+escreval("atendidos: ", senha)
+escreval("espera media: ", total_espera / senha)
+escreval("maior espera: ", maior_espera)</pre>
+
+<dl class="anatomy">
+  <dt>nome = nomes[0] / chegou = chegadas[0]</dt><dd>as duas leituras <strong>antes</strong> de remover. Se remover primeiro, o nome e a hora somem antes de serem usados.</dd>
+  <dt>remova(nomes, 0) / remova(chegadas, 0)</dt><dd>os dois <code>remova</code> andam juntos. Esquecer um deles desalinha as listas para sempre — é o defeito mais caro desta aula.</dd>
+  <dt>se agora &lt; chegou entao agora = chegou</dt><dd>se o atendente está livre <strong>antes</strong> de o cliente chegar, ele espera. O relógio pula para a hora da chegada; sem isso, a espera sairia negativa.</dd>
+  <dt>espera = agora - chegou</dt><dd>a conta da espera: hora do atendimento menos hora da chegada. Simples de escrever, fácil de inverter (veja a caixa da seção 6).</dd>
+  <dt>total_espera = total_espera + espera</dt><dd>o acumulador do dia. A média só existe porque alguém somou tudo.</dd>
+  <dt>se espera &gt; maior_espera entao</dt><dd>guarda o recorde. Compare com o <strong>maior até agora</strong>, nunca com o último.</dd>
+  <dt>agora = agora + 5</dt><dd>cada atendimento leva 5 minutos. É a regra do relógio simulado; mudar para 3 ou 8 muda todos os resultados.</dd>
+  <dt>total_espera / senha</dt><dd>a média. A divisão aqui é real (<code>17 / 5</code> dá <code>3.4</code>), então não é preciso se preocupar com sobras.</dd>
+</dl>
+
+<pre class="term">$ logica espera.alg
+senha 1 - Ana: esperou 0 min
+senha 2 - Bruno: esperou 2 min
+senha 3 - Carla: esperou 1 min
+senha 4 - dona Zilda: esperou 5 min
+senha 5 - seu José: esperou 9 min
+atendidos: 5
+espera media: 3.4
+maior espera: 9</pre>
+
+<p>Leia os números com a Ana: Bruno chegou no minuto 3 e foi atendido no 5 — esperou 2. Dona Zilda chegou no 10 e esperou 5 porque o atendente só ficou livre no 15. Seu José chegou no 11 e esperou 9: foi o azarado do dia. A média de 3,4 minutos esconde essa diferença, e é por isso que o relatório mostra <strong>as duas</strong> — média e recorde.</p>
+
+<hr>
+
+<h2>5. O teste de mesa de um atendimento</h2>
+
+<p>Acompanhe as primeiras voltas do laço, com atenção ao relógio simulado. Uma linha por volta, e a coluna <code>agora</code> mostrando o efeito do <code>+5</code> no fim:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>nome</code></th><th><code>chegou</code></th><th><code>agora</code> no atendimento</th><th><code>espera</code></th><th><code>agora</code> no fim</th></tr>
+<tr><td>1ª</td><td>Ana</td><td>0</td><td>0</td><td>0</td><td>5</td></tr>
+<tr><td>2ª</td><td>Bruno</td><td>3</td><td>5</td><td>2</td><td>10</td></tr>
+<tr><td>3ª</td><td>Carla</td><td>9</td><td>10</td><td>1</td><td>15</td></tr>
+<tr><td>4ª</td><td>dona Zilda</td><td>10</td><td>15</td><td>5</td><td>20</td></tr>
+<tr><td>5ª</td><td>seu José</td><td>11</td><td>20</td><td>9</td><td>25</td></tr>
+</table>
+</div>
+
+<p>Na segunda volta aparece o caso que o <code>se agora &lt; chegou</code> resolve: o relógio estava em 5 e Bruno chegou no 3 — nada a ajustar. Se o relógio estivesse em 2, o programa o empurraria para 3 antes de calcular a espera, que sairia 0 em vez de -1. Um teste de mesa com uma chegada "no futuro" (digamos, minuto 30 depois dos outros) mostra esse caminho em ação.</p>
+
+<div class="tip">
+<strong>Faça o teste com a fila vazia</strong>
+<p>Zero clientes é o caso que mais quebra programas de verdade. Com <code>quantos = 0</code> o laço de leitura não roda, a fila fica vazia e o segundo laço também não roda. As linhas finais, porém, dividem por <code>senha</code> — que vale 0 — e o programa para com <em>divisão por zero</em>. Proteja o relatório: só calcule a média se <code>senha &gt; 0</code>.</p>
+</div>
+
+<hr>
+
+<h2>6. A conta da espera: fácil de inverter</h2>
+
+<p>A linha <code>espera = agora - chegou</code> tem duas versões erradas que parecem certas: somar em vez de subtrair, e trocar a ordem. As duas rodam sem erro e dão números absurdos — 8 minutos de espera para quem chegou 2 minutos atrás.</p>
+
+<div class="trylogica" data-goal="out:Bruno esperou 2 min">
+<p class="try-task"><strong>Missão:</strong> Bruno chegou no minuto 3 e está sendo atendido no minuto 5. O programa diz que ele esperou 8. Conserte a conta e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Bruno"]
+chegadas = [3]
+agora = 5
+nome = nomes[0]
+chegou = chegadas[0]
+espera = agora + chegou
+escreval(nome, " esperou ", espera, " min")</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Bruno"]
+chegadas = [3]
+agora = 5
+nome = nomes[0]
+chegou = chegadas[0]
+espera = agora - chegou
+escreval(nome, " esperou ", espera, " min")</pre>
+</div>
+
+<p>Vale fixar com uma frase: <strong>espera é o que passou, não o que somou</strong>. Sempre a hora de depois menos a hora de antes. Se o resultado der negativo, o problema não é a conta: é o relógio que não foi ajustado para a chegada.</p>
+
+<hr>
+
+<h2>7. Versão 4: preferencial e normal</h2>
+
+<p>A padaria tem fila preferencial, e a regra escrita na parede é: "atende-se alternadamente, um preferencial e um normal, enquanto houver nas duas filas". Duas listas, um contador de senha e a ordem dos testes fazem o serviço:</p>
+
+<pre class="file" data-file="duas-filas.alg">preferencial = ["dona Zilda", "seu José"]
+normal = ["Ana", "Bruno", "Carla"]
+agora = 0
+senha = 0
+
+enquanto tamanho(preferencial) &gt; 0 ou tamanho(normal) &gt; 0 faca
+  se tamanho(preferencial) &gt; 0 entao
+    senha = senha + 1
+    escreval("senha ", senha, " - ", preferencial[0], " (preferencial), ", agora, " min")
+    remova(preferencial, 0)
+    agora = agora + 5
+  fimse
+  se tamanho(normal) &gt; 0 entao
+    senha = senha + 1
+    escreval("senha ", senha, " - ", normal[0], ", ", agora, " min")
+    remova(normal, 0)
+    agora = agora + 5
+  fimse
+fimenquanto
+escreval("atendidos: ", senha)</pre>
+
+<pre class="term">$ logica duas-filas.alg
+senha 1 - dona Zilda (preferencial), 0 min
+senha 2 - Ana, 5 min
+senha 3 - seu José (preferencial), 10 min
+senha 4 - Bruno, 15 min
+senha 5 - Carla, 20 min</pre>
+
+<p>O <code>ou</code> na condição do <code>enquanto</code> é o que mantém o programa vivo até as duas filas esvaziarem. Com <code>e</code>, ele pararia quando a preferencial acabasse e deixaria Ana, Bruno e Carla esperando para sempre — sem erro, sem aviso, só clientes indo embora. Essa diferença de uma letra é a causa de metade dos programas de fila que "travam" no mundo real.</p>
+
+<div class="trylogica" data-goal="out:atendidos: 3">
+<p class="try-task"><strong>Missão:</strong> o programa atendeu só a dona Zilda e parou, deixando a fila normal cheia. Faça ele atender as três pessoas e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preferencial = ["dona Zilda"]
+normal = ["Ana", "Bruno"]
+senha = 0
+enquanto tamanho(preferencial) &gt; 0 e tamanho(normal) &gt; 0 faca
+  senha = senha + 1
+  escreval(senha, " - ", preferencial[0], " (preferencial)")
+  remova(preferencial, 0)
+fimenquanto
+escreval("atendidos: ", senha)</pre>
+<pre class="solucao" data-file="programa.alg">preferencial = ["dona Zilda"]
+normal = ["Ana", "Bruno"]
+senha = 0
+enquanto tamanho(preferencial) &gt; 0 ou tamanho(normal) &gt; 0 faca
+  se tamanho(preferencial) &gt; 0 entao
+    senha = senha + 1
+    escreval(senha, " - ", preferencial[0], " (preferencial)")
+    remova(preferencial, 0)
+  senao
+    senha = senha + 1
+    escreval(senha, " - ", normal[0])
+    remova(normal, 0)
+  fimse
+fimenquanto
+escreval("atendidos: ", senha)</pre>
+</div>
+
+<p>Repare que a solução usa <code>senao</code>, e não um segundo <code>se</code>: só se a preferencial estiver vazia é que a normal é chamada. Com dois <code>se</code> independentes, o programa alternaria sempre — o que também é uma regra válida, só não é a que está escrita na parede. <strong>A política de atendimento é a ordem dos testes.</strong></p>
+
+<hr>
+
+<h2>8. Três regras de prioridade possíveis</h2>
+
+<p>Não existe regra certa: existe regra <em>decidida</em>. As três mais comuns, com o efeito de cada uma na espera:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra</th><th>Como fica no código</th><th>Efeito na fila normal</th></tr>
+<tr><td>preferencial primeiro, sempre</td><td>um <code>se</code>, sem alternar</td><td>espera cresce sem limite enquanto houver preferencial</td></tr>
+<tr><td>1 preferencial, 1 normal</td><td>dois <code>se</code> seguidos</td><td>espera cresce devagar, mas cresce se a preferencial for grande</td></tr>
+<tr><td>2 preferenciais, 1 normal</td><td>dois blocos, o primeiro repetido</td><td>favorece o preferencial e ainda movimenta a normal</td></tr>
+</table>
+</div>
+
+<p>Para medir o efeito de cada regra, o relatório da seção 4 é o juiz: a <strong>maior espera</strong> mostra quem foi prejudicado, e a <strong>média</strong> mostra o dia como um todo. Mudar a política sem medir é trocar um problema por outro — exatamente o assunto da aula <a href="quando-otimizar.html">Quando Vale Otimizar</a>, aplicado a pessoas em vez de segundos de máquina.</p>
+
+<hr>
+
+<h2>9. O defeito que ninguém vê: a fila que não anda</h2>
+
+<p>Existe um defeito silencioso que merece seção própria porque aparece em quase todo primeiro projeto de fila: o programa <strong>lê</strong> o primeiro da fila, mas esquece de <strong>removê-lo</strong>. O resultado é o mesmo cliente chamado para sempre.</p>
+
+<pre class="file" data-file="parada.alg">nomes = ["Ana", "Bruno"]
+voltas = 0
+enquanto tamanho(nomes) &gt; 0 faca
+  escreval("chamando ", nomes[0])
+  voltas = voltas + 1
+  se voltas == 4 entao
+    remova(nomes, 0)
+  fimse
+fimenquanto</pre>
+
+<pre class="term">$ logica parada.alg
+chamando Ana
+chamando Ana
+chamando Ana
+chamando Ana</pre>
+
+<p>Aqui a remoção acontece só na quarta volta, para o exemplo não rodar para sempre. Ana é chamada quatro vezes e Bruno nenhuma. Em produção, esse programa roda até o teto de voltas do interpretador (<em>o laço passou de 10.000.000 de voltas</em>) ou até alguém desligar o computador.</p>
+
+<p>A defesa é sempre a mesma, e vale como rotina de revisão: para cada <code>enquanto</code> de fila, responda em voz alta <em>"o que faz esta fila diminuir?"</em>. Se a resposta não for um <code>remova</code> ou um <code>inicio = inicio + 1</code>, o laço está errado.</p>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — atender com a fila vazia</strong>
+<p>O expediente terminou e o programa tenta chamar mais um.</p>
+<pre class="file" data-file="vazia.alg">nomes = []
+escreval("proximo: ", nomes[0])</pre>
+<pre class="out">Erro na linha 2: índice 0 fora da lista (tamanho 0)</pre>
+<p>A fila do atendimento sempre olha o índice 0, então a mensagem é essa (na pilha seria <code>índice -1</code>). Antes de mostrar o próximo, teste <code>tamanho(nomes) &gt; 0</code>; e no laço, use a condição do <code>enquanto</code> para parar sozinho.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — resposta que não é número</strong>
+<p>A pergunta era "quantos chegaram?" e alguém digitou uma palavra.</p>
+<pre class="file" data-file="quantos.alg">quantos = 0
+leia(quantos)
+escreval(quantos)</pre>
+<pre class="out">Erro de entrada na linha 2: "abc" não é um número</pre>
+<p>Como <code>quantos</code> já era número, o <code>leia</code> tentou converter o texto e não conseguiu. Repare no "de entrada": é um erro diferente dos de sintaxe — o programa estava bem escrito, o dado é que veio errado. Num programa de verdade, isso pede uma pergunta de novo em vez de parar tudo.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — média de um dia sem clientes</strong>
+<p>Domingo, a padaria não abriu. O relatório ainda tenta dividir pelo número de atendidos.</p>
+<pre class="file" data-file="media.alg">senha = 0
+total_espera = 0
+escreval("espera media: ", total_espera / senha)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>Zero atendidos é um dia válido, não um erro. A correção é proteger: <code>se senha &gt; 0 entao</code> calcule a média; <code>senao</code> mostre "sem atendimentos". Um relatório que quebra no dia vazio é um relatório que vai quebrar no primeiro feriado.</p>
+</div>
+
+<hr>
+
+<h2>11. O custo com 200 clientes por dia</h2>
+
+<p>O programa da versão 3 parece leve, mas <code>remova(nomes, 0)</code> empurra a fila inteira a cada atendimento — o mesmo problema que a aula <a href="fila.html">Fila</a> explicou. Num sábado com 200 clientes, isso é 199 + 198 + … + 1 ≈ 19.900 movimentos de item só para gerenciar a ordem. A padaria não sente; um sistema com 20 mil senhas por hora sente muito.</p>
+
+<p>O remédio é o mesmo: guardar a posição do próximo em vez de remover. Com duas listas paralelas, a troca é direta — o "remova 0" vira dois "inicio = inicio + 1":</p>
+
+<pre class="file" data-file="cabeca.alg">nomes = ["Ana", "Bruno", "Carla"]
+chegadas = [0, 3, 9]
+inicio = 0
+agora = 0
+senha = 0
+enquanto inicio &lt; tamanho(nomes) faca
+  nome = nomes[inicio]
+  chegou = chegadas[inicio]
+  inicio = inicio + 1
+  se agora &lt; chegou entao
+    agora = chegou
+  fimse
+  senha = senha + 1
+  escreval("senha ", senha, " - ", nome, ": esperou ", agora - chegou, " min")
+  agora = agora + 5
+fimenquanto
+escreval("atendidos: ", senha)</pre>
+
+<pre class="term">$ logica cabeca.alg
+senha 1 - Ana: esperou 0 min
+senha 2 - Bruno: esperou 2 min
+senha 3 - Carla: esperou 1 min
+atendidos: 3</pre>
+
+<p>Mesma saída, zero itens movidos. É a mesma troca da aula de fila, agora num programa com nome e sobrenome. E há um ganho extra: como a lista não encolhe, você ainda pode, no fim do dia, olhar tudo que aconteceu — útil para o relatório e para descobrir o horário de pico.</p>
+
+<hr>
+
+<h2>12. O que um sistema de senha de verdade precisa</h2>
+
+<p>Este projeto é didático: ele simula o relógio e guarda tudo na memória. Um sistema de padaria de verdade precisa de mais cinco coisas, e é bom saber o que fica de fora para não confundir aula com produto:</p>
+
+<ul>
+  <li><strong>tempo real</strong> — a hora vem do relógio do computador, não de um <code>+5</code> fixo;</li>
+  <li><strong>tela e botão</strong> — alguém precisa apertar "próximo" e ver a senha no painel;</li>
+  <li><strong>dados que sobrevivem</strong> — fechar o programa não pode apagar a fila (é o assunto da aula <em>Onde os Dados Vivem</em>);</li>
+  <li><strong>desfazer</strong> — chamar a senha errada precisa ter volta;</li>
+  <li><strong>relatório histórico</strong> — comparar sábados, não só o dia de hoje.</li>
+</ul>
+
+<p>A boa notícia: a <strong>lógica</strong> de todos eles é a desta aula. Senha é contador, fila é lista, espera é subtração, prioridade é ordem de <code>se</code>. Trocar a memória por um banco de dados ou o <code>escreval</code> por uma tela não muda nenhuma dessas quatro frases.</p>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>ultima = ultima + 1</code></td><td>entrega a próxima senha</td></tr>
+<tr><td><code>acrescente(nomes, nome)</code> + <code>acrescente(chegadas, minuto)</code></td><td>cliente entra na fila com a hora de chegada</td></tr>
+<tr><td><code>nome = nomes[0]</code> / <code>chegou = chegadas[0]</code></td><td>lê o próximo (as duas listas juntas)</td></tr>
+<tr><td><code>remova(nomes, 0)</code> / <code>remova(chegadas, 0)</code></td><td>risca o atendido das duas listas</td></tr>
+<tr><td><code>se agora &lt; chegou entao agora = chegou</code></td><td>atendente livre espera o cliente chegar</td></tr>
+<tr><td><code>espera = agora - chegou</code></td><td>minutos que o cliente esperou</td></tr>
+<tr><td><code>total_espera / senha</code></td><td>espera média (proteja com <code>senha &gt; 0</code>)</td></tr>
+<tr><td><code>enquanto … ou …</code></td><td>só para quando as duas filas esvaziam</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Para que serve a lista <code>chegadas</code> na versão 3?</p><label><input type="radio" name="q1"> para guardar a senha de cada cliente</label><label><input type="radio" name="q1"> para guardar o minuto em que cada cliente chegou, na mesma posição do nome</label><label><input type="radio" name="q1"> para contar quantos clientes já foram atendidos</label><label><input type="radio" name="q1"> para ordenar os nomes</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que acontece se o programa remover de <code>nomes</code> e esquecer de remover de <code>chegadas</code>?</p><label><input type="radio" name="q2"> nada, as listas são independentes</label><label><input type="radio" name="q2"> o programa para com erro de índice</label><label><input type="radio" name="q2"> as listas ficam desalinhadas e a espera passa a ser calculada com o horário de outro cliente</label><label><input type="radio" name="q2"> a média sai arredondada</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que a condição do laço das duas filas usa <code>ou</code> e não <code>e</code>?</p><label><input type="radio" name="q3"> porque o laço deve continuar enquanto qualquer uma das filas tiver gente</label><label><input type="radio" name="q3"> porque <code>e</code> é mais lento</label><label><input type="radio" name="q3"> porque <code>ou</code> impede erros de índice</label><label><input type="radio" name="q3"> tanto faz, o resultado é o mesmo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">agora = 7
+chegou = 3
+espera = agora <input data-answer="-"> chegou &nbsp;// minutos de espera</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Senha é um <strong>contador</strong>; fila é uma <strong>lista</strong>. Um número crescente não sabe quem está esperando.</li>
+  <li>Cliente entra com <code>acrescente</code>, é atendido em <code>nomes[0]</code> e sai com <code>remova(nomes, 0)</code>.</li>
+  <li>Para medir espera são precisos <strong>dois dados por cliente</strong>: nome e minuto de chegada, em listas paralelas que andam juntas.</li>
+  <li>A conta é <code>espera = agora - chegou</code>; se o atendente está livre antes, <code>agora</code> pula para a chegada.</li>
+  <li>O relatório bom mostra <strong>média e maior espera</strong>: a média esconde quem esperou demais.</li>
+  <li>Duas filas pedem <code>ou</code> na condição do laço — com <code>e</code>, o programa para e deixa gente esperando.</li>
+  <li>Defeitos silenciosos: relógio que não anda, fila que não é removida, listas paralelas desalinhadas e média de um dia vazio.</li>
+  <li>Com muitos clientes, troque <code>remova(…, 0)</code> por um índice <code>inicio</code> que anda: mesma saída, zero itens movidos.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

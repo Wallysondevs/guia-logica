@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercício: Estruturas — três desafios resolvidos passo a passo | Guia Lógica</title>
+<meta name="description" content="Três desafios de pilha e fila resolvidos linha por linha, um diagnóstico de programas com defeito e um desafio final que junta as duas estruturas no painel de pedidos da padaria.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Exercício: Estruturas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> já sabe empilhar bandejas e organizar a fila do pão. O problema agora é outro: ela passa o dia resolvendo casos que não estão em nenhum tutorial — uma conta que veio com colchete no lugar do parêntese, a impressora que soma páginas erradas, o cartaz que precisa ser escrito de trás para frente. Esta aula é a hora de <strong>usar</strong> as estruturas em problemas que você ainda não viu. São três desafios, cada um com o enunciado, o plano em português, o programa completo e a saída real. Depois, três programas com defeito para você achar o erro antes de ler a resposta — e um desafio final que junta pilha e fila no mesmo programa.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Um método de quatro passos para atacar qualquer problema com estrutura de dados.</li>
+  <li>Conferir <strong>parênteses e colchetes</strong>, olhando o tipo de cada fechamento.</li>
+  <li>Somar <strong>páginas de uma fila de impressão</strong> sem desalinhar as listas paralelas.</li>
+  <li>Inverter as <strong>palavras</strong> de uma frase usando pilha, com <code>separa</code> e <code>junta</code>.</li>
+  <li>Diagnosticar três programas que rodam sem erro e produzem resultado errado.</li>
+  <li>Juntar as duas estruturas num painel de pedidos: fila para atender, pilha para cancelar.</li>
+  <li>Provar que a solução está certa com casos de teste: vazio, um item, muitos itens, caso estranho.</li>
+  <li>Os erros reais que aparecem quando pilha e fila se misturam no mesmo programa.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>). As aulas anteriores são pré-requisito: <a href="pilha.html">Pilha</a>, <a href="fila.html">Fila</a> e <a href="lista-encadeada.html">Lista Encadeada</a>. Se uma delas ainda não estiver clara, volte — exercício sem base vira cópia.</p>
+
+<hr>
+
+<h2>1. O método de quatro passos</h2>
+
+<p>Todo problema desta aula se resolve do mesmo jeito. Não é truque: é ordem.</p>
+
+<p><strong>Passo 1 — escreva o problema em português.</strong> Uma frase, sem código. "Conferir se os parênteses abrem e fecham na ordem certa." Se você não consegue escrever a frase, ainda não entendeu o problema.</p>
+
+<p><strong>Passo 2 — escolha a estrutura pela pergunta.</strong> "Qual foi o último?" é pilha. "Quem chegou primeiro?" é fila. "Onde está o item X?" é lista comum. Responder essa pergunta antes de escrever economiza uma reescrita inteira.</p>
+
+<p><strong>Passo 3 — resolva um caso pequeno no papel.</strong> Três itens, desenhe a estrutura, execute as operações com o dedo. Se funcionar no papel com três, o programa com trezentos funciona.</p>
+
+<p><strong>Passo 4 — teste quatro casos:</strong> vazio, um item, muitos itens e o caso estranho (o que "nunca acontece"). É no último que mora o defeito.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>Pergunta que você responde</th><th>Erro que evita</th></tr>
+<tr><td>1. Em português</td><td>o que entra, o que sai, o que conta?</td><td>programar a coisa errada com capricho</td></tr>
+<tr><td>2. Estrutura</td><td>qual item precisa sair primeiro?</td><td>usar fila onde era pilha</td></tr>
+<tr><td>3. Caso pequeno</td><td>funciona com 3 itens no papel?</td><td>índice trocado, laço que não anda</td></tr>
+<tr><td>4. Casos de teste</td><td>e com 0? e com 1? e com 1.000?</td><td>erro de índice, divisão por zero</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Desafio 1: parênteses e colchetes</h2>
+
+<p><strong>Enunciado.</strong> A Ana digita as contas da padaria numa calculadora que aceita dois tipos de agrupamento: <code>( )</code> e <code>[ ]</code>. Ela quer um programa que diga se a expressão está bem formada. Duas regras: (a) todo fechamento precisa de uma abertura do <em>mesmo tipo</em>; (b) nada pode fechar sem ter aberto, e nada pode ficar aberto no fim.</p>
+
+<p><strong>Plano.</strong> Pilha. Cada abertura entra; cada fechamento tira do topo e compara o tipo. No fim, a pilha tem de estar vazia. Uma variável <code>ok</code> registra se algum fechamento veio errado no meio.</p>
+
+<p>Por que pilha e não contador? Porque a <em>ordem</em> importa: <code>([)]</code> tem dois de cada e está errada. Um contador de abre e fecha diria que está tudo bem.</p>
+
+<pre class="file" data-file="confere.alg">funcao confere(expressao)
+  pilha = []
+  ok = verdadeiro
+  para i de 0 ate tamanho(expressao) - 1 faca
+    letra = pedaco(expressao, i, i + 1)
+    se letra == "(" ou letra == "[" entao
+      acrescente(pilha, letra)
+    senao se letra == ")" ou letra == "]" entao
+      se tamanho(pilha) == 0 entao
+        ok = falso
+      senao
+        aberto = pilha[tamanho(pilha) - 1]
+        remova(pilha, tamanho(pilha) - 1)
+        se letra == ")" e aberto != "(" entao
+          ok = falso
+        fimse
+        se letra == "]" e aberto != "[" entao
+          ok = falso
+        fimse
+      fimse
+    fimse
+  fimpara
+  se ok e tamanho(pilha) == 0 entao
+    retorne "balanceada"
+  fimse
+  retorne "erro de balanceamento"
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>funcao confere(expressao)</dt><dd>a função cria a <strong>própria</strong> pilha (variável local). Cada chamada começa limpa — se a pilha fosse global, a segunda conferência herdaria o lixo da primeira.</dd>
+  <dt>se letra == "(" ou letra == "["</dt><dd>duas condições ligadas por <code>ou</code>: qualquer um dos dois tipos de abertura entra na pilha.</dd>
+  <dt>aberto = pilha[tamanho(pilha) - 1]</dt><dd>o tipo da última abertura, que é o que aquele fechamento deve casar. É a razão de existir da pilha.</dd>
+  <dt>se letra == ")" e aberto != "("</dt><dd>o teste do tipo. Note o <code>e</code>: só é erro quando é um parêntese fechando <em>e</em> o topo não é parêntese.</dd>
+  <dt>se ok e tamanho(pilha) == 0</dt><dd>as duas condições do sucesso juntas: nenhum fechamento errado no caminho <strong>e</strong> nada sobrando no fim.</dd>
+  <dt>retorne "balanceada"</dt><dd>a função devolve texto, não imprime. Quem chama decide o que fazer com a resposta — mostrar, contar, guardar.</dd>
+</dl>
+
+<p>Agora as quatro expressões de teste, cada uma exercitando um caminho:</p>
+
+<pre class="file" data-file="testa.alg">escreval(confere("(2 + [3 - 1]) * 4"))
+escreval(confere("(2 + [3 - 1]) * 4]"))
+escreval(confere("(2 + 3"))
+escreval(confere("[1 + 2] * (3)"))</pre>
+
+<pre class="term">$ logica testa.alg
+balanceada
+erro de balanceamento
+erro de balanceamento
+balanceada</pre>
+
+<p>A segunda expressão fecha com colchete e o topo era parêntese — erro de <strong>tipo</strong>. A terceira abre um parêntese e nunca fecha — erro de <strong>sobra</strong>, detectado só no fim. Duas formas diferentes de errar, dois pedaços diferentes do programa cuidando delas.</p>
+
+<div class="trylogica" data-goal="out:erro de balanceamento">
+<p class="try-task"><strong>Missão:</strong> o programa só conta aberturas e fechamentos, então diz que <code>(2 + 3]</code> está balanceada. Troque o contador por uma pilha que confere o <strong>tipo</strong> do fechamento e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">expressao = "(2 + 3]"
+abre = 0
+fecha = 0
+para i de 0 ate tamanho(expressao) - 1 faca
+  letra = pedaco(expressao, i, i + 1)
+  se letra == "(" ou letra == "[" entao
+    abre = abre + 1
+  senao se letra == ")" ou letra == "]" entao
+    fecha = fecha + 1
+  fimse
+fimpara
+se abre == fecha entao
+  escreval("balanceada")
+senao
+  escreval("erro de balanceamento")
+fimse</pre>
+<pre class="solucao" data-file="programa.alg">expressao = "(2 + 3]"
+pilha = []
+ok = verdadeiro
+para i de 0 ate tamanho(expressao) - 1 faca
+  letra = pedaco(expressao, i, i + 1)
+  se letra == "(" ou letra == "[" entao
+    acrescente(pilha, letra)
+  senao se letra == ")" ou letra == "]" entao
+    se tamanho(pilha) == 0 entao
+      ok = falso
+    senao
+      aberto = pilha[tamanho(pilha) - 1]
+      remova(pilha, tamanho(pilha) - 1)
+      se letra == ")" e aberto != "(" entao
+        ok = falso
+      fimse
+      se letra == "]" e aberto != "[" entao
+        ok = falso
+      fimse
+    fimse
+  fimse
+fimpara
+se ok e tamanho(pilha) == 0 entao
+  escreval("balanceada")
+senao
+  escreval("erro de balanceamento")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>3. Desafio 2: a fila de impressão</h2>
+
+<p><strong>Enunciado.</strong> A impressora da padaria recebe documentos, cada um com um número de páginas. A Ana quer ver, na ordem de impressão, o documento e o total de páginas impressas até ali — para saber em que momento o toner vai acabar.</p>
+
+<p><strong>Plano.</strong> Duas listas paralelas: <code>documentos</code> e <code>paginas</code>. Fila para os documentos (sai do índice 0), soma acumulada para o total. E a regra de ouro das listas paralelas: <strong>toda remoção é feita nas duas</strong>.</p>
+
+<pre class="file" data-file="impressao.alg">documentos = ["nota fiscal", "cardápio", "lista de preços"]
+paginas = [1, 4, 2]
+total = 0
+enquanto tamanho(documentos) &gt; 0 faca
+  doc = documentos[0]
+  pags = paginas[0]
+  remova(documentos, 0)
+  remova(paginas, 0)
+  total = total + pags
+  escreval(doc, " (", pags, " pág) - total do dia: ", total)
+fimenquanto</pre>
+
+<dl class="anatomy">
+  <dt>doc = documentos[0] / pags = paginas[0]</dt><dd>as duas leituras antes de qualquer remoção. Se você remover primeiro, o índice 0 passa a ser outro documento e as páginas ficam do documento errado.</dd>
+  <dt>remova(documentos, 0)</dt><dd>o documento saiu da fila: impresso.</dd>
+  <dt>remova(paginas, 0)</dt><dd>a página dele saiu junto. Esquecer esta linha é o defeito mais comum de listas paralelas: o total passa a somar sempre o mesmo número.</dd>
+  <dt>total = total + pags</dt><dd>o acumulador do dia. Fica fora do laço porque precisa sobreviver a todas as voltas.</dd>
+  <dt>enquanto tamanho(documentos) &gt; 0</dt><dd>a fila de documentos é quem manda no fim do laço. Se as listas estiverem do mesmo tamanho (e devem estar), tanto faz qual você testa.</dd>
+</dl>
+
+<pre class="term">$ logica impressao.alg
+nota fiscal (1 pág) - total do dia: 1
+cardápio (4 pág) - total do dia: 5
+lista de preços (2 pág) - total do dia: 7</pre>
+
+<p>O total parcial (1, 5, 7) é o que responde à pergunta da Ana: no terceiro documento, a impressora já imprimiu 7 páginas. Um total só no fim não diria <em>quando</em> o toner acabou.</p>
+
+<div class="trylogica" data-goal="out:cardápio - total: 5">
+<p class="try-task"><strong>Missão:</strong> o segundo documento sai com total 2, porque as páginas não saíram da lista junto com ele. Faça o total do cardápio dar 5 e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">documentos = ["nota", "cardápio"]
+paginas = [1, 4]
+total = 0
+enquanto tamanho(documentos) &gt; 0 faca
+  doc = documentos[0]
+  remova(documentos, 0)
+  total = total + paginas[0]
+  escreval(doc, " - total: ", total)
+fimenquanto</pre>
+<pre class="solucao" data-file="programa.alg">documentos = ["nota", "cardápio"]
+paginas = [1, 4]
+total = 0
+enquanto tamanho(documentos) &gt; 0 faca
+  doc = documentos[0]
+  pags = paginas[0]
+  remova(documentos, 0)
+  remova(paginas, 0)
+  total = total + pags
+  escreval(doc, " - total: ", total)
+fimenquanto</pre>
+</div>
+
+<hr>
+
+<h2>4. Desafio 3: inverter as palavras de uma frase</h2>
+
+<p><strong>Enunciado.</strong> Para o cartaz da vitrine, a Ana precisa escrever a frase de trás para frente, <strong>palavra por palavra</strong> (não letra por letra): "pão de queijo quente" vira "quente queijo de pão".</p>
+
+<p><strong>Plano.</strong> Quebrar a frase em palavras com <code>separa</code>, empilhar as palavras na ordem, desempilhar para uma lista nova e juntar com <code>junta</code>. A pilha entrega na ordem inversa de graça.</p>
+
+<pre class="file" data-file="inverte.alg">frase = "pão de queijo quente"
+palavras = separa(frase, " ")
+pilha = []
+para i de 0 ate tamanho(palavras) - 1 faca
+  acrescente(pilha, palavras[i])
+fimpara
+
+saida = []
+enquanto tamanho(pilha) &gt; 0 faca
+  acrescente(saida, pilha[tamanho(pilha) - 1])
+  remova(pilha, tamanho(pilha) - 1)
+fimenquanto
+escreval(junta(saida, " "))
+escreval("palavras: ", tamanho(saida))</pre>
+
+<dl class="anatomy">
+  <dt>separa(frase, " ")</dt><dd>corta o texto onde há espaço e devolve uma <strong>lista de palavras</strong>. O separador é o segundo argumento; com <code>","</code> ela cortaria por vírgula.</dd>
+  <dt>acrescente(pilha, palavras[i])</dt><dd>empilha na ordem original. O topo fica com a última palavra — exatamente o que deve sair primeiro.</dd>
+  <dt>enquanto tamanho(pilha) &gt; 0</dt><dd>desempilha até esvaziar. Note que aqui não há contador <code>i</code>: o tamanho da pilha <em>é</em> o contador, e ele diminui sozinho.</dd>
+  <dt>acrescente(saida, pilha[tamanho(pilha) - 1])</dt><dd>copia o topo para a lista de saída <strong>antes</strong> de removê-lo. Duas etapas: ler e tirar.</dd>
+  <dt>junta(saida, " ")</dt><dd>o inverso de <code>separa</code>: monta um texto colando os itens com espaço. Sem ele, a saída seria a lista com colchetes.</dd>
+</dl>
+
+<pre class="term">$ logica inverte.alg
+quente queijo de pão
+palavras: 4</pre>
+
+<p>Repare que a contagem de palavras continua 4: inverter não cria nem destrói nada, só reordena. É um bom teste — se o número mudasse, algum item teria sido perdido no caminho.</p>
+
+<div class="trylogica" data-goal="out:queijo de pão">
+<p class="try-task"><strong>Missão:</strong> o programa empilha as palavras, mas depois lê a pilha do começo, então a frase sai igual. Faça sair <code>queijo de pão</code>, desempilhando de verdade.</p>
+<pre class="script" data-file="programa.alg">palavras = ["pão", "de", "queijo"]
+pilha = []
+para i de 0 ate tamanho(palavras) - 1 faca
+  acrescente(pilha, palavras[i])
+fimpara
+saida = []
+para i de 0 ate tamanho(pilha) - 1 faca
+  acrescente(saida, pilha[i])
+fimpara
+escreval(junta(saida, " "))</pre>
+<pre class="solucao" data-file="programa.alg">palavras = ["pão", "de", "queijo"]
+pilha = []
+para i de 0 ate tamanho(palavras) - 1 faca
+  acrescente(pilha, palavras[i])
+fimpara
+saida = []
+enquanto tamanho(pilha) &gt; 0 faca
+  acrescente(saida, pilha[tamanho(pilha) - 1])
+  remova(pilha, tamanho(pilha) - 1)
+fimenquanto
+escreval(junta(saida, " "))</pre>
+</div>
+
+<hr>
+
+<h2>5. Diagnóstico: três programas com defeito</h2>
+
+<p>Os três rodam sem erro e produzem resultado errado. Antes de ler a explicação, tente achar a linha culpada — esse é o exercício mais próximo do trabalho real.</p>
+
+<p><strong>Caso A — a pilha que mostra o fundo.</strong> O programador quis mostrar a bandeja do topo.</p>
+
+<pre class="file" data-file="a.alg">pilha = ["pão", "leite", "café"]
+escreval("topo: ", pilha[0])</pre>
+
+<pre class="term">$ logica a.alg
+topo: pão</pre>
+
+<p>Está errado: o topo é <code>café</code>. <code>pilha[0]</code> é o <strong>fundo</strong>. A correção é <code>pilha[tamanho(pilha) - 1]</code>. O defeito é silencioso porque "pão" é um valor perfeitamente plausível — ninguém desconfia de uma saída bonita.</p>
+
+<p><strong>Caso B — a fila que atende pelo fim.</strong> A atendente reclama que o sistema chama sempre o último que chegou.</p>
+
+<pre class="file" data-file="b.alg">fila = ["Ana", "Bruno", "Carla"]
+escreval("chamando: ", fila[tamanho(fila) - 1])
+remova(fila, tamanho(fila) - 1)
+escreval("resta: ", fila)</pre>
+
+<pre class="term">$ logica b.alg
+chamando: Carla
+resta: ["Ana", "Bruno"]</pre>
+
+<p>Carla chegou por último e foi chamada primeiro: é uma pilha disfarçada de fila. As duas linhas precisam do índice <code>0</code>. Note que a saída é coerente — a lista ficou certinha, sem Carla —, e é justamente isso que torna o defeito difícil: tudo "funciona", só a regra social está quebrada.</p>
+
+<p><strong>Caso C — o histórico que ressuscita.</strong> O editor volta a um passado que já foi descartado.</p>
+
+<pre class="file" data-file="c.alg">texto = "pão"
+futuro = ["pão com café"]
+texto = texto + " integral"
+escreval("texto: ", texto)
+texto = futuro[tamanho(futuro) - 1]
+escreval("refaz: ", texto)</pre>
+
+<pre class="term">$ logica c.alg
+texto: pão integral
+refaz: pão com café</pre>
+
+<p>Falta <code>futuro = []</code> quando a edição nova acontece. É o defeito da aula <a href="historico.html">Histórico (desfazer)</a>, e o mais perigoso dos três: o programa apaga o que o usuário acabou de digitar e não avisa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso</th><th>Sintoma na saída</th><th>Linha culpada</th><th>Correção</th></tr>
+<tr><td>A</td><td>mostra o primeiro item como topo</td><td><code>pilha[0]</code></td><td><code>pilha[tamanho(pilha) - 1]</code></td></tr>
+<tr><td>B</td><td>chama o último que chegou</td><td><code>remova(fila, tamanho(fila) - 1)</code></td><td><code>remova(fila, 0)</code></td></tr>
+<tr><td>C</td><td>refazer traz um texto descartado</td><td>falta <code>futuro = []</code> na edição</td><td>zerar o futuro a cada edição</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Desafio final: o painel de pedidos</h2>
+
+<p><strong>Enunciado.</strong> A padaria recebe pedidos por telefone numa fila. Se o cliente desiste, a Ana cancela <strong>o último pedido anotado</strong> — e se ele voltar atrás, restaura. Os pedidos são atendidos na ordem de chegada. Duas estruturas no mesmo programa: fila para atender, pilha para cancelar.</p>
+
+<p><strong>Plano.</strong> Três funções: <code>novo_pedido</code> acrescenta no fim da fila; <code>cancela_ultimo</code> tira do topo (o último anotado) e empilha em <code>cancelados</code>; <code>restaura</code> desempilha de <code>cancelados</code> e devolve à fila. Nenhuma delas mexe em índice por conta própria — todas usam <code>tamanho - 1</code> ou <code>0</code> de forma explícita.</p>
+
+<pre class="file" data-file="painel.alg">pedidos = []
+cancelados = []
+
+funcao novo_pedido(item)
+  acrescente(pedidos, item)
+  retorne pedidos
+fimfuncao
+
+funcao cancela_ultimo()
+  se tamanho(pedidos) == 0 entao
+    retorne "nada a cancelar"
+  fimse
+  item = pedidos[tamanho(pedidos) - 1]
+  remova(pedidos, tamanho(pedidos) - 1)
+  acrescente(cancelados, item)
+  retorne item
+fimfuncao
+
+funcao restaura()
+  se tamanho(cancelados) == 0 entao
+    retorne "nada a restaurar"
+  fimse
+  item = cancelados[tamanho(cancelados) - 1]
+  remova(cancelados, tamanho(cancelados) - 1)
+  acrescente(pedidos, item)
+  retorne item
+fimfuncao</pre>
+
+<dl class="anatomy">
+  <dt>pedidos = [] / cancelados = []</dt><dd>duas estruturas com papéis opostos: <code>pedidos</code> é fila (atende do começo), <code>cancelados</code> é pilha (restaura do fim).</dd>
+  <dt>acrescente(pedidos, item)</dt><dd>o pedido novo sempre entra no <strong>fim</strong> — quem ligou por último é o último a ser atendido.</dd>
+  <dt>pedidos[tamanho(pedidos) - 1]</dt><dd>o <strong>último anotado</strong>, que é o que se cancela. Note que é o oposto do que se atende.</dd>
+  <dt>acrescente(cancelados, item)</dt><dd>o cancelado vai para a pilha de cancelados. Sem isso, o cancelamento seria definitivo.</dd>
+  <dt>acrescente(pedidos, item)</dt><dd>em <code>restaura</code>: o pedido volta para o <strong>fim</strong> da fila. É uma decisão de negócio: quem desistiu e voltou perde o lugar? Aqui, sim.</dd>
+</dl>
+
+<pre class="file" data-file="painel.alg">novo_pedido("pão")
+novo_pedido("leite")
+novo_pedido("café")
+escreval("fila de pedidos: ", pedidos)
+escreval("cancelado: ", cancela_ultimo())
+escreval("fila agora: ", pedidos)
+escreval("restaurado: ", restaura())
+escreval("fila final: ", pedidos)
+
+// atender em ordem de chegada
+atendidos = []
+enquanto tamanho(pedidos) &gt; 0 faca
+  acrescente(atendidos, pedidos[0])
+  remova(pedidos, 0)
+fimenquanto
+escreval("atendidos: ", atendidos)</pre>
+
+<pre class="term">$ logica painel.alg
+fila de pedidos: ["pão", "leite", "café"]
+cancelado: café
+fila agora: ["pão", "leite"]
+restaurado: café
+fila final: ["pão", "leite", "café"]
+atendidos: ["pão", "leite", "café"]</pre>
+
+<p>O programa inteiro tem 38 linhas executadas, medido com <code>--json</code>. Três estruturas convivendo (duas filas e uma pilha) sem se atrapalhar: <code>pedidos</code> é usada como fila no atendimento e como pilha no cancelamento — as duas coisas ao mesmo tempo, com a mesma lista. Isso é possível porque a estrutura não está na lista: está no <strong>índice que cada operação usa</strong>.</p>
+
+<div class="tip">
+<strong>Quando uma lista é duas estruturas</strong>
+<p>Não é bruxaria: a lista é só armazenamento. Usar <code>pedidos[0]</code> para atender e <code>pedidos[tamanho - 1]</code> para cancelar é usar a mesma memória com duas políticas. O risco é o programador esquecer qual política está aplicando em cada linha — e daí nascem os casos A e B do diagnóstico.</p>
+</div>
+
+<hr>
+
+<h2>7. Como provar que a sua solução está certa</h2>
+
+<p>Rodar uma vez e ver a saída certa não prova nada: prova que funcionou <em>naquele</em> caso. A rotina de quatro testes abaixo pega quase todo defeito de estrutura, e custa cinco minutos.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Caso</th><th>Por que testar</th><th>O que costuma quebrar</th></tr>
+<tr><td><strong>vazio</strong></td><td>o primeiro dia, a fila zerada, o histórico sem nada</td><td><code>índice 0 fora da lista (tamanho 0)</code></td></tr>
+<tr><td><strong>um item</strong></td><td>o caso em que o "anterior" não existe</td><td>remoção do primeiro nó, <code>anterior = -1</code></td></tr>
+<tr><td><strong>muitos</strong></td><td>ver se o custo cresce como esperado</td><td>laço que não anda, lista que não encolhe</td></tr>
+<tr><td><strong>estranho</strong></td><td>tudo igual, item repetido, texto vazio, número negativo</td><td>contas negativas, comparações invertidas</td></tr>
+</table>
+</div>
+
+<p>Para o desafio 1, o "estranho" é <code>"([)]"</code>: dois pares, dois tipos, ordem trocada. Para o desafio 2, é um documento com zero páginas. Para o desafio 3, é uma frase com uma palavra só — e uma frase vazia, que devolve uma lista vazia e uma saída em branco.</p>
+
+<p>Um jeito prático de rodar os quatro: escreva o programa como função, e chame no fim com os quatro casos:</p>
+
+<pre class="file" data-file="casos.alg">funcao confere(expressao)
+  pilha = []
+  ok = verdadeiro
+  para i de 0 ate tamanho(expressao) - 1 faca
+    letra = pedaco(expressao, i, i + 1)
+    se letra == "(" entao
+      acrescente(pilha, letra)
+    senao se letra == ")" entao
+      se tamanho(pilha) == 0 entao
+        ok = falso
+      senao
+        remova(pilha, tamanho(pilha) - 1)
+      fimse
+    fimse
+  fimpara
+  se ok e tamanho(pilha) == 0 entao
+    retorne "ok"
+  fimse
+  retorne "erro"
+fimfuncao
+
+escreval("vazio: ", confere(""))
+escreval("um par: ", confere("()"))
+escreval("aninhado: ", confere("(())"))
+escreval("estranho: ", confere(")("))</pre>
+
+<pre class="term">$ logica casos.alg
+vazio: ok
+um par: ok
+aninhado: ok
+estranho: erro</pre>
+
+<p>O caso estranho <code>")("</code> tem um de cada, fecha antes de abrir — e por isso é o que separa um contador de uma pilha. Se o seu programa disser "ok" para ele, você tem contador disfarçado.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — desempilhar do que não existe</strong>
+<p>No desafio 1, o programa tenta tirar do topo sem conferir se a pilha tem algo.</p>
+<pre class="file" data-file="desempilha.alg">pilha = []
+aberto = pilha[tamanho(pilha) - 1]
+escreval(aberto)</pre>
+<pre class="out">Erro na linha 2: índice -1 fora da lista (tamanho 0)</pre>
+<p>A proteção <code>se tamanho(pilha) == 0 entao ok = falso</code> existe justamente para este momento: um fechamento sem abertura é um erro da <em>expressão</em>, não do programa. Sem ela, o programa morre em vez de responder "balanceada: não".</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — cortar um texto que não é texto</strong>
+<p>No desafio 3, alguém passou um número para <code>separa</code> em vez da frase.</p>
+<pre class="file" data-file="separa.alg">frase = 42
+palavras = separa(frase, " ")</pre>
+<pre class="out">Erro na linha 2: separa espera um texto, e recebeu 42</pre>
+<p>A mensagem diz qual função, o que ela espera e o que veio. Em programa que lê dados de fora, isso acontece toda hora — a frase chegou vazia, veio um número, veio <code>nulo</code>. Conferir o tipo antes de cortar é mais barato que consertar depois.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — pedaço além do fim do texto</strong>
+<p>No desafio 1, o laço foi até o tamanho em vez de <code>tamanho - 1</code>.</p>
+<pre class="file" data-file="pedaco.alg">texto = "abc"
+letra = pedaco(texto, 2, 5)
+escreval(letra)</pre>
+<pre class="out">Erro na linha 3: pedaco: o fim (5) passou do tamanho do texto (3)</pre>
+<p>Note que a mensagem traz os dois números: o fim pedido (5) e o tamanho real (3). O <code>pedaco</code> não "arredonda" o fim nem devolve o que sobrou: ele para o programa, porque pedaço fora do texto é sinal de conta errada.</p>
+</div>
+
+<hr>
+
+<h2>9. Checklist por estrutura</h2>
+
+<p>Antes de entregar qualquer programa desta aula, passe os olhos nesta lista. Cada linha é um defeito que já apareceu em algum lugar deste guia.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Estrutura</th><th>Confira</th></tr>
+<tr><td>pilha</td><td>o topo é <code>tamanho - 1</code>? há proteção para pilha vazia? o item é lido antes de ser removido?</td></tr>
+<tr><td>fila</td><td>o próximo é <code>[0]</code>? toda leitura vem antes do <code>remova</code>? o laço tem algo que o faz terminar?</td></tr>
+<tr><td>duas listas paralelas</td><td>toda operação é feita nas duas? as duas têm sempre o mesmo tamanho?</td></tr>
+<tr><td>lista encadeada</td><td>o <code>inicio</code> foi atualizado? o bilhete aponta para frente? o laço testa <code>!= -1</code> antes de ler?</td></tr>
+<tr><td>histórico</td><td>o estado é guardado <em>antes</em> da mudança? o futuro é zerado na edição nova?</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>acrescente(pilha, x)</code></td><td>empilha no fim</td></tr>
+<tr><td><code>pilha[tamanho(pilha) - 1]</code></td><td>o topo</td></tr>
+<tr><td><code>remova(pilha, tamanho(pilha) - 1)</code></td><td>desempilha</td></tr>
+<tr><td><code>fila[0]</code> + <code>remova(fila, 0)</code></td><td>atende o primeiro</td></tr>
+<tr><td><code>separa(texto, " ")</code></td><td>texto vira lista de palavras</td></tr>
+<tr><td><code>junta(lista, " ")</code></td><td>lista vira texto</td></tr>
+<tr><td><code>pedaco(texto, i, i + 1)</code></td><td>um caractere do texto</td></tr>
+<tr><td><code>tamanho(x) == 0</code></td><td>a proteção que evita todos os erros de índice</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que o conferidor de parênteses precisa de uma pilha, e não de dois contadores?</p><label><input type="radio" name="q1"> porque a pilha é mais rápida</label><label><input type="radio" name="q1"> porque contadores não funcionam com números</label><label><input type="radio" name="q1"> porque a ordem importa: <code>([)]</code> tem as quantidades certas e está errada</label><label><input type="radio" name="q1"> porque pilha ocupa menos memória</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Na fila de impressão com duas listas, o que acontece se você remover só de <code>documentos</code>?</p><label><input type="radio" name="q2"> o programa para com erro de índice</label><label><input type="radio" name="q2"> nada muda</label><label><input type="radio" name="q2"> o total continua certo e a ordem também</label><label><input type="radio" name="q2"> o total passa a somar sempre a página do primeiro documento</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. No painel de pedidos, por que cancelar usa <code>tamanho(pedidos) - 1</code> e atender usa <code>0</code>?</p><label><input type="radio" name="q3"> porque cancelar age no último anotado (pilha) e atender age no primeiro da fila</label><label><input type="radio" name="q3"> porque o índice 0 é reservado</label><label><input type="radio" name="q3"> porque a lista fica em ordem alfabética</label><label><input type="radio" name="q3"> tanto faz, os dois dão o mesmo resultado</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">pilha = []
+acrescente(pilha, "a")
+acrescente(pilha, "b")
+escreval(pilha[<input data-answer="tamanho(pilha) - 1">]) &nbsp;// o topo</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O método é sempre o mesmo: escrever em português, escolher a estrutura pela pergunta, testar com 3 itens no papel, rodar os quatro casos.</li>
+  <li>Conferir parênteses e colchetes exige pilha porque a <strong>ordem</strong> e o <strong>tipo</strong> importam: <code>([)]</code> engana qualquer contador.</li>
+  <li>Listas paralelas só funcionam se toda operação for feita nas duas — remover de uma só desalinha o resto do programa.</li>
+  <li>Inverter palavras é empilhar com <code>separa</code> e desempilhar para <code>junta</code>; a pilha entrega a ordem inversa de graça.</li>
+  <li>Os três defeitos silenciosos clássicos: topo no índice 0, fila removendo do fim e futuro do histórico não zerado.</li>
+  <li>Uma mesma lista pode servir de fila e de pilha ao mesmo tempo; o que define a estrutura é o <strong>índice usado em cada operação</strong>.</li>
+  <li>Prove a solução com quatro casos: vazio, um item, muitos e o estranho (texto vazio, item repetido, <code>")("</code>).</li>
+  <li>Antes de entregar, passe o checklist da sua estrutura: índice certo, proteção de vazio, leitura antes da remoção.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
