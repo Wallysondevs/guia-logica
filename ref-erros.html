@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erros Comuns — o catálogo das mensagens e o conserto de cada uma | Guia Lógica</title>
+<meta name="description" content="Todas as mensagens de erro do interpretador do guia: sintaxe, variável, tipo, lista, função, laço, entrada e os erros silenciosos que não avisam nada.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Erros Comuns</span></h1>
+
+<p class="intro">A <strong>Ana</strong> perdeu uma tarde inteira por causa de uma mensagem que ela não leu até o fim. O programa dizia <code>a variável "totall" não existe</code> e ela foi procurar o problema na conta, na condição, no laço — em tudo menos na letra repetida. Erro de programação quase nunca é falta de inteligência: é falta de <strong>vocabulário para ler o recado</strong>. Esta página é o dicionário desse recado. Cada mensagem do interpretador do guia está aqui com a causa e com o conserto, na ordem em que você vai encontrá-las na vida real. E no fim tem a parte mais traiçoeira: os erros que <strong>não</strong> aparecem.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>As três partes de toda mensagem de erro: onde, o quê e o que fazer.</li>
+  <li>As três famílias: erro de <strong>sintaxe</strong>, erro de <strong>execução</strong> e erro de <strong>entrada</strong>.</li>
+  <li>Como saber, pela mensagem, se o programa nem começou ou se parou no meio.</li>
+  <li>Os erros de forma (falta <code>entao</code>, falta <code>fimse</code>, aspas abertas).</li>
+  <li>Os erros de nome e de variável que não existe.</li>
+  <li>Os erros de tipo: texto com número, comparação impossível, divisão por zero.</li>
+  <li>Os erros de lista: índice fora, índice fracionário, alvo que não é lista.</li>
+  <li>Os erros de função: nome errado, argumentos demais, função escrita depois da chamada.</li>
+  <li>Os limites do motor: voltas, saída e chamadas.</li>
+  <li>O que o <code>leia</code> faz quando a entrada vem errada — e quando ela acaba.</li>
+  <li>Os quatro defeitos <strong>silenciosos</strong> que rodam sem reclamar e mostram o número errado.</li>
+</ul>
+</div>
+
+<p>Todas as mensagens foram copiadas do interpretador do guia, com o número da linha original. O programa roda com <code>logica arquivo.alg</code>; quando termina bem, o código de saída é <code>0</code>; quando para com erro, é <code>1</code>.</p>
+
+<hr>
+
+<h2>1. Erro é informação, não castigo</h2>
+
+<p>Quem começa costuma tratar a mensagem vermelha como uma bronca. É o contrário: é o único momento em que a máquina explica o que ela esperava. Um programa que roda e mostra o número errado não diz nada — você precisa descobrir sozinho. Um programa que para com <code>Erro na linha 2: a variável "total" não existe</code> está entregando de graça a linha, o nome e o motivo.</p>
+
+<p>Toda mensagem do guia tem três partes, nesta ordem: o <strong>tipo</strong> do problema (sintaxe, execução ou entrada), a <strong>linha</strong> e o <strong>motivo</strong>. E o motivo é escrito para ser lido por quem está começando — nada de "unexpected token", nada de "null pointer". Quando dá, a mensagem diz o conserto.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Parte</th><th>Exemplo</th><th>O que você faz com ela</th></tr>
+<tr><td>tipo</td><td><code>Erro de sintaxe</code> / <code>Erro</code> / <code>Erro de entrada</code></td><td>decide se o programa nem começou ou se parou no meio</td></tr>
+<tr><td>linha</td><td><code>na linha 2</code></td><td>vai direto naquela linha, sem procurar no arquivo inteiro</td></tr>
+<tr><td>motivo</td><td><code>a variável "total" não existe</code></td><td>diz o que estava faltando ou sobrando</td></tr>
+<tr><td>dica (quando existe)</td><td><code>use "preco", não "preço"</code></td><td>mostra o conserto já pronto</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. As três famílias de erro</h2>
+
+<p>A família é o que a primeira palavra da mensagem diz, e ela muda completamente o lugar onde você procura o defeito. Vale decorar as três.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Família</th><th>Começa com</th><th>Quando acontece</th><th>Saída na tela</th><th>Onde procurar</th></tr>
+<tr><td>Sintaxe</td><td><code>Erro de sintaxe na linha N:</code></td><td>o programa é lido e a forma não fecha</td><td><strong>nenhuma</strong>: nada rodou</td><td>na linha N e nas linhas de bloco acima dela</td></tr>
+<tr><td>Execução</td><td><code>Erro na linha N:</code></td><td>o programa já estava rodando e parou</td><td>tudo o que saiu antes fica na tela</td><td>na linha N, com os valores que chegaram até ali</td></tr>
+<tr><td>Entrada</td><td><code>Erro de entrada na linha N:</code></td><td>o <code>leia</code> recebeu algo que não serve</td><td>tudo o que saiu antes fica na tela</td><td>no dado digitado, não no código</td></tr>
+</table>
+</div>
+
+<p>O programa abaixo mostra a diferença na prática. Ele tem um erro de sintaxe na linha 5 e nada aparece na tela, embora as linhas 1 a 4 estivessem perfeitas:</p>
+
+<pre class="file" data-file="dois-tempos.alg">escreval("antes")
+x = 1
+escreval(x)
+x = 
+escreval("depois")</pre>
+
+<pre class="out">Erro de sintaxe na linha 4: a expressão terminou no meio — falta um valor</pre>
+
+<p>Agora o mesmo programa com o erro de forma consertado, mas com uma variável que não existe na linha 2. A primeira linha escreve, e só depois o programa para:</p>
+
+<pre class="file" data-file="parou-no-meio.alg">escreval("antes")
+escreval(total)
+escreval("depois")</pre>
+
+<pre class="term">$ logica parou-no-meio.alg
+antes
+Erro na linha 2: a variável "total" não existe</pre>
+
+<p>Repare no <code>antes</code> na tela: ele saiu. Isso significa que consertar o erro da linha 2 não é o bastante para o programa fazer sentido — a linha 3 nunca rodou. Saber onde o programa parou é metade do diagnóstico.</p>
+
+<hr>
+
+<h2>3. Anatomia de uma mensagem</h2>
+
+<p>Vamos desmontar a mensagem mais comum de todas, pedaço por pedaço. É o exemplo que você vai ver cem vezes até decorar.</p>
+
+<pre class="out">Erro na linha 2: a variável "total" não existe</pre>
+
+<dl class="anatomy">
+  <dt>Erro</dt><dd>a família. Sem o "de sintaxe" no meio, é um erro de <strong>execução</strong>: o programa começou, rodou alguma coisa e parou aqui.</dd>
+  <dt>na linha 2</dt><dd>o lugar exato. O número é o do arquivo, contando a partir de 1, incluindo as linhas em branco e os comentários. Se você editou o arquivo e a linha não bate mais, o programa em execução é outro — rode de novo.</dd>
+  <dt>a variável</dt><dd>a <strong>espécie</strong> do problema: não é função, não é lista, é variável. Isso já elimina metade das hipóteses.</dd>
+  <dt>"total"</dt><dd>o <strong>nome exato</strong> que o programa procurou, entre aspas. Confira letra por letra: <code>total</code>, <code>totall</code> e <code>Total</code> são três caixas diferentes.</dd>
+  <dt>não existe</dt><dd>o <strong>motivo</strong>. Não é zero, não é vazio: o nome não foi criado antes desta linha. O conserto é criar antes, ou corrigir o nome.</dd>
+</dl>
+
+<p>Com essas cinco informações você faz a única pergunta que importa: "em que linha esse nome foi criado?". Se a resposta for "em nenhuma", falta a atribuição. Se for "na linha 8", então a linha 2 está rodando antes da criação — e aí o problema é de <strong>ordem</strong>, não de nome.</p>
+
+<hr>
+
+<h2>4. Erros de forma (sintaxe)</h2>
+
+<p>São os erros que impedem o programa de começar. A tabela abaixo é o catálogo completo do que o interpretador recusa na leitura, com a mensagem real.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem (sem o "Erro de sintaxe na linha N:")</th><th>Causa</th><th>Conserto</th></tr>
+<tr><td><code>faltou fechar as aspas</code></td><td>texto aberto e não fechado</td><td>fechar com <code>"</code> na mesma linha</td></tr>
+<tr><td><code>falta "entao" no fim do "se"</code></td><td>a linha do <code>se</code> terminou sem a palavra</td><td><code>se x &gt; 0 entao</code></td></tr>
+<tr><td><code>falta "faca" no fim do "enquanto"</code></td><td>idem, no laço com condição</td><td><code>enquanto x &lt; 10 faca</code></td></tr>
+<tr><td><code>falta "faca" no fim do "para"</code></td><td>idem, no laço contado</td><td><code>para i de 1 ate 10 faca</code></td></tr>
+<tr><td><code>falta "fimse" para fechar o "se"</code></td><td>o bloco não foi fechado</td><td>acrescentar <code>fimse</code> depois do último comando do bloco</td></tr>
+<tr><td><code>falta "fimpara" para fechar o "para"</code></td><td>idem, no laço contado</td><td>acrescentar <code>fimpara</code></td></tr>
+<tr><td><code>falta "(" depois de "escreval" — é escreval(...)</code></td><td>parêntese esquecido na chamada</td><td><code>escreval("oi")</code></td></tr>
+<tr><td><code>falta ")" no fim de "escreval"</code></td><td>parêntese aberto e não fechado</td><td>contar os parênteses da linha</td></tr>
+<tr><td><code>"fimpara" sem um "para" para fechar</code></td><td>fecho sobrando, sem bloco</td><td>tirar o fecho ou abrir o bloco que faltou</td></tr>
+<tr><td><code>no "se" a palavra do fim é "entao", não "faca"</code></td><td>trocou as palavras dos blocos</td><td><code>se … entao</code> / <code>enquanto … faca</code></td></tr>
+<tr><td><code>"senao" sem um "se" antes dele</code></td><td><code>senao</code> solto</td><td>colocar dentro de um <code>se</code></td></tr>
+<tr><td><code>"retorne" só funciona dentro de uma função</code></td><td>devolver valor fora de <code>funcao</code></td><td>mover a linha para dentro do bloco</td></tr>
+<tr><td><code>não se usa ";" — aqui cada comando fica numa linha</code></td><td>vício de outra linguagem</td><td>apagar o <code>;</code></td></tr>
+<tr><td><code>aqui não se usam chaves { }</code></td><td>bloco marcado com <code>{ }</code></td><td>usar <code>fimse</code>/<code>fimpara</code>/<code>fimenquanto</code>/<code>fimfuncao</code></td></tr>
+<tr><td><code>comentário aqui é com "//"</code></td><td><code>#</code> para comentar</td><td>trocar por <code>//</code></td></tr>
+<tr><td><code>para guardar valor use "=" — aqui não existe ":="</code></td><td><code>:=</code> na atribuição</td><td>trocar por <code>=</code></td></tr>
+<tr><td><code>não entendi "ç" — nome de variável aqui é sem acento</code></td><td>acento em nome</td><td><code>preco</code>, <code>media</code></td></tr>
+<tr><td><code>não entendi o símbolo "$"</code></td><td>símbolo que a linguagem não tem</td><td>trocar pela palavra equivalente</td></tr>
+</table>
+</div>
+
+<p>Uma dica que economiza tempo: os erros de bloco apontam a linha do <code>se</code>/<code>para</code> que ficou sem fecho, <strong>não</strong> a linha onde o arquivo termina. Se o programa tem dez blocos, o primeiro que ficou aberto é o que aparece. Conserte de cima para baixo, um de cada vez — os erros seguintes podem desaparecer sozinhos.</p>
+
+<div class="cenario">
+<strong>Cenário 1 — o fecho trocado</strong>
+<p>A Ana abriu um <code>para</code> e fechou com <code>fimenquanto</code>, por distração. O interpretador não tenta adivinhar o que ela queria.</p>
+<pre class="file" data-file="fecha-errado.alg">para i de 1 ate 3 faca
+  escreval(i)
+fimenquanto</pre>
+<pre class="out">Erro de sintaxe na linha 3: "fimenquanto" sem um "enquanto" para fechar</pre>
+<p>A mensagem aponta a linha 3, que é onde estava o fecho errado — e não a linha 1, que é onde está o <code>para</code>. A pergunta certa é: "qual bloco termina aqui?". O conserto é <code>fimpara</code>. Repare que o erro só aparece na linha 3 porque, na linha 1, o <code>para</code> estava perfeitamente formado.</p>
+</div>
+
+<hr>
+
+<h2>5. Erros de nome e de variável</h2>
+
+<p>Depois de sintaxe, esta é a família mais comum — e a mais fácil de consertar, porque a mensagem entrega o nome exato. Os três casos:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>O que aconteceu</th><th>Como conferir</th></tr>
+<tr><td><code>a variável "total" não existe</code></td><td>usou um nome antes de criar, ou digitou diferente</td><td>procure a linha onde <code>total</code> recebe um valor</td></tr>
+<tr><td><code>a variável "Saldo" não existe</code></td><td>maiúscula é outra caixa</td><td>compare com a linha de criação, letra por letra</td></tr>
+<tr><td><code>não entendi "ç" — nome de variável aqui é sem acento</code></td><td>nome com acento</td><td>tire o acento e corrija em todas as linhas</td></tr>
+</table>
+</div>
+
+<p>Há um caso especial que parece erro de variável e não é: a variável existe, mas foi criada <strong>dentro</strong> de uma função. Lá fora, ela não existe — o escopo da função é uma gaveta fechada, e o programa diz isso com a mesma mensagem.</p>
+
+<pre class="file" data-file="escopo.alg">funcao cria_local()
+  escondida = 5
+  retorne escondida
+fimfuncao
+escreval(cria_local())
+escreval(escondida)</pre>
+
+<pre class="out">Erro na linha 6: a variável "escondida" não existe</pre>
+
+<p>A linha 6 recebeu <code>5</code> e mostrou; a linha 7 não teve a mesma sorte. O conserto é usar o valor devolvido (<code>escreval(cria_local())</code>) em vez de tentar alcançar a variável de dentro.</p>
+
+<hr>
+
+<h2>6. Erros de tipo e de conta</h2>
+
+<p>Aqui o programa já estava rodando. Os valores chegaram com o tipo errado, ou a conta não faz sentido, e o interpretador para no ponto exato.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Exemplo que gera</th><th>Causa e conserto</th></tr>
+<tr><td><code>divisão por zero</code></td><td><code>10 / 0</code></td><td>divisor zero; teste antes com <code>se d != 0 entao</code></td></tr>
+<tr><td><code>não dá para multiplicar "Ana" com 2</code></td><td><code>"Ana" * 2</code></td><td>só o <code>+</code> aceita texto; converta ou use laço</td></tr>
+<tr><td><code>não dá para somar verdadeiro com 5</code></td><td><code>verdadeiro + 5</code></td><td>o <code>+</code> só soma número ou junta com texto; converta antes</td></tr>
+<tr><td><code>não dá para comparar "Ana" com 1 usando &gt;</code></td><td><code>"Ana" &gt; 1</code></td><td>número com número, ou texto com texto</td></tr>
+<tr><td><code>"abc" não é um número</code></td><td><code>numero("abc")</code></td><td>o texto não é conversível; limpe o dado antes</td></tr>
+<tr><td><code>não dá para trocar o sinal de "Ana"</code></td><td><code>-"Ana"</code></td><td>menos unário só em número</td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="tipos.alg">escreval(10 / 0)</pre>
+
+<pre class="out">Erro na linha 1: divisão por zero</pre>
+
+<p>A divisão por zero é o erro de conta mais didático que existe, porque a mensagem é a explicação. Mas note o que ela <strong>não</strong> diz: de onde veio o zero. Se o divisor é uma variável, o próximo passo é descobrir por que ela está zerada — quase sempre porque a leitura falhou ou porque o cálculo anterior deu zero.</p>
+
+<hr>
+
+<h2>7. Erros de lista</h2>
+
+<p>Listas têm duas exigências: o índice tem de ser inteiro e tem de existir. Violar qualquer uma para o programa com uma mensagem que dá o número e o tamanho.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Exemplo</th><th>Conserto</th></tr>
+<tr><td><code>índice 3 fora da lista (tamanho 3)</code></td><td><code>[7, 9, 10][3]</code></td><td>o último índice é <code>tamanho - 1</code>, aqui 2</td></tr>
+<tr><td><code>índice -1 fora da lista (tamanho 2)</code></td><td><code>[7, 9][-1]</code></td><td>não existe índice negativo; use <code>tamanho - 1</code></td></tr>
+<tr><td><code>o índice precisa ser um número inteiro, e veio 1.5</code></td><td><code>[7, 9][1.5]</code></td><td>converta com <code>inteiro()</code></td></tr>
+<tr><td><code>o índice precisa ser um número inteiro, e veio "a"</code></td><td><code>[7, 9]["a"]</code></td><td>índice é número, não texto</td></tr>
+<tr><td><code>5 é número, não lista — não dá para usar índice</code></td><td><code>x = 5</code>, depois <code>x[0]</code></td><td>confira se a variável é a lista certa</td></tr>
+</table>
+</div>
+
+<p>A última linha da tabela é a que mais engana: o erro não fala de índice, fala de <strong>tipo</strong>. Isso quer dizer que o problema não está no número entre colchetes, e sim no que vem antes dele. Você pode até ter escrito o índice certo, mas estava acessando uma variável que guardava um número.</p>
+
+<hr>
+
+<h2>8. Erros de função</h2>
+
+<p>Funções têm contrato: nome, quantidade de argumentos e tipo de cada um. Quebrar o contrato gera uma mensagem específica, e todas dizem o nome da função.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Causa</th><th>Conserto</th></tr>
+<tr><td><code>a função "dobro" não existe (a função precisa ser escrita antes de ser usada)</code></td><td>chamou antes de escrever, ou errou o nome</td><td>mover o bloco <code>funcao</code> para cima da chamada</td></tr>
+<tr><td><code>a função max espera 2 valores, mas recebeu 1</code></td><td>argumento faltando</td><td>conferir a tabela de funções prontas</td></tr>
+<tr><td><code>a função "media" espera 2 valores, mas recebeu 3</code></td><td>argumento sobrando</td><td>tirar o extra ou mudar a definição</td></tr>
+<tr><td><code>tamanho espera uma lista ou um texto, e recebeu 42</code></td><td>tipo errado</td><td>converter antes da chamada</td></tr>
+<tr><td><code>chamadas demais (mais de 1.000)</code></td><td>recursão sem caso base</td><td>garantir o <code>se</code> que faz a função parar</td></tr>
+</table>
+</div>
+
+<div class="cenario">
+<strong>Cenário 2 — a função sem caso de parada</strong>
+<p>Toda recursão precisa de uma condição que devolva sem chamar a si mesma. Sem ela, a pilha de chamadas cresce até o limite do motor.</p>
+<pre class="file" data-file="recursao.alg">funcao conta(n)
+  retorne conta(n + 1)
+fimfuncao
+escreval(conta(1))</pre>
+<pre class="out">Erro na linha 2: chamadas demais (mais de 1.000)</pre>
+<p>A mensagem aponta a linha do <code>retorne</code>, que é onde a chamada acontece. O conserto é o caso base: <code>se n &gt; 100 entao</code> … <code>retorne n</code>, antes da linha que chama de novo. Sem isso, nenhuma quantidade de memória resolve: o problema é lógico, não de máquina.</p>
+</div>
+
+<hr>
+
+<h2>9. Erros de laço e os limites do motor</h2>
+
+<p>O interpretador tem três limites de proteção, e todos existem para o seu programa não travar a máquina. Eles também produzem mensagens, e vale reconhecê-las.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Limite</th><th>Quando acontece</th><th>O que fazer</th></tr>
+<tr><td><code>o laço passou de 10.000.000 de voltas (ele não está terminando)</code></td><td>10 milhões de voltas no programa inteiro</td><td><code>enquanto verdadeiro faca</code> sem saída</td><td>garantir que a condição fique falsa</td></tr>
+<tr><td><code>a saída passou de 1.000.000 de caracteres (o programa escreve demais?)</code></td><td>1 milhão de caracteres escritos</td><td>laço infinito que escreve</td><td>escrever menos, ou consertar o laço</td></tr>
+<tr><td><code>chamadas demais (mais de 1.000)</code></td><td>1.000 chamadas encaixadas</td><td>recursão sem parada</td><td>caso base</td></tr>
+<tr><td><code>o "passo" do "para" não pode ser 0</code></td><td>—</td><td><code>passo 0</code></td><td>usar passo diferente de zero</td></tr>
+<tr><td><code>o contador do "para" não pode ser alterado</code></td><td>—</td><td>atribuição ao contador dentro do laço</td><td>usar outra variável</td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="infinito.alg">x = 0
+enquanto verdadeiro faca
+  x = x + 1
+fimenquanto</pre>
+
+<pre class="out">Erro na linha 2: o laço passou de 10.000.000 de voltas (ele não está terminando)</pre>
+
+<p>Essa mensagem demora menos de um segundo para aparecer, e é uma bênção: sem o limite, a página travaria e você perderia o que estava fazendo. No navegador, o mesmo limite protege a caixa "Experimente" — por isso um laço sem fim ali mostra erro em vez de congelar a tela.</p>
+
+<div class="cenario">
+<strong>Cenário 3 — alterar o contador do <code>para</code></strong>
+<p>O <code>para</code> controla o contador por conta própria. Mexer nele dentro do bloco é proibido, de propósito: é a maior fonte de laços que não terminam em código de quem vem de outra linguagem.</p>
+<pre class="file" data-file="contador.alg">para i de 1 ate 3 faca
+  i = i + 1
+fimpara</pre>
+<pre class="out">Erro na linha 2: o contador do "para" não pode ser alterado</pre>
+<p>Se você precisa de um contador que muda de tamanho, use <code>enquanto</code> — lá o controle é todo seu. O <code>para</code> é para quando o número de voltas é conhecido, e é justamente essa garantia que faz dele um laço seguro.</p>
+</div>
+
+<hr>
+
+<h2>10. Erros de entrada: quando o dado vem errado</h2>
+
+<p>O <code>leia</code> tem uma regra simples e uma consequência que surpreende: ele converte o texto digitado para número <strong>se a variável já era número</strong>. Se não conseguir converter, o programa para com a família "entrada". Se a entrada acabar, ele guarda <code>nulo</code> e o programa segue.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que o <code>leia</code> faz</th><th>Resultado</th></tr>
+<tr><td><code>nome = ""</code> e você digita <code>Ana</code></td><td>variável era texto, guarda texto</td><td><code>"Ana"</code></td></tr>
+<tr><td><code>idade = 0</code> e você digita <code>28</code></td><td>variável era número, converte</td><td><code>28</code></td></tr>
+<tr><td><code>idade = 0</code> e você digita <code>abc</code></td><td>não dá para converter</td><td><code>Erro de entrada na linha 2: "abc" não é um número</code></td></tr>
+<tr><td>variável nova e você digita <code>28</code></td><td>não existia, então é texto</td><td><code>"28"</code></td></tr>
+<tr><td>a entrada acabou</td><td>devolve <code>nulo</code> sem erro</td><td><code>nulo</code></td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="leia.alg">idade = 0
+leia(idade)
+escreval(idade * 2)</pre>
+
+<pre class="term">$ logica leia.alg --digitar "abc"
+Erro de entrada na linha 2: "abc" não é um número</pre>
+
+<p>A linha 2 é a do <code>leia</code>, e a mensagem mostra o texto exato que chegou, entre aspas. Isso é ouro: você vê se veio um espaço a mais, uma vírgula em vez de ponto, ou uma letra.</p>
+
+<p>O caso da entrada esgotada é o mais perigoso, porque ele <strong>não</strong> é um erro de entrada. O programa continua, com <code>nulo</code> na variável, e quebra mais adiante com uma mensagem que fala de conta:</p>
+
+<pre class="file" data-file="sem-entrada.alg">quantidade = 0
+leia(quantidade)
+escreval(quantidade * 2)</pre>
+
+<pre class="term">$ logica sem-entrada.alg
+Erro na linha 3: não dá para multiplicar nulo com 2</pre>
+
+<p>Nenhum dado foi digitado e o <code>leia</code> guardou <code>nulo</code>. A linha 3 é a que quebra — mas a causa está na linha 2, ou melhor, no fato de não haver entrada. Quando a mensagem falar de <code>nulo</code> em conta, a primeira pergunta é "de onde veio esse nulo?".</p>
+
+<hr>
+
+<h2>11. Os erros que não aparecem</h2>
+
+<p>Esta é a seção mais importante da página. Os erros silenciosos não param o programa e não mostram mensagem: eles mostram o <strong>número errado</strong>. São mais caros porque passam pela sua conferência se o resultado "parecer razoável".</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Defeito</th><th>O que você vê</th><th>Como descobrir</th></tr>
+<tr><td>zerar o acumulador <strong>dentro</strong> do laço</td><td>o total fica só com a última volta</td><td>escrever o total a cada volta, provisoriamente</td></tr>
+<tr><td>começar o produto em <code>0</code> em vez de <code>1</code></td><td>o resultado é zero sempre</td><td>perguntar "qual é o valor neutro desta conta?"</td></tr>
+<tr><td>limite com <code>&gt;</code> em vez de <code>&gt;=</code></td><td>o caso da fronteira cai no caminho errado</td><td>testar com o valor exato da fronteira</td></tr>
+<tr><td>texto somado com número</td><td><code>"2" + 3</code> dá <code>23</code></td><td>converter com <code>numero()</code> na entrada</td></tr>
+<tr><td>índice começando em 1</td><td>pula o primeiro item e estoura no fim</td><td>lembrar: o primeiro índice é <code>0</code></td></tr>
+<tr><td>média dividida pelo número errado</td><td>resultado maior ou menor, sem erro</td><td>contar os itens com <code>tamanho()</code></td></tr>
+</table>
+</div>
+
+<pre class="file" data-file="silenciosos.alg">// 1) zerar o acumulador dentro do laço
+total = 0
+para i de 1 ate 3 faca
+  total = 0
+  total = total + i
+fimpara
+escreval("total: ", total)
+
+// 2) produto começando do zero
+produto = 1
+para i de 0 ate 5 faca
+  produto = produto * i
+fimpara
+escreval("produto: ", produto)
+
+// 3) limite com &gt; em vez de &gt;=
+nota = 7
+se nota &gt; 7 entao
+  escreval("aprovado")
+senao
+  escreval("recuperação")
+fimse</pre>
+
+<pre class="term">$ logica silenciosos.alg
+total: 3
+produto: 0
+recuperação</pre>
+
+<p>Os três rodaram sem uma queixa. O primeiro deveria dar <code>6</code> e deu <code>3</code> porque o <code>total = 0</code> apagou o acumulado a cada volta. O segundo deveria dar <code>120</code> e deu <code>0</code> porque bastou um fator zero. O terceiro deveria dizer <code>aprovado</code> para a nota 7, mas o <code>&gt;</code> deixou o 7 de fora — o aluno que tirou exatamente a média ficou de recuperação.</p>
+
+<p>A técnica para achar esse tipo de defeito é sempre a mesma: escolha uma entrada pequena, calcule o resultado <strong>no papel</strong> e compare com o que o programa mostrou. Se os dois números divergirem, a linha onde eles se separaram é o defeito. É o teste de mesa, e não existe ferramenta melhor.</p>
+
+<div class="trylogica" data-goal="erro:divisão por zero cmd:/ zero">
+<p class="try-task"><strong>Missão:</strong> faça este programa <strong>parar com o erro de divisão por zero</strong>: crie uma variável <code>zero</code> valendo 0 e divida 10 por ela. A caixa aprova quando a mensagem de erro certa aparecer.</p>
+<pre class="script" data-file="programa.alg">escreval(10 / 2)</pre>
+<pre class="solucao" data-file="programa.alg">zero = 0
+escreval(10 / zero)</pre>
+</div>
+
+<hr>
+
+<h2>12. Como corrigir um erro em cinco passos</h2>
+
+<p>O método é sempre o mesmo, e serve para qualquer erro do catálogo acima. Ele evita o comportamento mais comum de quem começa: mexer em cinco lugares ao mesmo tempo e não saber qual resolveu.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>O que fazer</th><th>Por que</th></tr>
+<tr><td>1. Ler a mensagem inteira</td><td>tipo, linha e motivo</td><td>a resposta está ali em 90% dos casos</td></tr>
+<tr><td>2. Ir na linha exata</td><td>abrir o arquivo no número indicado</td><td>procurar no arquivo todo gasta tempo</td></tr>
+<tr><td>3. Perguntar "o que o programa esperava?"</td><td>comparar com a gramática do comando</td><td>o erro é uma expectativa não cumprida</td></tr>
+<tr><td>4. Mudar uma coisa só</td><td>uma linha, um conserto</td><td>se mudar duas, você não sabe qual funcionou</td></tr>
+<tr><td>5. Rodar de novo</td><td>e ler a próxima mensagem</td><td>o segundo erro costuma estar escondido atrás do primeiro</td></tr>
+</table>
+</div>
+
+<p>Tem um passo zero que vale a pena: antes de mexer, <strong>leia o programa em voz alta</strong>. "Se a idade for maior ou igual a dezoito, então…" Muita vez o erro aparece nessa leitura, porque a sua boca tropeça onde o olho passou batido.</p>
+
+<div class="trylogica" data-goal="out:média: 8 cmd:/ 3">
+<p class="try-task"><strong>Missão:</strong> o programa calcula a média de três notas, mas divide por 2 e mostra <code>média: 12</code>. Conserte a conta para a média sair <code>8</code>.</p>
+<pre class="script" data-file="programa.alg">nota1 = 6
+nota2 = 9
+nota3 = 9
+media = (nota1 + nota2 + nota3) / 2
+escreval("média: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 6
+nota2 = 9
+nota3 = 9
+media = (nota1 + nota2 + nota3) / 3
+escreval("média: ", media)</pre>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Família</th><th>Primeira pergunta</th></tr>
+<tr><td>nada apareceu, só a mensagem</td><td>sintaxe</td><td>qual bloco ficou aberto?</td></tr>
+<tr><td>apareceu parte da saída e parou</td><td>execução</td><td>o que essa linha usa que pode não existir?</td></tr>
+<tr><td>a mensagem fala do dado digitado</td><td>entrada</td><td>o que veio do teclado? vírgula? letra?</td></tr>
+<tr><td>fala de <code>nulo</code></td><td>execução</td><td>de onde veio esse nulo? <code>leia</code> sem entrada? função sem <code>retorne</code>?</td></tr>
+<tr><td>roda e mostra número errado</td><td>silencioso</td><td>qual é o resultado no papel?</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Dica de conserto</th><th>Vale para</th></tr>
+<tr><td>contar os pares: um <code>se</code> para cada <code>fimse</code></td><td>todos os erros de bloco</td></tr>
+<tr><td>comparar o nome da mensagem com o nome do código, letra por letra</td><td>variável, função e argumento</td></tr>
+<tr><td>converter o dado na entrada, não no meio da conta</td><td>erros de tipo e de texto</td></tr>
+<tr><td>testar com o valor da fronteira (0, 1, 7, 10)</td><td>erros silenciosos de condição</td></tr>
+<tr><td>usar <code>tamanho() - 1</code> como último índice</td><td>erros de lista e laço</td></tr>
+<tr><td>escrever o valor suspeito com <code>escreval</code> antes da linha que quebra</td><td>qualquer erro de execução</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica media.alg --testar
+média: 8
+
+---
+código de saída: 0</pre>
+
+<p>A opção <code>--testar</code> mostra o código de saída no fim. Ela é útil quando você quer saber, sem olhar a tela inteira, se o programa terminou bem: <code>0</code> é sucesso, <code>1</code> é erro de programa, <code>2</code> é erro de uso do comando (arquivo que não existe, opção digitada errado).</p>
+
+<pre class="out">logica: não achei o arquivo "naoexiste.alg"</pre>
+
+<p>Essa mensagem é do comando, não do programa: ela não tem número de linha porque não houve execução nenhuma. Confira o nome e a pasta antes de procurar defeito no código.</p>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O programa mostrou <code>Erro de sintaxe na linha 4: falta "fimpara" para fechar o "para"</code>. O que aconteceu?</p><label><input type="radio" name="q1"> o programa rodou até a linha 4 e parou</label><label><input type="radio" name="q1"> o programa não rodou: a forma está errada</label><label><input type="radio" name="q1"> a lista da linha 4 estava vazia</label><label><input type="radio" name="q1"> o laço deu voltas demais</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. A mensagem <code>a variável "totall" não existe</code> aparece na linha 5. Qual é o primeiro lugar para olhar?</p><label><input type="radio" name="q2"> o resultado da conta da linha 5</label><label><input type="radio" name="q2"> a condição do <code>se</code> acima</label><label><input type="radio" name="q2"> o nome: onde <code>total</code> foi criado e se está escrito igual</label><label><input type="radio" name="q2"> a memória do computador</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Qual destes defeitos <strong>não</strong> produz mensagem de erro?</p><label><input type="radio" name="q3"> somar um texto com um número usando <code>+</code></label><label><input type="radio" name="q3"> dividir por zero</label><label><input type="radio" name="q3"> acessar o índice 3 de uma lista de 3 itens</label><label><input type="radio" name="q3"> alterar o contador do <code>para</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">x = 10<br>se x <input data-answer="=="> 10 entao &nbsp;// aqui é pergunta, não ordem<br>&nbsp;&nbsp;escreval("dez")<br>fimse</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Toda mensagem tem <strong>tipo, linha e motivo</strong> — e muitas dão o conserto pronto.</li>
+  <li><strong>Sintaxe</strong> para o programa antes de qualquer saída; <strong>execução</strong> para no meio e deixa na tela o que já saiu; <strong>entrada</strong> aponta o dado digitado, não o código.</li>
+  <li>Erros de bloco apontam a linha do <code>se</code>/<code>para</code> sem fecho, não o fim do arquivo. Conte os pares, de cima para baixo.</li>
+  <li><code>a variável "x" não existe</code>: procure onde o nome foi criado — ou se ficou dentro de uma função.</li>
+  <li>Tipos não se convertem sozinhos: <code>numero()</code> e <code>texto()</code> são o conserto da maioria dos erros de conta.</li>
+  <li>Índice tem de ser inteiro e existir; o último válido é <code>tamanho(lista) - 1</code>.</li>
+  <li>A função precisa estar escrita <strong>antes</strong> da chamada, e a quantidade de argumentos é parte do contrato.</li>
+  <li>Os limites do motor (10 milhões de voltas, 1 milhão de caracteres, 1.000 chamadas) são proteção: quando aparecem, o laço não está terminando.</li>
+  <li><code>leia</code> em variável numérica converte; se não der, é erro de entrada. Se a entrada acaba, guarda <code>nulo</code> e o programa quebra depois — a causa está antes.</li>
+  <li>Os defeitos <strong>silenciosos</strong> são os mais caros: acumulador zerado dentro do laço, produto começando em zero, fronteira com <code>&gt;</code> em vez de <code>&gt;=</code>, texto somado com número. A arma contra eles é o teste de mesa.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

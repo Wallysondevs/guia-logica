@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funções Prontas — as ferramentas que já vêm com a linguagem | Guia Lógica</title>
+<meta name="description" content="As dezoito funções prontas do pseudocódigo do guia: número, texto e lista, com exemplos reais, erros de chamada e a diferença entre elas e as suas funções.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Funções Prontas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> não fabrica a balança da padaria: ela usa a balança. Também não constrói a calculadora do caixa, nem o relógio da parede. Ela usa o que já existe e guarda a energia para o que só ela sabe fazer — atender o cliente, escolher o pão do dia. Com programação é igual: a linguagem já vem com uma caixa de ferramentas, as <strong>funções prontas</strong>. Saber que elas existem é a diferença entre escrever trinta linhas para arredondar um preço e escrever uma. Esta página lista as dezoito que o interpretador do guia tem, com a saída real de cada uma e com os erros que elas produzem.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma função pronta e o que é uma função sua.</li>
+  <li>A anatomia de uma chamada: nome, parênteses e argumentos.</li>
+  <li>As funções de número: <code>inteiro</code>, <code>real</code>, <code>arredonde</code>, <code>abs</code>, <code>max</code>, <code>min</code>.</li>
+  <li><code>sorteie</code>: a única que muda de resposta a cada execução.</li>
+  <li>As duas pontes entre tipos: <code>texto()</code> e <code>numero()</code>.</li>
+  <li>As funções de lista: <code>tamanho</code>, <code>acrescente</code>, <code>remova</code> — e o efeito colateral delas.</li>
+  <li>As funções de texto: <code>maiusculo</code>, <code>minusculo</code>, <code>pedaco</code>, <code>junta</code>, <code>separa</code>, <code>contem</code>.</li>
+  <li>Como criar a sua função com <code>funcao</code> e <code>retorne</code>.</li>
+  <li>O que uma função enxerga de fora — e o que ela esconde.</li>
+  <li>Os três erros de chamada mais comuns: argumento demais, tipo errado e função que ainda não existe.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no interpretador do guia. Onde aparece <code>$ logica arquivo.alg</code>, a linha seguinte é a saída de verdade.</p>
+
+<hr>
+
+<h2>1. Função é uma ferramenta com nome</h2>
+
+<p>Uma função é um pedaço de programa que tem nome, recebe dados, faz um trabalho e devolve um resultado. A palavra "função" assusta, mas a ideia é a mesma da tecla de uma calculadora: você aperta a tecla <code>√</code> e recebe a raiz do número que estava na tela. Você não sabe — nem precisa saber — como a calculadora faz a conta.</p>
+
+<p>Uma <strong>função pronta</strong> é a que já vem na linguagem. Você chama pelo nome e ela responde. Uma <strong>função sua</strong> é a que você escreve, com a palavra <code>funcao</code>, para resolver um problema que só o seu programa tem. As duas se usam do mesmo jeito: nome, parênteses e os valores entre parênteses.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th><th>Quem fez</th></tr>
+<tr><td>Usar a balança para pesar 2 kg de farinha</td><td><code>tamanho(lista)</code></td><td>já vem pronta</td></tr>
+<tr><td>Criar uma ficha nova para anotar encomendas</td><td><code>funcao anota_encomenda(...)</code></td><td>você</td></tr>
+<tr><td>Trocar a lâmpada do balcão</td><td><code>acrescente(lista, item)</code></td><td>já vem pronta</td></tr>
+<tr><td>Ensinar a nova funcionária a fechar o caixa</td><td>uma função sua chamada <code>fecha_caixa()</code></td><td>você</td></tr>
+</table>
+</div>
+
+<p>Por que usar funções prontas em vez de escrever a conta? Por três motivos concretos. O primeiro é tempo: <code>arredonde(x)</code> já existe, e reescrever o arredondamento correto (com os negativos!) leva umas seis linhas e duas decisões. O segundo é confiança: a função pronta foi testada por quem fez a linguagem, e o resultado dela é o mesmo em qualquer programa. O terceiro é leitura: <code>tamanho(nome)</code> diz o que faz; uma conta de índice com <code>+ 1</code> e <code>- 1</code> escondida no meio do código não diz nada.</p>
+
+<hr>
+
+<h2>2. A anatomia de uma chamada</h2>
+
+<p>Toda chamada tem a mesma forma: o nome da função, um parêntese que abre, zero ou mais valores separados por vírgula, e um parêntese que fecha. Os valores que entram chamam-se <strong>argumentos</strong>. O que sai é o <strong>resultado</strong>, e ele pode ser guardado numa variável, mostrado ou usado dentro de outra conta.</p>
+
+<pre class="file" data-file="chamada.alg">compras = ["pão", "leite", "café"]
+quantos = tamanho(compras)
+escreval("itens: ", quantos)
+escreval("maior nota: ", max(7, 9))
+escreval("preço: ", arredonde(49.90))</pre>
+
+<pre class="term">$ logica chamada.alg
+itens: 3
+maior nota: 9
+preço: 50</pre>
+
+<dl class="anatomy">
+  <dt>tamanho</dt><dd>o <strong>nome</strong> da função. É fixo: se você escrever <code>tamanhoo</code>, o interpretador diz que a função não existe.</dd>
+  <dt>( )</dt><dd>os <strong>parênteses da chamada</strong>. Sem eles, o nome é só uma variável. Toda chamada tem par, mesmo quando não recebe nada — e as prontas nunca recebem zero argumentos.</dd>
+  <dt>compras</dt><dd>o <strong>argumento</strong>: o valor que entra. Aqui é uma lista; a função aceita lista ou texto, e a diferença está na resposta.</dd>
+  <dt>quantos =</dt><dd>o <strong>destino</strong> do resultado. Sem essa atribuição, a função rodaria e o resultado seria jogado fora — o que só faz sentido quando a função escreve na tela por conta própria.</dd>
+  <dt>max(7, 9)</dt><dd>duas entradas, separadas por vírgula. O <strong>número de argumentos</strong> é parte do contrato: <code>max</code> quer exatamente dois.</dd>
+  <dt>arredonde(49.90)</dt><dd>uma entrada, um resultado. O valor devolvido é <code>50</code>, e ele pode ser usado em qualquer conta como se fosse um número escrito à mão.</dd>
+</dl>
+
+<p>Repare que <strong>a chamada tem tipo de resultado</strong>. <code>tamanho(compras)</code> devolve número, <code>contem(nome, "Ana")</code> devolve lógico, <code>maiusculo(nome)</code> devolve texto. Isso decide onde você pode usar cada uma: uma função que devolve lógico encaixa numa condição de <code>se</code>; uma que devolve número encaixa numa conta. Trocar isso é um erro que o interpretador aponta na hora.</p>
+
+<hr>
+
+<h2>3. Funções de número</h2>
+
+<p>Seis funções trabalham com número. Elas resolvem os arredondamentos e comparações que aparecem em toda conta de dinheiro, nota e medida.</p>
+
+<pre class="file" data-file="numeros.alg">escreval(inteiro(3.9))
+escreval(inteiro(-3.9))
+escreval(real(7))
+escreval(arredonde(3.5))
+escreval(arredonde(2.4))
+escreval(arredonde(-2.5))
+escreval(abs(-8))
+escreval(max(3, 9))
+escreval(min(3, 9))</pre>
+
+<pre class="term">$ logica numeros.alg
+3
+-3
+7
+4
+2
+-3
+8
+9
+3</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Função</th><th>O que faz</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>inteiro(x)</code></td><td>descarta as casas decimais (não arredonda)</td><td><code>inteiro(3.9)</code></td><td><code>3</code></td></tr>
+<tr><td><code>real(x)</code></td><td>devolve o número como real; serve para deixar a intenção clara</td><td><code>real(7)</code></td><td><code>7</code></td></tr>
+<tr><td><code>arredonde(x)</code></td><td>arredonda para o inteiro mais próximo; o <code>.5</code> vai para longe do zero</td><td><code>arredonde(3.5)</code></td><td><code>4</code></td></tr>
+<tr><td><code>abs(x)</code></td><td>valor sem sinal (módulo)</td><td><code>abs(-8)</code></td><td><code>8</code></td></tr>
+<tr><td><code>max(a, b)</code></td><td>o maior dos dois</td><td><code>max(3, 9)</code></td><td><code>9</code></td></tr>
+<tr><td><code>min(a, b)</code></td><td>o menor dos dois</td><td><code>min(3, 9)</code></td><td><code>3</code></td></tr>
+</table>
+</div>
+
+<p>A diferença entre <code>inteiro</code> e <code>arredonde</code> é a que mais causa erro em conta de dinheiro. <code>inteiro(3.9)</code> dá <code>3</code>; <code>arredonde(3.9)</code> dá <code>4</code>. Se a Ana vende 3,9 metros de tecido, o preço se calcula com o valor real, não com o inteiro. Já se ela precisa saber quantas peças inteiras cabem, <code>inteiro</code> é o certo. Escolher errado entre os dois muda o resultado em uma unidade por operação — e num laço de mil voltas, isso vira mil.</p>
+
+<p>O caso do negativo é o que separa as implementações: <code>inteiro(-3.9)</code> dá <code>-3</code> (corta para o lado do zero) e <code>arredonde(-2.5)</code> dá <code>-3</code> (metade vai para longe do zero, então <code>-2.5</code> vira <code>-3</code> e não <code>-2</code>). Se você programasse "arredonde" na mão com <code>inteiro(x + 0.5)</code>, os negativos sairiam errados. É exatamente o tipo de detalhe que uma função pronta resolve por você.</p>
+
+<div class="trylogica" data-goal="cmd:arredonde out:Total: 30">
+<p class="try-task"><strong>Missão:</strong> a compra deu 29.6 e o programa mostra o valor com casa decimal. Use <code>arredonde()</code> para o total sair como <code>Total: 30</code> — dinheiro em real inteiro.</p>
+<pre class="script" data-file="programa.alg">total = 29.6
+escreval("Total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 29.6
+escreval("Total: ", arredonde(total))</pre>
+</div>
+
+<hr>
+
+<h2>4. <code>sorteie</code>: a única que não repete</h2>
+
+<p>Quase toda função é determinística: mesma entrada, mesma saída, sempre. <code>sorteie(min, max)</code> é a exceção — ela devolve um inteiro aleatório entre os dois valores, <strong>incluindo os dois</strong>. Rodar duas vezes dá resultados diferentes, e é para isso que ela existe: dados de teste, jogos, simulações.</p>
+
+<pre class="file" data-file="sorteio.alg">escreval(sorteie(1, 6))
+escreval(sorteie(1, 6))
+escreval(sorteie(1, 6))
+escreval("cara ou coroa: ", sorteie(0, 1))</pre>
+
+<pre class="term">$ logica sorteio.alg
+3
+6
+1
+cara ou coroa: 1</pre>
+
+<p>Na sua máquina os três primeiros números vão ser outros — e é justamente esse o ponto. Por isso, um programa que usa <code>sorteie</code> não serve para provar que a conta está certa: a saída muda. Quando precisar de um resultado repetível, escreva o valor à mão e deixe o sorteio para o programa de verdade.</p>
+
+<p>Dois detalhes do contrato. Primeiro: o mínimo tem de ser menor ou igual ao máximo; ao contrário, é erro. Segundo: os extremos entram. <code>sorteie(1, 6)</code> pode dar 1 e pode dar 6, como um dado de verdade — diferente de <code>sorteie(0, 5)</code> mais um, que dá o mesmo resultado com mais conta.</p>
+
+<hr>
+
+<h2>5. As duas pontes: <code>texto()</code> e <code>numero()</code></h2>
+
+<p>Um valor tem tipo, e o tipo não muda sozinho. Quando você precisa atravessar a fronteira — número que vira texto para entrar numa frase, texto que vira número para entrar numa conta — usa uma destas duas funções. São as mais usadas da lista.</p>
+
+<pre class="file" data-file="pontes.alg">escreval(texto(42))
+escreval(texto(3.5))
+escreval(texto(verdadeiro))
+escreval(numero("42"))
+escreval(numero("3.5"))
+escreval(numero(" 7 "))
+escreval(texto(42) + " reais")
+escreval(numero("2") + 3)
+escreval(numero("2.5") * 2)</pre>
+
+<pre class="term">$ logica pontes.alg
+42
+3.5
+verdadeiro
+42
+3.5
+7
+42 reais
+5
+5</pre>
+
+<p>Três coisas para notar. <code>texto(42)</code> devolve o texto <code>"42"</code>, que se parece com o número na tela mas se comporta diferente numa conta: <code>"42" + 1</code> dá <code>421</code>, enquanto <code>42 + 1</code> dá <code>43</code>. <code>numero(" 7 ")</code> funcionou com espaços em volta: a conversão os descarta. E <code>numero("2.5") * 2</code> deu <code>5</code>, porque depois da conversão é uma conta de números comum.</p>
+
+<p>O que <code>numero()</code> <strong>não</strong> faz é adivinhar. Texto que não é número para o programa, e para tudo:</p>
+
+<div class="cenario">
+<strong>Erro 1 — texto que não é número</strong>
+<p>A conversão só aceita dígitos, sinal e ponto decimal. Vírgula, letra e símbolo de moeda derrubam o programa.</p>
+<pre class="file" data-file="abc.alg">escreval(numero("abc"))</pre>
+<pre class="out">Erro na linha 1: "abc" não é um número</pre>
+<p>A mensagem mostra o texto exato que falhou. Na prática, o conserto costuma ser antes: limpar o dado na entrada (tirar <code>R$</code>, trocar vírgula por ponto) ou validar com uma decisão antes de converter.</p>
+</div>
+
+<p>E o caminho de volta, <code>texto()</code>, é o que salva quando você quer montar uma frase com número no meio sem depender do <code>+</code> fazer mágica. <code>"Dobro: " + texto(total * 2)</code> funciona sempre; <code>"Dobro: " + total * 2</code> depende da precedência e do tipo, e é onde nasce o <code>Dobro: 5</code> que devia ser <code>Dobro: 10</code>.</p>
+
+<hr>
+
+<h2>6. Funções de lista</h2>
+
+<p>Três funções mexem em listas: uma conta, duas alteram. E aqui há um detalhe que confunde muita gente — as duas que alteram <strong>devolvem a própria lista alterada</strong>. O valor devolvido e a variável original apontam para a mesma lista na memória.</p>
+
+<pre class="file" data-file="listas.alg">compras = ["pão", "leite"]
+escreval(tamanho(compras))
+acrescente(compras, "café")
+escreval(compras)
+remova(compras, 0)
+escreval(compras)
+escreval(tamanho(compras))</pre>
+
+<pre class="term">$ logica listas.alg
+2
+["pão", "leite", "café"]
+["leite", "café"]
+2</pre>
+
+<p>Veja o que aconteceu na segunda linha: chamamos <code>acrescente(compras, "café")</code> sem atribuir o resultado a nada, e a lista <code>compras</code> já estava mudada na linha seguinte. Não é cópia, é a mesma lista. O mesmo vale para <code>remova(compras, 0)</code>, que tira o item de índice 0 — o "pão" — e empurra os outros para trás.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Função</th><th>Recebe</th><th>Devolve</th><th>Muda a lista?</th></tr>
+<tr><td><code>tamanho(lista)</code></td><td>lista ou texto</td><td>quantidade de itens (ou de caracteres)</td><td>não</td></tr>
+<tr><td><code>acrescente(lista, valor)</code></td><td>lista e um valor de qualquer tipo</td><td>a própria lista, com o valor no fim</td><td><strong>sim</strong></td></tr>
+<tr><td><code>remova(lista, indice)</code></td><td>lista e um índice inteiro válido</td><td>a própria lista, sem aquele item</td><td><strong>sim</strong></td></tr>
+</table>
+</div>
+
+<p>O custo de <code>acrescente</code> é baixo (o item vai para o fim), mas o de <code>remova</code> no começo de uma lista grande é alto: todos os itens seguintes andam uma posição. Numa lista de 10 mil contatos, remover o primeiro é caro; remover o último é barato. Para as listas do guia, isso não muda nada — mas é o tipo de detalhe que explica por que programas grandes demoram onde você não esperava.</p>
+
+<hr>
+
+<h2>7. Funções de texto</h2>
+
+<p>Sete funções trabalham com texto. Elas cobrem o que você faz com uma ficha de cliente: medir, mudar a caixa, cortar um pedaço, juntar, separar e procurar.</p>
+
+<pre class="file" data-file="textos.alg">nome = "Ana Souza"
+escreval(tamanho(nome))
+escreval(maiusculo(nome))
+escreval(minusculo(nome))
+escreval(pedaco(nome, 0, 3))
+escreval(pedaco(nome, 4, 9))
+escreval(junta(["pão", "leite", "café"], ", "))
+escreval(separa("pão,leite,café", ","))
+escreval(contem(nome, "Souza"))
+escreval(contem(nome, "souza"))</pre>
+
+<pre class="term">$ logica textos.alg
+9
+ANA SOUZA
+ana souza
+Ana
+Souza
+pão, leite, café
+["pão", "leite", "café"]
+verdadeiro
+falso</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Função</th><th>O que faz</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>tamanho(t)</code></td><td>quantos caracteres tem o texto (espaços contam)</td><td><code>tamanho("Ana Souza")</code></td><td><code>9</code></td></tr>
+<tr><td><code>maiusculo(t)</code></td><td>tudo em maiúsculas</td><td><code>maiusculo("Ana")</code></td><td><code>ANA</code></td></tr>
+<tr><td><code>minusculo(t)</code></td><td>tudo em minúsculas</td><td><code>minusculo("Ana")</code></td><td><code>ana</code></td></tr>
+<tr><td><code>pedaco(t, inicio, fim)</code></td><td>o pedaço do caractere <code>inicio</code> até antes de <code>fim</code></td><td><code>pedaco("Ana Souza", 0, 3)</code></td><td><code>Ana</code></td></tr>
+<tr><td><code>junta(lista, sep)</code></td><td>cola os itens com o separador entre eles</td><td><code>junta(["a", "b"], "-")</code></td><td><code>a-b</code></td></tr>
+<tr><td><code>separa(t, sep)</code></td><td>corta o texto em cada separador e devolve lista</td><td><code>separa("a,b", ",")</code></td><td><code>["a", "b"]</code></td></tr>
+<tr><td><code>contem(t, alvo)</code></td><td>o alvo aparece dentro do texto?</td><td><code>contem("Ana", "na")</code></td><td><code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<p>O <code>pedaco</code> merece atenção porque dois números não são óbvios. Ele funciona como uma tesoura que corta <em>antes</em> do índice final. <code>pedaco(nome, 0, 3)</code> pega os caracteres 0, 1 e 2 — três letras, "Ana". <code>pedaco(nome, 4, 9)</code> começa no 4 (depois do espaço) e vai até o 8. Se você pedir <code>pedaco("Ana", 0, 99)</code>, o programa responde com erro, e não com o texto inteiro: o fim passou do tamanho.</p>
+
+<p>Já <code>separa</code> e <code>junta</code> são opostas e se completam: uma transforma texto em lista, a outra transforma lista em texto. É com esse par que se lê uma linha de arquivo com valores separados por vírgula, se processa cada valor e se monta o resultado de volta. E <code>contem</code> diferencia maiúsculas de minúsculas — <code>contem(nome, "souza")</code> deu <code>falso</code>. Quando a busca precisa ser tolerante, o caminho é normalizar os dois lados: <code>contem(minusculo(nome), "souza")</code>.</p>
+
+<div class="trylogica" data-goal="cmd:junta out:pão, leite, café">
+<p class="try-task"><strong>Missão:</strong> a lista de compras é mostrada no formato de lista, com colchetes e aspas. Use <code>junta()</code> para mostrar tudo numa linha só: <code>pão, leite, café</code>.</p>
+<pre class="script" data-file="programa.alg">compras = ["pão", "leite", "café"]
+escreval(compras)</pre>
+<pre class="solucao" data-file="programa.alg">compras = ["pão", "leite", "café"]
+escreval(junta(compras, ", "))</pre>
+</div>
+
+<hr>
+
+<h2>8. As suas funções: <code>funcao</code> e <code>retorne</code></h2>
+
+<p>Quando o problema é só seu, você cria a função. A forma é curta: a palavra <code>funcao</code>, o nome, os parâmetros entre parênteses, o corpo recuado e <code>fimfuncao</code>. Para devolver um valor, <code>retorne</code>. Sem <code>retorne</code>, a função devolve <code>nulo</code> — e isso não é erro, é escolha: algumas funções só escrevem na tela.</p>
+
+<pre class="file" data-file="minhas.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+funcao grita(t)
+  escreval(maiusculo(t))
+fimfuncao
+
+escreval(media(7, 9))
+grita("bom dia")
+escreval(grita("oi"))</pre>
+
+<pre class="term">$ logica minhas.alg
+8
+BOM DIA
+OI
+nulo</pre>
+
+<p>A última linha é a lição sobre <code>retorne</code>: <code>grita</code> escreve na tela, mas não devolve nada. Por isso o <code>escreval</code> de fora mostrou <code>nulo</code> depois do <code>OI</code>. Se você quer o valor de volta, use <code>retorne</code>; se quer o efeito na tela, deixe a escrita dentro e chame a função sozinha na linha, sem <code>escreval</code> em volta.</p>
+
+<p>Uma função pode chamar a si mesma — isso se chama <strong>recursão</strong> — e o interpretador aceita, com um limite de 1.000 chamadas encaixadas. O fatorial é o exemplo clássico:</p>
+
+<pre class="file" data-file="fatorial.alg">funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval(fatorial(5))
+escreval(fatorial(0))</pre>
+
+<pre class="term">$ logica fatorial.alg
+120
+1</pre>
+
+<p>O custo da recursão é o espaço: cada chamada guarda a sua própria cópia dos parâmetros até terminar. Mil chamadas encaixadas já é o limite do motor, e o erro que aparece é <code>chamadas demais (mais de 1.000)</code>. Quando o problema tem uma versão repetitiva simples, o laço é mais barato. Quando o problema é naturalmente recursivo (uma pasta dentro de pasta, uma árvore de categorias), a recursão é mais clara. Escolha pelo que se lê melhor, não pelo que parece mais esperto.</p>
+
+<hr>
+
+<h2>9. O que a função enxerga — e o que ela esconde</h2>
+
+<p>Toda função tem uma gaveta própria para os seus parâmetros e para as variáveis que ela cria. Essa gaveta chama-se <strong>escopo</strong>. Ela enxerga as variáveis globais do programa, mas o que ela cria morre quando ela termina.</p>
+
+<pre class="file" data-file="escopo.alg">total = 100
+funcao soma_dez()
+  total = total + 10
+fimfuncao
+soma_dez()
+escreval(total)
+
+funcao cria_local()
+  escondida = 5
+  retorne escondida
+fimfuncao
+escreval(cria_local())
+escreval(escondida)</pre>
+
+<pre class="term">$ logica escopo.alg
+110
+5
+Erro na linha 12: a variável "escondida" não existe</pre>
+
+<p>Duas coisas ao mesmo tempo. A função <code>soma_dez</code> <strong>alterou</strong> a variável global <code>total</code>, porque o nome já existia fora e a atribuição foi feita nele. Já <code>escondida</code> nasceu dentro da função e não existiu lá fora: a linha 12 parou o programa. O que está dentro fica dentro, a não ser que você devolva com <code>retorne</code>.</p>
+
+<p>Isso tem uma consequência prática forte: funções que mexem em variáveis globais são difíceis de testar, porque dependem do que aconteceu antes. Funções que recebem tudo por parâmetro e devolvem tudo por <code>retorne</code> são previsíveis: mesma entrada, mesma saída. Prefira o segundo estilo — inclusive porque é o estilo das funções prontas que você acabou de ver.</p>
+
+<hr>
+
+<h2>10. Quando dá errado: três erros de chamada</h2>
+
+<div class="cenario">
+<strong>Erro 2 — número de argumentos errado</strong>
+<p>Cada função pronta tem uma quantidade fixa de argumentos. Passar menos (ou mais) para o programa na hora da chamada.</p>
+<pre class="file" data-file="faltou.alg">escreval(max(1))</pre>
+<pre class="out">Erro na linha 1: a função max espera 2 valores, mas recebeu 1</pre>
+<p>A mensagem diz quantos eram esperados e quantos chegaram — o suficiente para contar as vírgulas. O mesmo vale para <code>tamanho()</code>, que responde <code>a função tamanho espera 1 valor, mas recebeu 0</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — tipo errado de argumento</strong>
+<p>A função existe, a quantidade está certa, mas o valor não serve. Cada uma tem a sua mensagem.</p>
+<pre class="file" data-file="tipo.alg">escreval(tamanho(42))
+escreval(inteiro("x"))</pre>
+<pre class="out">Erro na linha 1: tamanho espera uma lista ou um texto, e recebeu 42</pre>
+<p>Corrigindo essa, a segunda reclamaria: <code>inteiro espera um número, e recebeu "x"</code>. Repare no formato: texto aparece com aspas, número sem. É assim que você sabe, só pela mensagem, qual tipo chegou.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — a função ainda não existe</strong>
+<p>Aqui está a regra que mais surpreende: a função precisa ser <strong>escrita antes</strong> de ser usada no arquivo. O interpretador registra cada <code>funcao</code> quando passa por ela, de cima para baixo.</p>
+<pre class="file" data-file="depois.alg">escreval(dobro(4))
+
+funcao dobro(x)
+  retorne x * 2
+fimfuncao</pre>
+<pre class="out">Erro na linha 1: a função "dobro" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>O conserto é mover o bloco da função para cima da chamada. Não é limitação de "ordem de leitura" humana: é a ordem em que o programa é executado. A mensagem diz isso com todas as letras.</p>
+</div>
+
+<p>Existe um quarto tipo de erro, específico das funções que alteram lista: <code>remova(l, 5)</code> numa lista de dois itens responde <code>índice 5 fora da lista (tamanho 2)</code>. É o mesmo erro de índice que você viu na página de operadores — as funções prontas não afrouxam as regras da linguagem, só economizam digitação.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Função</th><th>Argumentos</th><th>Devolve</th><th>Exemplo → resultado</th></tr>
+<tr><td><code>tamanho</code></td><td>1: lista ou texto</td><td>número</td><td><code>tamanho("café")</code> → <code>4</code></td></tr>
+<tr><td><code>acrescente</code></td><td>2: lista, valor</td><td>a lista (alterada)</td><td><code>acrescente(l, 9)</code> → <code>l</code> com 9 no fim</td></tr>
+<tr><td><code>remova</code></td><td>2: lista, índice inteiro</td><td>a lista (alterada)</td><td><code>remova(l, 0)</code> → <code>l</code> sem o primeiro</td></tr>
+<tr><td><code>inteiro</code></td><td>1: número</td><td>número inteiro</td><td><code>inteiro(3.9)</code> → <code>3</code></td></tr>
+<tr><td><code>real</code></td><td>1: número</td><td>número</td><td><code>real(7)</code> → <code>7</code></td></tr>
+<tr><td><code>arredonde</code></td><td>1: número</td><td>número inteiro</td><td><code>arredonde(3.5)</code> → <code>4</code></td></tr>
+<tr><td><code>abs</code></td><td>1: número</td><td>número</td><td><code>abs(-8)</code> → <code>8</code></td></tr>
+<tr><td><code>max</code></td><td>2: números</td><td>número</td><td><code>max(3, 9)</code> → <code>9</code></td></tr>
+<tr><td><code>min</code></td><td>2: números</td><td>número</td><td><code>min(3, 9)</code> → <code>3</code></td></tr>
+<tr><td><code>sorteie</code></td><td>2: inteiros, mínimo ≤ máximo</td><td>número inteiro</td><td><code>sorteie(1, 6)</code> → <code>1</code> a <code>6</code></td></tr>
+<tr><td><code>texto</code></td><td>1: qualquer valor</td><td>texto</td><td><code>texto(42)</code> → <code>"42"</code></td></tr>
+<tr><td><code>numero</code></td><td>1: texto (ou número)</td><td>número</td><td><code>numero("3.5")</code> → <code>3.5</code></td></tr>
+<tr><td><code>maiusculo</code></td><td>1: texto</td><td>texto</td><td><code>maiusculo("Ana")</code> → <code>ANA</code></td></tr>
+<tr><td><code>minusculo</code></td><td>1: texto</td><td>texto</td><td><code>minusculo("Ana")</code> → <code>ana</code></td></tr>
+<tr><td><code>pedaco</code></td><td>3: texto, início, fim</td><td>texto</td><td><code>pedaco("Ana", 0, 2)</code> → <code>An</code></td></tr>
+<tr><td><code>junta</code></td><td>2: lista, separador</td><td>texto</td><td><code>junta(["a", "b"], "-")</code> → <code>a-b</code></td></tr>
+<tr><td><code>separa</code></td><td>2: texto, separador</td><td>lista</td><td><code>separa("a,b", ",")</code> → <code>["a", "b"]</code></td></tr>
+<tr><td><code>contem</code></td><td>2: texto, trecho</td><td>lógico</td><td><code>contem("Ana", "na")</code> → <code>verdadeiro</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer…</th><th>Use</th><th>Cuidado</th></tr>
+<tr><td>saber quantos itens tem a lista</td><td><code>tamanho(lista)</code></td><td>o último índice é <code>tamanho - 1</code></td></tr>
+<tr><td>adicionar no fim da lista</td><td><code>acrescente(lista, item)</code></td><td>muda a lista original</td></tr>
+<tr><td>tirar um item do meio</td><td><code>remova(lista, indice)</code></td><td>os seguintes andam para trás</td></tr>
+<tr><td>cortar casas decimais</td><td><code>inteiro(x)</code></td><td>não arredonda: 3.9 vira 3</td></tr>
+<tr><td>arredondar para o mais próximo</td><td><code>arredonde(x)</code></td><td><code>.5</code> vai para longe do zero</td></tr>
+<tr><td>transformar texto em número</td><td><code>numero(t)</code></td><td>vírgula decimal dá erro</td></tr>
+<tr><td>montar uma frase com número</td><td><code>texto(x)</code> com <code>+</code></td><td>sem <code>texto()</code>, o <code>+</code> pode juntar</td></tr>
+<tr><td>ler uma lista separada por vírgula</td><td><code>separa(t, ",")</code></td><td>devolve lista de textos; converta cada item</td></tr>
+<tr><td>procurar um trecho</td><td><code>contem(t, trecho)</code></td><td>diferencia maiúsculas de minúsculas</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Quer dizer</th><th>Conserto</th></tr>
+<tr><td><code>a função X espera 2 valores, mas recebeu 1</code></td><td>faltou (ou sobrou) argumento</td><td>conte as vírgulas e confira o contrato na tabela</td></tr>
+<tr><td><code>tamanho espera uma lista ou um texto, e recebeu 42</code></td><td>tipo errado</td><td>converta antes: <code>texto(42)</code> ou <code>numero("42")</code></td></tr>
+<tr><td><code>a função "dobro" não existe</code></td><td>a função está escrita depois da chamada</td><td>mova a <code>funcao</code> para cima</td></tr>
+<tr><td><code>"abc" não é um número</code></td><td>o texto não é conversível</td><td>valide/limpe o dado antes de <code>numero()</code></td></tr>
+<tr><td><code>índice 5 fora da lista (tamanho 2)</code></td><td>índice além do fim</td><td>use <code>tamanho(lista) - 1</code></td></tr>
+<tr><td><code>chamadas demais (mais de 1.000)</code></td><td>recursão sem parada</td><td>garanta o caso base do <code>se</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é a diferença entre <code>inteiro(3.9)</code> e <code>arredonde(3.9)</code>?</p><label><input type="radio" name="q1"> nenhuma, os dois dão 4</label><label><input type="radio" name="q1"> o primeiro dá 3 e o segundo dá 4</label><label><input type="radio" name="q1"> o primeiro dá 4 e o segundo dá 3</label><label><input type="radio" name="q1"> o segundo dá erro</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Depois de <code>l = [4, 5]</code> e <code>acrescente(l, 6)</code>, o que <code>tamanho(l)</code> devolve?</p><label><input type="radio" name="q2"> 2, porque o resultado não foi guardado</label><label><input type="radio" name="q2"> dá erro, porque <code>acrescente</code> precisa de três argumentos</label><label><input type="radio" name="q2"> 3, porque a lista original foi alterada</label><label><input type="radio" name="q2"> 0</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que <code>pedaco("Ana Souza", 0, 3)</code> devolve?</p><label><input type="radio" name="q3"> Ana (três caracteres, índices 0 a 2)</label><label><input type="radio" name="q3"> Ana (quatro caracteres, índices 0 a 3)</label><label><input type="radio" name="q3"> a palavra inteira</label><label><input type="radio" name="q3"> dá erro, porque 3 passa do fim</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [7, 9, 10]<br>escreval("média: ", (7 + 9 + 10) / <input data-answer="tamanho(notas)|3">)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Função é uma ferramenta com nome: recebe <strong>argumentos</strong>, faz um trabalho e devolve um <strong>resultado</strong>.</li>
+  <li>A chamada é sempre <code>nome(argumento, argumento)</code>. Sem parênteses, o nome não chama nada.</li>
+  <li>De número: <code>inteiro</code> (corta), <code>arredonde</code> (arredonda), <code>real</code>, <code>abs</code>, <code>max</code>, <code>min</code>.</li>
+  <li><code>sorteie(min, max)</code> inclui os dois extremos e muda a cada execução — não serve para provar conta certa.</li>
+  <li><code>texto()</code> e <code>numero()</code> são as pontes entre tipos; <code>numero("abc")</code> para o programa com a mensagem real.</li>
+  <li><code>acrescente</code> e <code>remova</code> <strong>alteram a lista original</strong> e devolvem a mesma lista.</li>
+  <li>De texto: <code>tamanho</code>, <code>maiusculo</code>, <code>minusculo</code>, <code>pedaco</code>, <code>junta</code>, <code>separa</code>, <code>contem</code>.</li>
+  <li><code>pedaco(t, inicio, fim)</code> corta antes do <code>fim</code>: <code>0, 3</code> pega três caracteres.</li>
+  <li>Suas funções usam <code>funcao … fimfuncao</code> e devolvem com <code>retorne</code>; sem <code>retorne</code>, o resultado é <code>nulo</code>.</li>
+  <li>A função precisa estar <strong>escrita antes</strong> da chamada no arquivo; parâmetros e variáveis locais não existem fora dela.</li>
+  <li>Erros de chamada sempre dizem o nome da função e o que ela esperava — leia a mensagem inteira antes de mexer no código.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
