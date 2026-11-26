@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acumulador — somando valores que chegam um por vez | Guia Lógica</title>
+<meta name="description" content="O acumulador na lógica de programação: por que ele começa em zero, a diferença entre contador e acumulador, a soma de valores digitados e os erros reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Acumulador</span></h1>
+
+<p class="intro">No fim do expediente, a <strong>Ana</strong> abre a caixinha de dinheiro da padaria e conta tudo o que entrou. Ela não guarda uma etiqueta para cada venda: ela soma. Cinco reais, mais doze, mais oito — o monte cresce a cada venda e, no fim, é um número só. Esse "monte" dentro de um programa chama-se <strong>acumulador</strong>: uma variável que guarda a soma de tudo o que apareceu pelo caminho. Ele é o irmão do contador — o contador soma <em>1</em> a cada volta; o acumulador soma <em>o valor de cada volta</em>.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é um <strong>acumulador</strong> e por que ele não é um contador.</li>
+  <li>Por que ele começa em <strong>zero</strong> e o que acontece quando você esquece disso.</li>
+  <li>Como escrever <code>total = total + valor</code> e ler essa linha em voz alta sem se confundir.</li>
+  <li>Somar os valores que o usuário digita, sem saber quantos vêm.</li>
+  <li>Usar dois acumuladores juntos: o total e a quantidade, para chegar à <strong>média</strong>.</li>
+  <li>Por que dividir por zero derruba o programa e como se proteger disso.</li>
+  <li>Acumular texto (juntar nomes numa frase) e o acidente de misturar texto com número.</li>
+  <li>O teste de mesa de um acumulador, linha por linha.</li>
+  <li>Os quatro defeitos clássicos, com a saída e a mensagem reais do interpretador.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram rodados no interpretador do guia, na máquina fictícia da Ana (<code>ana@notebook</code>), com arquivos <code>.alg</code> e o comando <code>logica</code>. As sessões que pedem entrada mostram o que foi digitado, porque num terminal de verdade o que você digita aparece na tela.</p>
+
+<hr>
+
+<h2>1. A ideia: o monte que cresce</h2>
+
+<p>Um contador e um acumulador têm a mesma forma: uma variável que começa num valor e é reatribuída dentro do laço usando o próprio valor antigo. A diferença está no que se soma. No contador, o que se soma é sempre <code>1</code>: ele responde "quantos?". No acumulador, o que se soma é o <strong>valor da vez</strong>: ele responde "quanto no total?".</p>
+
+<p>Pense na caixinha de dinheiro. A cada venda, a Ana não põe "um" na caixa — ela põe a nota ou a moeda daquela venda. No fim, a caixa tem a soma de valores diferentes. Se ela quisesse saber <em>quantas</em> vendas fez, usaria um contador de traços no papel; se quisesse saber <em>quanto</em> entrou, usaria o acumulador. Programas de verdade costumam usar os dois ao mesmo tempo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>A caixinha vazia antes da primeira venda</td><td><code>total = 0</code></td></tr>
+<tr><td>Guardar o valor da venda</td><td><code>total = total + valor</code></td></tr>
+<tr><td>O valor muda a cada venda</td><td><code>valor</code> vem do <code>leia</code> ou de uma conta</td></tr>
+<tr><td>Olhar a caixinha só no fim do dia</td><td><code>escreval(total)</code> depois do laço</td></tr>
+<tr><td>Começar o dia seguinte com a caixa vazia</td><td><code>total = 0</code> de novo, antes do próximo laço</td></tr>
+</table>
+</div>
+
+<p>O detalhe que mais gente erra é o lugar do zero. Ele precisa ser atribuído <strong>uma vez</strong>, antes do laço. Dentro do laço, ele apagaria a soma a cada volta e o resultado seria só o último valor. Fora do laço, ele é o ponto de partida de todo o monte. Guarde essa imagem: o zero é a caixa vazia aberta antes de começar o dia.</p>
+
+<hr>
+
+<h2>2. O primeiro acumulador</h2>
+
+<p>O programa abaixo soma os números de 1 a 5. O contador <code>i</code> anda de 1 em 1; o acumulador <code>total</code> recebe o valor de <code>i</code> a cada volta. No fim, <code>total</code> vale 15.</p>
+
+<pre class="file" data-file="soma.alg">total = 0
+i = 1
+enquanto i &lt;= 5 faca
+  total = total + i
+  i = i + 1
+fimenquanto
+escreval("soma de 1 a 5: ", total)</pre>
+
+<pre class="term">$ logica soma.alg
+soma de 1 a 5: 15</pre>
+
+<p>Acompanhe a diferença entre as duas variáveis: <code>i</code> é sempre o número da volta (1, 2, 3, 4, 5) e vira 6 no fim; <code>total</code> é o que já foi somado (1, 3, 6, 10, 15). Repare também que o <code>escreval</code> ficou <strong>fora</strong> do laço. Dentro, ele escreveria cinco linhas — uma por volta — mostrando a soma parcial. Fora, escreve uma só, com o resultado final. Os dois jeitos existem; o que você quer é que decide.</p>
+
+<p>Este exemplo tem uma qualidade rara: se você errar, vê na hora. A soma de 1 a 5 é 15, e um resultado diferente disso é um alarme. É por isso que quem está aprendendo deve começar por somas conhecidas — o acumulador de valores desconhecidos (as vendas do dia) não tem resposta óbvia para conferir.</p>
+
+<div class="trylogica" data-goal="out:total: 10">
+<p class="try-task"><strong>Missão:</strong> este programa soma 1 + 2 + 3 + 4 e deveria dar <code>total: 10</code>, mas mostra só o último valor. Conserte a linha do acumulador.</p>
+<pre class="script" data-file="programa.alg">total = 0
+i = 1
+enquanto i &lt;= 4 faca
+  total = i
+  i = i + 1
+fimenquanto
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+i = 1
+enquanto i &lt;= 4 faca
+  total = total + i
+  i = i + 1
+fimenquanto
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>3. Sem laço também é acumulador</h2>
+
+<p>Antes de misturar as duas ideias, vale ver o acumulador sozinho. Três vendas somadas em três linhas, sem nenhuma repetição:</p>
+
+<pre class="file" data-file="tres-vendas.alg">total = 0
+total = total + 12.50
+total = total + 4.25
+total = total + 8
+escreval("a Ana recebeu ", total)</pre>
+
+<pre class="term">$ logica tres-vendas.alg
+a Ana recebeu 24.75</pre>
+
+<p>O padrão é sempre o mesmo: uma linha por valor, sempre <code>total = total + ...</code>. O que muda quando entra um laço é só <strong>de onde vem</strong> o valor somado — de uma variável que muda (o <code>i</code>), de um <code>leia</code> ou de uma conta. A linha do acumulador não muda.</p>
+
+<p>Repare também no resultado: <code>24.75</code>, com ponto, e não <code>24,75</code>. O separador decimal do código é o ponto, sempre. E o zero à direita desaparece: <code>12.50</code> virou parte de <code>24.75</code> e o programa não guarda enfeite. Se você precisa mostrar duas casas fixas, isso é formatação de saída (aula <a href="formatar-saida.html">Formatando a Saída</a>), não conta.</p>
+
+<hr>
+
+<h2>4. Anatomia de <code>total = total + valor</code></h2>
+
+<p>Essa linha é a alma do acumulador. Ela parece dizer que <code>total</code> é igual a ele mesmo mais alguma coisa — o que, em matemática, só funcionaria se <code>valor</code> fosse zero. Em programação, o <code>=</code> não afirma igualdade: ele manda guardar.</p>
+
+<dl class="anatomy">
+  <dt>total</dt><dd>a <strong>caixa</strong> que vai receber o resultado. É a mesma caixa de todas as voltas; é isso que faz o monte crescer.</dd>
+  <dt>total</dt><dd>do lado direito, é o <strong>conteúdo atual</strong> da caixa. O programa lê antes de escrever, e é por isso que a linha funciona.</dd>
+  <dt>+</dt><dd>a operação da vez. Pode ser <code>+</code> (somar), <code>*</code> (multiplicar), ou até <code>+</code> entre textos (juntar).</dd>
+  <dt>valor</dt><dd>o que entra nesta volta. Pode ser uma variável, um número escrito no programa ou uma conta como <code>preco * qtd</code>.</dd>
+  <dt>=</dt><dd>guarde o resultado da direita na caixa da esquerda, <strong>depois</strong> de calcular. A ordem importa: primeiro calcula, depois guarda.</dd>
+</dl>
+
+<p>Há uma consequência dessa ordem que confunde muita gente no começo: <code>total + valor</code> sozinho, sem o <code>total =</code> na frente, não faz nada de útil. A conta é feita e o resultado é descartado; a caixa continua como estava. Um acumulador que "não acumula" quase sempre é um acumulador com o <code>total =</code> esquecido.</p>
+
+<hr>
+
+<h2>5. Por que começar em zero</h2>
+
+<p>Antes de somar, a caixa precisa existir e estar vazia. "Vazia", para uma soma, é <code>0</code>: qualquer número somado a zero dá ele mesmo, então o primeiro valor não é alterado. Se você começar com 100, o resultado sai 100 a mais — e esse é o tipo de erro que passa despercebido num teste rápido.</p>
+
+<pre class="file" data-file="sem-zero.alg">i = 1
+enquanto i &lt;= 3 faca
+  total = total + 10
+  i = i + 1
+fimenquanto
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica sem-zero.alg
+Erro na linha 3: a variável "total" não existe</pre>
+
+<p>Aqui o programa nem chega a somar: na primeira volta, a linha do acumulador tenta ler <code>total</code>, e a variável ainda não existe. O interpretador para com a mensagem que diz exatamente isso. Poderia ser pior: se <code>total</code> tivesse sido criada antes com outro valor, o programa rodaria e daria um total errado, sem avisar.</p>
+
+<div class="tip">
+<strong>A dupla que nunca falha</strong>
+<p>Antes de qualquer laço que acumula, escreva duas linhas: <code>total = 0</code> e o contador (se houver). São a "preparação". Se você se esquecer da preparação, o programa reclama; se você colocar a preparação no lugar errado, o programa mente. Prefira o erro que reclama.</p>
+</div>
+
+<hr>
+
+<h2>6. Acumulando o que vem do teclado</h2>
+
+<p>O caso real: a Ana quer o total das compras e não sabe quantos itens o cliente vai levar. O programa lê valores até aparecer um <strong>zero</strong>, que é o combinado para "acabou". Esse valor especial tem nome: <em>sentinela</em>.</p>
+
+<pre class="file" data-file="teclado.alg">total = 0
+valor = 1
+escreval("Digite os valores (0 para encerrar):")
+enquanto valor != 0 faca
+  leia(valor)
+  total = total + valor
+fimenquanto
+escreval("total: ", total)</pre>
+
+<pre class="term">$ logica teclado.alg
+Digite os valores (0 para encerrar):
+25
+10
+5
+0
+total: 40</pre>
+
+<p>Funcionou por um detalhe feliz: somar zero não muda nada. O <code>0</code> que encerra o laço foi lido, entrou na soma e não alterou o total. Isso vale para <strong>soma</strong>, mas não valeria para uma <strong>média</strong> ou para uma <strong>contagem</strong> — lá o zero a mais estragaria o resultado. É por isso que o programa da próxima seção tem um <code>se</code> protegendo os acumuladores.</p>
+
+<p>Repare também na inicialização <code>valor = 1</code>. Ela existe só para que a condição possa ser conferida antes da primeira leitura. Um valor diferente de zero serve; zero, não — se <code>valor</code> começasse em 0, a condição já seria falsa e o laço nunca leria nada.</p>
+
+<hr>
+
+<h2>7. Dois acumuladores: o total e a quantidade</h2>
+
+<p>Para calcular a média, você precisa de duas somas: a dos valores e a da quantidade. São dois acumuladores no mesmo laço, cada um com seu trabalho. E, junto com eles, uma proteção: se ninguém digitou nada, a quantidade é zero e a divisão não pode acontecer.</p>
+
+<pre class="file" data-file="media.alg">qtd = 0
+total = 0
+valor = 1
+escreval("Digite as notas (0 para encerrar):")
+enquanto valor != 0 faca
+  leia(valor)
+  se valor != 0 entao
+    qtd = qtd + 1
+    total = total + valor
+  fimse
+fimenquanto
+se qtd &gt; 0 entao
+  escreval("média: ", total / qtd)
+senao
+  escreval("nenhuma nota digitada")
+fimse</pre>
+
+<pre class="term">$ logica media.alg
+Digite as notas (0 para encerrar):
+7
+9
+8
+0
+média: 8</pre>
+
+<p>O <code>se</code> dentro do laço faz o papel de porteiro: só deixa entrar nos acumuladores quem não é o valor de saída. Sem ele, a média de 7, 9 e 8 viraria 24 dividido por 4 — 6 — porque o zero contaria como uma nota, e a resposta estaria errada sem nenhum aviso.</p>
+
+<p>O segundo <code>se</code>, depois do laço, é a proteção contra o caso extremo: ninguém digitou nada além do zero. Então <code>qtd</code> vale 0, e <code>total / qtd</code> seria uma divisão por zero — o programa pararia com erro. Rodando de verdade, com apenas o zero como entrada:</p>
+
+<pre class="term">$ logica media.alg
+Digite as notas (0 para encerrar):
+0
+nenhuma nota digitada</pre>
+
+<p>Você não precisa decorar isso: precisa <strong>perguntar sempre</strong> "e se não vier nada?". Um laço que lê dados tem sempre dois casos de borda — nenhum dado e um dado só — e é neles que os programas quebram.</p>
+
+<hr>
+
+<h2>8. Acumulando texto</h2>
+
+<p>O mesmo padrão acumula texto, porque o <code>+</code> entre textos <strong>junta</strong> em vez de somar (aula <a href="concatenar.html">Juntando Textos</a>). O "zero" do texto é a <strong>string vazia</strong>: duas aspas, uma colada na outra, sem nada dentro.</p>
+
+<pre class="file" data-file="texto.alg">lista = ""
+lista = lista + "pão "
+lista = lista + "leite "
+lista = lista + "café"
+escreval("comprar: ", lista)</pre>
+
+<pre class="term">$ logica texto.alg
+comprar: pão leite café</pre>
+
+<p>O espaço depois de <code>"pão"</code> e de <code>"leite"</code> foi escrito de propósito, dentro das aspas: o <code>+</code> gruda os pedaços sem colocar nada no meio. Sem esses espaços, a saída seria <code>pãoleitecafé</code> — e não haveria erro nenhum para avisar. O separador é sempre responsabilidade de quem escreve.</p>
+
+<p>Acumular texto é o caminho quando você quer uma frase ou uma lista escrita, mas é caro para listas grandes: cada junção copia o texto inteiro. Para guardar muitos itens, o certo é uma <strong>lista</strong> com <code>acrescente()</code>, assunto do <a href="lista.html">Nível 2</a>. Para três ou quatro nomes, a junção é simples e serve.</p>
+
+<hr>
+
+<h2>9. Teste de mesa de um acumulador</h2>
+
+<p>Com acumulador, o teste de mesa precisa de duas colunas: o valor da vez e o monte. Acompanhe o programa <code>soma.alg</code> da seção 2 até o fim:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>i</code></th><th><code>total</code> antes</th><th><code>total + i</code></th><th><code>total</code> depois</th></tr>
+<tr><td>1ª</td><td>1</td><td>0</td><td>0 + 1</td><td>1</td></tr>
+<tr><td>2ª</td><td>2</td><td>1</td><td>1 + 2</td><td>3</td></tr>
+<tr><td>3ª</td><td>3</td><td>3</td><td>3 + 3</td><td>6</td></tr>
+<tr><td>4ª</td><td>4</td><td>6</td><td>6 + 4</td><td>10</td></tr>
+<tr><td>5ª</td><td>5</td><td>10</td><td>10 + 5</td><td>15</td></tr>
+</table>
+</div>
+
+<p>Repare que a coluna "total depois" de uma volta é a coluna "total antes" da volta seguinte. É essa continuidade que faz o monte crescer — e é ela que você quebra quando zera a variável dentro do laço. No papel, o erro fica evidente na primeira volta em que o "antes" não bate com o "depois" da anterior. No computador, ele passa calado.</p>
+
+<p>Se você quiser conferir uma média, o teste de mesa ganha mais duas colunas (<code>qtd</code> e o resultado da divisão no fim). Parece trabalho, mas são dois minutos de papel contra meia hora procurando um defeito que não dá mensagem.</p>
+
+<div class="trylogica" data-goal="out:total: 12">
+<p class="try-task"><strong>Missão:</strong> a Ana vende três pacotes de pão a 2, 4 e 6 reais. O programa soma 1 três vezes e mostra 3. Faça o acumulador somar <code>i * 2</code> para chegar em <code>total: 12</code>.</p>
+<pre class="script" data-file="programa.alg">total = 0
+para i de 1 ate 3 faca
+  total = total + 1
+fimpara
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">total = 0
+para i de 1 ate 3 faca
+  total = total + i * 2
+fimpara
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>10. Contador × acumulador</h2>
+
+<p>As duas ferramentas aparecem juntas tantas vezes que vale uma tabela de consulta. A pergunta que separa uma da outra é simples: você quer <em>quantos</em> ou <em>quanto</em>?</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Ferramenta</th><th>Linha dentro do laço</th><th>Começa em</th></tr>
+<tr><td>Quantos clientes passaram?</td><td>contador</td><td><code>qtd = qtd + 1</code></td><td>0</td></tr>
+<tr><td>Quanto entrou de dinheiro?</td><td>acumulador</td><td><code>total = total + valor</code></td><td>0</td></tr>
+<tr><td>Qual foi a maior nota?</td><td>acumulador especial</td><td><code>se nota &gt; maior entao maior = nota fimse</code></td><td>0 (ou a primeira nota)</td></tr>
+<tr><td>Quais produtos foram comprados?</td><td>lista</td><td><code>acrescente(lista, item)</code></td><td><code>[]</code></td></tr>
+<tr><td>Que frase montar com os nomes?</td><td>acumulador de texto</td><td><code>frase = frase + nome + " "</code></td><td><code>""</code></td></tr>
+</table>
+</div>
+
+<p>Um mesmo programa costuma ter os dois: o contador diz quantas vendas houve, o acumulador diz quanto elas somaram, e a divisão de um pelo outro dá o <strong>ticket médio</strong> — o valor médio por venda. Essa divisão é sempre a última conta do programa, depois que os dois já estão prontos.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Quatro defeitos que aparecem toda semana em quem está começando. Dois param o programa com mensagem; dois produzem um número errado em silêncio — e esses são os piores.</p>
+
+<div class="cenario">
+<strong>Erro 1 — o acumulador não foi criado</strong>
+<p>A linha da soma chega antes de a variável existir. A mensagem aponta a linha do acumulador, não a do laço.</p>
+<pre class="file" data-file="sem-zero.alg">i = 1
+enquanto i &lt;= 3 faca
+  total = total + 10
+  i = i + 1
+fimenquanto
+escreval("total: ", total)</pre>
+<pre class="out">Erro na linha 3: a variável "total" não existe</pre>
+<p>A correção é uma linha antes do <code>enquanto</code>: <code>total = 0</code>. Note que o erro só aparece na <strong>execução</strong> — o programa é sintaticamente perfeito.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — esqueceu de somar o valor anterior</strong>
+<p>Este é o campeão de audiência: escrever <code>total = valor</code> em vez de <code>total = total + valor</code>. O programa roda, não reclama, e no fim mostra só a última parcela.</p>
+<pre class="file" data-file="sem-somar.alg">total = 0
+valor = 10
+enquanto valor &lt;= 30 faca
+  total = valor
+  valor = valor + 10
+fimenquanto
+escreval("total: ", total)</pre>
+<pre class="out">total: 30</pre>
+<p>As parcelas eram 10, 20 e 30, então o total deveria ser 60. Saiu 30 porque cada volta <em>substituiu</em> o total em vez de somar a ele. Uma letra faz toda a diferença: sem o <code>total</code> à direita do <code>=</code>, não há acumulação.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — dividir por zero</strong>
+<p>A média precisa de uma quantidade maior que zero. Se o programa não digitou nada, ou se a contagem ficou no valor inicial, a divisão para tudo.</p>
+<pre class="file" data-file="divide-zero.alg">total = 30
+qtd = 0
+escreval("média: ", total / qtd)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>O conserto é o <code>se qtd &gt; 0 entao … senao … fimse</code> da seção 7. Não existe "média de nada": o programa precisa de uma resposta para esse caso, nem que seja uma mensagem.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — o acumulador virou texto</strong>
+<p>Basta uma das parcelas estar entre aspas para o <code>+</code> deixar de somar e passar a juntar. O programa termina "com sucesso" e mostra um resultado sem sentido.</p>
+<pre class="file" data-file="texto-soma.alg">total = 0
+total = total + 5
+total = total + " reais"
+escreval(total)</pre>
+<pre class="out">5 reais</pre>
+<p>Aqui o resultado é o esperado, porque a intenção era juntar. O problema aparece quando isso acontece sem querer: <code>total</code> deixa de ser número e qualquer conta seguinte vira junção. Se o seu total tiver letras, procure aspas numa das parcelas.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Para quê</th></tr>
+<tr><td><code>total = 0</code> antes do laço</td><td>abrir a caixa vazia (uma vez só)</td></tr>
+<tr><td><code>total = total + valor</code></td><td>somar o valor da vez ao monte</td></tr>
+<tr><td><code>qtd = qtd + 1</code></td><td>contar quantas vezes (contador, não acumulador)</td></tr>
+<tr><td><code>total / qtd</code></td><td>a média, calculada depois do laço</td></tr>
+<tr><td><code>se qtd &gt; 0 entao</code></td><td>proteção contra a divisão por zero</td></tr>
+<tr><td><code>frase = ""</code></td><td>o "zero" do texto: string vazia</td></tr>
+<tr><td><code>frase = frase + nome + " "</code></td><td>acumular texto, com o separador escrito à mão</td></tr>
+<tr><td><code>escreval(total)</code> fora do laço</td><td>mostrar o resultado uma vez, no fim</td></tr>
+<tr><td><code>maior = 0</code> + <code>se x &gt; maior entao maior = x fimse</code></td><td>guardar o maior valor visto</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:média: 8" data-entrada="6&#10;8&#10;10&#10;0">
+<p class="try-task"><strong>Missão final:</strong> a Ana digitou as notas 6, 8 e 10 (e 0 para encerrar). O programa conta as notas direitinho, mas soma <code>1</code> a cada uma em vez de somar a nota — a média sai <code>1</code>. Faça aparecer <code>média: 8</code>.</p>
+<pre class="script" data-file="programa.alg">qtd = 0
+total = 0
+v = 1
+enquanto v != 0 faca
+  leia(v)
+  se v != 0 entao
+    qtd = qtd + 1
+    total = total + 1
+  fimse
+fimenquanto
+escreval("média: ", total / qtd)</pre>
+<pre class="solucao" data-file="programa.alg">qtd = 0
+total = 0
+v = 1
+enquanto v != 0 faca
+  leia(v)
+  se v != 0 entao
+    qtd = qtd + 1
+    total = total + v
+  fimse
+fimenquanto
+escreval("média: ", total / qtd)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual linha é um acumulador?</p><label><input type="radio" name="q1"> <code>i = i + 1</code></label><label><input type="radio" name="q1"> <code>total = total + preco</code></label><label><input type="radio" name="q1"> <code>i = 0</code></label><label><input type="radio" name="q1"> <code>escreval(total)</code></label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Onde fica o <code>total = 0</code>?</p><label><input type="radio" name="q2"> dentro do laço, na primeira linha do corpo</label><label><input type="radio" name="q2"> depois do <code>fimenquanto</code></label><label><input type="radio" name="q2"> antes do laço, uma vez só</label><label><input type="radio" name="q2"> não precisa, o programa cria sozinho</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que a média precisa de <code>se qtd &gt; 0 entao</code>?</p><label><input type="radio" name="q3"> porque a divisão por zero para o programa com erro</label><label><input type="radio" name="q3"> porque o interpretador não sabe dividir números com vírgula</label><label><input type="radio" name="q3"> porque a média precisa ser sempre maior que zero</label><label><input type="radio" name="q3"> porque <code>qtd</code> começa em 1</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">total = 0<br>i = 1<br>enquanto i &lt;= 3 faca<br>&nbsp;&nbsp;total = total <input data-answer="+ i|+i">&nbsp;&nbsp;// some o valor da volta<br>&nbsp;&nbsp;i = i + 1<br>fimenquanto<br>escreval(total)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Acumulador</strong> é a variável que soma o valor de cada volta; <strong>contador</strong> soma sempre 1.</li>
+  <li>O padrão é <code>total = 0</code> antes do laço e <code>total = total + valor</code> dentro.</li>
+  <li><code>=</code> não é igualdade: primeiro calcula a direita, depois guarda na esquerda.</li>
+  <li>Zerar o acumulador <strong>dentro</strong> do laço apaga a soma e deixa só a última parcela.</li>
+  <li>Para a média, use dois acumuladores (total e quantidade) e divida no fim.</li>
+  <li>Sempre proteja a divisão com <code>se qtd &gt; 0 entao</code>: dividir por zero para o programa.</li>
+  <li>Texto também acumula: comece com <code>""</code> e escreva os espaços dentro das aspas.</li>
+  <li>Aspas em uma parcela transformam a soma em junção — e o programa não avisa.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

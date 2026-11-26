@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>para … faca — repetir um número conhecido de vezes | Guia Lógica</title>
+<meta name="description" content="O para … faca na lógica de programação: os três pedaços numa linha só, os extremos incluídos, a contagem regressiva e as mensagens de erro reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">para … faca</span></h1>
+
+<p class="intro">A <strong>Ana</strong> assa pães em bandejas de 30. Ela não fica olhando a bandeja e pensando "ainda tem pão?" — ela sabe que são 30 e vai de um em um até o fim, sempre igual. Quando você sabe <strong>quantas vezes</strong> vai repetir, existe um laço feito sob medida: o <code>para</code>. Ele junta numa linha só as três peças que no <code>enquanto</code> ficavam espalhadas — onde começa, onde termina e de quanto em quanto anda — e cuida do contador por você. É o laço mais usado do mundo, e o mais difícil de errar.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Para que serve o <code>para</code> e por que ele existe, se o <code>enquanto</code> já repete.</li>
+  <li>A forma <code>para i de 1 ate 5 faca … fimpara</code>, pedaço por pedaço.</li>
+  <li>Que os <strong>dois extremos entram</strong> na conta: de 1 até 5 são cinco voltas.</li>
+  <li>O que acontece quando o início é maior que o fim (zero voltas, sem erro).</li>
+  <li>Qual é o valor do contador depois do laço — e por que ele não "volta a zero".</li>
+  <li>A contagem regressiva com <code>passo -1</code>.</li>
+  <li>Por que o contador do <code>para</code> não pode ser alterado dentro do laço.</li>
+  <li>Usos de verdade: tabuada, soma de 1 a 100, lista de compras numerada.</li>
+  <li>Os erros reais do interpretador, com a linha e a receita do conserto.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no interpretador do guia, na máquina da Ana (<code>ana@notebook</code>), com o comando <code>logica</code>. A saída mostrada é a saída real, copiada do terminal.</p>
+
+<hr>
+
+<h2>1. A ideia: quando você já sabe quantas vezes</h2>
+
+<p>Imagine duas tarefas na padaria. Primeira: "enquanto tiver cliente na fila, atenda". Você não sabe quantos são — a fila decide quando acaba. Segunda: "embale os 30 pães da bandeja". Aqui o número é conhecido antes de começar, e não muda.</p>
+
+<p>Para a primeira tarefa, o <code>enquanto</code> é natural: a condição ("tem cliente?") é conferida a cada volta e o fim depende dela. Para a segunda, o <code>enquanto</code> funciona, mas obriga você a escrever três coisas em lugares diferentes: criar o contador antes, comparar na condição e somar dentro do corpo. Três lugares, três chances de errar.</p>
+
+<p>O <code>para</code> resolve isso colocando as três peças numa linha: <code>para i de 1 ate 30 faca</code>. O contador <code>i</code> é criado, comparado e somado pelo próprio comando, na ordem certa, sem você tocar. O corpo do laço fica só com o trabalho de verdade — embalar um pão.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na bandeja</th><th>No programa</th></tr>
+<tr><td>"Vou embalar 30 pães"</td><td>o limite: <code>ate 30</code></td></tr>
+<tr><td>"Começando pelo primeiro"</td><td>o início: <code>de 1</code></td></tr>
+<tr><td>"Um de cada vez"</td><td>o passo: <code>passo 1</code> (é o padrão, pode ficar escondido)</td></tr>
+<tr><td>"Embalar o pão que está na mão"</td><td>o corpo: as linhas entre <code>faca</code> e <code>fimpara</code></td></tr>
+<tr><td>"Acabaram os 30, fecho a bandeja"</td><td>a linha depois do <code>fimpara</code></td></tr>
+</table>
+</div>
+
+<p>Há um detalhe que assusta no começo e depois vira vantagem: o <code>para</code> <strong>não deixa</strong> você mexer no contador dentro do laço. Tentar isso é erro, com mensagem própria. A regra existe para proteger a contagem: se o corpo pudesse mudar <code>i</code>, o número de voltas deixaria de ser o que você escreveu, e o laço poderia não terminar nunca. Você vai ver a mensagem na seção 11.</p>
+
+<hr>
+
+<h2>2. O primeiro <code>para</code></h2>
+
+<p>Cinco linhas, cinco números. Nenhuma preparação antes, nenhuma soma dentro do corpo:</p>
+
+<pre class="file" data-file="contar.alg">para i de 1 ate 5 faca
+  escreval(i)
+fimpara</pre>
+
+<dl class="anatomy">
+  <dt>para</dt><dd>a palavra que abre o laço de contagem: "para cada valor de…". Vem sempre em minúsculas (maiúsculas também funcionam, mas o guia escreve tudo em minúsculas).</dd>
+  <dt>i</dt><dd>o nome do <strong>contador</strong>. Você escolhe; <code>i</code> é a tradição. Ele nasce aqui dentro e vale 1 na primeira volta, 2 na segunda, e assim por diante.</dd>
+  <dt>de 1</dt><dd>o <strong>início</strong>: o primeiro valor que o contador assume. Pode ser 0, 1, 10 ou uma conta.</dd>
+  <dt>ate 5</dt><dd>o <strong>fim</strong>, e ele <strong>entra</strong> na contagem: a última volta tem <code>i</code> valendo 5.</dd>
+  <dt>faca</dt><dd>marca o começo do corpo, igual ao do <code>enquanto</code>.</dd>
+  <dt>escreval(i)</dt><dd>o corpo: o que se repete. Aqui, mostrar o valor da volta.</dd>
+  <dt>fimpara</dt><dd>fecha o laço. Depois dele, o programa segue normalmente, uma vez só.</dd>
+</dl>
+
+<pre class="term">$ logica contar.alg
+1
+2
+3
+4
+5</pre>
+
+<p>Compare com a versão em <code>enquanto</code>, que precisa de quatro linhas de estrutura em vez de duas:</p>
+
+<pre class="file" data-file="dois-jeitos.alg">// com enquanto: preparar, comparar, somar
+i = 1
+enquanto i &lt;= 5 faca
+  escreval(i)
+  i = i + 1
+fimenquanto
+
+// com para: tudo na primeira linha
+para i de 1 ate 5 faca
+  escreval(i)
+fimpara</pre>
+
+<pre class="term">$ logica dois-jeitos.alg
+1
+2
+3
+4
+5
+1
+2
+3
+4
+5</pre>
+
+<p>As duas metades fazem exatamente a mesma coisa. O <code>para</code> é mais curto porque o interpretador escreve as três peças por você — e escreve sempre certo. O custo dessa comodidade é a rigidez: você não pode começar num valor e pular de dois em dois sem dizer isso na primeira linha (é o assunto da aula <a href="passo.html">O passo do para</a>).</p>
+
+<div class="trylogica" data-goal="outre:^1\n2\n3\n4\n5\n$">
+<p class="try-task"><strong>Missão:</strong> este laço conta de 0 até 4. Faça ele contar de <strong>1 até 5</strong>, mudando só os números do <code>para</code>.</p>
+<pre class="script" data-file="programa.alg">para i de 0 ate 4 faca
+  escreval(i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 1 ate 5 faca
+  escreval(i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>3. Os dois extremos entram</h2>
+
+<p>Esta é a diferença que mais confunde quem vem do <code>enquanto</code>. Lá, a condição <code>i &lt;= 5</code> decide; aqui, os números <code>de</code> e <code>ate</code> <strong>incluem os dois extremos</strong>, sempre. De 1 até 5 são cinco voltas (1, 2, 3, 4, 5), não quatro.</p>
+
+<p>Quando os dois números são iguais, o laço roda <strong>uma</strong> vez — porque o único valor do intervalo é o próprio extremo:</p>
+
+<pre class="file" data-file="um-so.alg">escreval("uma volta só:")
+para i de 1 ate 1 faca
+  escreval(i)
+fimpara
+escreval("de 5 ate 1 sem passo:")
+para i de 5 ate 1 faca
+  escreval(i)
+fimpara
+escreval("acabou")</pre>
+
+<pre class="term">$ logica um-so.alg
+uma volta só:
+1
+de 5 ate 1 sem passo:
+acabou</pre>
+
+<p>O segundo laço não roda nenhuma vez, e o programa <strong>não dá erro</strong>. Ele começa em 5 e tenta chegar a 1 somando 1 — nunca chega, então o intervalo é vazio. Isso é uma armadilha silenciosa: se você escrever <code>para i de 10 ate 1</code> esperando uma contagem regressiva, o programa simplesmente não faz nada. Para descer, é preciso dizer que o passo é negativo: <code>para i de 10 ate 1 passo -1</code>.</p>
+
+<p>Guarde as três contas: <code>de 1 ate 5</code> → 5 voltas; <code>de 1 ate 1</code> → 1 volta; <code>de 5 ate 1</code> → 0 voltas. Contar as voltas de um <code>para</code> é sempre <code>(fim - inicio) / passo + 1</code>, quando o passo aponta na direção certa.</p>
+
+<hr>
+
+<h2>4. E o contador depois do laço?</h2>
+
+<p>O contador nasce no <code>para</code>, mas não morre com ele. Depois do <code>fimpara</code>, a variável continua existindo com o <strong>último valor usado</strong>:</p>
+
+<pre class="file" data-file="depois.alg">para i de 1 ate 3 faca
+  escreval("volta ", i)
+fimpara
+escreval("depois do laço, i vale ", i)</pre>
+
+<pre class="term">$ logica depois.alg
+volta 1
+volta 2
+volta 3
+depois do laço, i vale 3</pre>
+
+<p>Vale 3, e não 4: o <code>para</code> guarda o valor da última volta que rodou. Isso é diferente do <code>enquanto</code>, em que você mesmo soma no fim do corpo e a variável fica "um além" (no exemplo da aula <a href="contador.html">Contador</a>, <code>i</code> terminava valendo 6 depois de contar até 5). Duas mecânicas diferentes para o mesmo tipo de variável — e uma boa razão para não usar <code>i</code> depois do laço sem pensar.</p>
+
+<p>Na prática, você raramente precisa do contador depois do <code>fimpara</code>. Se precisar do número de voltas, calcule antes ou guarde numa variável separada, com nome que diga o que é: <code>quantas_voltas = i</code> logo depois do laço, ou melhor, uma variável própria somada dentro do corpo. Nome claro custa uma linha e economiza meia hora.</p>
+
+<hr>
+
+<h2>5. Contagem regressiva</h2>
+
+<p>Para descer, o <code>para</code> aceita um passo negativo. A regra é simples: o passo precisa apontar <strong>na direção do fim</strong>. De 5 até 1, o passo é <code>-1</code>:</p>
+
+<pre class="file" data-file="regressiva.alg">para i de 5 ate 1 passo -1 faca
+  escreval(i)
+fimpara
+escreval("já!")</pre>
+
+<pre class="term">$ logica regressiva.alg
+5
+4
+3
+2
+1
+já!</pre>
+
+<p>Cinco voltas de novo, agora descendo. Note que o <code>ate 1</code> continua incluindo o 1 — a regra dos extremos não muda com passo negativo. E note também que o <code>passo</code> vem <strong>depois</strong> do <code>ate</code> e <strong>antes</strong> do <code>faca</code>: essa é a ordem da linha, e o interpretador reclama se você trocar (a mensagem exata está na seção 11).</p>
+
+<p>Contagem regressiva serve para mais do que foguete: é o jeito natural de percorrer uma fila de trás para frente, de desfazer uma lista de operações ou de mostrar "faltam N" numa tela. Você vai usar mais do que imagina.</p>
+
+<hr>
+
+<h2>6. Para que serve de verdade: a tabuada</h2>
+
+<p>O exemplo clássico, e o mais fácil de conferir com os próprios olhos: imprimir a tabuada do 7. O número da volta é usado <em>dentro</em> do corpo, na conta.</p>
+
+<pre class="file" data-file="tabuada.alg">para i de 1 ate 10 faca
+  escreval("7 x ", i, " = ", 7 * i)
+fimpara</pre>
+
+<pre class="term">$ logica tabuada.alg
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+7 x 6 = 42
+7 x 7 = 49
+7 x 8 = 56
+7 x 9 = 63
+7 x 10 = 70</pre>
+
+<p>Olhe o que o <code>escreval</code> faz: ele junta cinco pedaços — três textos e duas contas. O <code>i</code> muda a cada volta; o <code>7</code> fica; e o <code>7 * i</code> é calculado antes de mostrar. Isso é a essência do que um laço faz de melhor: <strong>uma linha que descreve dez resultados diferentes</strong>.</p>
+
+<p>Se você quisesse a tabuada do 8 também, poderia copiar o laço trocando o 7. Funcionaria, e por duas tabuadas não vale complicar. Mas a partir da terceira, o certo é um laço dentro do outro — assunto da aula <a href="loops-aninhados.html">Repetições Aninhadas</a>.</p>
+
+<div class="trylogica" data-goal="out:7 x 4 = 28">
+<p class="try-task"><strong>Missão:</strong> a tabuada está somando em vez de multiplicar — a linha do 4 sai <code>7 x 4 = 11</code>. Conserte a conta para sair <code>7 x 4 = 28</code>.</p>
+<pre class="script" data-file="programa.alg">para i de 1 ate 10 faca
+  escreval("7 x ", i, " = ", 7 + i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 1 ate 10 faca
+  escreval("7 x ", i, " = ", 7 * i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>7. Acumulando dentro do <code>para</code></h2>
+
+<p>O corpo do <code>para</code> pode ter qualquer coisa, inclusive um acumulador. Este programa soma todos os números de 1 a 100 e mostra 5050:</p>
+
+<pre class="file" data-file="soma.alg">total = 0
+para i de 1 ate 100 faca
+  total = total + i
+fimpara
+escreval("a soma de 1 a 100 é ", total)</pre>
+
+<pre class="term">$ logica soma.alg
+a soma de 1 a 100 é 5050</pre>
+
+<p>Repare nas duas variáveis: <code>i</code> é do <code>para</code> e anda sozinho; <code>total</code> é seu, começa em 0 antes do laço e cresce dentro. Essa separação é o padrão de quase todo programa com laço de contagem — e é o que a aula <a href="acumulador.html">Acumulador</a> explica em detalhe.</p>
+
+<p>Se você somar 1 a 1000 em vez de 1 a 100, o resultado é 500500, e o programa leva uma fração de segundo. É por isso que o computador existe: a conta é chata, é sempre a mesma, e ele não se cansa. Escrever isso à mão levaria uma tarde e um erro.</p>
+
+<hr>
+
+<h2>8. Teste de mesa do <code>para</code></h2>
+
+<p>No <code>para</code>, o teste de mesa é mais curto do que no <code>enquanto</code>: você não precisa anotar as três peças, porque o comando cuida delas. Basta anotar o valor do contador e o que o corpo produz em cada volta. Vamos com o <code>tabuada.alg</code>:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>i</code></th><th><code>7 * i</code></th><th>Saída</th></tr>
+<tr><td>1ª</td><td>1</td><td>7</td><td>7 x 1 = 7</td></tr>
+<tr><td>2ª</td><td>2</td><td>14</td><td>7 x 2 = 14</td></tr>
+<tr><td>3ª</td><td>3</td><td>21</td><td>7 x 3 = 21</td></tr>
+<tr><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+<tr><td>10ª</td><td>10</td><td>70</td><td>7 x 10 = 70</td></tr>
+<tr><td>depois</td><td>10</td><td>—</td><td>nada: o laço acabou</td></tr>
+</table>
+</div>
+
+<p>Para conferir quantas voltas um <code>para</code> vai dar, faça a conta antes: <code>(fim - inicio) / passo + 1</code>. De 1 até 10 com passo 1: (10 − 1) / 1 + 1 = 10. De 5 até 1 com passo −1: (1 − 5) / −1 + 1 = 5. Se der zero ou negativo, o laço não roda — e aí está o seu defeito.</p>
+
+<hr>
+
+<h2>9. <code>para</code> × <code>enquanto</code>: a escolha em uma tabela</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você precisa…</th><th>Use</th><th>Por quê</th></tr>
+<tr><td>repetir um número conhecido de vezes</td><td><code>para</code></td><td>o limite está escrito na primeira linha</td></tr>
+<tr><td>percorrer de 1 a 30</td><td><code>para</code></td><td>menos linhas, menos chance de erro</td></tr>
+<tr><td>contar de trás para frente</td><td><code>para</code> com <code>passo -1</code></td><td>os dois extremos são conhecidos</td></tr>
+<tr><td>repetir até a fila acabar</td><td><code>enquanto</code></td><td>o fim não é conhecido antes</td></tr>
+<tr><td>repetir até o usuário digitar 0</td><td><code>enquanto</code></td><td>o fim vem de fora</td></tr>
+<tr><td>parar quando o total passar de 100</td><td><code>enquanto</code></td><td>a parada depende do que acontece dentro</td></tr>
+<tr><td>mudar o contador no meio do caminho</td><td><code>enquanto</code></td><td>o <code>para</code> proíbe, de propósito</td></tr>
+</table>
+</div>
+
+<p>Se você olhar um <code>enquanto</code> e conseguir responder "são exatamente N voltas" sem pensar muito, provavelmente ali cabia um <code>para</code>. O contrário também vale: se o seu <code>para</code> depende de um valor que muda durante o laço, você escolheu a ferramenta errada.</p>
+
+<hr>
+
+<h2>10. Um exemplo completo: a lista de compras numerada</h2>
+
+<p>Juntando o que você já sabe: o <code>para</code> numera as linhas de uma lista, e um <code>se</code> decide o que mostrar em cada uma. Aqui não há lista de verdade (isso é Nível 2) — só a numeração, que é o que o <code>para</code> faz bem:</p>
+
+<pre class="file" data-file="lista.alg">para item de 1 ate 4 faca
+  se item == 1 entao
+    escreval(item, ". pão")
+  senao se item == 2 entao
+    escreval(item, ". leite")
+  senao se item == 3 entao
+    escreval(item, ". café")
+  senao
+    escreval(item, ". manteiga")
+  fimse
+fimpara
+escreval("total de itens: ", 4)</pre>
+
+<pre class="term">$ logica lista.alg
+1. pão
+2. leite
+3. café
+4. manteiga
+total de itens: 4</pre>
+
+<p>Funciona, mas olhe o tamanho: quatro <code>se</code> para quatro itens. Se a lista tivesse 40 itens, seriam 40 blocos. Isso mostra o limite desta abordagem: o <code>para</code> repete bem, mas o <em>conteúdo</em> ainda está escrito à mão, item por item. É exatamente o problema que as <a href="lista.html">listas</a> resolvem no Nível 2, guardando os itens numa estrutura e percorrendo com um <code>para</code> de verdade. Por enquanto, fique com a lição: o laço repete o <strong>comando</strong>; os <strong>dados</strong> ainda são seus.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>Cinco mensagens reais, na ordem em que você provavelmente vai encontrá-las. As três primeiras são de forma (o programa nem começa); as duas últimas acontecem durante a execução.</p>
+
+<div class="cenario">
+<strong>Erro 1 — esqueceu o <code>faca</code></strong>
+<p>Sem o <code>faca</code>, o interpretador não sabe onde a linha de controle termina.</p>
+<pre class="file" data-file="sem-faca.alg">para i de 1 ate 5
+  escreval(i)
+fimpara</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "faca" no fim do "para"</pre>
+<p>O conserto é acrescentar a palavra no fim da linha do <code>para</code>. Repare que a mensagem nomeia o comando e a palavra que falta — leia até o fim antes de mexer no código.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — esqueceu o <code>fimpara</code></strong>
+<p>O laço abre e o arquivo termina. O interpretador avisa qual comando ficou sem fechamento.</p>
+<pre class="file" data-file="sem-fimpara.alg">para i de 1 ate 5 faca
+  escreval(i)</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "fimpara" para fechar o "para"</pre>
+<p>Se o seu laço é grande, o <code>fimpara</code> pode estar lá em baixo, esquecido. A mensagem aponta a linha do <code>para</code> — o lugar onde a estrutura começou.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — <code>fimpara</code> sem <code>para</code></strong>
+<p>O contrário do anterior: um <code>fimpara</code> sobrando, quase sempre porque você apagou o laço e deixou o fechamento (ou copiou um pedaço de código).</p>
+<pre class="file" data-file="fimpara-so.alg">escreval("oi")
+fimpara</pre>
+<pre class="out">Erro de sintaxe na linha 2: "fimpara" sem um "para" para fechar</pre>
+<p>Aqui o erro de sintaxe aparece <strong>antes</strong> de qualquer saída: nem o "oi" da linha 1 é mostrado, porque o programa inteiro é conferido antes de rodar.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — tentou mudar o contador dentro do laço</strong>
+<p>Esta é a regra que protege a contagem. O <code>para</code> é dono do contador; o corpo só pode ler.</p>
+<pre class="file" data-file="mexe-contador.alg">para i de 1 ate 3 faca
+  i = i + 1
+  escreval(i)
+fimpara</pre>
+<pre class="out">Erro na linha 2: o contador do "para" não pode ser alterado</pre>
+<p>Se você queria pular de dois em dois, o lugar certo é a primeira linha: <code>para i de 1 ate 3 passo 2</code>. Se queria outro contador além do <code>i</code>, crie uma variável nova (aula <a href="passo.html">O passo do para</a>).</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 5 — os extremos não são números</strong>
+<p>O <code>para</code> aceita números nos três lugares. Aspas transformam o valor em texto, e o laço não sabe contar texto.</p>
+<pre class="file" data-file="texto-para.alg">para i de "1" ate 5 faca
+  escreval(i)
+fimpara</pre>
+<pre class="out">Erro na linha 1: o "para" precisa de números em "de", "ate" e "passo"</pre>
+<p>A mensagem lista os três lugares possíveis. Confira qual deles está com aspas — e lembre que uma variável de texto também serve de erro, mesmo sem aspas visíveis no código.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O que acontece</th></tr>
+<tr><td><code>para i de 1 ate 5 faca</code></td><td>cinco voltas: 1, 2, 3, 4, 5</td></tr>
+<tr><td><code>para i de 0 ate 4 faca</code></td><td>cinco voltas: 0, 1, 2, 3, 4</td></tr>
+<tr><td><code>para i de 1 ate 1 faca</code></td><td>uma volta: 1</td></tr>
+<tr><td><code>para i de 5 ate 1 faca</code></td><td>nenhuma volta (sem erro)</td></tr>
+<tr><td><code>para i de 5 ate 1 passo -1 faca</code></td><td>cinco voltas: 5, 4, 3, 2, 1</td></tr>
+<tr><td><code>para i de 0 ate 10 passo 2 faca</code></td><td>seis voltas: 0, 2, 4, 6, 8, 10</td></tr>
+<tr><td><code>fimpara</code></td><td>fecha o laço</td></tr>
+<tr><td><code>escreval(i)</code> dentro do corpo</td><td>mostra o número da volta</td></tr>
+<tr><td><code>i = i + 1</code> dentro do corpo</td><td><strong>erro</strong>: o contador não pode ser alterado</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:^5\n4\n3\n2\n1\n$">
+<p class="try-task"><strong>Missão final:</strong> a Ana está fechando a padaria e quer ver a contagem regressiva de <strong>5 até 1</strong>. O programa abaixo conta de 1 até 5.</p>
+<pre class="script" data-file="programa.alg">para i de 1 ate 5 faca
+  escreval(i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 5 ate 1 passo -1 faca
+  escreval(i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Quantas voltas dá <code>para i de 1 ate 5 faca</code>?</p><label><input type="radio" name="q1"> 4</label><label><input type="radio" name="q1"> 5</label><label><input type="radio" name="q1"> 6</label><label><input type="radio" name="q1"> depende do corpo</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que acontece com <code>para i de 5 ate 1 faca</code> (sem passo)?</p><label><input type="radio" name="q2"> conta 5, 4, 3, 2, 1</label><label><input type="radio" name="q2"> dá erro de sintaxe</label><label><input type="radio" name="q2"> o corpo não roda nenhuma vez e o programa segue</label><label><input type="radio" name="q2"> fica repetindo para sempre</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que o <code>para</code> não deixa alterar o contador dentro do corpo?</p><label><input type="radio" name="q3"> para garantir que o número de voltas seja o que você escreveu</label><label><input type="radio" name="q3"> porque o contador é apagado ao entrar no corpo</label><label><input type="radio" name="q3"> porque o interpretador não sabe somar dentro de laços</label><label><input type="radio" name="q3"> porque o <code>fimpara</code> recria a variável</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 1 <input data-answer="ate|até">&nbsp;10 faca<br>&nbsp;&nbsp;escreval(i)<br>fimpara<br><br>// a palavra que separa o início do fim</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><code>para i de 1 ate 5 faca … fimpara</code> repete um número <strong>conhecido</strong> de vezes.</li>
+  <li>As três peças (início, fim, passo) ficam na primeira linha; o contador é cuidado pelo comando.</li>
+  <li>Os <strong>dois extremos entram</strong>: de 1 até 5 são cinco voltas.</li>
+  <li>Início maior que o fim, sem <code>passo -1</code>, dá <strong>zero voltas</strong> — e nenhuma mensagem de erro.</li>
+  <li>Depois do laço, o contador vale o último valor usado (de 1 até 3, <code>i</code> fica 3).</li>
+  <li>Para descer, use <code>passo -1</code>; o passo vem depois do <code>ate</code> e antes do <code>faca</code>.</li>
+  <li>O contador do <code>para</code> não pode ser alterado no corpo: é erro, e a regra existe para proteger a contagem.</li>
+  <li>Use <code>para</code> quando sabe quantas voltas; <code>enquanto</code> quando o fim depende do que acontece.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
