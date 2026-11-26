@@ -37,7 +37,7 @@
 </ul>
 </div>
 
-<p>Todos os programas desta aula foram executados no <strong>interpretador do guia</strong> — o mesmo motor que roda as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code> e o comando <code>logica</code> para rodar. As linhas que aparecem depois do pedido, no terminal, são o que a Ana digitou: o terminal mostra o que se digita, e a isso damos o nome de <strong>eco</strong>.</p>
+<p>Todos os programas desta aula foram executados no <strong>interpretador do guia</strong> — o mesmo motor que roda as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code> e o comando <code>logica</code> para rodar. As linhas que aparecem depois do pedido, no terminal, são o que a Ana digitou: o terminal mostra o que se digita, e a isso damos o nome de <strong>eco</strong>. Quando o programa não faz pedido nenhum, a linha digitada aparece sozinha, antes do resultado.</p>
 
 <hr>
 
@@ -134,7 +134,7 @@ Olá, Ana</pre>
 
 <div class="tip">
 <strong>Um pedido bom economiza uma pergunta</strong>
-<p>Diga o formato junto com o pedido quando ele não for óbvio: <code>escreva("Data (dd/mm/aaaa): ")</code> em vez de <code>escreva("Data: ")</code>. Custa alguns caracteres a mais no código e evita que a pessoa digite <code>10 de março</code> onde você esperava <code>10/03/2026</code>. Programas não adivinham: quanto melhor a pergunta, melhor a resposta.</p>
+<p>Diga o formato junto com o pedido quando ele não for óbvio: <code>escreva("Data (dd/mm/aaaa): ")</code> evita que a pessoa digite <code>10 de março</code> onde você esperava <code>10/03/2026</code>. Programas não adivinham.</p>
 </div>
 
 <hr>
@@ -168,6 +168,7 @@ escreval("Nome: ", nome)
 escreval("Cidade: ", cidade)</pre>
 
 <pre class="term">$ logica fila.alg
+Ana
 Nome: Ana
 Cidade: nulo</pre>
 
@@ -283,7 +284,7 @@ Recebi: nulo</pre>
 
 <h2>8. O que o <code>leia()</code> não faz</h2>
 
-<p>Três coisas que quase todo mundo espera e o <code>leia()</code> não entrega. Saber disso economiza meia hora de procura.</p>
+<p>Três coisas que quase todo mundo espera e o <code>leia()</code> não entrega:</p>
 
 <p><strong>Ele não devolve valor.</strong> <code>leia</code> não é uma função que "retorna" o texto para você guardar; é um comando que guarda direto na variável que você indicou. Por isso <code>nome = leia()</code> não funciona — e a mensagem do interpretador é esta:</p>
 
@@ -310,7 +311,7 @@ leia(a)
 leia(b)
 escreval("Soma: ", a + b)</pre>
 
-<p>Rode com a entrada <code>3</code> e <code>4</code>, anotando uma coluna por variável e uma para a fila de linhas:</p>
+<p>Rode com a entrada <code>3</code> e <code>4</code>, anotando uma coluna por variável e uma para a fila de linhas. Como este programa não pede nada antes de ler, as duas linhas digitadas aparecem sozinhas no terminal, antes de qualquer saída:</p>
 
 <div class="table-wrap">
 <table class="ref">
@@ -324,11 +325,15 @@ escreval("Soma: ", a + b)</pre>
 </div>
 
 <pre class="term">$ logica soma.alg
+3
+4
 Soma: 7</pre>
 
 <p>Agora faça a previsão com outra entrada, antes de rodar: <code>10</code> e <code>0</code>. A fila começa com as duas linhas; o primeiro <code>leia()</code> tira <code>10</code>, o segundo tira <code>0</code>, a soma é <code>10</code>. Rodando de verdade:</p>
 
 <pre class="term">$ logica soma.alg
+10
+0
 Soma: 10</pre>
 
 <p>E se a entrada tivesse só <code>10</code>? No papel você já sabe: o segundo <code>leia()</code> guardaria <code>nulo</code>, e a conta <code>a + b</code> tentaria somar um número com <code>nulo</code>. O programa para, e a mensagem aponta a linha 5 — a linha da soma, não a da leitura:</p>
@@ -349,7 +354,7 @@ Soma: 10</pre>
 <pre class="file" data-file="aspas.alg">leia("nome")
 escreval("oi")</pre>
 <pre class="out">Erro de sintaxe na linha 1: o "leia" espera uma variável: leia(nome)</pre>
-<p>O <code>leia</code> precisa de uma <strong>caixa</strong> onde guardar a linha lida. <code>"nome"</code>, entre aspas, é um texto — uma coisa, não um lugar. A mensagem já traz o conserto. Note que ela é um erro de <em>sintaxe</em>: o programa nem chegou a rodar, nem a primeira linha foi executada.</p>
+<p>O <code>leia</code> precisa de uma <strong>caixa</strong> onde guardar a linha lida. <code>"nome"</code>, entre aspas, é um texto — uma coisa, não um lugar. A mensagem já traz o conserto. É um erro de <em>sintaxe</em>: o programa nem chegou a rodar.</p>
 </div>
 
 <div class="cenario">
@@ -384,7 +389,7 @@ escreval(nome)</pre>
 
 <h2>11. Formas diferentes de pedir e mostrar</h2>
 
-<p>Existem dois estilos para organizar uma ficha com três dados. O primeiro pede cada informação na hora e mostra o resultado no fim; o segundo pede tudo de uma vez e só depois mostra. Programas pequenos não ligam, mas o estilo muda o que a pessoa vê na tela.</p>
+<p>Há dois estilos para organizar uma ficha. O primeiro pede cada informação na hora; o segundo pede tudo de uma vez e mostra no fim. Em programa pequeno, tanto faz — o que muda é o que a pessoa vê.</p>
 
 <pre class="file" data-file="ficha.alg">nome = ""
 cidade = ""
@@ -405,7 +410,7 @@ FICHA
 Nome:   Ana
 Cidade: Recife</pre>
 
-<p>Repare nos espaços dentro de <code>"Nome:   "</code> (três) e <code>"Cidade: "</code> (um). Eles existem para os dois valores começarem na mesma coluna — é o único jeito de alinhar sem uma ferramenta de formatação. Custa contar espaço na mão; em troca, a ficha fica legível. A aula <a href="formatar-saida.html">Formatando a Saída</a> trata disso a fundo.</p>
+<p>Os espaços dentro de <code>"Nome:   "</code> (três) e <code>"Cidade: "</code> (um) existem para os dois valores começarem na mesma coluna. É o único jeito de alinhar sem ferramenta de formatação — a aula <a href="formatar-saida.html">Formatando a Saída</a> trata disso a fundo.</p>
 
 <div class="table-wrap">
 <table class="ref">

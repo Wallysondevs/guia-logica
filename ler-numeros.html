@@ -114,8 +114,12 @@ leia(n)
 escreval("número: ", n + 1)</pre>
 
 <pre class="term">$ logica dois-tipos.alg
+7
+7
 texto: 71
 número: 8</pre>
+
+<p>As duas primeiras linhas são o eco do que foi digitado: o programa não tem pedido, então o terminal mostra a digitação sozinha e só depois o resultado. Daqui para frente, leia sempre as linhas do eco como "o que a pessoa digitou" e o resto como "o que o programa respondeu".</p>
 
 <p>A entrada foi a mesma (<code>7</code> duas vezes, uma linha para cada <code>leia()</code>). O que mudou foi a etiqueta da caixa. No primeiro caso, <code>"7" + 1</code> colou e saiu <code>71</code>; no segundo, <code>7 + 1</code> somou e saiu <code>8</code>. Nenhuma mensagem de erro em nenhum dos dois.</p>
 
@@ -135,6 +139,8 @@ escreval("primeiro: ", inteiro_)
 escreval("segundo: ", real_)</pre>
 
 <pre class="term">$ logica real.alg
+7.5
+7.5
 primeiro: 7.5
 segundo: 7.5</pre>
 
@@ -198,6 +204,8 @@ leia(pago)
 escreval("Total: ", compra + pago)</pre>
 
 <pre class="term">$ logica troco2.alg
+37.5
+50
 Total: 37.550</pre>
 
 <p><code>37.550</code>. O programa não somou nada: escreveu o primeiro texto e colou o segundo no fim. Nenhuma mensagem, nenhum aviso, e o valor tem cara de número. É a diferença entre os dois operadores que a aula <a href="concatenar.html">Juntando Textos</a> explica: o <code>+</code> tem dois empregos e escolhe em silêncio; o <code>-</code> tem um só e reclama quando não dá.</p>
@@ -211,6 +219,8 @@ leia(pago)
 escreval("Troco: ", pago - compra)</pre>
 
 <pre class="term">$ logica troco3.alg
+37.5
+50
 Troco: 12.5</pre>
 
 <div class="warning">
@@ -249,11 +259,13 @@ Erro de entrada na linha 3: "abc" não é um número</pre>
 <p>Às vezes você recebe o valor como texto e só depois decide que precisa de número. A função <code>numero()</code> faz essa conversão onde você mandar.</p>
 
 <pre class="file" data-file="numero.alg">preco = ""
+escreva("Preço unitário: ")
 leia(preco)
 total = numero(preco) * 3
 escreval("Três unidades: ", total)</pre>
 
 <pre class="term">$ logica numero.alg
+Preço unitário: 12.5
 Três unidades: 37.5</pre>
 
 <p>Digitando <code>12.5</code>, o programa multiplicou de verdade. A diferença em relação ao <code>leia()</code> numa caixa numérica é o <strong>momento</strong> da conversão e a <strong>mensagem de erro</strong>: com <code>numero()</code>, o erro é <code>Erro na linha 1: "12,5" não é um número</code> — sem o "de entrada", porque para o motor aquilo é uma chamada de função como outra qualquer.</p>
@@ -316,6 +328,9 @@ media = (n1 + n2 + n3) / 3
 escreval("Média: ", arredonde(media * 10) / 10)</pre>
 
 <pre class="term">$ logica media-arredondada.alg
+7
+9
+6
 Média: 7.3</pre>
 
 <p>Duas escolhas aqui, e as duas têm consequência. A primeira é dividir por 3, um número fixo: funciona enquanto forem sempre três notas; no dia em que a turma tiver quatro avaliações, você edita o programa. A segunda é guardar a média completa e arredondar só na saída: assim, se precisar usar a média em outra conta, você usa o valor cheio, sem o erro do arredondamento.</p>

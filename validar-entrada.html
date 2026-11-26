@@ -158,8 +158,14 @@ Nome em branco</pre>
 
 <p>Em número a diferença é mais dura: uma linha em branco numa variável numérica não vira <code>nulo</code>, vira erro — o programa para antes de qualquer conferência sua:</p>
 
+<pre class="file" data-file="vazio-numero.alg">n = 0
+escreva("Número: ")
+leia(n)
+escreval("dobro: ", n * 2)</pre>
+
 <pre class="term">$ logica vazio-numero.alg
-Erro de entrada na linha 2: "" não é um número</pre>
+Número: 
+Erro de entrada na linha 3: "" não é um número</pre>
 
 <p>Duas aspas sem nada entre elas: é assim que o motor mostra o texto vazio na mensagem. Guarde essa imagem, porque ela vai aparecer de novo na seção 5.</p>
 
@@ -250,7 +256,9 @@ fimenquanto
 escreval("Olá, ", nome)</pre>
 
 <pre class="term">$ logica insiste.alg
-O nome não pode ficar em branco. De novo: Olá, Ana</pre>
+
+O nome não pode ficar em branco. De novo: Ana
+Olá, Ana</pre>
 
 <p>O programa leu uma linha em branco, entrou no laço, pediu de novo e recebeu <code>Ana</code> — e aí saiu. Funciona, e tem um defeito embutido que você precisa enxergar: o laço só repete enquanto o valor for <code>""</code>. Se a entrada acabar de vez, o segundo <code>leia()</code> devolve <code>nulo</code>, o teste dá <code>falso</code> e o programa segue com <code>Olá, nulo</code>. Para cobrir os dois casos, o teste teria de ser <code>nome == "" ou nome == nulo</code>.</p>
 
@@ -271,6 +279,7 @@ senao
 fimse</pre>
 
 <pre class="term">$ logica espaco.alg
+ Ana
 nao achou [ Ana]</pre>
 
 <p>A cliente digitou <code> Ana</code>, com um espaço antes, e o programa não achou. Não há função de limpeza nesta parte do guia; o que há é a escolha de projeto: <strong>pedir com clareza</strong> (<code>escreva("Nome (sem espaços antes): ")</code>) e <strong>não comparar texto digitado com texto fixo</strong> quando não for necessário. Maiúsculas seguem a mesma regra: <code>ana</code>, <code>Ana</code> e <code>ANA</code> são três textos diferentes — a comparação exata é o que a linguagem faz, sempre.</p>
