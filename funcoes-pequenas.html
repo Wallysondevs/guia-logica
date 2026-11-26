@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funções Pequenas — uma tarefa por função | Guia Lógica</title>
+<meta name="description" content="Funções pequenas na lógica de programação: por que uma tarefa por função facilita a leitura, como dividir um cálculo em partes testáveis e os erros reais de retorne e parâmetros.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Funções Pequenas</span></h1>
+
+<p class="intro">No domingo, a <strong>Ana</strong> abre a padaria com duas pessoas na cozinha. Uma só faz o pão; a outra só atende o balcão. Deu certo: cada uma sabe exatamente o que entregar, e quando o pão sai errado dá para saber com quem falar. Quando a Ana tenta fazer tudo sozinha — massear, assar, atender, fechar o caixa — o pão queima e o cliente espera. Programa é igual: uma <strong>função</strong> que faz uma coisa só é fácil de ler, de testar e de consertar. Nesta aula você aprende a quebrar um cálculo grande em funções pequenas, com nome de ação e uma saída clara.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma função pequena e por que ela vence uma função gigante.</li>
+  <li>Como escrever a primeira função que devolve um valor.</li>
+  <li>Qual é o tamanho prático de uma função: o que cabe numa tela.</li>
+  <li>Por que misturar "ler", "calcular" e "mostrar" na mesma função dá problema.</li>
+  <li>Como uma função chama outras funções menores e monta o resultado.</li>
+  <li>Quantos parâmetros uma função deve ter — e por que poucos é melhor.</li>
+  <li>Como sair cedo da função com <code>retorne</code> para não aninhar decisões.</li>
+  <li>Que a mesma saída pode vir de um programa gigante ou de cinco funções pequenas.</li>
+  <li>Os erros reais: função sem <code>retorne</code>, número errado de argumentos e função usada antes de existir.</li>
+  <li>Como reconhecer uma função que precisa ser dividida.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no <strong>interpretador do guia</strong> — o mesmo que executa as caixas "Experimente" aqui na página. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos <code>.alg</code> e o comando <code>logica</code>. As linhas com <code>$</code> são sessões de terminal de verdade.</p>
+
+<hr>
+
+<h2>1. A ideia: uma tarefa por pessoa</h2>
+
+<p>Pense numa cozinha pequena. Se uma pessoa faz o pão, o bolo e o café, três coisas podem dar errado ao mesmo tempo e ninguém sabe qual foi. Se cada pessoa faz uma coisa, o erro tem endereço: o pão queimou, então o problema é de quem cuida do forno. Função é isso: um pedaço de programa com <strong>nome próprio</strong>, uma <strong>entrada</strong> e uma <strong>saída</strong>.</p>
+
+<p>A entrada são os <strong>parâmetros</strong> (os dados que a função recebe). A saída é o <strong>retorno</strong> (o valor que ela devolve). Uma função pequena tem entrada e saída fáceis de explicar em uma frase: "recebe preço e quantidade, devolve o total". Se você não consegue dizer isso em uma frase, a função está fazendo coisa demais.</p>
+
+<p>O ganho não é estético. Função pequena pode ser <strong>testada sozinha</strong>: você chama com 3,5 e 4, confere que veio 14, e segue. Função gigante só pode ser testada inteira, e quando a saída está errada você não sabe qual das doze contas falhou. É a diferença entre provar uma receita e provar o almoço de domingo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>Uma pessoa por tarefa</td><td>uma função por tarefa</td></tr>
+<tr><td>A tarefa escrita na parede: "fechar o caixa"</td><td>o nome da função: <code>fechar_o_caixa()</code></td></tr>
+<tr><td>O que a pessoa recebe para trabalhar</td><td>os parâmetros da função</td></tr>
+<tr><td>O que ela entrega no fim</td><td>o <code>retorne</code> da função</td></tr>
+<tr><td>Tarefa que ninguém entende de primeira</td><td>função grande demais, que precisa ser dividida</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A primeira função que devolve um valor</h2>
+
+<p>Comece com a conta mais repetida da padaria: preço vezes quantidade. Toda venda é isso. Escrever essa conta cinco vezes no programa é escrever a mesma frase cinco vezes — e quando a regra mudar, você vai esquecer uma.</p>
+
+<pre class="file" data-file="total.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+escreval("Total: ", calcular_total(3.5, 4))</pre>
+
+<dl class="anatomy">
+  <dt>funcao</dt><dd>avisa que começa uma definição. O que está aqui dentro <strong>não roda</strong> ainda: é como escrever a receita na parede, não assar o pão.</dd>
+  <dt>calcular_total</dt><dd>o nome da tarefa: verbo (<em>calcular</em>) mais objeto (<em>total</em>). É por esse nome que o resto do programa chama a função.</dd>
+  <dt>(preco, quantidade)</dt><dd>os dois <strong>parâmetros</strong>: as caixas que só existem dentro da função e recebem os valores na hora da chamada.</dd>
+  <dt>retorne</dt><dd>devolve o resultado e <strong>encerra</strong> a função na hora. Tudo depois dele, na mesma execução, não acontece.</dd>
+  <dt>fimfuncao</dt><dd>fecha a definição. Sem ela, o programa reclama que falta fechar a função.</dd>
+  <dt>calcular_total(3.5, 4)</dt><dd>a <strong>chamada</strong>: aqui os parâmetros ganham valor — <code>preco</code> vale 3.5 e <code>quantidade</code> vale 4. O resultado entra no lugar da chamada, como se fosse um número escrito ali.</dd>
+</dl>
+
+<pre class="term">$ logica total.alg
+Total: 14</pre>
+
+<p>Repare no que aconteceu: o <code>escreval</code> recebeu um número (14), não uma função. A chamada foi resolvida antes, como uma conta entre parênteses. Isso vale para qualquer lugar do programa: onde couber um número, cabe uma chamada de função.</p>
+
+<div class="trylogica" data-goal="outre:^12 24 cmd:funcao\s+calcular_total">
+<p class="try-task"><strong>Missão:</strong> o programa repete a mesma conta duas vezes. Crie uma função <code>calcular_total(preco, quantidade)</code> que faça a multiplicação e use-a nas duas linhas, sem repetir a conta. A saída precisa continuar <code>12 24</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preco = 4
+quantidade = 3
+total1 = preco * quantidade
+total2 = preco * quantidade * 2
+escreval(total1, " ", total2)</pre>
+<pre class="solucao" data-file="programa.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+preco = 4
+quantidade = 3
+total1 = calcular_total(preco, quantidade)
+total2 = calcular_total(preco, quantidade) * 2
+escreval(total1, " ", total2)</pre>
+</div>
+
+<hr>
+
+<h2>3. Qual é o tamanho certo de uma função</h2>
+
+<p>Não existe número mágico, mas existe um limite prático e fácil de lembrar: <strong>a função deve caber numa tela</strong>. Se você precisa rolar para ver o começo e o fim, quem lê perde o fio. Na prática, isso dá algo entre 10 e 20 linhas.</p>
+
+<p>Melhor que contar linhas é fazer outra pergunta: <strong>quantos motivos essa função tem para mudar?</strong> Uma função que calcula o total muda se a regra de preço mudar. Uma função que mostra o recibo muda se o layout mudar. Se as duas coisas estão na mesma função, ela muda por dois motivos — e uma mudança de layout pode estragar uma conta.</p>
+
+<p>Três sinais de que a função está grande demais:</p>
+
+<ul>
+  <li>Você precisa de um comentário para separar "partes" dentro dela. Cada parte quer ser uma função.</li>
+  <li>O nome ficou comprido demais: <code>ler_calcular_desconto_e_mostrar_total</code> tem três verbos. São três tarefas.</li>
+  <li>Você não consegue testar sem preparar cinco variáveis antes. A função está dependendo demais do mundo em volta.</li>
+</ul>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tamanho</th><th>Como fica a leitura</th><th>O que fazer</th></tr>
+<tr><td>1 a 5 linhas</td><td>uma frase, fácil de testar</td><td>ótimo; só confira se o nome diz tudo</td></tr>
+<tr><td>6 a 20 linhas</td><td>cabe na tela, um assunto</td><td>o caso normal — é aqui que você quer ficar</td></tr>
+<tr><td>21 a 40 linhas</td><td>precisa de esforço para acompanhar</td><td>procure um bloco que possa virar função</td></tr>
+<tr><td>mais de 40 linhas</td><td>ninguém lê inteiro</td><td>divida já: quase sempre são 3 ou 4 tarefas</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>4. Um nível de abstração por função</h2>
+
+<p>Existe uma regra que parece abstrata e é bem concreta: dentro de uma função, todas as linhas devem estar <strong>no mesmo nível de detalhe</strong>. Ou você está falando de coisas grandes ("calcule o subtotal", "aplique o desconto"), ou está falando de coisas pequenas ("multiplique <code>preco</code> por <code>quantidade</code>"). Misturar os dois é como escrever uma receita que diz "asse por 30 minutos" no meio de "ligue o forno".</p>
+
+<p>O sintoma clássico é a função que faz três coisas de naturezas diferentes: <strong>ler</strong> dados, <strong>calcular</strong> e <strong>mostrar</strong>. Essa mistura tem dois custos. O primeiro: você não consegue calcular o total sem mostrar na tela. O segundo: você não consegue mudar a apresentação sem tocar na conta.</p>
+
+<pre class="file" data-file="misturado.alg">funcao total_e_recibo(preco, quantidade)
+  total = preco * quantidade
+  escreval("RECIBO")
+  escreval("Total: ", total)
+  retorne total
+fimfuncao
+
+total_e_recibo(3.5, 4)</pre>
+
+<pre class="term">$ logica misturado.alg
+RECIBO
+Total: 14</pre>
+
+<p>Funciona. Mas agora imagine que a Ana queira calcular o total de dez vendas e mostrar um recibo só no fim. Com essa função, cada cálculo imprime um recibo. Ela teria de reescrever a função — ou, pior, conviver com dez recibos na tela. Separar em duas funções resolve de uma vez:</p>
+
+<pre class="file" data-file="separado.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+funcao mostrar_recibo(total)
+  escreval("RECIBO")
+  escreval("Total: ", total)
+fimfuncao
+
+mostrar_recibo(calcular_total(3.5, 4))</pre>
+
+<pre class="term">$ logica separado.alg
+RECIBO
+Total: 14</pre>
+
+<p>A saída é a mesma, e agora cada função tem um trabalho. Quem quiser só o número chama <code>calcular_total</code> e não vê recibo nenhum. Quem quiser mudar o formato mexe só em <code>mostrar_recibo</code> — e a conta fica intocada, longe do perigo.</p>
+
+<hr>
+
+<h2>5. Funções que chamam funções</h2>
+
+<p>Uma função pequena pode chamar outras funções pequenas. É assim que um programa cresce sem virar um monstro: cada nível resolve um pedaço e delega o resto. Veja o total com desconto — três passos, três funções.</p>
+
+<pre class="file" data-file="desconto.alg">funcao calcular_subtotal(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+funcao calcular_desconto(subtotal, percentual)
+  retorne subtotal * percentual / 100
+fimfuncao
+
+funcao calcular_total(preco, quantidade, percentual)
+  subtotal = calcular_subtotal(preco, quantidade)
+  desconto = calcular_desconto(subtotal, percentual)
+  retorne subtotal - desconto
+fimfuncao
+
+escreval("Total: ", calcular_total(3.5, 4, 10))</pre>
+
+<pre class="term">$ logica desconto.alg
+Total: 12.6</pre>
+
+<p>Leia <code>calcular_total</code> de cima para baixo: subtotal, desconto, subtotal menos desconto. Três linhas, três ideias, nenhuma conta no meio. Quem quiser saber <em>como</em> o desconto é calculado desce um nível e olha a função dele. É esse o ponto: você escolhe o nível de detalhe que quer ler, em vez de ser obrigado a ler tudo.</p>
+
+<dl class="anatomy">
+  <dt>funcao calcular_subtotal</dt><dd>a função de baixo: só multiplica. É pequena de propósito, porque a regra de preço pode mudar (promoção, atacado).</dd>
+  <dt>funcao calcular_desconto</dt><dd>outra função de baixo: só aplica percentual. Se o desconto virar "acima de 100 reais, 15%", a mudança mora aqui.</dd>
+  <dt>funcao calcular_total</dt><dd>a função de cima: não faz conta, só <strong>coordena</strong>. Lê como um resumo do que acontece.</dd>
+  <dt>subtotal = ...</dt><dd>guarda o resultado da primeira chamada para usar na segunda. Nome claro, porque ele vai ser lido duas vezes.</dd>
+  <dt>retorne subtotal - desconto</dt><dd>a única conta da função de cima. Simples assim, porque o resto foi delegado.</dd>
+  <dt>calcular_total(3.5, 4, 10)</dt><dd>a chamada de fora. Três argumentos, três parâmetros — na ordem certa.</dd>
+</dl>
+
+<p>Existe um custo nessa escolha, e ele é real: agora há três funções em vez de uma, e quem lê precisa descer um nível para entender o cálculo. Em troca, cada pedaço pode ser testado e trocado sozinho. Para um programa de 20 linhas, o custo não compensa; para um programa que vai crescer, compensa muito. O critério não é gosto, é <strong>expectativa de mudança</strong>: se a regra vai mudar, divida.</p>
+
+<hr>
+
+<h2>6. Poucos parâmetros — e todos usados</h2>
+
+<p>Cada parâmetro é uma coisa que o leitor precisa segurar na cabeça para entender a chamada. Com dois, dá para acompanhar. Com cinco, a chamada vira um enigma: <code>calcular(3, 4, 10, verdadeiro, nulo)</code> — o que é cada um?</p>
+
+<p>A regra prática: <strong>zero a três parâmetros</strong>. Se precisar de mais, provavelmente há duas funções escondidas ali, ou os dados deveriam estar numa lista.</p>
+
+<p>Há ainda um defeito silencioso comum: o parâmetro que não é usado. Ele aparece na assinatura, o leitor supõe que tem efeito, e nada acontece. O programa não reclama — parâmetro sem uso é permitido pela linguagem e proibido pelo bom senso.</p>
+
+<pre class="file" data-file="parametros.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+escreval(calcular_total(3.5, 4))
+escreval(calcular_total(2, 10))
+escreval(calcular_total(0.5, 30))</pre>
+
+<pre class="term">$ logica parametros.alg
+14
+20
+15</pre>
+
+<p>Repare que a função não mudou e os resultados mudaram. É esse o poder do parâmetro: a mesma receita serve para qualquer venda, sem <code>if</code> nem cópia. A versão sem parâmetro teria de ler variáveis globais — e aí a função só funcionaria para aquela venda específica, no contexto daquele momento.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Quantidade de parâmetros</th><th>Leitura</th><th>Exemplo</th></tr>
+<tr><td>0</td><td>faz sempre a mesma coisa</td><td><code>mostrar_cabecalho()</code></td></tr>
+<tr><td>1 a 2</td><td>tranquila, é o caso comum</td><td><code>calcular_total(preco, quantidade)</code></td></tr>
+<tr><td>3</td><td>aceitável, exige atenção na ordem</td><td><code>calcular_total(preco, quantidade, percentual)</code></td></tr>
+<tr><td>4 ou mais</td><td>a chamada vira adivinhação</td><td>agrupe em uma lista ou divida a função</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>7. Sair cedo para não aninhar</h2>
+
+<p>Função pequena também é função rasa. Cada <code>se</code> dentro de outro <code>se</code> empurra o código para a direita e afasta a linha do motivo dela. Uma técnica simples resolve: trate primeiro os casos que <strong>não têm conserto</strong> e saia da função. O caso normal fica no fim, sem aninhamento.</p>
+
+<pre class="file" data-file="aninhado.alg">funcao calcular_media(nota1, nota2, faltas)
+  se faltas &lt;= 10 entao
+    se nota1 &gt;= 0 e nota2 &gt;= 0 entao
+      retorne (nota1 + nota2) / 2
+    senao
+      retorne -1
+    fimse
+  senao
+    retorne -1
+  fimse
+fimfuncao
+
+escreval("média: ", calcular_media(7, 9, 5))
+escreval("média: ", calcular_media(7, 9, 20))</pre>
+
+<pre class="term">$ logica aninhado.alg
+média: 8
+média: -1</pre>
+
+<p>Agora a mesma função, com as saídas cedo:</p>
+
+<pre class="file" data-file="cedo.alg">funcao calcular_media(nota1, nota2, faltas)
+  se faltas &gt; 10 entao
+    retorne -1
+  fimse
+  se nota1 &lt; 0 ou nota2 &lt; 0 entao
+    retorne -1
+  fimse
+  retorne (nota1 + nota2) / 2
+fimfuncao
+
+escreval("média: ", calcular_media(7, 9, 5))
+escreval("média: ", calcular_media(7, 9, 20))</pre>
+
+<pre class="term">$ logica cedo.alg
+média: 8
+média: -1</pre>
+
+<p>Mesma saída, e agora a conta que importa está na última linha, sem estar dentro de dois blocos. O leitor termina no caso feliz. Esse estilo tem nome em programação — <em>guard clause</em>, "cláusula de guarda" — e o motivo é sempre o mesmo: reduzir o que a pessoa precisa lembrar enquanto lê.</p>
+
+<hr>
+
+<h2>8. Mesmo resultado, dois formatos</h2>
+
+<p>Para fechar a ideia, veja o mesmo recibo escrito de duas formas. Primeiro, uma função única que faz tudo — do jeito que o programa costuma nascer:</p>
+
+<pre class="file" data-file="gigante.alg">funcao recibo(preco, quantidade, percentual)
+  subtotal = preco * quantidade
+  desconto = subtotal * percentual / 100
+  total = subtotal - desconto
+  escreval("--- PADARIA DA ANA ---")
+  escreval("Subtotal: ", subtotal)
+  escreval("Desconto: ", desconto)
+  escreval("Total: ", total)
+fimfuncao
+
+recibo(3.5, 4, 10)</pre>
+
+<pre class="term">$ logica gigante.alg
+--- PADARIA DA ANA ---
+Subtotal: 14
+Desconto: 1.4
+Total: 12.6</pre>
+
+<p>Agora a versão dividida. As três funções de cálculo já existem da seção 5; aqui entram a de recibo e uma de linha:</p>
+
+<pre class="file" data-file="dividido.alg">funcao calcular_subtotal(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+funcao calcular_desconto(subtotal, percentual)
+  retorne subtotal * percentual / 100
+fimfuncao
+
+funcao escrever_linha(rotulo, valor)
+  escreval(rotulo, ": ", valor)
+fimfuncao
+
+funcao mostrar_recibo(preco, quantidade, percentual)
+  subtotal = calcular_subtotal(preco, quantidade)
+  desconto = calcular_desconto(subtotal, percentual)
+  escreval("--- PADARIA DA ANA ---")
+  escrever_linha("Subtotal", subtotal)
+  escrever_linha("Desconto", desconto)
+  escrever_linha("Total", subtotal - desconto)
+fimfuncao
+
+mostrar_recibo(3.5, 4, 10)</pre>
+
+<pre class="term">$ logica dividido.alg
+--- PADARIA DA ANA ---
+Subtotal: 14
+Desconto: 1.4
+Total: 12.6</pre>
+
+<p>A saída é idêntica, caractere por caractere. A diferença aparece quando algo muda: na versão dividida, mudar o formato de todas as linhas é mexer em <code>escrever_linha</code>, um lugar só. Mudar a regra do desconto é mexer em <code>calcular_desconto</code>, outro lugar só. Na versão gigante, as duas mudanças passam pela mesma função — e é aí que uma alteração de layout encosta, sem querer, na conta.</p>
+
+<div class="tip">
+<strong>Quando dividir não vale a pena</strong>
+<p>Programa de 15 linhas que só calcula uma média não precisa de cinco funções. Dividir tem custo: mais nomes para acompanhar, mais saltos de leitura. A regra é dividir quando existe <strong>repetição</strong>, quando existe <strong>regra que pode mudar</strong> ou quando a função não cabe na tela. Sem um desses três, deixe simples.</p>
+</div>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — função sem <code>retorne</code> devolve <code>nulo</code></strong>
+<p>A função calcula, guarda numa variável local e termina. Para a linguagem, isso é uma função sem retorno — e o valor devolvido é <code>nulo</code>. Na tela, aparece a palavra.</p>
+<pre class="file" data-file="sem-retorno.alg">funcao calcular_total(preco, quantidade)
+  total = preco * quantidade
+fimfuncao
+
+escreval(calcular_total(3.5, 4))</pre>
+<pre class="out">nulo</pre>
+<p>Não houve erro: a linguagem cumpre a regra "função sem <code>retorne</code> devolve <code>nulo</code>". O defeito é de intenção — faltou a linha <code>retorne total</code>. Detalhe importante: a variável <code>total</code> existe só dentro da função, então nem adianta tentar lê-la depois.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — o <code>nulo</code> viaja e quebra longe</strong>
+<p>Este é o mesmo defeito de antes, mas agora o valor é usado numa conta. A mensagem aparece no lugar da conta, não na função — e é isso que confunde.</p>
+<pre class="file" data-file="nulo-na-conta.alg">funcao calcular_total(preco, quantidade)
+  total = preco * quantidade
+fimfuncao
+
+escreval(calcular_total(3.5, 4) + 1)</pre>
+<pre class="out">Erro na linha 5: não dá para somar nulo com 1</pre>
+<p>Repare na linha apontada: 5, a da conta, não a da função. O programa só descobre o problema quando tenta usar o resultado. Ao ver "nulo" numa mensagem, a primeira pergunta é sempre: <strong>qual chamada devolveu nulo?</strong> Quase sempre é uma função sem <code>retorne</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — número de argumentos diferente do de parâmetros</strong>
+<p>A função espera dois valores; a chamada manda um. O interpretador conta por você e diz quantos eram esperados.</p>
+<pre class="file" data-file="argumentos.alg">funcao soma(a, b)
+  retorne a + b
+fimfuncao
+
+escreval(soma(1))</pre>
+<pre class="out">Erro na linha 5: a função "soma" espera 2 valores, mas recebeu 1</pre>
+<p>A correção é óbvia aqui. O caso que engana é o da ordem: <code>soma(1, 2)</code> e <code>soma(2, 1)</code> dão o mesmo, mas <code>calcular_total(4, 3.5)</code> dá 14 com os valores trocados de lugar — e nenhum erro. Confira sempre a ordem dos parâmetros.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — chamar a função antes de escrevê-la</strong>
+<p>A função precisa existir antes da linha que a chama. Não é preciosismo: o programa lê de cima para baixo, e no momento da chamada ainda não sabe o que é <code>dobro</code>.</p>
+<pre class="file" data-file="ordem.alg">escreval(dobro(5))
+
+funcao dobro(n)
+  retorne n * 2
+fimfuncao</pre>
+<pre class="out">Erro na linha 1: a função "dobro" não existe (a função precisa ser escrita antes de ser usada)</pre>
+<p>A mensagem já ensina a regra. Mova a definição para cima da chamada. É o mesmo motivo pelo qual, num livro de receitas, a receita da massa vem antes da receita do pão recheado.</p>
+</div>
+
+<hr>
+
+<h2>10. Como reconhecer uma função que precisa ser dividida</h2>
+
+<p>Você não precisa esperar o programa ficar impossível. Existem sinais que aparecem cedo, e todos são observáveis na leitura:</p>
+
+<ul>
+  <li><strong>Três verbos no nome.</strong> <code>ler_calcular_e_mostrar</code> são três tarefas coladas.</li>
+  <li><strong>Comentários separando blocos.</strong> Cada bloco comentado é candidato a função própria.</li>
+  <li><strong>Aninhamento com três níveis.</strong> <code>se</code> dentro de <code>se</code> dentro de <code>se</code> quase sempre indica que falta sair cedo — ou que falta dividir.</li>
+  <li><strong>Variáveis que só existem para atravessar</strong> a função até a linha final.</li>
+  <li><strong>Dificuldade de dar nome.</strong> Se você tentou três nomes e nenhum serviu, a função é duas.</li>
+</ul>
+
+<p>Quando encontrar um desses sinais, faça o movimento em dois passos. Primeiro, copie o bloco para uma função nova, com nome de ação, e passe os dados de que ele precisa como parâmetros. Segundo, chame a função no lugar do bloco. Rode o programa: a saída tem de ser idêntica. Se for, você acabou de dividir sem mudar comportamento — que é exatamente o que se quer.</p>
+
+<div class="trylogica" data-goal="out:Total: 12">
+<p class="try-task"><strong>Missão:</strong> esta função deveria devolver o total, mas o programa mostra <code>nulo</code> — falta a linha que devolve o resultado. Conserte para sair <code>Total: 12</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao calcular_total(preco, quantidade)
+  total = preco * quantidade
+fimfuncao
+
+escreval("Total: ", calcular_total(4, 3))</pre>
+<pre class="solucao" data-file="programa.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+escreval("Total: ", calcular_total(4, 3))</pre>
+</div>
+
+<div class="trylogica" data-goal="out:média: 8 cmd:funcao\s+calcular_media">
+<p class="try-task"><strong>Missão:</strong> o programa calcula a média duas vezes, com a conta repetida. Crie <code>calcular_media(n1, n2)</code> e use nas duas linhas. A saída precisa ser <code>média: 8</code> e <code>média: 9.5</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">escreval("média: ", (7 + 9) / 2)
+escreval("média: ", (9 + 10) / 2)</pre>
+<pre class="solucao" data-file="programa.alg">funcao calcular_media(n1, n2)
+  retorne (n1 + n2) / 2
+fimfuncao
+
+escreval("média: ", calcular_media(7, 9))
+escreval("média: ", calcular_media(9, 10))</pre>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th></tr>
+<tr><td><code>funcao nome(a, b)</code></td><td>começa a definir uma função com dois parâmetros</td></tr>
+<tr><td><code>retorne valor</code></td><td>devolve o valor e encerra a função na hora</td></tr>
+<tr><td><code>fimfuncao</code></td><td>fecha a definição</td></tr>
+<tr><td><code>nome(1, 2)</code></td><td>chama a função e usa o resultado no lugar da chamada</td></tr>
+<tr><td>função sem <code>retorne</code></td><td>devolve <code>nulo</code></td></tr>
+<tr><td><code>retorne</code> no meio de um <code>se</code></td><td>sai da função cedo, sem executar o resto</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sinal</th><th>O que costuma significar</th><th>Saída</th></tr>
+<tr><td>mensagem "não dá para somar nulo"</td><td>alguma chamada devolveu <code>nulo</code></td><td>procure a função sem <code>retorne</code></td></tr>
+<tr><td>"espera 2 valores, mas recebeu 1"</td><td>argumentos a menos na chamada</td><td>confira a contagem e a ordem</td></tr>
+<tr><td>"a função X não existe"</td><td>definição depois do uso</td><td>suba a definição</td></tr>
+<tr><td>saída com número colado no texto</td><td>a função devolveu texto em vez de número</td><td>tire o <code>texto()</code> do retorno</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que uma função devolve quando termina sem <code>retorne</code>?</p><label><input type="radio" name="q1"> zero</label><label><input type="radio" name="q1"> <code>nulo</code></label><label><input type="radio" name="q1"> o último valor calculado</label><label><input type="radio" name="q1"> dá erro na hora da definição</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que separar <code>calcular_total</code> de <code>mostrar_recibo</code>?</p><label><input type="radio" name="q2"> porque a linguagem proíbe as duas juntas</label><label><input type="radio" name="q2"> para o programa rodar mais rápido</label><label><input type="radio" name="q2"> para poder calcular sem imprimir, e mudar o formato sem tocar na conta</label><label><input type="radio" name="q2"> porque <code>escreval</code> não funciona dentro de função</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Onde a função precisa estar em relação à chamada?</p><label><input type="radio" name="q3"> antes, sempre</label><label><input type="radio" name="q3"> depois, sempre</label><label><input type="radio" name="q3"> tanto faz, o programa procura no arquivo inteiro</label><label><input type="radio" name="q3"> dentro de outra função</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">funcao calcular_dobro(n)<br>&nbsp;&nbsp;<input data-answer="retorne"> n * 2<br>fimfuncao</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Função é uma tarefa com nome, entrada (parâmetros) e saída (<code>retorne</code>).</li>
+  <li>Função pequena cabe numa tela e se explica em uma frase: "recebe X, devolve Y".</li>
+  <li>Um motivo para mudar por função; misturar ler, calcular e mostrar cobra caro depois.</li>
+  <li>Função de cima coordena; funções de baixo calculam. Quem lê escolhe o nível de detalhe.</li>
+  <li>Poucos parâmetros (0 a 3) e todos usados; a ordem dos argumentos importa.</li>
+  <li><code>retorne</code> encerra a função na hora — use para tratar os casos ruins primeiro.</li>
+  <li>Função sem <code>retorne</code> devolve <code>nulo</code>, e o erro só aparece quando alguém usa o valor.</li>
+  <li>A definição precisa vir antes da chamada.</li>
+  <li>Dividir sem mudar comportamento é seguro: a saída tem de ser idêntica antes e depois.</li>
+  <li>Dividir tem custo; divida quando houver repetição, regra que muda ou função que não cabe na tela.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
