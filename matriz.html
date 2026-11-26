@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrizes — uma grade de valores com linha e coluna | Guia Lógica</title>
+<meta name="description" content="Matrizes na lógica de programação para quem nunca programou: a grade de linhas e colunas, como ler notas[1][0], contar linhas e colunas e trocar uma casa sem perder o resto.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Matrizes</span></h1>
+
+<p class="intro">A <strong>Ana</strong> colou na parede da padaria uma tabela de papel: nas linhas os dias da semana, nas colunas os produtos, e em cada quadradinho a quantidade que sobrou. Para saber quanto tem de leite na quinta, ela não procura a palavra "leite" solta — ela vai até a linha da quinta e desce até a coluna do leite. Duas coordenadas, um valor. Uma <strong>lista</strong> guarda uma fila de valores e basta uma posição para achar cada um; uma <strong>matriz</strong> guarda uma <em>grade</em> e precisa de duas: a linha e a coluna. Nesta aula você aprende a montar essa grade, a ler uma casa específica e a descobrir o tamanho dela sem contar no dedo.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é uma <strong>matriz</strong> e por que ela não é a mesma coisa que uma lista.</li>
+  <li>Como escrever uma matriz em pseudocódigo: uma lista de listas, com colchetes dentro de colchetes.</li>
+  <li>Como ler uma casa com <code>notas[1][0]</code> — e por que a <strong>linha</strong> vem primeiro.</li>
+  <li>A diferença entre <code>notas[0][1]</code> e <code>notas[1][0]</code>, que parecem iguais e não são.</li>
+  <li>Como descobrir quantas linhas e quantas colunas a matriz tem, com <code>tamanho()</code> duas vezes.</li>
+  <li>Como trocar um valor dentro da matriz — e a regra do motor: um índice por vez na hora de guardar.</li>
+  <li>Três jeitos de montar a mesma matriz e o custo de cada um.</li>
+  <li>O que é uma matriz "torta", com linhas de tamanhos diferentes, e por que ela quebra a conta de colunas.</li>
+  <li>Como fazer um teste de mesa com duas variáveis de posição.</li>
+  <li>Os erros reais: índice fora da linha, índice fora da matriz e a atribuição com dois colchetes.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula foi rodado no <strong>interpretador do guia</strong>, o mesmo que executa as caixas "Experimente" na sua tela. A máquina é a da Ana: usuária <code>ana</code>, computador <code>notebook</code>, arquivos com extensão <code>.alg</code>, rodando com o comando <code>logica</code>. Se você ainda não sabe o que é uma variável, leia antes a aula <a href="variavel.html">Variáveis</a>: aqui a caixa com etiqueta já é conhecida, e o que entra de novo é a <em>grade</em>.</p>
+
+<hr>
+
+<h2>1. A ideia: uma grade, não uma fila</h2>
+
+<p>Uma lista é uma fila. Todo mundo está numa posição só: o primeiro, o segundo, o terceiro. Para achar alguém, você precisa de <strong>um</strong> número. A lista de compras da Ana funciona assim — <code>"pão"</code> está na posição 0, <code>"leite"</code> na 1, <code>"café"</code> na 2.</p>
+
+<p>Agora pense na cartela de bingo, na grade de horários da escola, na tabela de preços da parede. Cada valor está numa <strong>cruzamento</strong>: a linha diz "quinta-feira", a coluna diz "leite", e o cruzamento das duas diz "4". Com uma coordenada só você não acha nada: "posição 7" não quer dizer nada numa grade. Você precisa de duas — e da <strong>ordem</strong> delas.</p>
+
+<p>Por que não usar uma lista de 35 nomes, um para cada dia e produto? Dá. Mas você teria de inventar 35 etiquetas (<code>leite_quinta</code>, <code>pao_sexta</code>, <code>cafe_segunda</code>…) e, na hora de somar a semana inteira de leite, escreveria sete linhas quase iguais. Com uma matriz, a semana inteira de leite é uma conta que se repete num laço — e o laço é o mesmo para qualquer produto. Guardar em grade é o que permite <em>percorrer</em>, e é o assunto da próxima aula.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>A tabela de papel pregada na parede</td><td>A matriz: <code>estoque</code></td></tr>
+<tr><td>A linha "quinta-feira"</td><td>O primeiro índice: <code>estoque[3]</code></td></tr>
+<tr><td>A coluna "leite"</td><td>O segundo índice: o <code>1</code> de <code>estoque[3][1]</code></td></tr>
+<tr><td>O número escrito no cruzamento</td><td>O valor guardado naquela casa: <code>4</code></td></tr>
+<tr><td>Contar as linhas e as colunas da tabela</td><td><code>tamanho(estoque)</code> e <code>tamanho(estoque[0])</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. A primeira matriz: uma lista de listas</h2>
+
+<p>O computador não tem um tipo especial chamado "matriz". Uma matriz é uma <strong>lista cujos itens também são listas</strong>. Os colchetes de fora são a grade; cada par de colchetes de dentro é uma linha. É por isso que se vê tanto colchete junto na primeira vez — e é só isso.</p>
+
+<pre class="file" data-file="notas.alg">notas = [[7, 9], [8, 10], [6, 7]]
+escreval("Ana, prova 1: ", notas[0][0])
+escreval("Bia, prova 2: ", notas[1][1])
+escreval("linhas: ", tamanho(notas))
+escreval("colunas: ", tamanho(notas[0]))
+escreval(notas)</pre>
+
+<pre class="term">$ logica notas.alg
+Ana, prova 1: 7
+Bia, prova 2: 10
+linhas: 3
+colunas: 2
+[[7, 9], [8, 10], [6, 7]]</pre>
+
+<p>Leia a primeira linha devagar, de fora para dentro. A lista grande tem três itens: <code>[7, 9]</code>, <code>[8, 10]</code> e <code>[6, 7]</code>. Cada um desses itens é uma lista de dois números. Então a grade é de 3 linhas por 2 colunas — três alunos, duas provas.</p>
+
+<p>A última linha do programa mostra a matriz inteira: <code>[[7, 9], [8, 10], [6, 7]]</code>. Repare que o programa imprime os colchetes e as vírgulas. Isso não é enfeite: é o formato que o interpretador usa para dizer "isto é uma lista de listas", e é a forma mais rápida de conferir se você montou a grade na ordem certa. Quando a saída vier diferente do que você esperava, o problema quase sempre está na montagem, não no acesso.</p>
+
+<div class="tip">
+<strong>Conte as linhas em voz alta</strong>
+<p>Para não se perder, diga: "três listas de dentro, cada uma com dois números". Se você pensou "duas listas de três", a grade está deitada — e todas as suas contas vão sair trocadas. A matriz não tem como adivinhar qual era a sua intenção.</p>
+</div>
+
+<hr>
+
+<h2>3. Como ler uma casa: <code>notas[1][0]</code></h2>
+
+<p>Ler uma casa é escrever o nome da matriz e dois pares de colchetes. O primeiro par escolhe a linha; o segundo, a coluna dentro daquela linha. O programa faz isso da esquerda para a direita: primeiro pega a linha, depois pega a casa dentro da linha.</p>
+
+<dl class="anatomy">
+  <dt>notas</dt><dd>o <strong>nome da matriz</strong> — a grade inteira, a lista de listas.</dd>
+  <dt>[1]</dt><dd>a <strong>linha</strong>. Aqui, a segunda linha, porque a contagem começa em <strong>0</strong>: a linha 0 é a primeira, a linha 1 é a segunda. Vale a mesma regra dos índices das listas.</dd>
+  <dt>[0]</dt><dd>a <strong>coluna dentro daquela linha</strong>. Depois de escolher a linha <code>[8, 10]</code>, o <code>[0]</code> pega o primeiro item dela: o <code>8</code>.</dd>
+  <dt>notas[1][0]</dt><dd>o valor final, <code>8</code> — a nota da Bia na prova 1. É esse número que entra na conta ou aparece no <code>escreval</code>.</dd>
+  <dt>tamanho(notas)</dt><dd>quantas <strong>linhas</strong> a grade tem: <code>3</code>. A função conta os itens da lista de fora, e cada item de fora é uma linha.</dd>
+</dl>
+
+<pre class="file" data-file="cruzado.alg">notas = [[7, 9], [8, 10], [6, 7]]
+escreval("linha 0, coluna 1: ", notas[0][1])
+escreval("linha 1, coluna 0: ", notas[1][0])
+escreval("linha 2, coluna 1: ", notas[2][1])</pre>
+
+<pre class="term">$ logica cruzado.alg
+linha 0, coluna 1: 9
+linha 1, coluna 0: 8
+linha 2, coluna 1: 7</pre>
+
+<p>A primeira e a segunda linha do programa usam os mesmos números — 0 e 1 — em ordem trocada, e devolvem valores diferentes: 9 e 8. Não é coincidência infeliz: são casas diferentes da grade. Guarde essa frase, porque ela é a origem do erro mais chato desta aula, aquele que não dá mensagem nenhuma e só devolve um número errado.</p>
+
+<div class="trylogica" data-goal="outre:nota:\s*10 cmd:notas\[1\]\[1\]">
+<p class="try-task"><strong>Missão:</strong> o programa mostra a nota da Ana na prova 2 (9). Troque os índices para mostrar a nota da <strong>Bia na prova 2</strong>, que é 10, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = [[7, 9], [8, 10], [6, 7]]
+escreval("nota: ", notas[0][1])</pre>
+<pre class="solucao" data-file="programa.alg">notas = [[7, 9], [8, 10], [6, 7]]
+escreval("nota: ", notas[1][1])</pre>
+</div>
+
+<hr>
+
+<h2>4. Linha primeiro, coluna depois</h2>
+
+<p>Essa ordem não é capricho do guia: é a convenção de quase toda linguagem de programação, e ela vem da forma como escrevemos tabelas. A linha anda para baixo; a coluna anda para o lado. Se você inverter, o programa não reclama — ele simplesmente pega outra casa.</p>
+
+<p>O jeito de nunca errar é dar nomes mentais concretos às duas posições antes de escrever o código: "quem" e "o quê". Numa matriz de notas, <code>notas[aluno][prova]</code>. Numa tabela de preços, <code>precos[dia][produto]</code>. Se a frase que você diz em voz alta não encaixa nos índices, a ordem está errada.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Matriz</th><th>O primeiro índice é…</th><th>O segundo índice é…</th><th>Uma leitura</th></tr>
+<tr><td><code>notas</code></td><td>o aluno</td><td>a prova</td><td><code>notas[2][1]</code>: nota do 3º aluno na 2ª prova</td></tr>
+<tr><td><code>precos</code></td><td>o dia</td><td>o produto</td><td><code>precos[4][0]</code>: preço do pão na sexta</td></tr>
+<tr><td><code>velha</code></td><td>a linha do tabuleiro</td><td>a coluna do tabuleiro</td><td><code>velha[1][1]</code>: a casa do centro</td></tr>
+<tr><td><code>fila</code></td><td>o guichê</td><td>a posição na fila</td><td><code>fila[0][0]</code>: o primeiro da fila do guichê 1</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>5. Quantas linhas e quantas colunas</h2>
+
+<p>Você já viu <code>tamanho()</code> contando os itens de uma lista. Com matriz, ela continua fazendo exatamente a mesma coisa: conta os itens da lista que você entregou. Se você entregar a matriz inteira, conta as <strong>linhas</strong>. Se entregar uma linha, conta as <strong>colunas daquela linha</strong>. Só isso, sem mágica.</p>
+
+<pre class="file" data-file="medidas.alg">notas = [[7, 9], [8, 10], [6, 7]]
+escreval("linhas:  ", tamanho(notas))
+escreval("colunas: ", tamanho(notas[0]))
+escreval("a segunda linha tem ", tamanho(notas[1]), " notas")</pre>
+
+<pre class="term">$ logica medidas.alg
+linhas:  3
+colunas: 2
+a segunda linha tem 2 notas</pre>
+
+<p>Por que <code>tamanho(notas[0])</code> e não <code>tamanho(notas)</code> para as colunas? Porque a grade não guarda o número de colunas em lugar nenhum. Ela guarda três listas; cada lista guarda seus próprios números. A "coluna" é uma conclusão sua, tirada do tamanho de uma linha. E é por isso que a escolha da linha 0 nessa conta é uma aposta — uma aposta que só vale se todas as linhas tiverem o mesmo tamanho. A seção 9 mostra o que acontece quando não têm.</p>
+
+<div class="warning">
+<strong>Cuidado com a matriz vazia</strong>
+<p>Se a matriz for <code>[]</code>, <code>tamanho(notas)</code> dá <code>0</code>, e <code>notas[0]</code> já é um erro: não existe linha 0 para medir. Antes de contar colunas, pergunte se existem linhas. Esse teste é o mesmo da aula <a href="percorrer-matriz.html">Percorrendo uma Matriz</a>, que usa os dois tamanhos como limites de laço.</p>
+</div>
+
+<hr>
+
+<h2>6. Trocar uma casa: troque a linha inteira</h2>
+
+<p>Aqui o motor do guia tem uma regra própria, e é melhor você saber dela agora do que descobrir no meio de um programa: <strong>na hora de guardar, só cabe um índice</strong>. Você pode trocar a linha inteira, mas não uma casa isolada com dois colchetes. A seção "Quando dá errado" mostra a mensagem exata que sai se você tentar.</p>
+
+<p>Como trocar, então? Você substitui a linha por uma lista nova, com a casa já alterada. Parece trabalhoso — e é —, mas tem uma vantagem: fica muito claro, no código, que a linha inteira é a unidade que está sendo trocada.</p>
+
+<pre class="file" data-file="estoque.alg">estoque = [[12, 5, 8], [3, 20, 1]]
+escreval("antes:  ", estoque[0][1])
+estoque[0] = [12, 9, 8]
+escreval("depois: ", estoque[0][1])
+escreval(estoque)</pre>
+
+<dl class="anatomy">
+  <dt>estoque</dt><dd>a matriz da padaria: duas linhas (dois dias) e três colunas (pão, leite, café).</dd>
+  <dt>[0]</dt><dd>a <strong>linha</strong> que vai ser substituída — a primeira. Guardar em índice é guardar uma linha por vez.</dd>
+  <dt>=</dt><dd>a atribuição. O lado direito é calculado primeiro; depois ocupa o lugar do antigo conteúdo daquela linha.</dd>
+  <dt>[12, 9, 8]</dt><dd>a <strong>linha nova</strong>, com os três valores na ordem das colunas. O 9 é o leite de hoje; os outros dois foram repetidos de propósito.</dd>
+</dl>
+
+<pre class="term">$ logica estoque.alg
+antes:  5
+depois: 9
+[[12, 9, 8], [3, 20, 1]]</pre>
+
+<p>O custo dessa escolha é o que você acabou de ver: repetir <code>12</code> e <code>8</code> na linha nova. Se você errar um deles, o programa não avisa — ele guarda o valor errado e segue. Na aula <a href="jogo-da-velha.html">Jogo da Velha</a> você escreve uma função que faz essa troca para você, lendo a linha, mudando a casa e devolvendo a linha. É a solução de verdade, e ela chega no momento em que você já sabe o que é uma função.</p>
+
+<div class="trylogica" data-goal="out:linhas: 2 outre:sexta,\s*caf.:\s*4">
+<p class="try-task"><strong>Missão:</strong> a padaria agora tem dois dias de estoque. Acrescente a segunda linha <code>[3, 20, 4]</code> na matriz e clique em Rodar. A saída deve dizer 2 linhas e 4 cafés na sexta.</p>
+<pre class="script" data-file="programa.alg">estoque = [[12, 5, 8]]
+escreval("linhas: ", tamanho(estoque))
+escreval("sexta, café: ", estoque[1][2])</pre>
+<pre class="solucao" data-file="programa.alg">estoque = [[12, 5, 8], [3, 20, 4]]
+escreval("linhas: ", tamanho(estoque))
+escreval("sexta, café: ", estoque[1][2])</pre>
+</div>
+
+<hr>
+
+<h2>7. Três jeitos de montar a mesma matriz</h2>
+
+<p>Quem começa escreve a matriz de uma vez e nunca mais pensa no assunto. Só que existem três caminhos, e cada um serve a um momento diferente. Escolher errado custa linhas de código ou, pior, uma matriz montada fora de ordem.</p>
+
+<pre class="file" data-file="montar.alg">// 1) de uma vez: a grade inteira numa linha
+a = [[7, 9], [8, 10]]
+
+// 2) linha a linha: primeiro a lista vazia, depois acrescentando
+b = []
+acrescente(b, [7, 9])
+acrescente(b, [8, 10])
+
+// 3) a partir de listas que já existiam
+linha1 = [7, 9]
+linha2 = [8, 10]
+c = [linha1, linha2]
+
+escreval(a)
+escreval(b)
+escreval(c)</pre>
+
+<pre class="term">$ logica montar.alg
+[[7, 9], [8, 10]]
+[[7, 9], [8, 10]]
+[[7, 9], [8, 10]]</pre>
+
+<p>As três chegam ao mesmo lugar, e as três imprimem igual. A diferença aparece na hora de mudar:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Jeito</th><th>Quando usar</th><th>Custo</th></tr>
+<tr><td>Tudo de uma vez</td><td>os valores já são conhecidos, como uma tabela fixa de preços</td><td>a linha fica longa; com 10 colunas, ninguém enxerga mais nada</td></tr>
+<tr><td><code>acrescente</code> linha por linha</td><td>as linhas chegam aos poucos, de dentro de um laço</td><td>a matriz começa vazia, e qualquer acesso antes do primeiro <code>acrescente</code> é erro</td></tr>
+<tr><td>A partir de listas prontas</td><td>você já tinha as linhas como listas separadas</td><td>dois nomes a mais para lembrar; e mexer em <code>linha1</code> depois mexe dentro de <code>c</code></td></tr>
+</table>
+</div>
+
+<p>Sobre esse último custo, um aviso que vale ouro: <code>c = [linha1, linha2]</code> <strong>não copia</strong> as listas. O que a matriz guarda é a mesma lista que <code>linha1</code> aponta. Se depois você fizer <code>linha1[0] = 99</code>, a mudança aparece dentro de <code>c</code> também. Para quem está começando, o caminho seguro é montar a matriz direto, sem nomes intermediários.</p>
+
+<hr>
+
+<h2>8. Matriz de texto: o tabuleiro</h2>
+
+<p>Matriz não é coisa só de número. Cada casa pode guardar um texto — uma letra, uma palavra, um marcador. O exemplo mais fácil de todos é o tabuleiro de jogo da velha: três linhas, três colunas, e em cada casa um <code>"-"</code> (vazia), um <code>"X"</code> ou um <code>"O"</code>.</p>
+
+<pre class="file" data-file="velha.alg">velha = [["-", "-", "-"], ["-", "X", "-"], ["-", "-", "-"]]
+escreval("centro: ", velha[1][1])
+escreval("canto:  ", velha[0][0])</pre>
+
+<pre class="term">$ logica velha.alg
+centro: X
+canto:  -</pre>
+
+<p>A casa do centro é linha 1, coluna 1 — o cruzamento do meio, onde está o <code>"X"</code>. O canto de cima à esquerda é linha 0, coluna 0, e está vazio. Se você quisesse desenhar o tabuleiro na tela, imprimiria três linhas; a página <a href="jogo-da-velha.html">Jogo da Velha</a> monta isso com laços e com uma função que verifica quem ganhou.</p>
+
+<div class="note">
+<strong>Por que o marcador é <code>"-"</code> e não vazio?</strong>
+<p>Porque uma casa vazia de verdade (texto <code>""</code>) some na hora de imprimir: você veria um espaço em branco e não saberia se está vazio ou se o programa errou. O traço é visível, e a grade continua legível no terminal. É um detalhe pequeno que economiza muito tempo de depuração.</p>
+</div>
+
+<hr>
+
+<h2>9. Matriz torta: linhas de tamanhos diferentes</h2>
+
+<p>Nada obriga todas as linhas a terem o mesmo tamanho. O motor aceita <code>[[7, 9, 8], [5, 6]]</code> sem reclamar: a primeira linha tem três números, a segunda tem dois. Isso se chama matriz "torta" (ou irregular), e aparece na vida real mais do que se imagina — nem todo aluno fez todas as provas, nem todo dia teve todos os produtos.</p>
+
+<pre class="file" data-file="torta.alg">turma = [[7, 9, 8], [5, 6]]
+escreval("alunos: ", tamanho(turma))
+escreval("notas do 1: ", tamanho(turma[0]))
+escreval("notas do 2: ", tamanho(turma[1]))
+escreval(turma)</pre>
+
+<pre class="term">$ logica torta.alg
+alunos: 2
+notas do 1: 3
+notas do 2: 2
+[[7, 9, 8], [5, 6]]</pre>
+
+<p>O problema é que a conta de colunas vira mentira: <code>tamanho(turma[0])</code> diz 3, mas a linha 1 só tem 2. Um laço que use 3 como limite para todas as linhas vai bater na linha 1, coluna 2, e parar com erro. A regra prática é simples e você vai usar sempre: <strong>dentro do laço das linhas, o limite das colunas é <code>tamanho(turma[i])</code></strong>, e não <code>tamanho(turma[0])</code>.</p>
+
+<p>O preço dessa flexibilidade é justamente esse: a matriz torta obriga você a perguntar o tamanho de cada linha, uma por uma. Já a matriz retangular permite calcular o número de colunas uma vez só e reaproveitar. Se o seu problema é naturalmente retangular — uma tabela de preços, um tabuleiro —, monte retangular e ganhe essa simplicidade.</p>
+
+<hr>
+
+<h2>10. Teste de mesa com matriz</h2>
+
+<p>O teste de mesa com matriz é o mesmo de sempre, com uma coluna a mais. Você desenha uma coluna para cada variável — inclusive as duas posições, <code>i</code> e <code>j</code> — e anota o valor depois de cada linha. A diferença é que agora precisa anotar <em>qual casa</em> foi lida.</p>
+
+<pre class="file" data-file="mesa.alg">notas = [[7, 9], [8, 10], [6, 7]]
+a = notas[2][1]
+b = notas[1][0]
+escreval("soma: ", a + b)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Linha executada</th><th><code>a</code></th><th><code>b</code></th><th>O que o programa fez</th></tr>
+<tr><td><code>notas = [[7, 9], [8, 10], [6, 7]]</code></td><td>—</td><td>—</td><td>montou a grade de 3 linhas por 2 colunas</td></tr>
+<tr><td><code>a = notas[2][1]</code></td><td>7</td><td>—</td><td>linha 2 (a terceira), coluna 1 (a segunda): 7</td></tr>
+<tr><td><code>b = notas[1][0]</code></td><td>7</td><td>8</td><td>linha 1 (a segunda), coluna 0 (a primeira): 8</td></tr>
+<tr><td><code>escreval("soma: ", a + b)</code></td><td>7</td><td>8</td><td>imprimiu 7 + 8 = 15</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa.alg
+soma: 15</pre>
+
+<p>Se a saída tivesse sido <code>soma: 17</code>, a tabela mostraria na hora onde o raciocínio saiu do trilho: provavelmente alguém leu <code>notas[1][1]</code> (10) no lugar de <code>notas[1][0]</code> (8). Fazer essa tabela antes de rodar vale mais do que rodar dez vezes: é o único jeito de descobrir que o seu entendimento da grade estava errado, e não só o código.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<p>As três mensagens abaixo saíram do interpretador, copiadas com o número da linha. Duas são de acesso e uma é de atribuição — e essa última é a que mais surpreende quem vem de outra linguagem.</p>
+
+<div class="cenario">
+<strong>Erro 1 — passar do fim da linha</strong>
+<p>A linha existe, mas a coluna não. Aqui a linha 0 tem duas casas (índices 0 e 1), e o programa pede a de índice 2.</p>
+<pre class="file" data-file="fora.alg">notas = [[7, 9], [8, 10], [6, 7]]
+escreval(notas[0][2])</pre>
+<pre class="out">Erro na linha 2: índice 2 fora da lista (tamanho 2)</pre>
+<p>O "tamanho 2" da mensagem é o da <strong>linha</strong>, não o da matriz. Isso é uma pista e tanto: o primeiro índice estava certo (a linha 0 existe), o problema está no segundo. Quando o tamanho citado for 3 e a sua matriz tiver 3 linhas, provavelmente o erro é no primeiro índice.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — passar do fim da matriz</strong>
+<p>Agora a linha pedida não existe: são três alunos, e o programa pede o quarto.</p>
+<pre class="file" data-file="fora2.alg">notas = [[7, 9], [8, 10], [6, 7]]
+escreval(notas[3][0])</pre>
+<pre class="out">Erro na linha 2: índice 3 fora da lista (tamanho 3)</pre>
+<p>É o mesmo erro de antes, um nível acima. Repare que o programa <strong>não</strong> imprime nada antes de parar: o erro acontece na hora de calcular o argumento do <code>escreval</code>, antes de qualquer escrita. Já quando o erro está dentro de um laço, as voltas anteriores aparecem na tela — e é aí que a mensagem com número de linha salva o dia.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — guardar com dois colchetes</strong>
+<p>Esta é a regra do motor: na atribuição cabe um índice só. Tentar <code>estoque[0][1] = 9</code> não é "quase certo", é erro de forma.</p>
+<pre class="file" data-file="dois.alg">estoque = [[12, 5, 8], [3, 20, 1]]
+estoque[0][1] = 9</pre>
+<pre class="out">Erro de sintaxe na linha 2: depois de "estoque[...]" falta o "=" para guardar o valor</pre>
+<p>"De sintaxe" quer dizer que o programa nem chegou a rodar: o interpretador leu a linha, viu um colchete a mais e parou. A correção é trocar a linha inteira, como na seção 6: <code>estoque[0] = [12, 9, 8]</code>. Mensagens de sintaxe apontam a linha exata em que a forma quebrou — comece a leitura por ela.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>O programa faz</th><th>Saída com <code>notas = [[7, 9], [8, 10], [6, 7]]</code></th></tr>
+<tr><td><code>notas[0][0]</code></td><td>lê linha 0, coluna 0</td><td><code>7</code></td></tr>
+<tr><td><code>notas[1][1]</code></td><td>lê linha 1, coluna 1</td><td><code>10</code></td></tr>
+<tr><td><code>tamanho(notas)</code></td><td>conta as linhas</td><td><code>3</code></td></tr>
+<tr><td><code>tamanho(notas[0])</code></td><td>conta as colunas da linha 0</td><td><code>2</code></td></tr>
+<tr><td><code>tamanho(notas[0][0])</code></td><td>tenta medir um número — erro</td><td><code>tamanho espera uma lista ou um texto…</code></td></tr>
+<tr><td><code>notas[1] = [9, 9]</code></td><td>troca a linha 1 inteira</td><td><code>[[7, 9], [9, 9], [6, 7]]</code></td></tr>
+<tr><td><code>notas[1][0] = 9</code></td><td>dois índices na atribuição — erro</td><td><code>depois de "notas[...]" falta o "="</code></td></tr>
+<tr><td><code>escreval(notas)</code></td><td>mostra a grade inteira</td><td><code>[[7, 9], [8, 10], [6, 7]]</code></td></tr>
+<tr><td><code>acrescente(notas, [4, 4])</code></td><td>põe uma linha nova no fim</td><td>a matriz passa a ter 4 linhas</td></tr>
+</table>
+</div>
+
+<p>Uma última conferência que custa dois segundos e evita meia hora: antes de escrever qualquer laço sobre uma matriz, imprima <code>tamanho(notas)</code> e <code>tamanho(notas[0])</code>. Se os números não forem os que você espera, pare tudo e conserte a montagem. Nenhuma conta de coluna funciona sobre uma grade montada deitada.</p>
+
+<div class="trylogica" data-goal="out:soma: 15 cmd:\[1\]\[1\]">
+<p class="try-task"><strong>Missão final:</strong> a matriz abaixo tem os números de 1 a 9, linha por linha. Some a <strong>diagonal principal</strong> (canto superior esquerdo até o inferior direito: 1 + 5 + 9 = 15) e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+escreval("soma: ", m[0][0] + m[1][0] + m[2][0])</pre>
+<pre class="solucao" data-file="programa.alg">m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+escreval("soma: ", m[0][0] + m[1][1] + m[2][2])</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Numa matriz chamada <code>notas</code>, o que <code>notas[2][1]</code> significa?</p><label><input type="radio" name="q1"> a segunda linha e a primeira coluna</label><label><input type="radio" name="q1"> a primeira linha e a terceira coluna</label><label><input type="radio" name="q1"> a terceira linha e a segunda coluna</label><label><input type="radio" name="q1"> a terceira coluna e a segunda linha</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Com <code>m = [[1, 2], [3, 4]]</code>, quanto vale <code>tamanho(m)</code>?</p><label><input type="radio" name="q2"> 4</label><label><input type="radio" name="q2"> 2</label><label><input type="radio" name="q2"> 1</label><label><input type="radio" name="q2"> dá erro, porque a matriz tem listas dentro</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Por que <code>notas[0][1] = 9</code> não funciona neste motor?</p><label><input type="radio" name="q3"> porque na atribuição só cabe um índice: é preciso trocar a linha inteira</label><label><input type="radio" name="q3"> porque o 9 deveria estar entre aspas</label><label><input type="radio" name="q3"> porque matrizes não aceitam números</label><label><input type="radio" name="q3"> porque a linha 0 nunca pode ser alterada</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [[7, 9], [8, 10], [6, 7]]<br>escreval("última nota da Bia: ", notas[<input data-answer="1">][<input data-answer="1">])</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Uma <strong>matriz</strong> é uma lista de listas: os colchetes de fora são a grade, cada par de dentro é uma linha.</li>
+  <li>Para achar uma casa você precisa de <strong>dois índices</strong>, e a ordem é sempre linha primeiro, coluna depois.</li>
+  <li>Os índices começam em <strong>0</strong>: a primeira linha é <code>[0]</code>, a primeira coluna é <code>[0]</code>.</li>
+  <li><code>tamanho(notas)</code> conta as <strong>linhas</strong>; <code>tamanho(notas[0])</code> conta as <strong>colunas</strong> da primeira linha.</li>
+  <li>Trocar uma casa exige trocar a <strong>linha inteira</strong>, porque a atribuição aceita um índice só.</li>
+  <li>Matriz torta é permitida: dentro do laço, o limite das colunas é <code>tamanho(notas[i])</code>.</li>
+  <li>Índice fora do tamanho para o programa na hora, com a mensagem <code>índice N fora da lista (tamanho M)</code>.</li>
+  <li>Antes de qualquer conta, imprima a matriz inteira: ver a grade na tela é o teste mais rápido que existe.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

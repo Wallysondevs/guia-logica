@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somando Linhas e Colunas — totais de cada faixa da matriz | Guia Lógica</title>
+<meta name="description" content="Somar linhas e colunas de uma matriz em pseudocódigo: o acumulador que zera em cada linha, a troca dos laços para somar colunas, médias e os erros reais de limite e divisão.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Somando Linhas e Colunas</span></h1>
+
+<p class="intro">A <strong>Ana</strong> fechou o bimestre e tem uma grade de notas na mão: cada linha é um aluno, cada coluna é uma prova. Ela precisa de três números diferentes — quanto cada aluno somou, quanto cada prova somou e quanto a turma inteira somou —, e os três parecem a mesma conta. Não são. Um deles zera a cada linha, outro troca os laços de lugar, e o terceiro só existe fora de todos os laços. Nesta aula você aprende a receita do <strong>acumulador por faixa</strong>: onde ele nasce, onde ele zera e por que esquecer de zerar produz um resultado errado que ninguém vê.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que somar uma linha e somar uma coluna são problemas diferentes.</li>
+  <li>A receita do acumulador: <code>soma = 0</code> antes do laço, <code>soma = soma + valor</code> dentro.</li>
+  <li>Como somar <strong>todas as linhas</strong>, uma por uma, guardando cada resultado.</li>
+  <li>Como calcular a <strong>média</strong> de cada linha dividindo pelo número de colunas.</li>
+  <li>Como somar uma <strong>coluna</strong>: fixar o <code>j</code> e variar o <code>i</code>.</li>
+  <li>Como somar todas as colunas trocando os dois laços de posição.</li>
+  <li>O total geral e por que ele precisa nascer fora do laço de fora.</li>
+  <li>Como descobrir qual linha teve o maior total.</li>
+  <li>Os erros reais: índice fora na matriz torta, divisão por zero e o esquecimento do zero.</li>
+  <li>Um teste de mesa de uma coluna, para conferir a conta com lápis e papel.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As duas aulas anteriores são pré-requisito: <a href="matriz.html">Matrizes</a> mostra como montar a grade e <a href="percorrer-matriz.html">Percorrendo uma Matriz</a> mostra o encaixe dos laços. Aqui a grade é a mesma; o que muda é o que você faz com cada casa.</p>
+
+<hr>
+
+<h2>1. A ideia: somar por faixa, não por casa</h2>
+
+<p>Percorrer a matriz visita cada casa. Somar é diferente: você quer um número por <strong>faixa</strong> — por linha, por coluna, ou pela grade inteira. E o número de resultados muda conforme a faixa escolhida. Numa grade de 3 alunos por 3 provas, somar linhas dá 3 resultados; somar colunas dá 3 resultados <em>diferentes</em>; somar tudo dá 1.</p>
+
+<p>A confusão clássica é achar que "somar a coluna 2" é "somar a linha 2". Não é. A linha 2 é <code>notas[2][0] + notas[2][1] + notas[2][2]</code> — o <code>i</code> fica parado e o <code>j</code> anda. A coluna 2 é <code>notas[0][2] + notas[1][2] + notas[2][2]</code> — o <code>j</code> fica parado e o <code>i</code> anda. O que muda é <strong>qual índice fica fixo</strong>. Essa frase resolve 90% dos problemas desta aula.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th><th>Índice que anda</th></tr>
+<tr><td>Somar as notas de um aluno</td><td>somar a linha <code>i</code></td><td>o <code>j</code></td></tr>
+<tr><td>Somar as notas de uma prova (todos os alunos)</td><td>somar a coluna <code>j</code></td><td>o <code>i</code></td></tr>
+<tr><td>Somar o bimestre inteiro</td><td>somar todas as casas</td><td>os dois</td></tr>
+<tr><td>Calcular a média de um aluno</td><td>soma da linha ÷ número de colunas</td><td>o <code>j</code></td></tr>
+<tr><td>Descobrir o melhor aluno</td><td>a maior soma de linha</td><td>o <code>j</code>, e depois comparar</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Somar uma linha: a receita do acumulador</h2>
+
+<p>Você já viu acumulador em listas. Com matriz, a receita é a mesma, só muda o endereço da casa. Três passos, sempre nesta ordem: criar a variável com zero <em>antes</em> do laço, somar dentro do laço, usar o resultado <em>depois</em> do <code>fimpara</code>.</p>
+
+<pre class="file" data-file="uma-linha.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+soma = 0
+para j de 0 ate tamanho(notas[0]) - 1 faca
+  soma = soma + notas[0][j]
+fimpara
+escreval("total do primeiro aluno: ", soma)</pre>
+
+<pre class="term">$ logica uma-linha.alg
+total do primeiro aluno: 24</pre>
+
+<p>Repare no <code>notas[0][j]</code>: o primeiro índice é o número <code>0</code> fixo, e o segundo é a variável do laço. É assim que se lê "a linha 0 inteira". Se você trocar por <code>notas[j][0]</code>, o programa soma a coluna 0 — e não dá erro nenhum, só devolve 21 no lugar de 24. Números errados, programa feliz: o pior tipo de defeito.</p>
+
+<dl class="anatomy">
+  <dt>soma = 0</dt><dd>o <strong>acumulador</strong> nasce zerado, antes do laço. Sem esse passo, o programa tenta usar uma variável que não existe e para na primeira linha do <code>para</code>.</dd>
+  <dt>para j de 0 ate tamanho(notas[0]) - 1 faca</dt><dd>o laço anda pelas <strong>colunas da linha 0</strong>. Como a linha 0 tem tantas colunas quantas a grade, serve de limite para esta linha.</dd>
+  <dt>soma = soma + notas[0][j]</dt><dd>a cada volta, o valor da casa entra no acumulador. O lado direito é calculado antes de guardar: <code>0 + 7</code>, depois <code>7 + 9</code>, depois <code>16 + 8</code>.</dd>
+  <dt>escreval(…, soma)</dt><dd>mostra o resultado <strong>depois</strong> do <code>fimpara</code>. Dentro do laço, apareceriam três parciais (7, 16, 24) — o que às vezes é útil, mas não é o total.</dd>
+</dl>
+
+<hr>
+
+<h2>3. Todas as linhas, uma por uma</h2>
+
+<p>Para somar cada linha, o acumulador entra <em>dentro</em> do laço de fora. Isso parece um detalhe de posição, mas é a ideia central da aula: <strong>o acumulador nasce onde a faixa começa</strong>. Cada aluno é uma faixa nova, então cada aluno merece um <code>soma = 0</code> novo.</p>
+
+<pre class="file" data-file="turma.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("aluno ", i + 1, ": ", soma, " pontos, média ", soma / tamanho(notas[i]))
+fimpara</pre>
+
+<pre class="term">$ logica turma.alg
+aluno 1: 24 pontos, média 8
+aluno 2: 27 pontos, média 9
+aluno 3: 18 pontos, média 6</pre>
+
+<p>A média saiu junto porque a conta é curta: <code>soma / tamanho(notas[i])</code>. E aqui há uma escolha que vale conversa. Você poderia dividir por <code>3</code> (o número de provas), mas aí o programa só funciona para esta matriz. Dividir por <code>tamanho(notas[i])</code> faz o programa continuar certo se o professor acrescentar uma quarta prova. O custo é uma chamada de função a mais por linha — irrelevante. Prefira sempre a versão que não precisa ser reescrita quando os dados mudarem.</p>
+
+<p>Repare também que a divisão no guia é <strong>sempre real</strong>: <code>24 / 3</code> deu <code>8</code>, mas <code>25 / 3</code> daria <code>8.333333333333334</code>. Se você quer a média com duas casas, arredonde com <code>arredonde()</code>; para <em>cortar</em> casas de um número já convertido em texto, a aula <a href="tamanho-texto.html">Tamanho e Posições</a> mostra o <code>pedaco()</code>. A decisão é sua: mais precisão ou leitura mais fácil.</p>
+
+<div class="trylogica" data-goal="outre:aluno\s*3:\s*18">
+<p class="try-task"><strong>Missão:</strong> o laço está parando um aluno antes do fim e a saída mostra só dois. Conserte o limite para aparecer o terceiro aluno, com 18 pontos, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+para i de 0 ate tamanho(notas) - 2 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("aluno ", i + 1, ": ", soma)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("aluno ", i + 1, ": ", soma)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>4. Somar uma coluna: fixar o <code>j</code>, variar o <code>i</code></h2>
+
+<p>Agora o índice fixo é o segundo. Quer o total da prova 2? Então <code>j</code> vale 1 sempre, e o <code>i</code> anda de 0 até o número de alunos menos um. Nem é preciso um laço duplo: um laço só resolve, porque a coluna é uma faixa unidimensional dentro da grade.</p>
+
+<pre class="file" data-file="coluna.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i][1]
+fimpara
+escreval("total da prova 2: ", soma)</pre>
+
+<pre class="term">$ logica coluna.alg
+total da prova 2: 26</pre>
+
+<p>Confira com o dedo: <code>notas[0][1]</code> é 9, <code>notas[1][1]</code> é 10, <code>notas[2][1]</code> é 7. Nove mais dez mais sete, 26. Se tivesse dado 27, você teria somado a linha 1 (<code>8 + 10 + 9</code>) — o erro de trocar os índices, que não gera mensagem nenhuma.</p>
+
+<p>O limite <code>tamanho(notas) - 1</code> funciona porque a coluna tem exatamente uma casa por linha. É o espelho do que você fez na linha: lá o limite era o número de colunas, aqui é o número de linhas. E aqui a matriz torta não atrapalha: se uma linha for mais curta e não tiver a coluna 1, o programa vai parar com erro de índice — mas você vai saber exatamente por quê.</p>
+
+<hr>
+
+<h2>5. Todas as colunas: trocar os laços de lugar</h2>
+
+<p>Para somar todas as colunas, o laço de fora passa a ser o das colunas. Dentro dele, o acumulador zera e o laço de dentro corre pelas linhas. É o mesmo programa da seção 3 com os dois índices trocados — e é justamente por isso que vale a pena entender o encaixe em vez de decorar a receita.</p>
+
+<pre class="file" data-file="provas.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+para j de 0 ate tamanho(notas[0]) - 1 faca
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("prova ", j + 1, ": ", soma, " pontos")
+fimpara</pre>
+
+<pre class="term">$ logica provas.alg
+prova 1: 21 pontos
+prova 2: 26 pontos
+prova 3: 22 pontos</pre>
+
+<p>Duas coisas mudaram de lugar ao mesmo tempo: o laço de fora agora é o <code>j</code>, e o acesso virou <code>notas[i][j]</code> — o <code>i</code> primeiro, porque a ordem dos índices na matriz nunca muda. Só a <em>ordem dos laços</em> mudou. Se você trocar o acesso junto (escrevendo <code>notas[j][i]</code>), o programa soma as linhas e imprime como se fossem colunas: 24, 27, 18. Confira sempre com uma conta à mão antes de confiar.</p>
+
+<div class="warning">
+<strong>O limite da coluna vem da linha 0</strong>
+<p>Para percorrer colunas você precisa saber quantas existem, e a única fonte é <code>tamanho(notas[0])</code>. Isso assume que todas as linhas têm o mesmo número de colunas. Numa matriz torta, a última coluna pode existir em uma linha e não existir em outra — e aí o programa quebra no meio. A seção 8 mostra o caso e a defesa.</p>
+</div>
+
+<div class="trylogica" data-goal="outre:prova\s*2:\s*26">
+<p class="try-task"><strong>Missão:</strong> o programa imprime as somas das <em>linhas</em> como se fossem colunas (24, 27, 18). Faça ele somar de verdade cada coluna, para sair <code>prova 2: 26</code>, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+para j de 0 ate tamanho(notas[0]) - 1 faca
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[j][i]
+  fimpara
+  escreval("prova ", j + 1, ": ", soma)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+para j de 0 ate tamanho(notas[0]) - 1 faca
+  soma = 0
+  para i de 0 ate tamanho(notas) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("prova ", j + 1, ": ", soma)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>6. O total geral: o acumulador que nunca zera</h2>
+
+<p>O total da turma é a soma de todas as casas. Você poderia fazer dois laços e um acumulador só — e essa é a versão mais curta. Mas existe um jeito mais útil: aproveitar as somas de linha que você já calculou e ir somando cada uma num segundo acumulador. A vantagem é que você fica com os dois números ao mesmo tempo, o de cada aluno e o da turma.</p>
+
+<pre class="file" data-file="total-geral.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  total = total + soma
+  escreval("aluno ", i + 1, ": ", soma)
+fimpara
+escreval("total da turma: ", total)</pre>
+
+<pre class="term">$ logica total-geral.alg
+aluno 1: 24
+aluno 2: 27
+aluno 3: 18
+total da turma: 69</pre>
+
+<p>Os dois acumuladores têm vidas diferentes, e é isso que o programa ensina. <code>soma</code> nasce e morre dentro de uma volta do laço de fora: seu valor só faz sentido para um aluno. <code>total</code> atravessa o laço inteiro: ele guarda o que já foi somado desde o começo. Se você mover o <code>total = 0</code> para dentro do laço, o total vira a última soma de linha (18) e a saída fica sem sentido — mas o programa não reclama.</p>
+
+<hr>
+
+<h2>7. Qual linha somou mais</h2>
+
+<p>Juntar soma e comparação é o passo seguinte, e o padrão é o mesmo da aula de maior e menor: uma variável guarda o melhor até agora, e outra guarda de quem é. Cada linha nova só toma o lugar se superar o recorde.</p>
+
+<pre class="file" data-file="campeao.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+melhor = 0
+campeao = 1
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  se soma &gt; melhor entao
+    melhor = soma
+    campeao = i + 1
+  fimse
+fimpara
+escreval("melhor aluno: ", campeao, " com ", melhor, " pontos")</pre>
+
+<pre class="term">$ logica campeao.alg
+melhor aluno: 2 com 27 pontos</pre>
+
+<p>Dois cuidados que economizam meia hora de procura. Primeiro: <code>melhor</code> começa em <code>0</code>, o que funciona porque notas não são negativas. Se os valores pudessem ser negativos, o zero seria um recorde falso — nesse caso, comece com o primeiro valor da matriz e percorra a partir do segundo. Segundo: <code>campeao = i + 1</code> já guarda o número na numeração humana; se guardasse <code>i</code>, a saída diria "aluno 1" para o segundo aluno.</p>
+
+<hr>
+
+<h2>8. Matriz torta: quando a coluna não existe em todo lugar</h2>
+
+<p>Nem toda linha tem todas as colunas. Se um aluno faltou à prova, a linha dele pode ter só duas notas. O motor aceita, e a soma por linha continua funcionando, porque cada linha informa o próprio tamanho. Já a soma por coluna fica perigosa.</p>
+
+<pre class="file" data-file="torta.alg">turma = [[7, 9, 8], [5, 6]]
+soma = 0
+para i de 0 ate tamanho(turma) - 1 faca
+  soma = soma + turma[i][2]
+fimpara
+escreval(soma)</pre>
+
+<pre class="term">$ logica torta.alg
+Erro na linha 4: índice 2 fora da lista (tamanho 2)</pre>
+
+<p>O programa somou <code>turma[0][2]</code> (8) e parou em <code>turma[1][2]</code>, porque a segunda linha só tem as colunas 0 e 1. A mensagem informa o tamanho da <strong>linha</strong> que falhou: 2. Quando você vir "tamanho 2" numa matriz que tem 3 colunas na primeira linha, o problema é justamente a torta.</p>
+
+<p>Como se defender? Duas opções honestas. A primeira é testar antes de acessar: <code>se j &lt; tamanho(turma[i]) entao</code> — só soma se a coluna existir naquela linha. A segunda é garantir a grade retangular na montagem, preenchendo as faltas com zero. A primeira é mais flexível e mais segura; a segunda é mais simples de ler. Para notas, o guia prefere a segunda: falta vale zero, e a média já desconta.</p>
+
+<hr>
+
+<h2>9. Quando dá errado</h2>
+
+<p>Três defeitos reais desta aula, na ordem em que costumam aparecer: um que quebra o programa, um que quebra só no caso especial e um que não quebra nada — e é o pior dos três.</p>
+
+<div class="cenario">
+<strong>Erro 1 — esquecer de zerar a soma</strong>
+<p>O programa roda até o fim e imprime números que parecem plausíveis. Mas os totais se acumulam de um aluno para o outro, e a turma soma duas vezes.</p>
+<pre class="file" data-file="sem-zero.alg">notas = [[7, 9], [8, 10], [6, 7]]
+soma = 0
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  total = total + soma
+  escreval("aluno ", i + 1, ": ", soma)
+fimpara
+escreval("turma: ", total)</pre>
+<pre class="out">aluno 1: 16
+aluno 2: 34
+aluno 3: 47
+turma: 97</pre>
+<p>O certo seria 16, 18, 13 e 69. Note que <strong>nenhuma</strong> mensagem de erro aparece: para o interpretador, está tudo certo. É por isso que o teste de mesa é obrigatório neste tipo de conta — some a primeira linha na mão e compare com a saída.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — dividir pelo número errado</strong>
+<p>A média de uma linha com zero colunas é uma divisão por zero. O caso parece artificial, mas acontece quando a linha vem vazia de uma planilha.</p>
+<pre class="file" data-file="vazia.alg">notas = [[], [8, 10]]
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("média: ", soma / tamanho(notas[i]))
+fimpara</pre>
+<pre class="out">Erro na linha 7: divisão por zero</pre>
+<p>Como o laço de dentro não deu nenhuma volta, <code>soma</code> ficou em 0 e <code>tamanho(notas[i])</code> também. Zero dividido por zero não é zero: é erro. A defesa é testar antes, com <code>se tamanho(notas[i]) &gt; 0 entao</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — limite da coluna vindo da linha 0</strong>
+<p>Você trocou os laços para somar colunas, mas o limite do laço de dentro continuou sendo o da coluna. Numa matriz 3 por 3, ninguém nota; numa 3 por 2, o programa tenta a coluna 2.</p>
+<pre class="file" data-file="troca.alg">notas = [[7, 9], [8, 10], [6, 7]]
+para j de 0 ate tamanho(notas[0]) - 1 faca
+  soma = 0
+  para i de 0 ate tamanho(notas[j]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("prova ", j + 1, ": ", soma)
+fimpara</pre>
+<pre class="out">Erro na linha 4: índice 2 fora da lista (tamanho 3)</pre>
+<p>Aqui o erro veio no <strong>primeiro</strong> índice, o que confunde: <code>tamanho(notas[j])</code> é o tamanho de uma linha (2), então o laço vai até 1 e o acesso <code>notas[i][j]</code> estoura quando <code>i</code> chega a 2. A pista está no "tamanho 3": a mensagem fala do tamanho da <em>matriz</em>, mas o índice estourado é o <code>i</code>. Leia a mensagem com calma, contando os índices do acesso.</p>
+</div>
+
+<hr>
+
+<h2>10. Teste de mesa de uma soma de coluna</h2>
+
+<p>Uma coluna é uma faixa curta: três casas numa matriz 3 por 3. Vale a pena fazer a tabela uma vez, porque ela mostra o acumulador trabalhando passo a passo.</p>
+
+<pre class="file" data-file="mesa-coluna.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+soma = 0
+para i de 0 ate 2 faca
+  soma = soma + notas[i][2]
+fimpara
+escreval("prova 3: ", soma)</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>i</code></th><th>Casa lida</th><th><code>soma</code> depois</th></tr>
+<tr><td>antes do laço</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><td>1</td><td>0</td><td><code>notas[0][2]</code> = 8</td><td>8</td></tr>
+<tr><td>2</td><td>1</td><td><code>notas[1][2]</code> = 9</td><td>17</td></tr>
+<tr><td>3</td><td>2</td><td><code>notas[2][2]</code> = 5</td><td>22</td></tr>
+</table>
+</div>
+
+<pre class="term">$ logica mesa-coluna.alg
+prova 3: 22</pre>
+
+<p>Repare que o <code>i</code> aparece duas vezes na mesma linha — uma no índice e outra na comparação do laço. Essa é a marca do percurso de coluna: o índice que muda é o da <strong>linha</strong>, e o que fica parado é o da coluna. Se você desenhar a tabela antes de rodar, o resultado não tem como surpreender.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Quero…</th><th>Laço de fora</th><th>Acesso</th><th>Onde zera o acumulador</th></tr>
+<tr><td>soma de uma linha</td><td><code>j</code></td><td><code>m[0][j]</code></td><td>antes do laço</td></tr>
+<tr><td>soma de todas as linhas</td><td><code>i</code></td><td><code>m[i][j]</code></td><td>dentro do <code>i</code>, antes do <code>j</code></td></tr>
+<tr><td>soma de uma coluna</td><td><code>i</code></td><td><code>m[i][1]</code></td><td>antes do laço</td></tr>
+<tr><td>soma de todas as colunas</td><td><code>j</code></td><td><code>m[i][j]</code></td><td>dentro do <code>j</code>, antes do <code>i</code></td></tr>
+<tr><td>total geral</td><td><code>i</code></td><td><code>m[i][j]</code></td><td>fora de todos os laços</td></tr>
+<tr><td>média de uma linha</td><td><code>j</code></td><td><code>m[i][j]</code></td><td>antes do laço; divida por <code>tamanho(m[i])</code></td></tr>
+<tr><td>maior linha</td><td><code>i</code></td><td><code>m[i][j]</code></td><td>dentro do <code>i</code>, e compare com <code>melhor</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:total: 69">
+<p class="try-task"><strong>Missão final:</strong> o programa soma as linhas e esquece de somar cada uma no total da turma. Acrescente a linha que acumula e clique em Rodar. O total tem de ser 69.</p>
+<pre class="script" data-file="programa.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  escreval("aluno ", i + 1, ": ", soma)
+fimpara
+escreval("total: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [[7, 9, 8], [8, 10, 9], [6, 7, 5]]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  total = total + soma
+  escreval("aluno ", i + 1, ": ", soma)
+fimpara
+escreval("total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Para somar a <strong>coluna</strong> 2 de uma matriz, qual índice fica parado?</p><label><input type="radio" name="q1"> o <code>i</code>, que representa a linha</label><label><input type="radio" name="q1"> os dois, porque coluna não se soma</label><label><input type="radio" name="q1"> o <code>j</code>, que representa a coluna</label><label><input type="radio" name="q1"> nenhum: é preciso um laço só para isso</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">2. Onde fica o <code>soma = 0</code> quando você soma cada linha separadamente?</p><label><input type="radio" name="q2"> dentro do laço das linhas, antes do laço das colunas</label><label><input type="radio" name="q2"> antes do laço das linhas, uma vez só</label><label><input type="radio" name="q2"> dentro do laço das colunas</label><label><input type="radio" name="q2"> depois de todos os <code>fimpara</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">3. O programa imprime 16, 34, 47 para as somas de três alunos. O que aconteceu?</p><label><input type="radio" name="q3"> a matriz está torta</label><label><input type="radio" name="q3"> o acumulador não foi zerado a cada linha</label><label><input type="radio" name="q3"> o limite do laço está errado</label><label><input type="radio" name="q3"> a média foi calculada antes da soma</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [[7, 9], [8, 10]]<br>para j de 0 ate tamanho(notas[0]) - 1 faca<br>&nbsp;&nbsp;soma = 0<br>&nbsp;&nbsp;para i de 0 ate tamanho(notas) - 1 faca<br>&nbsp;&nbsp;&nbsp;&nbsp;soma = soma + notas[<input data-answer="i">][<input data-answer="j">]<br>&nbsp;&nbsp;fimpara<br>&nbsp;&nbsp;escreval("coluna ", j + 1, ": ", soma)<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Somar uma <strong>linha</strong> é fixar o <code>i</code> e variar o <code>j</code>; somar uma <strong>coluna</strong> é fixar o <code>j</code> e variar o <code>i</code>.</li>
+  <li>O acumulador nasce onde a faixa começa: dentro do laço de fora para totais por linha, fora de tudo para o total geral.</li>
+  <li><code>soma = 0</code> esquecido não gera erro: gera números que se acumulam (16, 34, 47) e um total dobrado.</li>
+  <li>Para somar todas as colunas, o laço de fora é o <code>j</code>; o acesso continua sendo <code>m[i][j]</code>, nunca <code>m[j][i]</code>.</li>
+  <li>A média de uma linha é <code>soma / tamanho(m[i])</code> — usar o tamanho real evita reescrever o programa quando os dados mudam.</li>
+  <li>Divisão por zero acontece quando a linha vem vazia; teste <code>tamanho(m[i]) &gt; 0</code> antes.</li>
+  <li>O maior total de linha guarda duas variáveis: <code>melhor</code> (o valor) e <code>campeao</code> (de quem é).</li>
+  <li>Matriz torta quebra a soma por coluna: a coluna pode não existir em todas as linhas.</li>
+  <li>Antes de confiar no programa, faça o teste de mesa de <em>uma</em> faixa — três linhas de tabela pegam o erro.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

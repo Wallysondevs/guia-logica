@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percorrendo uma Matriz — dois laços, linha por linha | Guia Lógica</title>
+<meta name="description" content="Como percorrer uma matriz em pseudocódigo: o laço de fora para as linhas, o de dentro para as colunas, a ordem das casas visitadas e os erros de limite reais do interpretador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Percorrendo uma Matriz</span></h1>
+
+<p class="intro">No fim do dia, a <strong>Ana</strong> olha a tabela da padaria e quer duas coisas: conferir o que sobrou, célula por célula, e somar tudo. Fazer isso à mão, linha por linha, leva quinze minutos e erra. No programa, percorrer a grade é uma <strong>repetição dentro de outra</strong>: o laço de fora escolhe a linha, o de dentro anda pelas colunas daquela linha, e o par de índices vai apontando para cada casa, uma de cada vez. Nesta aula você aprende esse encaixe, a ordem exata em que as casas são visitadas e os dois erros de limite que aparecem em quase toda primeira tentativa.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que percorrer uma matriz pede <strong>dois laços</strong>, e não um.</li>
+  <li>O que o laço de fora faz (escolhe a linha) e o que o de dentro faz (anda pelas colunas).</li>
+  <li>A anatomia do <code>para</code> dentro do <code>para</code>, linha por linha.</li>
+  <li>Como imprimir a grade formatada, com <code>junta()</code> e com <code>escreva()</code>.</li>
+  <li>Por que o limite é <code>tamanho(...) - 1</code>, e o que acontece quando você esquece o <code>- 1</code>.</li>
+  <li>A ordem em que as casas são visitadas — o teste de mesa com <code>i</code> e <code>j</code>.</li>
+  <li>Como somar todos os valores com um acumulador que fica fora dos dois laços.</li>
+  <li>A diagonal: o caso em que os dois índices são iguais.</li>
+  <li>Como <strong>preencher</strong> uma matriz vazia usando laços.</li>
+  <li>Os erros reais: limite errado no laço de dentro, <code>ate</code> sem <code>- 1</code> e separador que não é texto.</li>
+</ul>
+</div>
+
+<p>Todos os programas foram rodados no <strong>interpretador do guia</strong>, o mesmo das caixas "Experimente". A máquina é a da Ana: <code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>. A aula anterior, <a href="matriz.html">Matrizes</a>, explicou como montar a grade e como ler uma casa; aqui você aprende a passar por todas elas sem escrever uma linha para cada.</p>
+
+<hr>
+
+<h2>1. A ideia: andar pela grade com dois contadores</h2>
+
+<p>Percorrer uma lista é fácil: um contador, um laço, pronto. A matriz tem duas dimensões, então precisa de dois contadores — um que diz em que linha você está e outro que diz em que coluna. E precisa de uma <strong>regra de ordem</strong>, senão você se perde no meio da grade.</p>
+
+<p>A ordem natural é a mesma da leitura: linha por linha, da esquerda para a direita, de cima para baixo. Primeiro todas as casas da linha 0, depois todas as da linha 1, e assim até o fim. É o mesmo caminho que a Ana faz com o dedo na tabela de papel. O laço de fora segura a linha; o de dentro corre pelas colunas.</p>
+
+<p>Por que não um laço só? Porque <code>i</code> sozinho não endereça nada numa grade: <code>notas[1]</code> é uma linha inteira, não uma casa. Você poderia até trabalhar com linhas inteiras — e em alguns problemas isso basta, como você vai ver na seção 4 —, mas qualquer conta que envolva uma coluna específica exige o segundo índice. E o segundo índice tem de ser calculado para cada linha, dentro do laço de fora.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No programa</th></tr>
+<tr><td>Escolher a linha da tabela com o dedo</td><td>O laço de fora: <code>para i de 0 ate ...</code></td></tr>
+<tr><td>Correr o dedo pelas colunas daquela linha</td><td>O laço de dentro: <code>para j de 0 ate ...</code></td></tr>
+<tr><td>Ler o número do cruzamento</td><td><code>estoque[i][j]</code></td></tr>
+<tr><td>Passar para a linha de baixo</td><td>O <code>fimpara</code> de dentro devolve o controle ao de fora</td></tr>
+<tr><td>Acabaram as linhas, terminou a conferência</td><td>O <code>fimpara</code> de fora encerra o percurso</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O laço de fora: uma linha por vez</h2>
+
+<p>Comece só com o de fora. Ele é um <code>para</code> comum, que vai de <code>0</code> até o número de linhas menos um. Em cada volta, <code>i</code> é o número da linha atual — e você pode usar <code>notas[i]</code> para pegar a linha inteira.</p>
+
+<pre class="file" data-file="linhas.alg">notas = [[7, 9], [8, 10], [6, 7]]
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval("linha ", i, ": ", notas[i])
+fimpara</pre>
+
+<pre class="term">$ logica linhas.alg
+linha 0: [7, 9]
+linha 1: [8, 10]
+linha 2: [6, 7]</pre>
+
+<p>Repare no que apareceu: cada volta imprimiu uma lista, com colchetes e vírgula. Isso confirma que <code>notas[i]</code> é uma linha, não um número. Se você quer os números separados, tem de entrar na linha — e entrar na linha é o trabalho do segundo laço.</p>
+
+<p>Só com esse laço já dá para resolver bastante coisa: somar o total de cada linha, descobrir qual linha tem o maior valor, contar quantas linhas têm zero. O critério é sempre o mesmo: <strong>se o problema trata a linha como um bloco, um laço basta</strong>. Quando precisa comparar casa com casa, ou olhar uma coluna, aí o segundo laço é obrigatório.</p>
+
+<hr>
+
+<h2>3. O laço de dentro: as colunas daquela linha</h2>
+
+<p>O laço de dentro é outro <code>para</code>, escrito <em>dentro</em> do primeiro. Ele reinicia a cada volta do de fora — isso é a parte que confunde no começo, e é justamente o que faz o percurso funcionar. Veja o programa completo:</p>
+
+<pre class="file" data-file="tabela.alg">notas = [[7, 9], [8, 10], [6, 7]]
+para i de 0 ate tamanho(notas) - 1 faca
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    escreva(notas[i][j], " ")
+  fimpara
+  escreval()
+fimpara</pre>
+
+<pre class="term">$ logica tabela.alg
+7 9
+8 10
+6 7</pre>
+
+<p>Antes de seguir, leia a anatomia. Ela é o coração desta aula e vale para todo percurso de matriz que você vai escrever:</p>
+
+<dl class="anatomy">
+  <dt>para i de 0 ate tamanho(notas) - 1 faca</dt><dd>o <strong>laço das linhas</strong>. Vai da linha 0 até a última. O <code>- 1</code> existe porque os índices começam em 0 e vão até o tamanho menos um; sem ele, o programa tentaria uma linha que não existe.</dd>
+  <dt>para j de 0 ate tamanho(notas[i]) - 1 faca</dt><dd>o <strong>laço das colunas</strong>. O limite é <code>tamanho(notas[i])</code>, e não <code>tamanho(notas)</code>: quem manda aqui é o tamanho da linha atual. Escrever o da matriz é o erro nº 1 desta aula.</dd>
+  <dt>notas[i][j]</dt><dd>a <strong>casa</strong> da linha <code>i</code> com a coluna <code>j</code>. É o único lugar do programa em que os dois contadores aparecem juntos, e é por isso que ele fica dentro dos dois laços.</dd>
+  <dt>escreva(...)</dt><dd>mostra o valor <strong>sem pular linha</strong>. Todos os valores de uma linha saem lado a lado, separados pelo espaço que está entre aspas.</dd>
+  <dt>fimpara (o de dentro)</dt><dd>fecha o laço das colunas. Quando ele termina, o programa volta para o <code>escreval()</code>, que pula a linha.</dd>
+  <dt>fimpara (o de fora)</dt><dd>fecha o laço das linhas. Aí <code>i</code> vira 1, e o laço de dentro <strong>começa tudo de novo</strong>, com <code>j</code> voltando a 0.</dd>
+</dl>
+
+<p>Esse "começa tudo de novo" é a razão de o encaixe ser assim e não ao contrário. Se o laço de fora fosse o das colunas, você andaria de coluna em coluna, e em cada uma desceria todas as linhas — o caminho da leitura em pé, não o da leitura normal. Funciona também, mas imprime a matriz transposta: o que era linha sai coluna. A seção 7 mostra quando isso é exatamente o que você quer.</p>
+
+<hr>
+
+<h2>4. Imprimindo a grade de forma legível</h2>
+
+<p>A saída anterior tem um defeito invisível: no fim de cada linha fica um espaço sobrando, porque o <code>escreva</code> imprime o espaço <em>depois</em> de cada número. Ninguém vê, e para o olho humano está ótimo. Mas quando você for comparar a saída com um valor esperado, aquele espaço conta. Duas formas de resolver, e é bom conhecer as duas.</p>
+
+<p>A primeira é montar a linha numa variável de texto e imprimir de uma vez. A segunda é usar <code>junta()</code>, que já sabe transformar uma lista em texto com separador — e é a que o guia prefere, por ser mais curta e não deixar espaço no fim.</p>
+
+<pre class="file" data-file="formatada.alg">notas = [[7, 9], [8, 10], [6, 7]]
+para i de 0 ate tamanho(notas) - 1 faca
+  escreva("aluno ", i + 1, ": ")
+  escreval(junta(notas[i], " | "))
+fimpara</pre>
+
+<pre class="term">$ logica formatada.alg
+aluno 1: 7 | 9
+aluno 2: 8 | 10
+aluno 3: 6 | 7</pre>
+
+<p>Aqui o laço de dentro desapareceu — e isso não é trapaça. <code>junta(notas[i], " | ")</code> percorre a linha por dentro, converte cada número em texto e cola com o separador. Você delegou o laço interno a uma função pronta. O custo é que você perde o controle fino: não dá para, por exemplo, imprimir só as notas acima de 7 nesse formato. Quando precisar de decisão casa a casa, escreva o laço de dentro na mão.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Forma</th><th>Como fica o código</th><th>Quando usar</th></tr>
+<tr><td>Laço dentro de laço com <code>escreva</code></td><td>mais longo, dois <code>fimpara</code></td><td>quando cada casa precisa de tratamento próprio (cor, marca, condição)</td></tr>
+<tr><td><code>junta(notas[i], " | ")</code></td><td>uma linha só dentro do laço de fora</td><td>quando é só mostrar a linha inteira</td></tr>
+<tr><td>Variável de texto montada no laço</td><td><code>linha = linha + texto(notas[i][j])</code></td><td>quando você quer controlar o separador entre as casas (sem sobra no fim)</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="outre:aluno\s*2:\s*8\s*\|\s*10">
+<p class="try-task"><strong>Missão:</strong> o programa mostra só a primeira nota de cada aluno. Faça ele mostrar a linha inteira, no formato <code>aluno 2: 8 | 10</code>, e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">notas = [[7, 9], [8, 10], [6, 7]]
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval("aluno ", i + 1, ": ", notas[i][0])
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">notas = [[7, 9], [8, 10], [6, 7]]
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval("aluno ", i + 1, ": ", junta(notas[i], " | "))
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>5. O limite: <code>tamanho(...) - 1</code>, sempre</h2>
+
+<p>Este é o detalhe que mais custa tempo a quem está começando, e ele é puramente aritmético. O <code>para</code> do guia inclui os <strong>dois extremos</strong>: <code>para i de 1 ate 3</code> passa por 1, 2 e 3. Como os índices da matriz vão de <code>0</code> a <code>tamanho - 1</code>, o limite tem de ser <code>tamanho(...) - 1</code>. Se você escrever só <code>tamanho(...)</code>, o laço dá uma volta a mais e o programa tenta acessar uma casa que não existe.</p>
+
+<p>Existem duas saídas honestas para esse problema, e o guia usa as duas:</p>
+
+<pre class="file" data-file="limites.alg">notas = [[7, 9], [8, 10]]
+
+// jeito 1: tamanho - 1, contando de 0
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval("linha ", i)
+fimpara
+
+// jeito 2: tamanho, contando de 1, e descontando no acesso
+para k de 1 ate tamanho(notas) faca
+  escreval("linha ", k - 1)
+fimpara</pre>
+
+<pre class="term">$ logica limites.alg
+linha 0
+linha 1
+linha 0
+linha 1</pre>
+
+<p>O jeito 1 é mais direto e é o que você vai ver em quase todo programa deste guia. O jeito 2 existe porque, para quem lê a saída, "aluno 1" é mais natural que "aluno 0" — aí você conta de 1 a N e desconta 1 na hora de acessar. O custo do jeito 2 é ter um <code>- 1</code> escondido dentro do acesso, o que confunde na hora de depurar. Escolha um e seja consistente no programa inteiro.</p>
+
+<div class="trylogica" data-goal="outre:soma\s+de\s+tudo:\s*47">
+<p class="try-task"><strong>Missão:</strong> o programa soma só a primeira linha (16). Some <strong>todas</strong> as casas da matriz, com um laço dentro do outro, e clique em Rodar. O total é 47.</p>
+<pre class="script" data-file="programa.alg">notas = [[7, 9], [8, 10], [6, 7]]
+total = 0
+para j de 0 ate tamanho(notas[0]) - 1 faca
+  total = total + notas[0][j]
+fimpara
+escreval("soma de tudo: ", total)</pre>
+<pre class="solucao" data-file="programa.alg">notas = [[7, 9], [8, 10], [6, 7]]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    total = total + notas[i][j]
+  fimpara
+fimpara
+escreval("soma de tudo: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>6. A ordem em que as casas são visitadas</h2>
+
+<p>Quem programa há uma semana acha que entendeu o encaixe, mas na hora de explicar por que a saída saiu naquela ordem trava. O teste de mesa resolve. Acompanhe o programa da seção 3 com uma matriz menor, <code>m = [[1, 2], [3, 4]]</code>, e anote <code>i</code>, <code>j</code> e a casa lida em cada passagem pelo <code>escreva</code>:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Volta</th><th><code>i</code></th><th><code>j</code></th><th>Casa lida</th><th>O que sai na tela</th></tr>
+<tr><td>1</td><td>0</td><td>0</td><td><code>m[0][0]</code> = 1</td><td><code>1 </code></td></tr>
+<tr><td>2</td><td>0</td><td>1</td><td><code>m[0][1]</code> = 2</td><td><code>1 2 </code></td></tr>
+<tr><td>—</td><td>0</td><td>2 (parou)</td><td>—</td><td><code>escreval()</code> pula a linha</td></tr>
+<tr><td>3</td><td>1</td><td>0</td><td><code>m[1][0]</code> = 3</td><td><code>3 </code></td></tr>
+<tr><td>4</td><td>1</td><td>1</td><td><code>m[1][1]</code> = 4</td><td><code>3 4 </code></td></tr>
+<tr><td>—</td><td>2 (parou)</td><td>—</td><td>—</td><td>fim do programa</td></tr>
+</table>
+</div>
+
+<p>Duas conclusões que valem para sempre. Primeiro: o <code>j</code> só volta a 0 quando o <code>i</code> muda — o contador de dentro é reiniciado a cada volta do de fora. Segundo: o número de passagens pelo miolo é <code>linhas × colunas</code>. Numa matriz de 3 por 2, o miolo roda 6 vezes; numa de 100 por 100, 10.000 vezes. Isso vai importar muito no nível 3, quando o assunto for custo; por ora, guarde a conta.</p>
+
+<div class="tip">
+<strong>Quantas voltas vou dar?</strong>
+<p>Se o programa parece "lento" ou "repetitivo demais", multiplique linhas por colunas antes de qualquer coisa. Um erro de limite que só aparece na última linha costuma ser visível nessa conta: 3 linhas deveriam dar 6 leituras, e não 4.</p>
+</div>
+
+<hr>
+
+<h2>7. Somar tudo e somar por linha</h2>
+
+<p>Somar todas as casas é o exemplo mais curto de acumulador dentro de dois laços, e ele mostra uma regra que você vai repetir sempre: <strong>o acumulador nasce fora</strong>. Se você criar <code>total = 0</code> dentro do laço de fora, cada linha começa a contagem do zero e você fica com o total da última linha.</p>
+
+<pre class="file" data-file="total.alg">notas = [[7, 9], [8, 10], [6, 7]]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    total = total + notas[i][j]
+  fimpara
+fimpara
+escreval("soma de tudo: ", total)</pre>
+
+<pre class="term">$ logica total.alg
+soma de tudo: 47</pre>
+
+<p>Agora o mesmo problema visto por dentro: somar cada linha <em>separadamente</em> e mostrar o resultado por aluno. Aqui existem dois acumuladores com papéis diferentes — <code>soma</code>, que zera a cada linha, e <code>total</code>, que nunca zera. Essa distinção é a diferença entre "o total do aluno" e "o total da turma".</p>
+
+<pre class="file" data-file="por-linha.alg">notas = [[7, 9], [8, 10], [6, 7]]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = 0
+  para j de 0 ate tamanho(notas[i]) - 1 faca
+    soma = soma + notas[i][j]
+  fimpara
+  total = total + soma
+  escreval("aluno ", i + 1, ": ", soma)
+fimpara
+escreval("turma: ", total)</pre>
+
+<pre class="term">$ logica por-linha.alg
+aluno 1: 16
+aluno 2: 18
+aluno 3: 13
+turma: 47</pre>
+
+<p>Note onde <code>soma = 0</code> está: dentro do laço de fora e antes do de dentro. Se você esquecer essa linha, os totais se acumulam de um aluno para o outro e a saída vira 16, 34, 47 — sem nenhuma mensagem de erro. Esse é o tipo de defeito que só o teste de mesa pega, porque o programa "funciona" e o resultado é plausível. A aula <a href="soma-linhas.html">Somando Linhas e Colunas</a> continua exatamente daqui, com as colunas.</p>
+
+<hr>
+
+<h2>8. A diagonal: quando os dois índices são iguais</h2>
+
+<p>Existe um percurso que <strong>não</strong> precisa de dois laços: a diagonal principal, aquela do canto superior esquerdo ao inferior direito. Nela, a linha e a coluna têm sempre o mesmo número — <code>m[0][0]</code>, <code>m[1][1]</code>, <code>m[2][2]</code>. Um contador só resolve.</p>
+
+<pre class="file" data-file="diagonal.alg">m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+soma = 0
+para i de 0 ate tamanho(m) - 1 faca
+  soma = soma + m[i][i]
+fimpara
+escreval("diagonal: ", soma)</pre>
+
+<pre class="term">$ logica diagonal.alg
+diagonal: 15</pre>
+
+<p>O truque de usar <code>i</code> duas vezes parece mágica na primeira vez, mas é só a definição de diagonal: as casas em que os dois índices coincidem. O limite do laço pode ser <code>tamanho(m) - 1</code> porque a diagonal nunca tem mais casas que o número de linhas — mesmo numa matriz torta, você para na primeira linha que não tem coluna correspondente.</p>
+
+<p>A diagonal secundária (do canto superior direito ao inferior esquerdo) é o irmão menos famoso: a coluna é <code>tamanho(m[i]) - 1 - i</code>. Vale tentar no exercício, porque ela obriga você a combinar dois índices numa expressão — e é aí que o entendimento fica sólido.</p>
+
+<hr>
+
+<h2>9. Preencher uma matriz com laços</h2>
+
+<p>Até agora você só leu. Mas o encaixe também serve para <strong>construir</strong> a grade: você começa com uma lista vazia, cria uma linha vazia por volta do laço de fora, enche-a no laço de dentro e acrescenta a linha na matriz. O resultado é uma tabuada 3 por 3, sem uma linha de código por casa.</p>
+
+<pre class="file" data-file="tabuada.alg">tabuada = []
+para i de 1 ate 3 faca
+  linha = []
+  para j de 1 ate 3 faca
+    acrescente(linha, i * j)
+  fimpara
+  acrescente(tabuada, linha)
+fimpara
+para i de 0 ate tamanho(tabuada) - 1 faca
+  escreval(junta(tabuada[i], " | "))
+fimpara</pre>
+
+<pre class="term">$ logica tabuada.alg
+1 | 2 | 3
+2 | 4 | 6
+3 | 6 | 9</pre>
+
+<p>Três detalhes que fazem esse programa funcionar. Primeiro, <code>linha = []</code> nasce <em>dentro</em> do laço de fora: se nascesse fora, todas as linhas seriam a mesma lista, e você teria três cópias da última. Segundo, <code>acrescente(tabuada, linha)</code> vem <em>depois</em> do <code>fimpara</code> de dentro: a linha só entra na matriz quando está completa. Terceiro, o segundo bloco é um percurso de leitura, com o mesmo formato das seções anteriores — construir e mostrar são dois percursos separados.</p>
+
+<div class="warning">
+<strong>O erro da lista compartilhada</strong>
+<p>Se você escrever <code>linha = []</code> antes do <code>para i</code>, o programa não dá erro: ele cria uma matriz em que as três linhas são a mesma lista. A saída mostra três linhas iguais, e a explicação está na aula <a href="matriz.html">Matrizes</a>: a matriz guarda a referência da lista, não uma cópia. Quando a saída tem linhas repetidas, desconfie desse <code>= []</code> no lugar errado.</p>
+</div>
+
+<hr>
+
+<h2>10. Quando dá errado</h2>
+
+<p>Os três erros abaixo são os que mais aparecem quando se percorre uma matriz pela primeira vez. Todos foram copiados do interpretador, com o número da linha.</p>
+
+<div class="cenario">
+<strong>Erro 1 — usar <code>tamanho(notas)</code> no laço de dentro</strong>
+<p>A matriz é 3 por 2. O laço de dentro vai até 2 (porque há 3 linhas), e a linha só tem as colunas 0 e 1.</p>
+<pre class="file" data-file="interno.alg">notas = [[7, 9], [8, 10], [6, 7]]
+total = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  para j de 0 ate tamanho(notas) - 1 faca
+    total = total + notas[i][j]
+  fimpara
+fimpara
+escreval(total)</pre>
+<pre class="out">Erro na linha 5: índice 2 fora da lista (tamanho 2)</pre>
+<p>A mensagem aponta a linha do acesso e informa o tamanho da <strong>linha</strong> (2). A correção é trocar o segundo limite por <code>tamanho(notas[i]) - 1</code>. Enquanto a matriz for quadrada, esse erro não aparece — e é por isso que ele costuma surgir quando os dados mudam, meses depois.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — esquecer o <code>- 1</code></strong>
+<p>O laço de fora vai de 0 até 3, numa matriz de 3 linhas. As três primeiras voltas funcionam; a quarta tenta a linha 3.</p>
+<pre class="file" data-file="sem-menos-um.alg">notas = [[7, 9], [8, 10], [6, 7]]
+para i de 0 ate tamanho(notas) faca
+  escreval(junta(notas[i], " | "))
+fimpara</pre>
+<pre class="out">7 | 9
+8 | 10
+6 | 7
+Erro na linha 3: índice 3 fora da lista (tamanho 3)</pre>
+<p>Repare que a saída aparece <strong>antes</strong> do erro: as voltas boas já tinham sido impressas. Isso é uma característica importante do interpretador — ele não "pensa antes", ele executa. Numa matriz grande, esse padrão diz na hora quantas linhas foram processadas antes do tropeço.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — separador que não é texto</strong>
+<p><code>junta()</code> cola os itens com um separador, e o separador tem de ser texto. Sem aspas, o número 3 entra como valor e o programa para — antes de imprimir a primeira linha.</p>
+<pre class="file" data-file="separador.alg">notas = [[7, 9], [8, 10]]
+para i de 0 ate tamanho(notas) - 1 faca
+  escreval(junta(notas[i], 3))
+fimpara</pre>
+<pre class="out">Erro na linha 3: junta espera um texto como separador, e recebeu 3</pre>
+<p>A mensagem é literal e diz o que fazer. O detalhe didático é o tipo: <code>3</code> é número, <code>"3"</code> é texto, e o programa não converte sozinho quando a diferença muda o sentido. Aspas resolvem — e o separador pode ser qualquer texto, inclusive vazio (<code>""</code>).</p>
+</div>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Para percorrer…</th><th>Escreva</th><th>Cuidado com</th></tr>
+<tr><td>todas as casas</td><td><code>para i … tamanho(m) - 1</code> dentro <code>para j … tamanho(m[i]) - 1</code></td><td>o limite do segundo laço é o da linha, não o da matriz</td></tr>
+<tr><td>uma linha só</td><td><code>para j de 0 ate tamanho(m[i]) - 1</code></td><td>o <code>i</code> já está escolhido antes</td></tr>
+<tr><td>uma coluna só</td><td><code>para i de 0 ate tamanho(m) - 1</code> com <code>m[i][j]</code></td><td>o <code>j</code> é fixo; o que anda é o <code>i</code></td></tr>
+<tr><td>a diagonal</td><td><code>m[i][i]</code> com um laço só</td><td>vale para matriz quadrada</td></tr>
+<tr><td>a linha como texto</td><td><code>junta(m[i], " | ")</code></td><td>o separador entre aspas</td></tr>
+<tr><td>a grade inteira numa linha</td><td><code>escreval(m)</code></td><td>sai com colchetes; serve para conferir a montagem</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:soma: 15 cmd:m\[i\]\[i\]">
+<p class="try-task"><strong>Missão final:</strong> percorra a matriz com <strong>um</strong> laço só e mostre a soma da diagonal principal, que é 15. Depois clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+soma = 0
+para i de 0 ate 2 faca
+  soma = soma + m[i][0]
+fimpara
+escreval("soma: ", soma)</pre>
+<pre class="solucao" data-file="programa.alg">m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+soma = 0
+para i de 0 ate 2 faca
+  soma = soma + m[i][i]
+fimpara
+escreval("soma: ", soma)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Numa matriz de 4 linhas e 3 colunas, quantas voltas o miolo dos dois laços dá?</p><label><input type="radio" name="q1"> 7</label><label><input type="radio" name="q1"> 12</label><label><input type="radio" name="q1"> 4</label><label><input type="radio" name="q1"> 3</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Qual é o limite correto do laço de dentro?</p><label><input type="radio" name="q2"> <code>ate tamanho(notas)</code></label><label><input type="radio" name="q2"> <code>ate 3</code>, sempre</label><label><input type="radio" name="q2"> <code>ate tamanho(notas[i]) - 1</code></label><label><input type="radio" name="q2"> <code>ate tamanho(notas) - 2</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Onde o acumulador de um total geral deve ser criado?</p><label><input type="radio" name="q3"> antes do laço de fora, para não zerar a cada linha</label><label><input type="radio" name="q3"> dentro do laço de fora, junto com a soma da linha</label><label><input type="radio" name="q3"> dentro do laço de dentro</label><label><input type="radio" name="q3"> depois dos dois <code>fimpara</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">m = [[1, 2], [3, 4]]<br>para i de 0 ate tamanho(m) - 1 faca<br>&nbsp;&nbsp;para j de 0 ate <input data-answer="tamanho(m[i]) - 1"> faca<br>&nbsp;&nbsp;&nbsp;&nbsp;escreva(m[i][j], " ")<br>&nbsp;&nbsp;fimpara<br>&nbsp;&nbsp;escreval()<br>fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Percorrer matriz = <strong>um <code>para</code> dentro de outro</strong>: o de fora escolhe a linha, o de dentro anda pelas colunas.</li>
+  <li>O limite do laço de fora é <code>tamanho(m) - 1</code>; o do de dentro é <code>tamanho(m[i]) - 1</code>.</li>
+  <li>O <code>j</code> <strong>reinicia em 0</strong> a cada volta do <code>i</code>; por isso a saída sai em ordem de leitura.</li>
+  <li>O miolo roda <code>linhas × colunas</code> vezes — confira essa conta quando o resultado parecer estranho.</li>
+  <li><code>escreva</code> mantém a linha, <code>escreval</code> pula; o <code>escreval()</code> vazio é quem fecha a linha da tabela.</li>
+  <li><code>junta(m[i], " | ")</code> imprime a linha inteira sem laço interno, quando você não precisa tratar cada casa.</li>
+  <li>Acumulador do total geral nasce <strong>antes</strong> do laço de fora; o da linha nasce dentro dele e zera a cada volta.</li>
+  <li>A diagonal usa um laço só, com <code>m[i][i]</code>.</li>
+  <li>Para preencher, crie a linha <strong>dentro</strong> do laço e acrescente a ela cada valor; só depois ponha a linha na matriz.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
