@@ -197,9 +197,11 @@ leia(paes)
 total = paes * 0.75
 escreval(nome, ", deu R$ ", total)</pre>
 
-<pre class="term">$ logica padaria.alg --digitar "Ana" --digitar "12"   « as duas respostas
+<pre class="term">$ logica padaria.alg --digitar "Ana" --digitar "12"   « as respostas da Ana
 Seu nome:
+Ana
 Quantos pães?
+12
 Ana, deu R$ 9</pre>
 
 <pre class="file" data-file="padaria.py">nome = input("Seu nome: ")
@@ -211,6 +213,8 @@ print(f"{nome}, deu R$ {total:.2f}")</pre>
 Seu nome: Quantos pães? Ana, deu R$ 9.00</pre>
 
 <p>A linha <code>paes = 0</code> não é enfeite: é ela que diz ao <code>leia</code> que a variável é número. Sem essa linha, o que vem do teclado entra como texto, e a multiplicação da linha seguinte para com <code>Erro na linha 5: não dá para multiplicar "12" com 0.75</code>. Em Python isso não acontece — o <code>int()</code> resolve na hora da leitura, mas exige que você escreva.</p>
+
+<p>Na sessão do pseudocódigo, <code>--digitar</code> serve as respostas sem teclado: é o jeito de a sessão sair igual para qualquer pessoa que rode o comando. No terminal do dia a dia, você digita quando o programa pede.</p>
 
 <p>Três coisas para comparar. Primeira: em Python, quem escreve o prompt é o próprio <code>input</code>, entre parênteses; no pseudocódigo, o prompt é um <code>escreval</code> antes. Segunda: sem o <code>int()</code>, <code>paes</code> seria o texto <code>"12"</code> e <code>paes * 0.75</code> daria erro — Python não multiplica texto por número. Terceira: no terminal de verdade, a conversa acontece linha por linha, com a resposta aparecendo depois da pergunta; quando você canaliza a entrada com <code>|</code>, as linhas saem juntas porque não há eco de teclado. É o mesmo fenômeno do <code>--digitar</code> aqui.</p>
 

@@ -282,7 +282,7 @@ leia(nome)
 leia(idade)
 escreval(nome, " tem ", idade, " anos")</pre>
 
-<pre class="term">$ logica leia.alg --digitar "Ana" --digitar "28"
+<pre class="term">$ logica leia.alg --digitar "Ana" --digitar "28"   « as duas respostas do leia
 Ana tem 28 anos</pre>
 
 <p>Duas formas de alimentar esse comando. A primeira é o <code>--digitar</code>, que serve uma linha fixa por vez e é o que os testes usam, porque o resultado é sempre o mesmo. A segunda é o <code>stdin</code>: quando você encanela um arquivo ou digita no teclado, o <code>leia</code> vai buscar ali. As duas funcionam, e o <code>--digitar</code> tem prioridade quando os dois estão presentes.</p>
