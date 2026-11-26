@@ -105,11 +105,12 @@ ultima entregue: 3</pre>
 <p>Agora a fila entra em cena. Cada cliente que chega é acrescentado no <strong>fim</strong> da lista; cada atendimento tira do <strong>começo</strong>. O programa pergunta quantos chegaram, lê os nomes e atende na ordem, carimbando o minuto de cada atendimento.</p>
 
 <pre class="file" data-file="atendimento.alg">nomes = []
-escreval("Quantos clientes chegaram?")
+escreva("Quantos clientes chegaram? ")
 quantos = 0
 leia(quantos)
 
 para i de 1 ate quantos faca
+  escreva("Nome do cliente ", i, ": ")
   nome = ""
   leia(nome)
   acrescente(nomes, nome)
@@ -134,19 +135,24 @@ escreval("atendidos: ", senha)</pre>
   <dt>remova(nomes, 0)</dt><dd>risca a primeira linha da folha. A partir daqui, o segundo cliente passa a ser o primeiro.</dd>
 </dl>
 
-<p>Como o guia precisa de saídas repetíveis, a entrada vai junto do comando, na opção <code>--digitar</code> — uma linha por resposta:</p>
+<p>Esta é uma sessão de terminal de verdade, e é assim que ela aparece para quem usa o programa: o pedido do lado esquerdo, o que a pessoa digita logo depois (o terminal mostra o que foi digitado — o "eco"), e a resposta do programa na linha de baixo.</p>
 
-<pre class="term">$ logica atendimento.alg --digitar "3
-Ana
-Bruno
-Carla"
-Quantos clientes chegaram?
+<pre class="term">$ logica atendimento.alg
+Quantos clientes chegaram? 3
+Nome do cliente 1: Ana
+Nome do cliente 2: Bruno
+Nome do cliente 3: Carla
 senha 1 - Ana as 0 min
 senha 2 - Bruno as 5 min
 senha 3 - Carla as 10 min
 atendidos: 3</pre>
 
-<p>No seu terminal, o programa pergunta e você digita cada nome; aqui as respostas entram de uma vez e a saída fica registrada. Repare que o "Quantos clientes chegaram?" aparece sozinho porque o <code>escreval</code> pula linha — e o número 3 não é mostrado, ele foi só consumido. É por isso que a primeira senha sai em 0 min: a Ana abriu a padaria e já tinha gente esperando.</p>
+<p>Repare em dois detalhes. Primeiro: os pedidos usam <code>escreva</code> (sem o "l"), que <strong>não pula a linha</strong> — é por isso que o 3 digitado aparece na mesma linha do "Quantos clientes chegaram?". Segundo: a primeira senha sai em 0 min porque a Ana abriu a padaria e já tinha gente esperando; ninguém esperou pelo relógio, e a conta está certa.</p>
+
+<div class="tip">
+<strong>Para repetir a sessão sem digitar</strong>
+<p>Quem quiser rodar isso num script usa a opção <code>--digitar</code>, uma linha por resposta: <code>logica atendimento.alg --digitar "3\nAna\nBruno\nCarla"</code>. O programa não muda; só o eco do terminal não aparece. É o mesmo recurso que as caixas "Experimente" usam nos bastidores.</p>
+</div>
 
 <div class="trylogica" data-goal="out:senha 3 - Carla as 10 min">
 <p class="try-task"><strong>Missão:</strong> as três senhas saem todas no minuto 0, porque o relógio nunca anda. Faça cada atendimento gastar 5 minutos, para a terceira senha sair às 10. Clique em Rodar.</p>

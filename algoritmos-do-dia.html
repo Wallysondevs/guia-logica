@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmos do Dia a Dia — as estruturas que você já usa sem saber | Guia Lógica</title>
+<meta name="description" content="Pilha, fila, ordenação e busca na vida real: desfazer, impressora, planilha de notas, lista de presença e autocomplete, com os números medidos no interpretador do guia.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Algoritmos do Dia a Dia</span></h1>
+
+<p class="intro">A <strong>Ana</strong> passou o dia no balcão da padaria e usou, sem perceber, quase tudo o que este nível ensinou. Procurou um cliente na agenda de mil fichas — busca. Clicou em desfazer quando errou o pedido — pilha. Viu a impressora cuspir o contrato antes da nota — fila. Ordenou a planilha de notas da turma — ordenação. Tirou os nomes repetidos da lista de presença — comparação. Digitou "ana" no campo de busca e viu sugestões aparecerem — prefixo. Esta aula reúne esses seis momentos e mostra, com os números medidos no interpretador, <strong>qual estrutura</strong> está por trás de cada um e <strong>quanto trabalho</strong> ela economiza (ou não).</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Como reconhecer a estrutura certa olhando para a <strong>tarefa</strong>, não para o código.</li>
+  <li>Procurar numa agenda de mil fichas: 1.000 comparações contra 10, medido.</li>
+  <li>Desfazer, imprimir e ordenar: pilha, fila e ordenação em ação, com a saída real.</li>
+  <li>Tirar repetidos de uma lista de presença e por que isso fica caro.</li>
+  <li>Autocomplete: achar <em>onde o prefixo começa</em> em vez de varrer tudo (21 contra 1.000).</li>
+  <li>O que acontece quando o dado cresce: 45, 4.950 e 499.500 comparações.</li>
+  <li>Quatro perguntas para escolher a estrutura antes de escrever a primeira linha.</li>
+  <li>Os três erros mais comuns: desfazer no vazio, deduplicar ao contrário e buscar no que não está em ordem.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula rodaram no interpretador do guia, com a conta de linhas do <code>--json</code> ligada. Nada aqui é estimativa: cada número saiu da máquina da Ana (<code>ana@notebook</code>), no comando <code>logica</code>. Você pode copiar cada programa e conferir.</p>
+
+<hr>
+
+<h2>1. A ideia: a tarefa escolhe a estrutura</h2>
+
+<p>Existe uma armadilha em cursos de estrutura de dados: começar pela estrutura. "Isto é uma pilha, veja os métodos". Quem nunca programou decora o desenho e não sabe quando usar. O caminho que funciona é o contrário: comece pela <strong>tarefa da vida real</strong> e deixe que ela aponte a estrutura.</p>
+
+<p>Repare no dia da Ana:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tarefa do dia</th><th>Pergunta que ela faz</th><th>Estrutura que resolve</th><th>Aula</th></tr>
+<tr><td>achar um cliente na agenda</td><td>"onde está a ficha 1000?"</td><td>busca (binária, se estiver em ordem)</td><td><a href="busca-binaria.html">Busca Binária</a></td></tr>
+<tr><td>errar e clicar em desfazer</td><td>"qual foi a última coisa que fiz?"</td><td>pilha</td><td><a href="pilha.html">Pilha</a></td></tr>
+<tr><td>imprimir contrato, nota e relatório</td><td>"quem chegou primeiro?"</td><td>fila</td><td><a href="fila.html">Fila</a></td></tr>
+<tr><td>ordenar as notas da turma</td><td>"quem ficou em primeiro?"</td><td>ordenação</td><td><a href="ordenacao-rapida.html">Ordenação Rápida</a></td></tr>
+<tr><td>tirar nomes repetidos da presença</td><td>"este já está na lista nova?"</td><td>busca em lista auxiliar</td><td><a href="lista-encadeada.html">Lista Encadeada</a></td></tr>
+<tr><td>mostrar sugestões ao digitar "ana"</td><td>"o que começa com este pedaço?"</td><td>lista em ordem + prefixo</td><td>esta aula</td></tr>
+</table>
+</div>
+
+<p>Três das seis tarefas são a mesma coisa disfarçada: <strong>procurar</strong>. A agenda procura uma ficha exata; a presença procura se o nome já apareceu; o autocomplete procura tudo que começa com um pedaço. Muda o critério, não a ideia.</p>
+
+<hr>
+
+<h2>2. A agenda telefônica: procurar uma ficha</h2>
+
+<p>A agenda da Ana tem mil fichas, guardadas em ordem: <code>ficha 0001</code>, <code>ficha 0002</code>, e assim por diante. Ela quer a última. Duas maneiras, no mesmo programa:</p>
+
+<pre class="file" data-file="agenda.alg">funcao quatro(n)
+  s = texto(n)
+  enquanto tamanho(s) &lt; 4 faca
+    s = "0" + s
+  fimenquanto
+  retorne s
+fimfuncao
+
+agenda = []
+para i de 1 ate 1000 faca
+  acrescente(agenda, "ficha " + quatro(i))
+fimpara
+
+alvo = "ficha 1000"
+
+// 1) do começo, ficha por ficha
+comparacoes = 0
+i = 0
+achou = -1
+enquanto i &lt; tamanho(agenda) e achou == -1 faca
+  comparacoes = comparacoes + 1
+  se agenda[i] == alvo entao
+    achou = i
+  senao
+    i = i + 1
+  fimse
+fimenquanto
+escreval("linear: posicao ", achou, " com ", comparacoes, " comparacoes")
+
+// 2) abrindo no meio e descartando metade
+comparacoes = 0
+inicio = 0
+fim = tamanho(agenda) - 1
+achou = -1
+enquanto inicio &lt;= fim e achou == -1 faca
+  meio = inteiro((inicio + fim) / 2)
+  comparacoes = comparacoes + 1
+  se agenda[meio] == alvo entao
+    achou = meio
+  senao se agenda[meio] &lt; alvo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+  fimse
+fimenquanto
+escreval("binaria: posicao ", achou, " com ", comparacoes, " comparacoes")</pre>
+
+<pre class="term">$ logica agenda.alg
+linear: posicao 999 com 1000 comparacoes
+binaria: posicao 999 com 10 comparacoes
+
+$ logica agenda.alg --json
+{"ok":true,"saida":"linear: posicao 999 com 1000 comparacoes\nbinaria: posicao 999 com 10 comparacoes\n","erro":"","linhasExecutadas":8171,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Duas coisas para ler com cuidado nessa saída. A primeira: a posição é <code>999</code>, e não <code>1000</code>. Listas começam no zero, então a milésima ficha mora no índice 999 — a última posição válida é sempre <code>tamanho - 1</code>. A segunda: as duas buscas acharam a mesma ficha, no mesmo lugar, e uma gastou cem vezes mais comparações.</p>
+
+<p>A ficha <code>1000</code> é o pior caso da busca linear: ela está no fim, então o laço percorre tudo. Se a Ana procurasse a ficha <code>0500</code>, seriam 500 comparações — metade. Isso não conserta o problema, só o disfarça: o pior caso continua sendo mil, e é ele que decide quando a agenda cresce.</p>
+
+<p>A busca binária abre a agenda no meio, olha, e joga fora metade. Depois metade da metade. Com mil fichas, dez aberturas bastam, porque <code>2 × 2 × 2 × ...</code> dez vezes passa de mil. O programa inteiro — montar a agenda e fazer as duas buscas — executou 8.171 linhas. Só a montagem custa cerca de 2.000 delas; o resto é a diferença entre as buscas.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Fichas na agenda</th><th>Busca linear (pior caso)</th><th>Busca binária</th></tr>
+<tr><td>10</td><td>10</td><td>4</td></tr>
+<tr><td>100</td><td>100</td><td>7</td></tr>
+<tr><td>1.000</td><td>1.000 (medido)</td><td>10 (medido)</td></tr>
+<tr><td>1.000.000</td><td>1.000.000</td><td>20</td></tr>
+</table>
+</div>
+
+<p>A última linha é a que assusta e a que consola: dobrar o tamanho da agenda custa <strong>uma</strong> comparação a mais na busca binária, e mil comparações a mais na linear. É por isso que a agenda do celular acha um contato em milissegundos com milhares de nomes.</p>
+
+<div class="tip">
+<strong>O preço escondido</strong>
+<p>A busca binária exige a agenda em ordem. Se a Ana acrescentar uma ficha no fim da lista, a ordem quebra e a busca passa a errar — sem dar erro, respondendo "não achei". Ordem é um contrato: ou você a mantém a cada inserção, ou não pode usar busca binária. Voltamos a isso na seção 11.</p>
+</div>
+
+<hr>
+
+<h2>3. O botão desfazer: a pilha do histórico</h2>
+
+<p>A Ana digitou seis palavras e errou as duas últimas. Cada palavra digitada vai para o fim do histórico; desfazer tira <strong>do fim</strong>. É a pilha da aula <a href="pilha.html">Pilha</a>, sem tirar nem pôr:</p>
+
+<pre class="file" data-file="desfazer.alg">historico = []
+palavras = ["a", "reunião", "de", "terça", "foi", "cancelada"]
+para i de 0 ate tamanho(palavras) - 1 faca
+  acrescente(historico, palavras[i])
+  escreval("tela: ", junta(historico, " "))
+fimpara
+
+para vez de 1 ate 2 faca
+  remova(historico, tamanho(historico) - 1)
+  escreval("desfazer ", vez, " -&gt; tela: ", junta(historico, " "))
+fimpara</pre>
+
+<pre class="term">$ logica desfazer.alg
+tela: a
+tela: a reunião
+tela: a reunião de
+tela: a reunião de terça
+tela: a reunião de terça foi
+tela: a reunião de terça foi cancelada
+desfazer 1 -&gt; tela: a reunião de terça foi
+desfazer 2 -&gt; tela: a reunião de terça
+
+$ logica desfazer.alg --json
+{"ok":true,"saida":"tela: a\ntela: a reunião\n...","erro":"","linhasExecutadas":20,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Vinte linhas para digitar seis palavras e desfazer duas. O detalhe importante está em <code>tamanho(historico) - 1</code>: o topo da pilha é sempre o último índice. Desfazer não é "apagar a palavra que eu escolher" — é apagar <strong>a mais recente</strong>, e só ela. Um editor de texto que permitisse desfazer fora de ordem não seria um editor, seria um sorteio.</p>
+
+<p>Repare também que a tela é remontada a cada passo com <code>junta(historico, " ")</code>. Não existe uma variável "texto" sendo corrigida aos poucos: o texto <em>é</em> o histórico juntado. Essa é a maior vantagem da pilha — ela guarda o passado inteiro, e o presente é uma leitura dele. Um histórico com cem edições ocupa 43.695 caracteres se você guardar o texto a cada passo, e 892 se guardar só as operações (esse número foi medido na aula <a href="historico.html">Histórico</a>).</p>
+
+<hr>
+
+<h2>4. A fila da impressora: quem chegou primeiro</h2>
+
+<p>A Ana manda três documentos para a impressora: contrato, nota fiscal e relatório. A impressora não escolhe o mais interessante — ela imprime na ordem de chegada. Veja a diferença entre usar uma fila e usar uma pilha para a mesma tarefa:</p>
+
+<pre class="file" data-file="impressora.alg">documentos = ["contrato", "nota fiscal", "relatorio"]
+
+fila = []
+para i de 0 ate tamanho(documentos) - 1 faca
+  acrescente(fila, documentos[i])
+fimpara
+saida = []
+enquanto tamanho(fila) &gt; 0 faca
+  acrescente(saida, fila[0])
+  remova(fila, 0)
+fimenquanto
+escreval("impressora (fila): ", junta(saida, " -&gt; "))
+
+pilha = []
+para i de 0 ate tamanho(documentos) - 1 faca
+  acrescente(pilha, documentos[i])
+fimpara
+saida = []
+enquanto tamanho(pilha) &gt; 0 faca
+  acrescente(saida, pilha[tamanho(pilha) - 1])
+  remova(pilha, tamanho(pilha) - 1)
+fimenquanto
+escreval("se fosse pilha:    ", junta(saida, " -&gt; "))</pre>
+
+<pre class="term">$ logica impressora.alg
+impressora (fila): contrato -&gt; nota fiscal -&gt; relatorio
+se fosse pilha:    relatorio -&gt; nota fiscal -&gt; contrato
+
+$ logica impressora.alg --json
+{"ok":true,"saida":"impressora (fila): contrato -&gt; nota fiscal -&gt; relatorio\nse fosse pilha:    relatorio -&gt; nota fiscal -&gt; contrato\n","erro":"","linhasExecutadas":29,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>As duas versões têm o mesmo tamanho e fazem o mesmo número de passos — 29 linhas executadas. A diferença é <strong>qual ponta você usa</strong>: <code>fila[0]</code> com <code>remova(fila, 0)</code> atende o primeiro; <code>fila[tamanho - 1]</code> com <code>remova</code> no fim atende o último, e aí virou pilha. Nenhuma das duas é "mais rápida": são respostas a perguntas diferentes.</p>
+
+<p>É por isso que a pergunta da seção 1 importa tanto. "Qual estrutura uso?" está mal formulada. A pergunta certa é: <strong>quem deve sair primeiro?</strong> Se a resposta é "quem chegou primeiro", é fila. Se é "o mais recente", é pilha. Se é "o mais urgente", é nenhuma das duas — é uma fila de prioridade, assunto para depois.</p>
+
+<hr>
+
+<h2>5. A planilha de notas: colocar em ordem</h2>
+
+<p>A Ana lançou oito notas e quer ver a turma em ordem crescente: <code>7, 9, 5, 10, 6, 8, 4, 9</code>. A ordenação por inserção funciona como quem organiza fichas na mão: pega a próxima, compara com as anteriores da direita para a esquerda e vai empurrando até achar o lugar.</p>
+
+<pre class="file" data-file="planilha.alg">notas = [7, 9, 5, 10, 6, 8, 4, 9]
+comparacoes = 0
+para i de 1 ate tamanho(notas) - 1 faca
+  chave = notas[i]
+  j = i - 1
+  parou = 0
+  enquanto j &gt;= 0 e parou == 0 faca
+    comparacoes = comparacoes + 1
+    se notas[j] &gt; chave entao
+      notas[j + 1] = notas[j]
+      j = j - 1
+    senao
+      parou = 1
+    fimse
+  fimenquanto
+  notas[j + 1] = chave
+fimpara
+escreval("ordenadas: ", notas)
+escreval("comparações: ", comparacoes)</pre>
+
+<pre class="term">$ logica planilha.alg
+ordenadas: [4, 5, 6, 7, 8, 9, 9, 10]
+comparações: 19
+
+$ logica planilha.alg --json
+{"ok":true,"saida":"ordenadas: [4, 5, 6, 7, 8, 9, 9, 10]\ncomparações: 19\n","erro":"","linhasExecutadas":111,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Repare na variável <code>parou</code>: o interpretador não tem <code>pare</code>, então a saída do laço de dentro é uma condição a mais no <code>enquanto</code>. Toda vez que você quiser "sair quando", vai precisar de uma bandeira assim. É chato, mas é honesto: o laço mostra no cabeçalho todas as condições de parada, e quem lê não precisa caçar um <code>pare</code> no meio.</p>
+
+<p>Dezenove comparações e 111 linhas executadas para oito notas. A comparação entre algoritmos, nas mesmas oito notas:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Algoritmo</th><th>Comparações</th><th>Linhas executadas</th></tr>
+<tr><td>bolha</td><td>28</td><td>109</td></tr>
+<tr><td>inserção</td><td>19</td><td>111</td></tr>
+</table>
+</div>
+
+<p>Note a pegadinha: a inserção faz nove comparações menos e executa duas linhas <em>mais</em>. Contar comparações e contar linhas são réguas diferentes; as duas servem, mas você precisa saber qual está usando. Comparações medem o algoritmo; linhas medem o programa escrito. Um <code>se</code> a mais no código muda a segunda conta e não muda a primeira.</p>
+
+<p>Com oito notas, 28 contra 19 não muda a vida de ninguém. Com dez mil notas, a diferença vira segundos — veja a aula <a href="complexidade.html">Complexidade</a> para a curva completa.</p>
+
+<hr>
+
+<h2>6. A lista de presença: tirar os repetidos</h2>
+
+<p>Na lista de presença da turma, o mesmo nome aparece várias vezes: alguém passou duas listas, e as duas foram coladas. A Ana quer a lista sem repetição, na ordem em que os nomes apareceram.</p>
+
+<pre class="file" data-file="repetidos.alg">fichas = ["ana", "bruno", "ana", "carla", "bruno", "ana", "davi", "carla", "ana", "bruno"]
+
+comparacoes = 0
+unicas = []
+para i de 0 ate tamanho(fichas) - 1 faca
+  ja = 0
+  para j de 0 ate tamanho(unicas) - 1 faca
+    comparacoes = comparacoes + 1
+    se unicas[j] == fichas[i] entao
+      ja = 1
+    fimse
+  fimpara
+  se ja == 0 entao
+    acrescente(unicas, fichas[i])
+  fimse
+fimpara
+escreval("de ", tamanho(fichas), " fichas sobraram ", tamanho(unicas))
+escreval("nomes: ", junta(unicas, ", "))
+escreval("comparações: ", comparacoes)</pre>
+
+<pre class="term">$ logica repetidos.alg
+de 10 fichas sobraram 4
+nomes: ana, bruno, carla, davi
+comparações: 26
+
+$ logica repetidos.alg --json
+{"ok":true,"saida":"de 10 fichas sobraram 4\nnomes: ana, bruno, carla, davi\ncomparações: 26\n","erro":"","linhasExecutadas":99,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>A lista final está na ordem de chegada, e não em ordem alfabética — detalhe que muda o resultado e que quase ninguém percebe. Se a Ana quisesse ordem alfabética, seriam duas tarefas: tirar repetidos <em>e depois</em> ordenar.</p>
+
+<dl class="anatomy">
+  <dt>ja = 0</dt><dd>a bandeira: "ainda não vi este nome na lista nova". Ela é zerada a cada ficha, antes do laço de dentro.</dd>
+  <dt>para j de 0 ate tamanho(unicas) - 1</dt><dd>o laço de dentro anda sobre a lista <strong>nova</strong>, não sobre a original. É por isso que ele é mais barato do que parece.</dd>
+  <dt>se unicas[j] == fichas[i] entao / ja = 1</dt><dd>a comparação de verdade. Repare que ela não para quando acha: continua olhando o resto da lista nova. Parar aqui economizaria comparações.</dd>
+  <dt>se ja == 0 entao acrescente(unicas, fichas[i])</dt><dd>só entra o que não foi visto. Se essa condição virar <code>ja == 1</code>, o programa guarda exatamente o contrário (seção 11).</dd>
+  <dt>tamanho(unicas)</dt><dd>a lista cresce enquanto é percorrida. Quando o laço de dentro termina, ela tem um item a mais — e o próximo laço já anda sobre esse item novo.</dd>
+</dl>
+
+<p>Vinte e seis comparações para dez fichas. Parece pouco, e é: a lista nova chega a ter quatro nomes, então o laço de dentro é curto. Mas repare no que acontece se todos os nomes forem diferentes: a lista nova cresce até dez e as comparações vão de 1 a 9, somando 45. É a mesma conta da seção 9, e é ela que estraga o programa quando a lista de presença vira um cadastro de mil clientes.</p>
+
+<hr>
+
+<h2>7. O autocomplete: achar onde o prefixo começa</h2>
+
+<p>A Ana digita <code>pedido 050</code> no campo de busca e o sistema mostra os dez pedidos que começam assim. A lista tem mil pedidos, em ordem. O jeito ingênuo é olhar todos e comparar o começo de cada um:</p>
+
+<pre class="file" data-file="autocomplete.alg">funcao quatro(n)
+  s = texto(n)
+  enquanto tamanho(s) &lt; 4 faca
+    s = "0" + s
+  fimenquanto
+  retorne s
+fimfuncao
+
+pedidos = []
+para i de 1 ate 1000 faca
+  acrescente(pedidos, "pedido " + quatro(i))
+fimpara
+
+prefixo = "pedido 050"
+
+// 1) procurar onde o prefixo comeca (busca binaria)
+comparacoes = 0
+inicio = 0
+fim = tamanho(pedidos) - 1
+pos = tamanho(pedidos)
+enquanto inicio &lt;= fim faca
+  meio = inteiro((inicio + fim) / 2)
+  comparacoes = comparacoes + 1
+  se pedidos[meio] &lt; prefixo entao
+    inicio = meio + 1
+  senao
+    fim = meio - 1
+    pos = meio
+  fimse
+fimenquanto
+
+// 2) andar so enquanto o prefixo casar
+sugestoes = []
+i = pos
+enquanto i &lt; tamanho(pedidos) faca
+  comparacoes = comparacoes + 1
+  se pedaco(pedidos[i], 0, tamanho(prefixo)) == prefixo entao
+    acrescente(sugestoes, pedidos[i])
+    i = i + 1
+  senao
+    i = tamanho(pedidos)
+  fimse
+fimenquanto
+escreval("binaria + andar: ", comparacoes, " comparacoes, ", tamanho(sugestoes), " sugestoes")
+escreval("primeira: ", sugestoes[0])
+escreval("ultima: ", sugestoes[tamanho(sugestoes) - 1])
+
+// 3) o mesmo, olhando a lista inteira
+comparacoes = 0
+achadas = []
+i = 0
+enquanto i &lt; tamanho(pedidos) faca
+  comparacoes = comparacoes + 1
+  se pedaco(pedidos[i], 0, tamanho(prefixo)) == prefixo entao
+    acrescente(achadas, pedidos[i])
+  fimse
+  i = i + 1
+fimenquanto
+escreval("lista inteira:  ", comparacoes, " comparacoes, ", tamanho(achadas), " sugestoes")</pre>
+
+<pre class="term">$ logica autocomplete.alg
+binaria + andar: 21 comparacoes, 10 sugestoes
+primeira: pedido 0500
+ultima: pedido 0509
+lista inteira:  1000 comparacoes, 10 sugestoes
+
+$ logica autocomplete.alg --json
+{"ok":true,"saida":"binaria + andar: 21 comparacoes, 10 sugestoes\nprimeira: pedido 0500\nultima: pedido 0509\nlista inteira:  1000 comparacoes, 10 sugestoes\n","erro":"","linhasExecutadas":8221,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Vinte e uma comparações contra mil — e as duas versões acham exatamente os mesmos dez pedidos. O truque tem duas partes: primeiro a busca binária acha <strong>onde o prefixo começaria</strong> (não onde ele está — ele não é um item da lista); depois o programa anda para a frente enquanto o prefixo casar, e para no primeiro que não casar.</p>
+
+<dl class="anatomy">
+  <dt>pos = tamanho(pedidos)</dt><dd>um valor impossível, de propósito: se nenhum item for maior ou igual ao prefixo, <code>pos</code> continua sendo o fim da lista — e o segundo laço não anda nada.</dd>
+  <dt>se pedidos[meio] &lt; prefixo entao</dt><dd>a comparação é com o prefixo inteiro, não com um item. É isso que faz a busca achar uma <em>posição</em> e não um elemento.</dd>
+  <dt>fim = meio - 1 / pos = meio</dt><dd>quando o item é maior ou igual ao prefixo, guarda-se a posição e continua-se procurando mais à esquerda: queremos a <strong>primeira</strong> ocorrência, não uma qualquer.</dd>
+  <dt>pedaco(pedidos[i], 0, tamanho(prefixo)) == prefixo</dt><dd>o teste de prefixo: corta os primeiros caracteres e compara. Não existe "começa com" pronto; isto é o que ele seria por dentro.</dd>
+  <dt>i = tamanho(pedidos)</dt><dd>a saída do laço sem <code>pare</code>: pular o índice para o fim encerra a repetição na próxima volta.</dd>
+</dl>
+
+<p>O ganho cresce com o tamanho da lista, e o número de sugestões não muda: a segunda versão sempre olha mil itens, mesmo quando há dez sugestões. Já a primeira gasta dez aberturas para achar o começo e mais dez passos para listar as sugestões. Com 10.000 pedidos, seriam 14 aberturas e 10 passos contra 10.000 comparações.</p>
+
+<div class="tip">
+<strong>Por que o autocomplete precisa de ordem</strong>
+<p>O campo de busca do celular funciona assim: a lista de contatos está em ordem alfabética, então "ana" pode ser localizado em poucos saltos e as sugestões são os vizinhos seguintes. Sem ordem, sobra varrer tudo — e é por isso que a primeira letra digitada às vezes demora.</p>
+</div>
+
+<hr>
+
+<h2>8. O mesmo problema, estruturas diferentes</h2>
+
+<p>As seis tarefas acima usam quatro estruturas. A tabela abaixo é o resumo que vale colar na parede:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Estrutura</th><th>O que ela garante</th><th>Operação barata</th><th>Operação cara</th><th>Onde apareceu</th></tr>
+<tr><td>pilha</td><td>o último que entrou sai primeiro</td><td>pôr e tirar no fim</td><td>procurar no meio</td><td>desfazer, histórico</td></tr>
+<tr><td>fila</td><td>o primeiro que entrou sai primeiro</td><td>pôr no fim, tirar do começo com índice</td><td>tirar do começo movendo a lista</td><td>impressora, atendimento</td></tr>
+<tr><td>lista em ordem</td><td>os itens estão classificados</td><td>busca binária</td><td>inserir no meio</td><td>agenda, autocomplete</td></tr>
+<tr><td>lista comum</td><td>a ordem de chegada</td><td>acrescentar no fim</td><td>buscar e tirar repetidos</td><td>presença, cadastro</td></tr>
+</table>
+</div>
+
+<p>Repare que nenhuma linha diz "é a melhor". Cada uma troca uma vantagem por uma desvantagem: a lista em ordem dá busca rápida e cobra inserção lenta; a lista comum dá inserção rápida e cobra busca lenta. Escolher estrutura é escolher <strong>qual operação você vai fazer mil vezes por dia</strong>.</p>
+
+<hr>
+
+<h2>9. O que muda quando o dado cresce</h2>
+
+<p>Aqui está a conta que decide quase tudo. O programa abaixo não faz nada de útil: ele só conta quantos pares dá para formar com <code>n</code> itens, para <code>n</code> igual a 10, 100 e 1.000.</p>
+
+<pre class="file" data-file="crescimento.alg">tamanhos = [10, 100, 1000]
+para t de 0 ate tamanho(tamanhos) - 1 faca
+  n = tamanhos[t]
+  comparacoes = 0
+  para i de 1 ate n faca
+    para j de i + 1 ate n faca
+      comparacoes = comparacoes + 1
+    fimpara
+  fimpara
+  escreval("n = ", n, " -&gt; ", comparacoes, " comparacoes")
+fimpara</pre>
+
+<pre class="term">$ logica crescimento.alg
+n = 10 -&gt; 45 comparacoes
+n = 100 -&gt; 4950 comparacoes
+n = 1000 -&gt; 499500 comparacoes
+
+$ logica crescimento.alg --json
+{"ok":true,"saida":"n = 10 -&gt; 45 comparacoes\nn = 100 -&gt; 4950 comparacoes\nn = 1000 -&gt; 499500 comparacoes\n","erro":"","linhasExecutadas":505619,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Leia a tabela com calma, porque ela é a diferença entre um programa que serve e um que trava:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Itens</th><th>Comparações</th><th>Cresceu</th></tr>
+<tr><td>10</td><td>45</td><td>—</td></tr>
+<tr><td>100</td><td>4.950</td><td>10× mais itens, 110× mais trabalho</td></tr>
+<tr><td>1.000</td><td>499.500</td><td>100× mais itens, 11.100× mais trabalho</td></tr>
+</table>
+</div>
+
+<p>Meio milhão de comparações rodou em um piscar de olhos — 505.619 linhas executadas no interpretador. Agora imagine a mesma estrutura com um milhão de itens: seriam cerca de 500 bilhões de comparações, e o programa não terminaria na vida. Não é "um pouco mais lento": é <strong>outro universo</strong>. A curva quadrática é a razão pela qual o mesmo código é elegante na demonstração e inútil na produção.</p>
+
+<p>Compare com a busca binária da seção 2: mil fichas, dez comparações; um milhão de fichas, vinte. Dobrar o dado custa <em>uma</em> comparação. É essa diferença de curva — e não a esperteza do código — que faz um sistema responder em milissegundos com milhões de registros.</p>
+
+<hr>
+
+<h2>10. Quatro perguntas antes de escrever</h2>
+
+<p>Antes de escolher estrutura, responda estas quatro. Elas não exigem saber o nome de nada:</p>
+
+<p><strong>1. A ordem dos itens importa?</strong> Se a resposta é "a lista de presença tem que sair na ordem em que os alunos chegaram", a ordem faz parte do resultado. Se é "só quero saber quantos são", não faz — e você pode ordenar à vontade, ou nem guardar.</p>
+
+<p><strong>2. Quem sai primeiro?</strong> O mais recente (pilha), o mais antigo (fila) ou o mais urgente (fila de prioridade)? Essa pergunta define as duas pontas da estrutura, e é a que mais gente erra.</p>
+
+<p><strong>3. A mesma pergunta volta muitas vezes?</strong> Se a Ana consulta a agenda cem vezes por dia, vale manter em ordem e usar busca binária. Se consulta uma vez por semana, a busca linear resolve e o código é metade.</p>
+
+<p><strong>4. Isso vai crescer?</strong> A lista de presença de uma turma de trinta nunca vai ter um milhão de nomes. O cadastro de clientes da padaria, com sorte, vai. Otimize o que cresce; deixe simples o que não cresce.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Respostas</th><th>Estrutura indicada</th></tr>
+<tr><td>a ordem importa, e é "o mais recente primeiro"</td><td>pilha</td></tr>
+<tr><td>a ordem importa, e é "quem chegou primeiro"</td><td>fila</td></tr>
+<tr><td>preciso procurar muito, e os dados mudam pouco</td><td>lista em ordem + busca binária</td></tr>
+<tr><td>preciso inserir e remover muito, e procurar pouco</td><td>lista comum (ou encadeada)</td></tr>
+<tr><td>preciso de tudo isso e a lista é pequena</td><td>a mais simples de ler</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:saida: contrato, nota, relatorio">
+<p class="try-task"><strong>Missão:</strong> a impressora está imprimindo de trás para a frente. Faça o programa atender na ordem de chegada e mostrar <code>saida: contrato, nota, relatorio</code>.</p>
+<pre class="script" data-file="programa.alg">documentos = ["contrato", "nota", "relatorio"]
+saida = []
+enquanto tamanho(documentos) &gt; 0 faca
+  acrescente(saida, documentos[tamanho(documentos) - 1])
+  remova(documentos, tamanho(documentos) - 1)
+fimenquanto
+escreval("saida: ", junta(saida, ", "))</pre>
+<pre class="solucao" data-file="programa.alg">documentos = ["contrato", "nota", "relatorio"]
+saida = []
+enquanto tamanho(documentos) &gt; 0 faca
+  acrescente(saida, documentos[0])
+  remova(documentos, 0)
+fimenquanto
+escreval("saida: ", junta(saida, ", "))</pre>
+</div>
+
+<p>A missão é de duas linhas: trocar a ponta. Se você fez e o resultado apareceu na ordem certa, você acabou de transformar uma pilha numa fila — e viu que a diferença mora no índice, não no nome da variável.</p>
+
+<div class="trylogica" data-goal="out:unicas: 3">
+<p class="try-task"><strong>Missão:</strong> a lista de presença tem nomes repetidos e o programa está copiando todos. Faça sobrar só três nomes diferentes e mostrar <code>unicas: 3</code>.</p>
+<pre class="script" data-file="programa.alg">fichas = ["ana", "bruno", "ana", "carla", "bruno"]
+unicas = []
+para i de 0 ate tamanho(fichas) - 1 faca
+  acrescente(unicas, fichas[i])
+fimpara
+escreval("unicas: ", tamanho(unicas))</pre>
+<pre class="solucao" data-file="programa.alg">fichas = ["ana", "bruno", "ana", "carla", "bruno"]
+unicas = []
+para i de 0 ate tamanho(fichas) - 1 faca
+  ja = 0
+  para j de 0 ate tamanho(unicas) - 1 faca
+    se unicas[j] == fichas[i] entao
+      ja = 1
+    fimse
+  fimpara
+  se ja == 0 entao
+    acrescente(unicas, fichas[i])
+  fimse
+fimpara
+escreval("unicas: ", tamanho(unicas))</pre>
+</div>
+
+<p>A solução é a mesma da seção 6, em tamanho de bolso: uma bandeira, um laço de dentro que olha a lista nova, e a decisão de acrescentar só quando a bandeira continua zerada. Três nomes diferentes em cinco fichas.</p>
+
+<div class="trylogica" data-goal="out:achados: 3">
+<p class="try-task"><strong>Missão:</strong> o campo de busca deve sugerir todos os nomes que <em>começam</em> com "ana". Hoje ele só acha o nome exato. Faça o programa mostrar <code>achados: 3</code>.</p>
+<pre class="script" data-file="programa.alg">nomes = ["ana", "ana maria", "ana paula", "bruno", "carla"]
+prefixo = "ana"
+achados = 0
+para i de 0 ate tamanho(nomes) - 1 faca
+  se nomes[i] == prefixo entao
+    achados = achados + 1
+  fimse
+fimpara
+escreval("achados: ", achados)</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["ana", "ana maria", "ana paula", "bruno", "carla"]
+prefixo = "ana"
+achados = 0
+para i de 0 ate tamanho(nomes) - 1 faca
+  se pedaco(nomes[i], 0, tamanho(prefixo)) == prefixo entao
+    achados = achados + 1
+  fimse
+fimpara
+escreval("achados: ", achados)</pre>
+</div>
+
+<p>O <code>pedaco(nomes[i], 0, tamanho(prefixo))</code> corta os três primeiros caracteres de cada nome. "ana maria" vira "ana" e casa; "bruno" vira "bru" e não casa. É a mesma ideia do autocomplete da seção 7, sem a parte da busca binária — que só faz sentido quando a lista está ordenada e é grande.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — desfazer no histórico vazio</strong>
+<p>A Ana clicou em desfazer antes de digitar qualquer coisa.</p>
+<pre class="file" data-file="desfazer-vazio.alg">historico = []
+escreval("nada digitado ainda")
+remova(historico, tamanho(historico) - 1)
+escreval("nunca chega aqui")</pre>
+<pre class="out">$ logica desfazer-vazio.alg
+nada digitado ainda
+Erro na linha 3: índice -1 fora da lista (tamanho 0)</pre>
+<p>Com a lista vazia, <code>tamanho - 1</code> vale <code>-1</code>, e não existe índice negativo. A mensagem do interpretador diz as duas coisas que importam: qual índice foi pedido e qual o tamanho real. O conserto é testar antes: <code>se tamanho(historico) &gt; 0 entao remova(...) fimse</code>. Todo botão de desfazer do mundo tem esse teste por dentro — e fica cinza quando não há o que desfazer.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — deduplicar ao contrário</strong>
+<p>Na pressa, a condição da bandeira foi invertida: em vez de marcar quando o nome <em>já está</em> na lista nova, marcou quando ele <em>não está</em>.</p>
+<pre class="file" data-file="repetidos-errado.alg">para i de 0 ate tamanho(fichas) - 1 faca
+  ja = 0
+  para j de 0 ate tamanho(unicas) - 1 faca
+    se unicas[j] != fichas[i] entao
+      ja = 1
+    fimse
+  fimpara
+  se ja == 0 entao
+    acrescente(unicas, fichas[i])
+  fimse
+fimpara</pre>
+<pre class="out">sobraram 2: ana, ana</pre>
+<p>O programa rodou até o fim, sem erro, e devolveu uma lista com dois "ana". Nenhuma mensagem avisou: a lógica estava invertida. É o tipo de defeito mais caro de achar — o programa "funciona". Sempre teste com uma lista que tenha um repetido conhecido e confira o resultado à mão.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — buscar no que não está em ordem</strong>
+<p>A busca binária foi copiada para uma agenda que ninguém ordenou.</p>
+<pre class="file" data-file="agenda-desordenada.alg">agenda = ["ficha 0007", "ficha 0003", "ficha 0009", "ficha 0001",
+          "ficha 0005", "ficha 0008", "ficha 0002", "ficha 0006"]
+alvo = "ficha 0009"
+// ... busca binária igual à da seção 2 ...
+escreval("posicao: ", achou, " com ", comparacoes, " comparacoes")</pre>
+<pre class="out">posicao: -1 com 4 comparacoes</pre>
+<p>A ficha <code>0009</code> está na lista, na terceira posição. O programa respondeu <code>-1</code>, que é o código de "não achei". Quatro comparações rapidíssimas e uma resposta errada. A busca binária só vale em lista ordenada; fora disso ela não é rápida, é <strong>incorreta</strong> — e o pior defeito é o que responde depressa.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tarefa</th><th>Estrutura</th><th>Número medido nesta aula</th></tr>
+<tr><td>achar uma ficha em mil</td><td>busca binária (lista em ordem)</td><td>10 comparações contra 1.000</td></tr>
+<tr><td>achar o que começa com um pedaço</td><td>binária + andar no prefixo</td><td>21 contra 1.000</td></tr>
+<tr><td>desfazer a última ação</td><td>pilha</td><td>20 linhas para 6 palavras e 2 desfazer</td></tr>
+<tr><td>imprimir na ordem de chegada</td><td>fila</td><td>29 linhas, mesma ordem de entrada</td></tr>
+<tr><td>ordenar oito notas</td><td>inserção</td><td>19 comparações contra 28 da bolha</td></tr>
+<tr><td>tirar repetidos de dez fichas</td><td>lista auxiliar</td><td>26 comparações, de 10 sobraram 4</td></tr>
+<tr><td>contar pares em mil itens</td><td>dois laços</td><td>499.500 comparações</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. A impressora deve imprimir na ordem em que os documentos chegaram. Qual estrutura?</p><label><input type="radio" name="q1"> pilha, tirando sempre do fim</label><label><input type="radio" name="q1"> lista em ordem alfabética</label><label><input type="radio" name="q1"> fila, tirando sempre do começo</label><label><input type="radio" name="q1"> uma caderneta de resultados</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que a busca binária devolveu <code>-1</code> na agenda desordenada?</p><label><input type="radio" name="q2"> porque a ficha não existia na lista</label><label><input type="radio" name="q2"> porque ela descarta metade por vez contando com a ordem, que não existia</label><label><input type="radio" name="q2"> porque o interpretador não sabe comparar textos</label><label><input type="radio" name="q2"> porque faltou a variável parou</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que o autocomplete faz antes de listar as sugestões?</p><label><input type="radio" name="q3"> uma busca binária para achar onde o prefixo começaria</label><label><input type="radio" name="q3"> uma ordenação completa da lista a cada tecla</label><label><input type="radio" name="q3"> uma cópia da lista para a memória</label><label><input type="radio" name="q3"> uma remoção dos itens repetidos</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">para i de 0 ate tamanho(fichas) - 1 faca
+  ja = 0
+  para j de 0 ate tamanho(unicas) - 1 faca
+    se unicas[j] == fichas[i] entao
+      ja = <input data-answer="1">      // já está na lista nova
+    fimse
+  fimpara
+fimpara</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A tarefa escolhe a estrutura: comece pela pergunta da vida real, não pelo desenho da estrutura.</li>
+  <li>Procurar uma ficha em mil: busca linear gasta 1.000 comparações, binária gasta 10 — dez vezes menos código de laço, cem vezes menos trabalho.</li>
+  <li>Desfazer é pilha: só a última ação sai, e o texto é o histórico juntado (20 linhas medidas).</li>
+  <li>Imprimir e atender é fila: a diferença para a pilha é qual ponta você usa (29 linhas medidas).</li>
+  <li>Ordenar oito notas por inserção: 19 comparações contra 28 da bolha — e 111 linhas executadas contra 109.</li>
+  <li>Tirar repetidos: 26 comparações em dez fichas; com todos diferentes, viraria 45.</li>
+  <li>Autocomplete ordenado: 21 comparações contra 1.000, achando as mesmas dez sugestões.</li>
+  <li>A curva quadrática: 45, 4.950 e 499.500 comparações para 10, 100 e 1.000 itens.</li>
+  <li>Lista em ordem só serve com a ordem mantida; sem isso a busca binária não fica lenta, fica errada.</li>
+  <li>Teste sempre com um repetido e um histórico vazio: são os dois defeitos que passam sem erro nenhum.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

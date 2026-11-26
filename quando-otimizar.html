@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quando Vale Otimizar — medir antes de mexer no código | Guia Lógica</title>
+<meta name="description" content="Quando vale otimizar um programa: medir primeiro, comparar com números reais, e saber quanto custa cada otimização em complexidade, defeitos e tempo de leitura do código.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Quando Vale Otimizar</span></h1>
+
+<p class="intro">A <strong>Ana</strong> reclama que o relatório de vendas demora. O filho dela, programador de fim de semana, decide reescrever tudo: troca a busca por uma versão binária, cria uma caderneta de resultados, encurta os nomes das variáveis. Passa o domingo nisso. Na segunda, o relatório demora o mesmo — porque o tempo estava sendo gasto em outro lugar, e ninguém tinha medido nada. Esta aula é sobre o passo que quase todo mundo pula: <strong>medir antes de mexer</strong>. Você vai ver três otimizações que valem a pena (com os números medidos), uma que não vale, quanto custa cada uma em complexidade e em defeitos, e a receita de quatro passos que substitui o "achismo" por uma decisão.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que <strong>medir</strong> vem antes de otimizar, sempre.</li>
+  <li>Um caso real: 100 consultas num cadastro de mil nomes — 50.500 comparações contra 903.</li>
+  <li>As três otimizações que mais compensam: busca melhor, parar de andar a lista e a caderneta.</li>
+  <li>O <strong>custo</strong> de otimizar: código maior, mais difícil de ler, mais chance de defeito.</li>
+  <li>A conta honesta: uma otimização que <strong>piora</strong> as coisas quando você busca uma vez só.</li>
+  <li>Quando não otimizar: lista pequena, programa que roda uma vez, gargalo em outro lugar.</li>
+  <li>A receita de quatro passos: medir, isolar, comparar, decidir.</li>
+  <li>Os erros reais: otimizar e quebrar o resultado, caderneta velha e "conserto" que deixa mais lento.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no <strong>interpretador do guia</strong>, na máquina da Ana (<code>ana@notebook</code>, comando <code>logica</code>), com o contador de linhas do <code>--json</code> e contadores dentro dos próprios programas. Todas as aulas deste nível têm números; se algum número daqui parecer familiar, é porque é o mesmo — medido de novo, em outro contexto.</p>
+
+<hr>
+
+<h2>1. A ideia: a faca antes do pão</h2>
+
+<p>O padeiro reclama que o pão sai devagar. Ele então afia a faca — e o pão continua saindo devagar, porque o problema era o forno. Afiar a faca é uma otimização: resolve um problema que talvez não exista, no lugar errado, e consome tempo.</p>
+
+<p>Programas têm muitos "fornos": o laço que percorre a lista inteira, a função chamada mil vezes, a remoção no começo da fila, o cálculo repetido. Sem medir, você escolhe o conserto pela aparência — e a aparência engana. O único jeito de saber onde o tempo vai é <strong>contar</strong>.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No pensamento comum</th><th>O que a medição mostra</th></tr>
+<tr><td>"a busca binária é sempre melhor"</td><td>só se a lista estiver em ordem e você buscar muitas vezes</td></tr>
+<tr><td>"recursão é mais elegante e mais rápida"</td><td>a soma recursiva gasta 30 linhas; o laço, 10</td></tr>
+<tr><td>"caderneta sempre ajuda"</td><td>só quando a mesma pergunta volta</td></tr>
+<tr><td>"encurtar nomes de variáveis deixa mais rápido"</td><td>não muda nada: quem lê o nome é você, não o computador</td></tr>
+</table>
+</div>
+
+<p>Essa última linha vale um comentário: o computador não gasta tempo com nomes de variáveis, comentários ou indentação. Otimizar essas coisas não deixa o programa mais rápido — só mais difícil de manter. Otimização de verdade mexe em <strong>quantas operações</strong> o programa faz.</p>
+
+<hr>
+
+<h2>2. O caso do relatório: medir primeiro</h2>
+
+<p>O relatório da Ana consulta cem nomes no cadastro de clientes, que tem mil nomes e está em ordem alfabética. A versão original procura um por um, do começo, para cada consulta.</p>
+
+<pre class="file" data-file="relatorio.alg">nomes = []
+para i de 1 ate 1000 faca
+  acrescente(nomes, "cliente " + texto(i))
+fimpara
+
+consultas = []
+para i de 1 ate 100 faca
+  acrescente(consultas, "cliente " + texto(i * 10))
+fimpara
+
+comparacoes = 0
+para c de 0 ate tamanho(consultas) - 1 faca
+  alvo = consultas[c]
+  i = 0
+  achou = -1
+  enquanto i &lt; tamanho(nomes) e achou == -1 faca
+    comparacoes = comparacoes + 1
+    se nomes[i] == alvo entao
+      achou = i
+    senao
+      i = i + 1
+    fimse
+  fimenquanto
+fimpara
+escreval("comparações: ", comparacoes)</pre>
+
+<dl class="anatomy">
+  <dt>comparacoes = comparacoes + 1</dt><dd>o <strong>contador</strong>. É o instrumento da aula: sem essa linha, o programa faria o mesmo trabalho e você não teria como saber se melhorou.</dd>
+  <dt>enquanto i &lt; tamanho(nomes) e achou == -1</dt><dd>duas condições: ainda não chegou ao fim <em>e</em> ainda não achou. Quando uma delas falha, o laço para — é o "parar quando achar" na sua forma escrita.</dd>
+  <dt>se nomes[i] == alvo</dt><dd>a comparação de verdade. Uma por volta do laço, na busca linear.</dd>
+  <dt>para c de 0 ate tamanho(consultas) - 1</dt><dd>uma volta por consulta: cem voltas. O custo total é o custo de uma busca multiplicado por cem.</dd>
+  <dt>logica relatorio.alg --json</dt><dd>o mesmo programa, com o relatório do motor no fim: <code>linhasExecutadas</code> diz quantas linhas o interpretador executou de fato.</dd>
+</dl>
+
+<pre class="term">$ logica relatorio.alg
+comparações: 50500
+
+$ logica relatorio.alg --json
+{"ok":true,"saida":"comparações: 50500\n","erro":"","linhasExecutadas":153007,"linha":null,"versao":"1.0.0"}</pre>
+
+<p>Cinquenta mil comparações e cento e cinquenta e três mil linhas. A média é 505 comparações por consulta — metade da lista, como era de esperar: os nomes consultados estão espalhados, e a busca para quando acha.</p>
+
+<p>Agora a versão com busca binária, aproveitando que o cadastro <strong>já está em ordem</strong>:</p>
+
+<pre class="file" data-file="relatorio-binario.alg">comparacoes = 0
+para c de 0 ate tamanho(consultas) - 1 faca
+  alvo = consultas[c]
+  inicio = 0
+  fim = tamanho(nomes) - 1
+  achou = -1
+  enquanto inicio &lt;= fim e achou == -1 faca
+    meio = inteiro((inicio + fim) / 2)
+    comparacoes = comparacoes + 1
+    se nomes[meio] == alvo entao
+      achou = meio
+    senao se nomes[meio] &lt; alvo entao
+      inicio = meio + 1
+    senao
+      fim = meio - 1
+    fimse
+  fimenquanto
+fimpara
+escreval("comparações: ", comparacoes)</pre>
+
+<pre class="term">$ logica relatorio-binario.alg
+comparações: 903
+
+$ logica relatorio-binario.alg --json
+{"ok":true,"saida":"comparações: 903\n","erro":"","linhasExecutadas":6035,"linha":null,"versao":"1.0.0"}</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Versão do relatório</th><th>Comparações</th><th>Linhas executadas</th><th>Ganho</th></tr>
+<tr><td>busca linear, 100 consultas</td><td>50.500</td><td>153.007</td><td>—</td></tr>
+<tr><td>busca binária, 100 consultas</td><td>903</td><td>6.035</td><td><strong>25× menos linhas</strong></td></tr>
+</table>
+</div>
+
+<p>Aqui a otimização vale a pena por três motivos: a lista é grande, a ordem já existia (de graça) e as consultas são muitas. Se qualquer um dos três faltasse, a conta mudaria — e é sobre isso que o resto da aula trata.</p>
+
+<div class="tip">
+<strong>Meça com o tamanho de verdade</strong>
+<p>Rodar o relatório com 10 clientes e 3 consultas teria mostrado 30 comparações contra 12 — uma diferença que ninguém sente. O número que decide é o do dia de movimento, não o do teste rápido. Pegue o tamanho real (ou o de daqui a um ano) antes de concluir qualquer coisa.</p>
+</div>
+
+<hr>
+
+<h2>3. As três otimizações que compensam</h2>
+
+<p>Se você tiver que guardar três consertos para a vida inteira, guarde estes. Todos foram medidos neste nível:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Antes</th><th>Depois</th><th>Onde foi medida</th></tr>
+<tr><td>muitas buscas em lista grande e ordenada</td><td>50.500 comparações</td><td>903 comparações</td><td>esta aula</td></tr>
+<tr><td>fila que remove do começo</td><td>999 movimentos por atendimento</td><td>0 movimentos (índice que anda)</td><td><a href="fila.html">Fila</a></td></tr>
+<tr><td>função recursiva que repete contas</td><td>43.784 linhas</td><td>193 linhas (caderneta)</td><td><a href="memoizacao.html">Memoização</a></td></tr>
+</table>
+</div>
+
+<p>Os três têm a mesma forma: <strong>parar de refazer trabalho que já foi feito</strong>. A busca binária não refaz — descarta. O índice que anda não move a fila — só aponta. A caderneta não recalcula — copia. Otimizações boas quase sempre têm essa cara; as ruins costumam ser "escrever o mesmo de um jeito mais esperto", sem mudar quanto trabalho é feito.</p>
+
+<hr>
+
+<h2>4. Otimizar custa</h2>
+
+<p>Nada é de graça, e o preço da otimização não aparece no contador de linhas. Aparece no seu domingo, no código que o próximo leitor vai enfrentar e nos defeitos que só surgem em produção.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Custo</th><th>Como aparece</th><th>Exemplo desta aula</th></tr>
+<tr><td>mais código</td><td>mais linhas para ler e revisar</td><td>a busca binária tem 12 linhas; a linear, 7</td></tr>
+<tr><td>mais estado</td><td>variáveis que precisam estar certas ao mesmo tempo</td><td><code>inicio</code>, <code>fim</code>, <code>meio</code>, <code>achou</code></td></tr>
+<tr><td>mais pré-requisitos</td><td>a lista precisa estar em ordem, sempre</td><td>cadastro ordenado a cada inserção</td></tr>
+<tr><td>mais defeitos possíveis</td><td>índice trocado, laço que não anda, cache velho</td><td>três cenários da seção 11</td></tr>
+<tr><td>menos legibilidade</td><td>quem lê precisa pensar mais</td><td>a versão com <code>inicio</code> e <code>fim</code></td></tr>
+</table>
+</div>
+
+<p>É por isso que a ordem importa: primeiro o programa <strong>certo e claro</strong>, depois o programa rápido — e só o pedaço que precisa. Um programa rápido que ninguém entende é um programa que vai ser "consertado" errado na primeira urgência.</p>
+
+<hr>
+
+<h2>5. A conta honesta: quando a otimização piora</h2>
+
+<p>Aqui está o exemplo que quase nenhum tutorial mostra. A Ana quer achar <strong>um</strong> nome no cadastro de mil, uma vez só. A "otimização" seria ordenar antes de usar a busca binária. Vamos aos números medidos:</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Estratégia</th><th>Comparações</th><th>Vale a pena?</th></tr>
+<tr><td>busca linear, uma consulta</td><td>até 1.000 (média 500)</td><td>é o mínimo possível sem preparação</td></tr>
+<tr><td>ordenar (intercalação) + busca binária</td><td>5.925 + 10 = 5.935</td><td><strong>não</strong>: seis vezes pior</td></tr>
+<tr><td>100 consultas com busca linear</td><td>50.500</td><td>—</td></tr>
+<tr><td>ordenar uma vez + 100 buscas binárias</td><td>5.925 + 1.000 = 6.925</td><td>sim: sete vezes melhor</td></tr>
+</table>
+</div>
+
+<p>Os 5.925 vêm da ordenação por intercalação de mil nomes, medida na aula <a href="divisao-e-conquista.html">Divisão e Conquista</a>; os 10, da busca binária; os 1.000, de cem buscas de dez passos. A conclusão é a mais importante da aula: <strong>a mesma otimização pode ser boa ou péssima dependendo de quantas vezes você usa</strong>.</p>
+
+<p>Daí a regra prática do "ponto de virada": se preparar custa 5.925 comparações e cada busca economiza 500, a preparação se paga na décima segunda consulta. Com uma consulta, você perdeu; com cem, ganhou. Fazer essa continha antes de escrever o código é metade do trabalho de otimizar.</p>
+
+<hr>
+
+<h2>6. Caso 2: parar de andar a lista</h2>
+
+<p>O segundo conserto é o da fila. Atender removendo sempre o primeiro item obriga todos os outros a andar uma posição — e isso é trabalho escondido dentro de uma chamada de uma linha:</p>
+
+<pre class="file" data-file="fila-cara.alg">funcao atende_movendo(f)
+  movimentos = 0
+  para i de 0 ate tamanho(f) - 2 faca
+    f[i] = f[i + 1]
+    movimentos = movimentos + 1
+  fimpara
+  remova(f, tamanho(f) - 1)
+  retorne movimentos
+fimfuncao
+
+fila = []
+para i de 1 ate 1000 faca
+  acrescente(fila, "cliente")
+fimpara
+escreval("movimentos: ", atende_movendo(fila))</pre>
+
+<pre class="term">$ logica fila-cara.alg
+movimentos: 999</pre>
+
+<p>A versão com um índice que anda faz o mesmo atendimento com zero movimentos. O ganho não é de 10%: é de 999 para 0, por atendimento. Só que — e aqui está a honestidade — essa troca deixa itens velhos na memória, exige uma limpeza de vez em quando e torna o código um pouco mais difícil de ler. Para uma fila de dez clientes por dia, o <code>remova(fila, 0)</code> simples é melhor: menos código, menos defeito.</p>
+
+<hr>
+
+<h2>7. Caso 3: a caderneta, só quando há repetição</h2>
+
+<p>O terceiro conserto é a memoização, e ele tem uma condição de uso bem clara: a mesma pergunta precisa voltar. Fibonacci volta milhares de vezes com os mesmos números — a caderneta derruba 43.784 linhas para 193. Uma função chamada uma vez com cada argumento não tem o que reaproveitar, e a caderneta só ocupa memória.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Se sim</th><th>Se não</th></tr>
+<tr><td>a mesma função é chamada com os mesmos argumentos?</td><td>caderneta ajuda muito</td><td>caderneta só gasta memória</td></tr>
+<tr><td>o dado de base muda com frequência?</td><td>cuidado: a caderneta fica velha</td><td>caderneta é segura</td></tr>
+<tr><td>a resposta pode ser o marcador (<code>-1</code>)?</td><td>use outra marcação</td><td><code>-1</code> serve</td></tr>
+</table>
+</div>
+
+<p>A regra que resume os três casos: <strong>otimize o que se repete</strong>. Repetição é o que dá lucro — em busca, em fila, em cálculo. Trabalho que acontece uma vez só não tem o que economizar.</p>
+
+<hr>
+
+<h2>8. Quando não otimizar</h2>
+
+<p>Existem situações em que a resposta certa é "não mexa". Reconhecê-las economiza mais tempo do que qualquer otimização.</p>
+
+<p><strong>A lista é pequena.</strong> Ordenar dez fichas com bolha custa 45 comparações; com intercalação, 25. Vinte comparações de diferença não pagam o código mais longo. Abaixo de algumas dezenas de itens, escolha o mais simples de ler.</p>
+
+<p><strong>O programa roda uma vez.</strong> Um script de importação que roda na virada do ano, um relatório mensal, uma limpeza de arquivos: se roda uma vez e termina, o tempo dele é irrelevante. Otimizar isso é afiar a faca do padeiro.</p>
+
+<p><strong>O gargalo está em outro lugar.</strong> Num programa que espera o usuário digitar, lê um arquivo grande ou espera a rede, o tempo do laço é uma fração minúscula. O relatório da Ana podia estar lento por causa da impressora, não da busca.</p>
+
+<p><strong>Você ainda não sabe se está lento.</strong> "Parece lento" não é medida. Rode com o tamanho real, conte as operações, e compare com o tempo que o usuário tolera. Sem esse número, você não tem problema — tem impressão.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Otimizar?</th><th>Por quê</th></tr>
+<tr><td>10 itens, roda ao abrir a tela</td><td>não</td><td>a diferença é invisível</td></tr>
+<tr><td>1.000 itens, 100 consultas por dia</td><td>sim</td><td>25× menos trabalho, medido</td></tr>
+<tr><td>script que roda uma vez por mês</td><td>não</td><td>o tempo não incomoda ninguém</td></tr>
+<tr><td>função chamada mil vezes com os mesmos dados</td><td>sim</td><td>repetição é oportunidade</td></tr>
+<tr><td>programa que espera a rede</td><td>não (nesse laço)</td><td>o gargalo é a espera</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. A receita de quatro passos</h2>
+
+<p><strong>1. Medir.</strong> Rode o programa com o tamanho real e conte: comparações, passos, linhas executadas. Anote o número. Sem ele, você não tem como saber se melhorou.</p>
+
+<p><strong>2. Isolar.</strong> Descubra <em>qual pedaço</em> gasta o tempo. Coloque contadores em volta de cada parte, ou meça versões que fazem só uma delas (foi assim que a aula de busca binária separou o custo de montar a lista — 2.005 linhas — do custo da busca).</p>
+
+<p><strong>3. Comparar.</strong> Escreva a alternativa e meça as duas com o <strong>mesmo</strong> dado de entrada. Cuidado com medições injustas: uma versão que monta a lista e outra que recebe a lista pronta não são comparáveis.</p>
+
+<p><strong>4. Decidir.</strong> Se o ganho for grande no tamanho real e o código continuar legível, adote. Se o ganho for pequeno ou o código ficar obscuro, descarte — e anote no comentário por que você decidiu não otimizar. Isso evita que o próximo "otimize" de novo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo</th><th>Ferramenta</th><th>Saída esperada</th></tr>
+<tr><td>medir</td><td><code>--json</code> e contadores no código</td><td>um número antes</td></tr>
+<tr><td>isolar</td><td>medir pedaços separados</td><td>onde o número cresce</td></tr>
+<tr><td>comparar</td><td>as duas versões, mesmo dado</td><td>um número depois</td></tr>
+<tr><td>decidir</td><td>ganho × custo de manutenção</td><td>adotar ou descartar, com motivo escrito</td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="out:passos: 100">
+<p class="try-task"><strong>Missão:</strong> o programa faz a mesma contagem duas vezes (200 passos). Apague o laço repetido para ele mostrar <code>passos: 100</code> e clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">n = 100
+passos = 0
+para i de 1 ate n faca
+  passos = passos + 1
+fimpara
+para i de 1 ate n faca
+  passos = passos + 1
+fimpara
+escreval("passos: ", passos)</pre>
+<pre class="solucao" data-file="programa.alg">n = 100
+passos = 0
+para i de 1 ate n faca
+  passos = passos + 1
+fimpara
+escreval("passos: ", passos)</pre>
+</div>
+
+<p>Trabalho duplicado é a otimização mais fácil que existe: não exige algoritmo novo, só apagar o que está sobrando. Antes de trocar a busca, procure laços repetidos, cálculos feitos duas vezes e dados que poderiam ser guardados.</p>
+
+<div class="trylogica" data-goal="out:comparacoes: 1">
+<p class="try-task"><strong>Missão:</strong> a busca acha "Ana" na primeira posição, mas continua comparando os quatro nomes. Pare assim que achar, para o programa mostrar <code>comparacoes: 1</code>.</p>
+<pre class="script" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla", "dona Zilda"]
+alvo = "Ana"
+comparacoes = 0
+achou = -1
+para i de 0 ate tamanho(nomes) - 1 faca
+  comparacoes = comparacoes + 1
+  se nomes[i] == alvo entao
+    achou = i
+  fimse
+fimpara
+escreval("achou: ", achou, " comparacoes: ", comparacoes)</pre>
+<pre class="solucao" data-file="programa.alg">nomes = ["Ana", "Bruno", "Carla", "dona Zilda"]
+alvo = "Ana"
+comparacoes = 0
+i = 0
+achou = -1
+enquanto i &lt; tamanho(nomes) e achou == -1 faca
+  comparacoes = comparacoes + 1
+  se nomes[i] == alvo entao
+    achou = i
+  senao
+    i = i + 1
+  fimse
+fimenquanto
+escreval("achou: ", achou, " comparacoes: ", comparacoes)</pre>
+</div>
+
+<p>Parar cedo é a otimização mais subestimada: não muda o pior caso, mas muda muito o caso comum. Numa lista de mil nomes, o comum é achar em menos de cinquenta comparações — e sem o "parar quando achar" seriam sempre mil.</p>
+
+<hr>
+
+<h2>10. Não calcule o que não vai usar</h2>
+
+<p>A terceira caixa é sobre uma tentação constante: preencher uma tabela inteira "para ficar rápido depois". Se o programa usa dois valores da tabela, os outros 998 foram trabalho jogado fora.</p>
+
+<div class="trylogica" data-goal="out:calculos: 2">
+<p class="try-task"><strong>Missão:</strong> o programa calcula mil quadrados para usar dois. Faça ele calcular só o que é usado, mantendo <code>usados: 25</code> e mostrando <code>calculos: 2</code>.</p>
+<pre class="script" data-file="programa.alg">n = 1000
+cache = []
+calculos = 0
+para i de 1 ate n faca
+  acrescente(cache, i * i)
+  calculos = calculos + 1
+fimpara
+escreval("usados: ", cache[2] + cache[3])
+escreval("calculos: ", calculos)</pre>
+<pre class="solucao" data-file="programa.alg">calculos = 0
+a = 3
+calculos = calculos + 1
+b = 4
+calculos = calculos + 1
+escreval("usados: ", a * a + b * b)
+escreval("calculos: ", calculos)</pre>
+</div>
+
+<p>Cuidado com a lição ao contrário: se o programa usasse cem valores da tabela, pré-calcular valeria a pena. A pergunta é sempre a mesma — <strong>quantos dos resultados pré-calculados vão ser realmente usados?</strong> Sem essa resposta, "deixar pronto" é só trabalho adiantado.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — a otimização que quebra o resultado</strong>
+<p>A busca binária foi adotada "porque é mais rápida", mas a lista não está em ordem.</p>
+<pre class="file" data-file="otimizado.alg">numeros = [40, 10, 80, 20, 60]
+alvo = 10
+// ... busca binária ...
+escreval("posição: ", pos)</pre>
+<pre class="out">posição: -1</pre>
+<p>O 10 está na lista e o programa diz que não. Antes da otimização, a busca linear acertava. A otimização trocou a curva e <strong>quebrou o pré-requisito</strong> — o pior tipo de troca, porque o programa não dá erro e o defeito só aparece em dados reais.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — a caderneta que ficou velha</strong>
+<p>A memoização foi adicionada para acelerar, e a caderneta passou a servir dados de outra lista.</p>
+<pre class="file" data-file="velho.alg">// ... soma_ate com cache global ...
+escreval("lista A: ", soma_ate(vendas_a, 2))
+escreval("lista B: ", soma_ate(vendas_b, 2))</pre>
+<pre class="out">lista A: 60
+lista B: 60</pre>
+<p>A lista B soma 3. O programa respondeu 60 porque a resposta da lista A estava guardada. A otimização introduziu um estado compartilhado que ninguém lembra de limpar — e esse é o defeito mais comum de cache.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — o "conserto" que deixa mais lento</strong>
+<p>Trocar um laço simples por recursão parece elegante e não é mais rápido.</p>
+<pre class="term">$ logica soma-recursiva.alg --json
+{"ok":true,"saida":"soma: 108\n","erro":"","linhasExecutadas":30,"linha":null,"versao":"1.0.0"}
+
+$ logica soma-com-laco.alg --json
+{"ok":true,"saida":"soma: 108\n","erro":"","linhasExecutadas":10,"linha":null,"versao":"1.0.0"}</pre>
+<p>Trinta linhas contra dez, para o mesmo resultado. A versão recursiva é mais bonita de ler e três vezes mais cara. Nada de errado em preferir a elegante — desde que você saiba que está pagando, e que o pagamento não importa no seu caso.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Se a resposta for sim</th></tr>
+<tr><td>eu medi o tempo/trabalho com o tamanho real?</td><td>pode decidir; sem isso, não mexa</td></tr>
+<tr><td>o trabalho se repete muitas vezes?</td><td>otimizar rende (busca, fila, caderneta)</td></tr>
+<tr><td>a lista é pequena (dezenas)?</td><td>prefira o código mais simples</td></tr>
+<tr><td>o programa roda uma vez só?</td><td>não otimize</td></tr>
+<tr><td>o gargalo é espera (usuário, rede, disco)?</td><td>otimizar o laço não resolve</td></tr>
+<tr><td>a otimização exige um pré-requisito (ordem, cache)?</td><td>garanta o pré-requisito sempre</td></tr>
+<tr><td>o código ficou obscuro?</td><td>comente o motivo, ou descarte</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Qual é o primeiro passo antes de otimizar?</p><label><input type="radio" name="q1"> trocar o algoritmo pelo mais famoso</label><label><input type="radio" name="q1"> medir o trabalho com o tamanho real</label><label><input type="radio" name="q1"> encurtar os nomes das variáveis</label><label><input type="radio" name="q1"> acrescentar uma caderneta</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. Por que ordenar a lista antes de uma única busca pode ser pior?</p><label><input type="radio" name="q2"> porque ordenar sempre quebra a lista</label><label><input type="radio" name="q2"> porque a busca binária não funciona em lista ordenada</label><label><input type="radio" name="q2"> porque a ordenação custa mais do que a economia de uma busca só</label><label><input type="radio" name="q2"> porque o interpretador não sabe ordenar</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Quando a memoização não ajuda?</p><label><input type="radio" name="q3"> quando a mesma função é chamada muitas vezes com os mesmos argumentos</label><label><input type="radio" name="q3"> quando nada se repete e cada chamada tem argumentos diferentes</label><label><input type="radio" name="q3"> quando a função é recursiva</label><label><input type="radio" name="q3"> quando a resposta é um número</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">enquanto i &lt; tamanho(nomes) e achou == <input data-answer="-1"> faca
+  // continua só enquanto não achou
+fimenquanto</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Otimizar sem medir é afiar a faca quando o problema é o forno: escolhe-se o conserto pela aparência.</li>
+  <li>Medir significa contar com o <strong>tamanho real</strong>: comparações, passos, linhas executadas.</li>
+  <li>As três otimizações que compensam sempre têm a mesma forma: parar de refazer trabalho.</li>
+  <li>Medido: 100 consultas caem de 50.500 para 903 comparações com busca binária; uma fila de 1.000 passa de 999 para 0 movimentos; Fibonacci cai de 43.784 para 193 linhas.</li>
+  <li>A mesma otimização pode piorar: ordenar mil nomes custa 5.925 comparações e só se paga a partir da décima segunda consulta.</li>
+  <li>Otimizar custa código, estado, pré-requisitos e legibilidade — e cria defeitos novos.</li>
+  <li>Não otimize com lista pequena, programa de uma execução só, ou gargalo em espera de rede/disco/usuário.</li>
+  <li>A receita: medir, isolar, comparar com o mesmo dado, decidir e anotar o motivo.</li>
+  <li>Trabalho duplicado e "parar quando achar" são os consertos mais baratos que existem.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
