@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do Pseudocódigo para JavaScript — a mesma lógica com chaves | Guia Lógica</title>
+<meta name="description" content="Do pseudocódigo para JavaScript: o mesmo algoritmo nas três formas com saída real, a tradução palavra por palavra, let e const, o for de três partes e os erros do Node.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Do Pseudocódigo para JavaScript</span></h1>
+
+<p class="intro">A <strong>Ana</strong> aprendeu a fazer pão na receita do caderno, escrita em português. Na cozinha nova, os botões do forno têm nomes diferentes e a tampa abre para o outro lado — mas o pão sai igual, porque a massa é a mesma. JavaScript é essa cozinha: chaves, ponto e vírgula, <code>console.log</code>, palavras em inglês. A massa não mudou. Nesta aula você vê o <strong>mesmo algoritmo em três formas</strong> — pseudocódigo, Python e JavaScript —, cada um rodado de verdade, com a saída de cada um, e aprende onde o JavaScript cobra atenção: a diferença entre <code>==</code> e <code>===</code>, o <code>for</code> de três partes e o <code>const</code> que não deixa trocar o valor.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que muda do pseudocódigo para JavaScript — e o que não muda nunca.</li>
+  <li>Como rodar JavaScript nesta máquina com <code>node</code> e ver a saída real.</li>
+  <li>A tradução palavra por palavra, comparando com Python no meio.</li>
+  <li>Como funciona o <code>if</code> com chaves, e por que a chave não é decoração.</li>
+  <li>A diferença entre <code>==</code> e <code>===</code> — e por que ela existe.</li>
+  <li>O <code>for</code> de três partes: início, condição e passo.</li>
+  <li>O que são <code>let</code> e <code>const</code> e o que acontece ao tentar trocar um <code>const</code>.</li>
+  <li>Como montar texto com <code>+</code> e com <em>template</em> usando crase.</li>
+  <li>Por que <code>prompt</code> não existe no Node e o que isso ensina sobre ambiente.</li>
+  <li>Os erros reais do Node: parêntese faltando, variável não declarada, redeclaração e índice inexistente.</li>
+</ul>
+</div>
+
+<p>Todo programa desta aula rodou de verdade: pseudocódigo no interpretador do guia (<code>logica arquivo.alg</code>), Python no <code>python3</code> da máquina e JavaScript no <code>node</code>. As saídas foram coladas como apareceram. Onde há diferença entre elas, a aula mostra a diferença e explica o motivo.</p>
+
+<hr>
+
+<h2>1. A ideia: a mesma massa, outra cozinha</h2>
+
+<p>As quatro peças são as mesmas em qualquer linguagem: guardar valor, decidir, repetir, agrupar em função. O JavaScript tem uma característica própria que aparece em tudo: ele usa <strong>chaves</strong> para marcar blocos e <strong>ponto e vírgula</strong> para terminar instruções. Onde o pseudocódigo escreve <code>fimse</code>, o JavaScript fecha a chave.</p>
+
+<p>Essa diferença parece pequena e muda bastante a leitura. Em compensação, o JavaScript tem duas vantagens para quem está começando: <strong>roda em qualquer navegador</strong> (sem instalar nada) e <strong>aparece na tela imediatamente</strong> quando você está fazendo uma página. É a linguagem que transforma lógica em coisa visível mais rápido.</p>
+
+<p>O preço dessa flexibilidade é histórico: o JavaScript foi criado às pressas em 1995 e carrega decisões estranhas até hoje. A mais famosa é a comparação com dois sinais, que a seção 5 explica. Conhecer essas estranhezas é parte de aprender a linguagem — não é defeito seu não entender de primeira.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Peça</th><th>Pseudocódigo</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>guardar</td><td><code>x = 7</code></td><td><code>x = 7</code></td><td><code>const x = 7;</code></td></tr>
+<tr><td>mostrar</td><td><code>escreval(x)</code></td><td><code>print(x)</code></td><td><code>console.log(x)</code></td></tr>
+<tr><td>decidir</td><td><code>se … entao</code> … <code>fimse</code></td><td><code>if …:</code></td><td><code>if (…) { }</code></td></tr>
+<tr><td>repetir</td><td><code>para i de 1 ate 5</code></td><td><code>for i in range(1, 6)</code></td><td><code>for (let i = 1; i &lt;= 5; i++)</code></td></tr>
+<tr><td>função</td><td><code>funcao f(a)</code></td><td><code>def f(a):</code></td><td><code>function f(a) { }</code></td></tr>
+<tr><td>devolver</td><td><code>retorne x</code></td><td><code>return x</code></td><td><code>return x;</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. O primeiro programa nas três formas</h2>
+
+<p>O algoritmo: duas notas, a média, mostrar. No pseudocódigo do guia:</p>
+
+<pre class="file" data-file="media.alg">nota1 = 7
+nota2 = 9
+escreval("Média: ", (nota1 + nota2) / 2)</pre>
+
+<pre class="term">$ logica media.alg
+Média: 8</pre>
+
+<p>Em Python:</p>
+
+<pre class="file" data-file="media.py">nota1 = 7
+nota2 = 9
+print("Média:", (nota1 + nota2) / 2)</pre>
+
+<pre class="term">$ python3 media.py
+Média: 8.0</pre>
+
+<p>Em JavaScript, no arquivo <code>media.js</code>:</p>
+
+<pre class="file" data-file="media.js">const nota1 = 7;
+const nota2 = 9;
+console.log("Média:", (nota1 + nota2) / 2);</pre>
+
+<pre class="term">$ node media.js
+Média: 8</pre>
+
+<p>Compare as três saídas: o Python mostra <code>8.0</code> porque lá a divisão sempre produz decimal; o JavaScript mostra <code>8</code> porque 16/2 dá um número só, sem parte decimal. O pseudocódigo do guia também mostra <code>8</code> — ele arredonda a exibição para 15 algarismos e corta o ".0" que não serve.</p>
+
+<dl class="anatomy">
+  <dt>const</dt><dd>declara uma "caixa" que não pode ser reatribuída. Use <code>const</code> quando o valor nasce e morre ali; use <code>let</code> quando ele vai mudar.</dd>
+  <dt>nota1</dt><dd>o nome da variável, igual ao pseudocódigo. Não pode ter acento nem espaço; maiúscula é outro nome.</dd>
+  <dt>=</dt><dd>a atribuição, igual nos três. Não é comparação: comparação em JavaScript é <code>==</code> ou <code>===</code>.</dd>
+  <dt>;</dt><dd>o ponto e vírgula fecha a instrução. O JavaScript perdoa quando você esquece, mas o perdão tem regras complicadas: escreva sempre.</dd>
+  <dt>console.log(</dt><dd>o comando de mostrar. <code>console</code> é o painel de saída; <code>log</code> é "registrar".</dd>
+  <dt>"Média:", 8</dt><dd>o <code>console.log</code> junta os argumentos com um espaço e pula a linha — igual ao <code>escreval</code>.</dd>
+</dl>
+
+<div class="trylogica" data-goal="out:Total: 90">
+<p class="try-task"><strong>Missão:</strong> escreva no pseudocódigo o mesmo programa do JavaScript: preço 100, percentual 10, total com desconto, mostrando <code>Total: 90</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">preco = 100
+percentual = 10
+escreval("Total: ", preco)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 100
+percentual = 10
+total = preco - preco * percentual / 100
+escreval("Total: ", total)</pre>
+</div>
+
+<hr>
+
+<h2>3. Decidir: <code>if</code>, parênteses e chaves</h2>
+
+<p>A decisão tem três pedaços no JavaScript: a palavra <code>if</code>, a condição entre parênteses e o bloco entre chaves. Compare com as outras duas formas:</p>
+
+<pre class="file" data-file="aprovado.alg">nota = 4
+se nota &gt;= 6 entao
+  escreval("aprovado")
+senao
+  escreval("reprovado")
+fimse</pre>
+
+<pre class="term">$ logica aprovado.alg
+reprovado</pre>
+
+<pre class="file" data-file="aprovado.py">nota = 4
+if nota &gt;= 6:
+    print("aprovado")
+else:
+    print("reprovado")</pre>
+
+<pre class="term">$ python3 aprovado.py
+reprovado</pre>
+
+<pre class="file" data-file="aprovado.js">const nota = 4;
+if (nota &gt;= 6) {
+  console.log("aprovado");
+} else {
+  console.log("reprovado");
+}</pre>
+
+<pre class="term">$ node aprovado.js
+reprovado</pre>
+
+<p>Três detalhes que valem atenção. Primeiro: no JavaScript a condição <strong>sempre</strong> vai entre parênteses — não é opcional como no Python. Segundo: as chaves marcam o bloco, e a indentação de dois espaços é só estilo (o programa funciona sem ela, mas ninguém lê). Terceiro: o <code>else</code> pode ficar na mesma linha da chave de fechamento (<code>} else {</code>), e a comunidade faz isso por convenção.</p>
+
+<p>Em Python não existe chave: o bloco acaba quando a indentação volta. No pseudocódigo do guia, o bloco acaba em <code>fimse</code>. É a mesma pergunta de sim ou não, com três jeitos de dizer onde ela termina.</p>
+
+<hr>
+
+<h2>4. Repetir: o <code>for</code> de três partes</h2>
+
+<p>O <code>for</code> do JavaScript é o mais explícito dos três: dentro dos parênteses há três instruções separadas por ponto e vírgula — <strong>início</strong>, <strong>condição</strong> e <strong>passo</strong>.</p>
+
+<pre class="file" data-file="tabuada.alg">para i de 1 ate 5 faca
+  escreval("3 x ", i, " = ", 3 * i)
+fimpara</pre>
+
+<pre class="term">$ logica tabuada.alg
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15</pre>
+
+<p>Em Python, a mesma tabuada usa <code>range</code>, e o segundo número é exclusivo:</p>
+
+<pre class="file" data-file="tabuada.py">for i in range(1, 6):
+    print("3 x", i, "=", 3 * i)</pre>
+
+<pre class="term">$ python3 tabuada.py
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15</pre>
+
+<p>Em JavaScript, as três partes aparecem escritas uma por uma:</p>
+
+<pre class="file" data-file="tabuada.js">for (let i = 1; i &lt;= 5; i++) {
+  console.log("3 x", i, "=", 3 * i);
+}</pre>
+
+<pre class="term">$ node tabuada.js
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15</pre>
+
+<dl class="anatomy">
+  <dt>let i = 1</dt><dd>o início: cria o contador com valor 1. <code>let</code> porque ele vai mudar a cada volta.</dd>
+  <dt>i &lt;= 5</dt><dd>a condição: continua enquanto for verdadeira. É aqui que se decide se o 5 entra — com <code>&lt;=</code> entra, com <code>&lt;</code> não.</dd>
+  <dt>i++</dt><dd>o passo: soma 1 ao contador no fim de cada volta. Equivale a <code>i = i + 1</code>.</dd>
+  <dt>{ }</dt><dd>o corpo do laço. Tudo que está aqui dentro repete.</dd>
+  <dt>i--</dt><dd>o passo ao contrário, para contar de trás para frente — o equivalente ao <code>passo -1</code> do guia.</dd>
+</dl>
+
+<p>A contagem regressiva mostra o passo negativo nas duas linguagens:</p>
+
+<pre class="file" data-file="regressiva.alg">para i de 5 ate 1 passo -1 faca
+  escreval(i)
+fimpara</pre>
+
+<pre class="term">$ logica regressiva.alg
+5
+4
+3
+2
+1</pre>
+
+<pre class="file" data-file="regressiva.js">for (let i = 5; i &gt;= 1; i--) {
+  console.log(i);
+}</pre>
+
+<pre class="term">$ node regressiva.js
+5
+4
+3
+2
+1</pre>
+
+<p>Repare na diferença de responsabilidade. No guia, o <code>passo</code> é uma palavra que você escreve; no JavaScript, o passo é uma instrução qualquer que você põe na terceira parte — pode ser <code>i++</code>, <code>i--</code>, <code>i += 2</code> ou até algo que não mexa no contador (e aí o laço nunca termina). Mais poder, mais chance de erro.</p>
+
+<div class="trylogica" data-goal="outre:^5[\s\S]*1">
+<p class="try-task"><strong>Missão:</strong> escreva no pseudocódigo a contagem regressiva de 5 até 1, uma linha por número, como no programa JavaScript. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">para i de 1 ate 5 faca
+  escreval(i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 5 ate 1 passo -1 faca
+  escreval(i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>5. Comparar: <code>==</code> e <code>===</code></h2>
+
+<p>Esta é a estranheza mais famosa do JavaScript. Ele tem dois operadores de igualdade, e eles não fazem a mesma coisa:</p>
+
+<pre class="file" data-file="comparar.js">console.log("5" == 5);
+console.log("5" === 5);
+console.log(0 == "0");
+console.log(0 === "0");</pre>
+
+<pre class="term">$ node comparar.js
+true
+false
+true
+false</pre>
+
+<p>O <code>==</code> compara <strong>convertendo</strong>: ele transforma o texto "5" em número 5 e diz que são iguais. O <code>===</code> compara <strong>sem converter</strong>: texto nunca é igual a número, ponto. Por isso o segundo e o quarto dão <code>false</code>.</p>
+
+<p>No pseudocódigo do guia, <code>==</code> compara valores do mesmo tipo e não faz conversão automática: <code>"8" == 8</code> dá <code>falso</code>, como a aula de revisão mostrou. Ou seja, o <code>==</code> do guia se comporta como o <code>===</code> do JavaScript.</p>
+
+<pre class="file" data-file="comparar.alg">escreval("8" == 8)
+escreval(8 == 8)</pre>
+
+<pre class="term">$ logica comparar.alg
+falso
+verdadeiro</pre>
+
+<p>A recomendação da comunidade JavaScript é simples e vale para quem está começando: <strong>use sempre <code>===</code></strong>. Ele não converte, então não surpreende. O <code>==</code> fica para quando você tiver um motivo muito bom — e "economizar uma letra" não é motivo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Comparação</th><th>Pseudocódigo</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>igual, sem converter</td><td><code>a == b</code></td><td><code>a == b</code></td><td><code>a === b</code></td></tr>
+<tr><td>diferente</td><td><code>a != b</code></td><td><code>a != b</code></td><td><code>a !== b</code></td></tr>
+<tr><td>maior ou igual</td><td><code>a &gt;= b</code></td><td><code>a &gt;= b</code></td><td><code>a &gt;= b</code></td></tr>
+<tr><td>e / ou / não</td><td><code>e</code> / <code>ou</code> / <code>nao</code></td><td><code>and</code> / <code>or</code> / <code>not</code></td><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Função: <code>function</code>, parâmetros e <code>return</code></h2>
+
+<p>A função é a peça que traduz quase sem mudança. As três formas, com a mesma conta:</p>
+
+<pre class="file" data-file="total.alg">funcao calcular_total(preco, quantidade)
+  retorne preco * quantidade
+fimfuncao
+
+escreval("Total: ", calcular_total(3.5, 4))</pre>
+
+<pre class="term">$ logica total.alg
+Total: 14</pre>
+
+<pre class="file" data-file="total.py">def calcular_total(preco, quantidade):
+    return preco * quantidade
+
+print("Total:", calcular_total(3.5, 4))</pre>
+
+<pre class="term">$ python3 total.py
+Total: 14.0</pre>
+
+<pre class="file" data-file="total.js">function calcularTotal(preco, quantidade) {
+  return preco * quantidade;
+}
+
+console.log("Total:", calcularTotal(3.5, 4));</pre>
+
+<pre class="term">$ node total.js
+Total: 14</pre>
+
+<p>Duas convenções diferentes no nome: o Python usa <code>calcular_total</code> (sublinhado) e o JavaScript usa <code>calcularTotal</code> (maiúscula no meio, chamado de <em>camelCase</em>). As duas linguagens aceitam qualquer um dos dois — a diferença é cultura, não regra. O que não muda é a exigência da aula de <a href="nomes.html">Nomes Claros</a>: nome que diz o que a função devolve.</p>
+
+<p>Repare também que a função sem <code>return</code>, no JavaScript, devolve <code>undefined</code> — o primo do <code>nulo</code> do guia. É a mesma regra, com outro nome:</p>
+
+<pre class="file" data-file="sem-retorno.js">function calcularTotal(preco, quantidade) {
+  const total = preco * quantidade;
+}
+
+console.log(calcularTotal(3.5, 4));</pre>
+
+<pre class="term">$ node sem-retorno.js
+undefined</pre>
+
+<div class="trylogica" data-goal="out:Dobro: 14">
+<p class="try-task"><strong>Missão:</strong> escreva no pseudocódigo a função <code>calcular_dobro(n)</code> que devolve o dobro, chamada com 7, mostrando <code>Dobro: 14</code>. Clique em Rodar.</p>
+<pre class="script" data-file="programa.alg">funcao calcular_dobro(n)
+  retorne n + 2
+fimfuncao
+
+escreval("Dobro: ", calcular_dobro(7))</pre>
+<pre class="solucao" data-file="programa.alg">funcao calcular_dobro(n)
+  retorne n * 2
+fimfuncao
+
+escreval("Dobro: ", calcular_dobro(7))</pre>
+</div>
+
+<hr>
+
+<h2>7. <code>let</code> e <code>const</code>: a caixa que não muda</h2>
+
+<p>No pseudocódigo e no Python, toda variável pode ser trocada. O JavaScript tem duas palavras para criar variável, e a escolha entre elas é uma decisão de projeto:</p>
+
+<ul>
+  <li><code>const</code>: o valor não pode ser reatribuído. Se o programa tentar, ele para.</li>
+  <li><code>let</code>: o valor pode ser trocado quantas vezes quiser.</li>
+</ul>
+
+<pre class="file" data-file="trocar.js">let saldo = 100;
+saldo = saldo - 30;
+console.log("Saldo:", saldo);</pre>
+
+<pre class="term">$ node trocar.js
+Saldo: 70</pre>
+
+<p>A mesma tentativa com <code>const</code> para o programa na hora:</p>
+
+<pre class="file" data-file="const.js">const saldo = 100;
+saldo = saldo - 30;
+console.log("Saldo:", saldo);</pre>
+
+<pre class="term">$ node const.js
+TypeError: Assignment to constant variable.</pre>
+
+<p>A mensagem quer dizer "atribuição a uma variável constante". Do ponto de vista de quem aprende, é um erro fácil de evitar: use <code>const</code> para o que nasce e não muda (preço de tabela, taxa, nome do arquivo) e <code>let</code> para o que muda (saldo, contador, total acumulado).</p>
+
+<p>O hábito de preferir <code>const</code> tem um efeito colateral bom: quando alguém lê <code>const percentual = 10;</code>, sabe que aquele valor não muda no programa inteiro. É a mesma informação que o nome claro dá, só que garantida pela linguagem.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Declaração</th><th>Pode trocar?</th><th>Quando usar</th></tr>
+<tr><td><code>const x = 7;</code></td><td>não</td><td>valor fixo: preço, taxa, mensagem</td></tr>
+<tr><td><code>let x = 0;</code></td><td>sim</td><td>acumulador, contador, resultado</td></tr>
+<tr><td><code>var x = 0;</code></td><td>sim</td><td>estilo antigo; evite em código novo</td></tr>
+<tr><td>(sem palavra)</td><td>—</td><td>cria variável global por acidente; evite</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Texto: <code>+</code> que cola e a crase que interpola</h2>
+
+<p>O JavaScript tem duas formas de montar texto, e a segunda é bem mais confortável. A primeira é o <code>+</code>, que cola qualquer coisa:</p>
+
+<pre class="file" data-file="colar.js">const total = 14;
+console.log("Total: " + total);
+console.log("5" + 5);</pre>
+
+<pre class="term">$ node colar.js
+Total: 14
+55</pre>
+
+<p>A segunda linha é a armadilha clássica: texto "5" mais número 5 dá o texto "55". O <code>+</code> viu um texto do lado esquerdo e colou tudo. No pseudocódigo do guia acontece exatamente a mesma coisa — é por isso que a aula de variáveis avisou sobre o "acidente" de guardar número como texto.</p>
+
+<p>A segunda forma usa <strong>crase</strong> e <code>${}</code>. Chama-se <em>template</em>, e resolve o problema sem conversão:</p>
+
+<pre class="file" data-file="template.js">const total = 14;
+const nome = "Ana";
+console.log(`Total: ${total}`);
+console.log(`${nome} pagou ${total} reais`);</pre>
+
+<pre class="term">$ node template.js
+Total: 14
+Ana pagou 14 reais</pre>
+
+<p>Repare que o texto dentro da crase mantém os espaços como você escreveu, e o que está entre <code>${ }</code> é calculado. Isso elimina a maior parte dos <code>+</code> desnecessários e o risco de colar um número com texto sem perceber.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Pseudocódigo</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>vários pedaços</td><td><code>escreval("Total: ", x)</code></td><td><code>print("Total:", x)</code></td><td><code>console.log("Total:", x)</code></td></tr>
+<tr><td>um texto só</td><td><code>"Total: " + texto(x)</code></td><td><code>"Total: " + str(x)</code></td><td><code>`Total: ${x}`</code></td></tr>
+<tr><td>tamanho do texto</td><td><code>tamanho(t)</code></td><td><code>len(t)</code></td><td><code>t.length</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>9. Listas: índice, <code>length</code> e o <code>undefined</code></h2>
+
+<p>Lista é onde as três linguagens mais se parecem — e onde o JavaScript tem um comportamento que engana: acessar um índice que não existe <strong>não dá erro</strong>, devolve <code>undefined</code>.</p>
+
+<pre class="file" data-file="lista.alg">notas = [7, 9, 10]
+escreval(notas[0])
+escreval(tamanho(notas))</pre>
+
+<pre class="term">$ logica lista.alg
+7
+3</pre>
+
+<pre class="file" data-file="lista.js">const notas = [7, 9, 10];
+console.log(notas[0]);
+console.log(notas.length);
+console.log(notas[3]);</pre>
+
+<pre class="term">$ node lista.js
+7
+3
+undefined</pre>
+
+<p>A última linha é o perigo. No guia, <code>notas[3]</code> para o programa com "índice 3 fora da lista (tamanho 3)". No Python, dá <code>IndexError</code>. No JavaScript, devolve <code>undefined</code> e segue — e o defeito aparece depois, longe dali, quando alguém tenta fazer conta com <code>undefined</code>.</p>
+
+<p>É a mesma lógica do <code>nulo</code> do guia: um valor que significa "não tem". A diferença é que o JavaScript entrega esse valor sem avisar, em vez de parar. Por isso, em JavaScript, a conferência de tamanho antes do índice não é preciosismo: é a única defesa.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Operação</th><th>Pseudocódigo</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>tamanho</td><td><code>tamanho(l)</code></td><td><code>len(l)</code></td><td><code>l.length</code></td></tr>
+<tr><td>primeiro item</td><td><code>l[0]</code></td><td><code>l[0]</code></td><td><code>l[0]</code></td></tr>
+<tr><td>adicionar no fim</td><td><code>acrescente(l, x)</code></td><td><code>l.append(x)</code></td><td><code>l.push(x)</code></td></tr>
+<tr><td>acessar além do fim</td><td>erro: índice fora da lista</td><td>erro: IndexError</td><td><code>undefined</code>, sem erro</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>10. Entrada: por que <code>prompt</code> não existe no Node</h2>
+
+<p>Em página de internet, o JavaScript pergunta com <code>prompt</code>, uma janelinha do navegador. No Node — o JavaScript fora do navegador — essa função não existe:</p>
+
+<pre class="file" data-file="idade.js">const idade = prompt("Idade: ");
+console.log("Você tem", idade, "anos");</pre>
+
+<pre class="term">$ node idade.js
+ReferenceError: prompt is not defined</pre>
+
+<p>"<code>prompt</code> não está definido" quer dizer: essa função não existe neste ambiente. O programa está certo; o lugar é que é outro. Essa é a lição mais transferível desta seção — <strong>o mesmo código pode rodar em um lugar e não em outro</strong>, porque o ambiente fornece funções diferentes.</p>
+
+<p>No guia, a leitura é <code>leia(idade)</code>; em Python, <code>input()</code>; no navegador, <code>prompt()</code>; no Node, a leitura vem de um módulo próprio, que fica para outra aula. O conceito é sempre o mesmo: pegar uma linha de texto que veio de fora e decidir o que fazer com ela.</p>
+
+<hr>
+
+<h2>11. Quando dá errado</h2>
+
+<div class="cenario">
+<strong>Erro 1 — <code>console.log</code> sem parênteses</strong>
+<p>Quem vem do pseudocódigo escreve o comando como se fosse palavra solta. O Node não entende.</p>
+<pre class="file" data-file="erro1.js">console.log "oi"</pre>
+<pre class="out">SyntaxError: Unexpected string</pre>
+<p>"String inesperada" — o Node encontrou um texto onde esperava parêntese ou operador. A correção é <code>console.log("oi")</code>. Note que o erro é de sintaxe e o programa nem executa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — usar variável que não existe</strong>
+<p>O nome foi digitado diferente, ou a variável nunca foi criada. A mensagem é direta.</p>
+<pre class="file" data-file="erro2.js">console.log(total)</pre>
+<pre class="out">ReferenceError: total is not defined</pre>
+<p>"<code>total</code> não está definido". Compare com a mensagem do guia ("a variável <code>total</code> não existe"): mesma ideia, mesma solução — conferir letra por letra, inclusive maiúscula.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — declarar a mesma variável duas vezes com <code>let</code></strong>
+<p>Diferente do guia, onde reatribuir é normal. Em JavaScript, <code>let</code> duas vezes no mesmo escopo é erro.</p>
+<pre class="file" data-file="erro3.js">let x = 1;
+let x = 2;
+console.log(x);</pre>
+<pre class="out">SyntaxError: Identifier 'x' has already been declared</pre>
+<p>"O identificador <code>x</code> já foi declarado". Para trocar o valor, use só <code>x = 2;</code> na segunda linha — sem <code>let</code>. A palavra declara; a atribuição troca.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — índice que não existe (e o silêncio)</strong>
+<p>Este não dá erro, e é o pior da lista. A lista tem três itens e o programa pede o quarto.</p>
+<pre class="file" data-file="erro4.js">const notas = [7, 9, 10];
+console.log(notas[3]);</pre>
+<pre class="out">undefined</pre>
+<p>Nenhuma mensagem, nenhum aviso: só <code>undefined</code> na tela. Comparado ao guia ("índice 3 fora da lista (tamanho 3)"), o JavaScript é mais tolerante e menos seguro. Em JavaScript, conferir <code>notas.length</code> antes de acessar é obrigação de quem escreve.</p>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pseudocódigo</th><th>JavaScript</th><th>Observação</th></tr>
+<tr><td><code>escreval(a, b)</code></td><td><code>console.log(a, b)</code></td><td>junta com espaço e pula linha</td></tr>
+<tr><td><code>x = 7</code></td><td><code>const x = 7;</code></td><td>ou <code>let</code>, se o valor muda</td></tr>
+<tr><td><code>se … entao</code> … <code>fimse</code></td><td><code>if (…) { … }</code></td><td>condição entre parênteses</td></tr>
+<tr><td><code>senao</code></td><td><code>else</code></td><td>pode vir como <code>} else {</code></td></tr>
+<tr><td><code>senao se</code></td><td><code>else if</code></td><td>duas palavras</td></tr>
+<tr><td><code>enquanto … faca</code></td><td><code>while (…) { }</code></td><td>mesma condição de parada</td></tr>
+<tr><td><code>para i de 1 ate 5</code></td><td><code>for (let i = 1; i &lt;= 5; i++)</code></td><td>início; condição; passo</td></tr>
+<tr><td><code>passo -1</code></td><td><code>i--</code></td><td>contagem regressiva</td></tr>
+<tr><td><code>funcao f(a)</code> / <code>retorne</code></td><td><code>function f(a) { }</code> / <code>return</code></td><td>sem <code>return</code>, devolve <code>undefined</code></td></tr>
+<tr><td><code>tamanho(l)</code></td><td><code>l.length</code></td><td>propriedade, não função</td></tr>
+<tr><td><code>e</code> / <code>ou</code> / <code>nao</code></td><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td><td>sinais em vez de palavras</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem do Node</th><th>O que é</th><th>Correção</th></tr>
+<tr><td><code>SyntaxError: Unexpected string</code></td><td>parêntese faltando</td><td><code>console.log("oi")</code></td></tr>
+<tr><td><code>ReferenceError: x is not defined</code></td><td>variável não existe</td><td>conferir nome e declaração</td></tr>
+<tr><td><code>SyntaxError: Identifier 'x' has already been declared</code></td><td><code>let</code> repetido</td><td>atribuir sem repetir o <code>let</code></td></tr>
+<tr><td><code>TypeError: Assignment to constant variable.</code></td><td>trocou um <code>const</code></td><td>usar <code>let</code> se o valor muda</td></tr>
+<tr><td><code>undefined</code> na saída</td><td>índice inexistente ou função sem <code>return</code></td><td>conferir <code>length</code> e o <code>return</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual comparação diz que <code>"5"</code> e <code>5</code> são <strong>diferentes</strong>?</p><label><input type="radio" name="q1"> <code>"5" == 5</code></label><label><input type="radio" name="q1"> <code>"5" = 5</code></label><label><input type="radio" name="q1"> <code>"5" === 5</code></label><label><input type="radio" name="q1"> <code>"5" != 5</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que acontece ao tentar trocar o valor de uma variável criada com <code>const</code>?</p><label><input type="radio" name="q2"> o valor muda normalmente</label><label><input type="radio" name="q2"> o programa para com <code>TypeError: Assignment to constant variable.</code></label><label><input type="radio" name="q2"> o valor vira <code>undefined</code></label><label><input type="radio" name="q2"> nada acontece e o valor antigo permanece</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que <code>notas[3]</code> devolve quando <code>notas</code> tem três itens?</p><label><input type="radio" name="q3"> o último item</label><label><input type="radio" name="q3"> erro de índice</label><label><input type="radio" name="q3"> 0</label><label><input type="radio" name="q3"> <code>undefined</code>, sem erro</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">for (let i = 1; i &lt;= 5; <input data-answer="i++">) {<br>&nbsp;&nbsp;console.log(i);<br>}</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>A lógica é a mesma; o JavaScript muda a roupa: chaves, parênteses e ponto e vírgula.</li>
+  <li><code>escreval</code> vira <code>console.log</code>; <code>se</code> vira <code>if</code>; <code>funcao</code> vira <code>function</code>; <code>retorne</code> vira <code>return</code>.</li>
+  <li>Use <code>const</code> para o que não muda e <code>let</code> para o que muda; trocar um <code>const</code> para o programa.</li>
+  <li>Prefira <code>===</code> a <code>==</code>: o primeiro não converte tipo, e por isso não surpreende.</li>
+  <li>O <code>for</code> tem três partes: início, condição e passo — o passo é uma instrução, não uma palavra.</li>
+  <li>O <code>+</code> cola quando um dos lados é texto; o <em>template</em> com crase resolve isso sem conversão.</li>
+  <li><code>l.length</code> é o <code>tamanho(l)</code> do guia; <code>push</code> é <code>acrescente</code>.</li>
+  <li>Índice inexistente devolve <code>undefined</code> em vez de erro: confira o tamanho antes.</li>
+  <li>Função sem <code>return</code> devolve <code>undefined</code> — o <code>nulo</code> do guia com outro nome.</li>
+  <li><code>prompt</code> é do navegador; no Node ele não existe, e isso ensina a perguntar "onde este código roda?".</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
