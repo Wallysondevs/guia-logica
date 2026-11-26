@@ -18,6 +18,8 @@
  *   logica.executar(codigo, { entrada: "Ana\n28" })            // texto, uma linha por \n
  *   logica.executar(codigo, { entrada: ["Ana", "28"] })        // lista de linhas
  *   logica.executar(codigo, { entrada: funcao })               // leitor ao vivo: funcao() -> linha|null
+ *   logica.executar(codigo, { aoEscrever: funcao })            // cada escreva/escreval chega na hora
+ *                                                              // (o `saida` continua com tudo)
  *     -> { ok, saida, erro, linhasExecutadas, linha, entradasUsadas, versao }
  *
  * Regras de ouro:
@@ -776,11 +778,15 @@
     return texto;
   }
 
+  /* Guarda no acumulado (é o que o navegador e os testadores leem) e, se alguém pediu
+     para escrever ao vivo (o CLI pede), entrega o pedaço na hora: é o que faz o prompt
+     sair antes do que o leitor digita. */
   function escrever(estado, texto, linha) {
     estado.saida += texto;
     if (estado.saida.length > LIMITE_SAIDA) {
       throw erroRuntime(linha, "a saída passou de " + milhar(LIMITE_SAIDA) + " de caracteres (o programa escreve demais?)");
     }
+    if (estado.aoEscrever) estado.aoEscrever(texto);
   }
 
   function lerIndice(alvo, indice, linha) {
@@ -1216,6 +1222,7 @@
       linhasExecutadas: 0,
       entrada: leitor ? [] : normalizarEntrada(opcoes.entrada),
       leitor: leitor,
+      aoEscrever: typeof opcoes.aoEscrever === "function" ? opcoes.aoEscrever : null,
       entradaPos: 0,
       profundidade: 0,
       voltas: 0,
@@ -1286,6 +1293,7 @@
     "  --json            tudo em uma linha de JSON",
     "  -h, --ajuda       esta ajuda     -v, --versao   a versão",
     "",
+    "a saída sai na hora (cada escreva/escreval), então o prompt vem antes do que se digita.",
     "erro de programa sai no stderr e o código de saída é 1."
   ].join("\n");
 
@@ -1390,7 +1398,15 @@
 
     /* --digitar manda (é o modo determinístico dos testes); sem ele, o leia lê o stdin */
     var entrada = opcoes.entrada.length ? opcoes.entrada.join("\n") : criarLeitorDeStdin();
-    var r = executar(codigo, { entrada: entrada });
+
+    /* Saída ao vivo: cada escreva/escreval sai assim que roda, então num terminal o prompt
+       aparece ANTES do que o leitor digita (Número: 7). O --json é a exceção: ele precisa da
+       saída inteira numa linha só, então acumula e imprime no fim. */
+    var aoVivo = opcoes.json ? null : function (texto) {
+      try { process.stdout.write(texto); } catch (e) { /* pipe fechado (| head): segue o jogo */ }
+    };
+
+    var r = executar(codigo, { entrada: entrada, aoEscrever: aoVivo });
 
     if (opcoes.json) {
       process.stdout.write(JSON.stringify({
@@ -1400,7 +1416,7 @@
       return r.ok ? 0 : 1;
     }
 
-    if (r.saida) process.stdout.write(r.saida);
+    if (!aoVivo && r.saida) process.stdout.write(r.saida);   // só o --json cai aqui
     if (!r.ok) process.stderr.write(r.erro + "\n");
     if (opcoes.testar) {
       process.stdout.write("\n---\ncódigo de saída: " + (r.ok ? 0 : 1) + "\n");

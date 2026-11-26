@@ -221,6 +221,27 @@ printf '7\n9\n' | script -qc "logica media.alg" /dev/null     # num pty, com o e
 - `--digitar` continua mandando: quando ele existe, o stdin nem é lido (é o modo
   determinístico usado pelos testes).
 
+A saída sai **na hora**: cada `escreva`/`escreval` é escrito assim que roda, e só então o
+`leia` espera a linha. É isso que faz a transcrição ficar igual à tela de quem roda:
+
+```
+Número: 7
+Outro: 9
+soma: 16
+```
+
+(O eco do `7` e do `9` é do terminal.) `--json` é a exceção: ele devolve a saída inteira na
+string `saida`, numa linha só. No navegador e no `executar()` a saída também continua sendo
+a string acumulada.
+
+Ao gravar essa transcrição, mande uma linha por vez (como quem digita). Se o pipe despejar
+tudo de uma vez, o terminal ecoa as linhas antes de o programa acordar e a ordem sai errada:
+o eco é do terminal, não do programa. Exemplo com ritmo:
+
+```bash
+(sleep 0.6; printf '7\n'; sleep 0.4; printf '9\n') | script -qc "logica media.alg" /dev/null
+```
+
 Saída de erro vai para o `stderr` e o código de saída é `1`.
 
 ## 12. O que NÃO existe (de propósito)

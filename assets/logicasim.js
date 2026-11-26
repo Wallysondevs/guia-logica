@@ -777,11 +777,15 @@
     return texto;
   }
 
+  /* Guarda no acumulado (é o que o navegador e os testadores leem) e, se alguém pediu
+     para escrever ao vivo (o CLI pede), entrega o pedaço na hora: é o que faz o prompt
+     sair antes do que o leitor digita. */
   function escrever(estado, texto, linha) {
     estado.saida += texto;
     if (estado.saida.length > LIMITE_SAIDA) {
       throw erroRuntime(linha, "a saída passou de " + milhar(LIMITE_SAIDA) + " de caracteres (o programa escreve demais?)");
     }
+    if (estado.aoEscrever) estado.aoEscrever(texto);
   }
 
   function lerIndice(alvo, indice, linha) {
@@ -1217,6 +1221,7 @@
       linhasExecutadas: 0,
       entrada: leitor ? [] : normalizarEntrada(opcoes.entrada),
       leitor: leitor,
+      aoEscrever: typeof opcoes.aoEscrever === "function" ? opcoes.aoEscrever : null,
       entradaPos: 0,
       profundidade: 0,
       voltas: 0,

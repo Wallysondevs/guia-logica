@@ -13,7 +13,7 @@
  *   3. METAS      out / outre / cmd / semerro / erro do assets/logicasim.js.
  *   4. INTERFACE  as caixas .trylogica montadas num DOM falso: botões, saída, entrada,
  *                 verificação, reiniciar e Ctrl+Enter.
- *   5. CLI        -e, arquivo, stdin (pipe e pty), --digitar, --testar, --json e os códigos.
+ *   5. CLI        -e, arquivo, stdin (pipe e pty), saída ao vivo, --digitar, --testar, --json.
  *   6. PACOTE     assets/logicasim.js tem o mesmo motor de tools/logica.js e não usa
  *                 require/process (o navegador não tem).
  *
@@ -931,6 +931,21 @@ function secaoCli() {
     checar("num pty, o leia lê o que foi digitado (com eco)",
       !pty.error && /soma: 16/.test(pty.stdout),
       "stdout=" + JSON.stringify(pty.stdout) + " erro=" + (pty.error ? pty.error.code : ""));
+  }
+
+  /* a ordem que o leitor vê: o prompt sai ANTES do valor digitado (saída ao vivo).
+     O feed é ritmado porque o eco é do terminal: quem digita manda uma linha por vez. */
+  if (temScript) {
+    const arqPrompt = path.join(dir, "prompt.alg");
+    fs.writeFileSync(arqPrompt,
+      'numero = 0\noutro = 0\nescreva("Número: ")\nleia(numero)\nescreva("Outro: ")\nleia(outro)\nescreval("soma: ", numero + outro)\n', "utf8");
+    const cmdNode = JSON.stringify(process.execPath) + " " + JSON.stringify(ARQ_MOTOR) + " " + JSON.stringify(arqPrompt);
+    const cmdShell = "(sleep 1; printf '7\\n'; sleep 0.4; printf '9\\n') | script -qc " + JSON.stringify(cmdNode) + " /dev/null";
+    const ordem = spawnSync("sh", ["-c", cmdShell], { encoding: "utf8", timeout: 25000 });
+    const limpo = String(ordem.stdout || "").replace(/\r/g, "");
+    checar("num pty, o prompt sai antes do valor digitado (prompt e valor na mesma linha)",
+      !ordem.error && /Número: 7\n/.test(limpo) && /Outro: 9\n/.test(limpo) && /soma: 16/.test(limpo),
+      "transcrição=" + JSON.stringify(limpo) + " erro=" + (ordem.error ? ordem.error.code : ""));
   }
 
   r = cli(["--testar", arq, "--digitar", "Bia"]);
