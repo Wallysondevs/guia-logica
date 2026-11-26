@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busca Linear — procurando um item do começo ao fim | Guia Lógica</title>
+<meta name="description" content="Busca linear em pseudocódigo: percorrer a lista até achar, devolver a posição ou -1, parar cedo com enquanto e contem(), e o custo real em comparações.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Busca Linear</span></h1>
+
+<p class="intro">A <strong>Ana</strong> guarda as fichas dos clientes num fichário, em ordem de chegada — não em ordem alfabética. Quando alguém pergunta se a Maria tem cadastro, ela começa pela primeira ficha e vai folheando até achar. Se chegar ao fim sem achar, responde "não está aqui". Isso é a <strong>busca linear</strong>: olhar um por um, do começo ao fim, até encontrar ou acabar a lista. É o algoritmo de busca mais simples que existe, funciona com qualquer lista (ordenada ou não) e é o que você usa sem pensar quando procura as chaves no bolso. Nesta aula você aprende a escrevê-lo de dois jeitos, a devolver a resposta certa quando o item não existe e a medir quanto ele custa — porque esse custo é o que vai justificar, mais adiante, os algoritmos espertos.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O que é busca linear e por que ela não exige lista ordenada.</li>
+  <li>A busca que devolve a <strong>posição</strong>, com <code>retorne</code>.</li>
+  <li>A condição de parada dupla e o <strong>curto-circuito</strong> que evita o índice fora da lista.</li>
+  <li>O que devolver quando o item não existe — e por que <code>-1</code> é melhor que <code>0</code>.</li>
+  <li>A busca com bandeira (<code>achou</code>), quando você só quer sim ou não.</li>
+  <li>Como achar <strong>todas</strong> as ocorrências, e não só a primeira.</li>
+  <li>Buscar pedaço de texto com <code>contem()</code>.</li>
+  <li>Quanto custa: o número de comparações no melhor e no pior caso.</li>
+  <li>Por que ordenar a lista antes de procurar pode valer a pena — e quando não vale.</li>
+  <li>Os erros reais: laço que não para, índice fora e comparação entre tipos.</li>
+</ul>
+</div>
+
+<p>Os programas foram rodados no interpretador do guia, o mesmo das caixas "Experimente", na máquina da Ana (<code>ana@notebook</code>, arquivos <code>.alg</code>, comando <code>logica</code>). As saídas de terminal são cópias da execução.</p>
+
+<hr>
+
+<h2>1. A ideia: olhar um por um, sem pular</h2>
+
+<p>A busca linear tem uma única exigência: passar por todos os itens, na ordem em que estão, até encontrar. Ela não precisa que a lista esteja ordenada, não precisa de lista auxiliar e não tem nenhum truque. É a busca do fichário, da gaveta de meias, do bolso com as chaves.</p>
+
+<p>Por que aprender o algoritmo mais lento? Por três motivos. Primeiro, porque ele resolve o problema: para listas pequenas, é rápido o suficiente. Segundo, porque é o <strong>modelo</strong> de todos os outros: entender onde ele gasta tempo é o que faz a busca binária fazer sentido depois. Terceiro, porque ele não exige ordem — e existem muitas listas que você não pode ordenar (a fila do banco, o extrato do dia).</p>
+
+<p>O algoritmo tem duas perguntas embutidas, e a resposta de cada uma muda o código: <strong>quando parar</strong> (achei? acabou a lista?) e <strong>o que devolver</strong> (a posição? sim ou não?). Nesta aula você vai ver as combinações que fazem sentido e as que dão defeito.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>No fichário</th><th>No programa</th></tr>
+<tr><td>Começar pela primeira ficha</td><td><code>i = 0</code></td></tr>
+<tr><td>Comparar o nome da ficha com o procurado</td><td><code>lista[i] == alvo</code></td></tr>
+<tr><td>Passar para a próxima ficha</td><td><code>i = i + 1</code></td></tr>
+<tr><td>Parar quando achar</td><td><code>retorne i</code> ou condição de saída</td></tr>
+<tr><td>Chegar ao fim sem achar</td><td><code>retorne -1</code></td></tr>
+</table>
+</div>
+
+<p>O custo é proporcional ao tamanho: numa lista de dez, até dez comparações; numa de mil, até mil. E o pior caso é justamente o mais comum: quando o item <em>não</em> está na lista, você olha tudo. Guarde essa frase — ela vai voltar na seção 8 e na aula de comparação de algoritmos.</p>
+
+<hr>
+
+<h2>2. A busca que devolve a posição</h2>
+
+<p>A versão mais útil devolve onde o item está. Se não estiver, devolve <code>-1</code> — um número que nunca é posição válida.</p>
+
+<pre class="file" data-file="busca.alg">funcao posicao(lista, alvo)
+  i = 0
+  enquanto i &lt; tamanho(lista) e lista[i] != alvo faca
+    i = i + 1
+  fimenquanto
+  se i &lt; tamanho(lista) entao
+    retorne i
+  fimse
+  retorne -1
+fimfuncao
+
+escreval(posicao([4, 9, 2], 9))
+escreval(posicao([4, 9, 2], 4))
+escreval(posicao([4, 9, 2], 7))
+escreval(posicao([], 7))</pre>
+
+<pre class="term">$ logica busca.alg
+1
+0
+-1
+-1</pre>
+
+<dl class="anatomy">
+  <dt>i = 0</dt><dd>o índice do candidato atual. Começa no primeiro item, porque a busca não pode pular nenhum.</dd>
+  <dt>enquanto i &lt; tamanho(lista)</dt><dd>a primeira metade da parada: <strong>ainda há itens para olhar</strong>. Sem ela, a busca sairia da lista quando o alvo não existisse.</dd>
+  <dt>e lista[i] != alvo</dt><dd>a segunda metade: <strong>este item não é o que procuro</strong>. As duas metades juntas dizem "continue enquanto houver itens e nenhum deles for o alvo".</dd>
+  <dt>i = i + 1</dt><dd>avança um. Este é o único trabalho do laço — e é o que faz o algoritmo ser "linear": uma volta por item.</dd>
+  <dt>se i &lt; tamanho(lista) entao</dt><dd>aqui está o truque. Se o laço parou por ter achado, <code>i</code> aponta para dentro da lista; se parou por ter acabado, <code>i</code> é igual ao tamanho. Um único teste distingue os dois casos.</dd>
+</dl>
+
+<p>Repare na saída: procurar o 9 dá 1 (a segunda posição, porque o índice começa em 0); procurar o 4 dá 0; procurar o 7 dá -1; procurar numa lista vazia dá -1, sem erro. Os quatro casos funcionam com o mesmo código, e nenhum deles precisa de tratamento especial.</p>
+
+<p>O <code>-1</code> não é um número escolhido ao acaso. Ele é o único valor que não pode ser confundido com uma posição, porque toda posição é zero ou positiva. Se você devolvesse 0 para "não achei", o resultado se confundiria com "achei na primeira posição" — e o programa que chamasse a busca não teria como saber a diferença.</p>
+
+<hr>
+
+<h2>3. A condição de parada e o curto-circuito</h2>
+
+<p>A condição <code>i &lt; tamanho(lista) e lista[i] != alvo</code> tem duas partes, e a ordem delas não é arbitrária. O <code>e</code> da linguagem é <strong>curto-circuito</strong>: ele avalia a primeira parte e, se ela for falsa, nem olha a segunda. É isso que impede o acesso a <code>lista[tamanho(lista)]</code> — um índice que não existe.</p>
+
+<p>Veja o que aconteceria com a ordem invertida:</p>
+
+<div class="cenario">
+<strong>A condição que acessa a lista antes de conferir o limite</strong>
+<p>Se <code>lista[i] != alvo</code> vier primeiro, o programa tenta ler uma posição inválida antes de saber se ela existe.</p>
+<pre class="file" data-file="invertida.alg">lista = [4, 9, 2]
+alvo = 7
+i = 0
+enquanto lista[i] != alvo faca
+  i = i + 1
+fimenquanto
+escreval("posição: ", i)</pre>
+<pre class="out">Erro na linha 4: índice 3 fora da lista (tamanho 3)</pre>
+<p>Não há a conferência de limite, então a busca continua para sempre — até passar do fim. A mensagem mostra o índice 3 numa lista de tamanho 3: a primeira posição inválida. O conserto é a condição dupla, com <code>i &lt; tamanho(lista)</code> na frente.</p>
+</div>
+
+<p>A ordem tem, portanto, uma razão prática: a parte que <strong>protege</strong> o acesso vem primeiro. Guarde a regra para toda condição com índice: <em>primeiro o limite, depois o conteúdo</em>. Ela vale em <code>enquanto</code>, em <code>se</code> e em qualquer lugar onde você acesse <code>lista[i]</code>.</p>
+
+<div class="trylogica" data-goal="outre:^-1\s*$">
+<p class="try-task"><strong>Missão:</strong> a busca some quando o item não existe: ela devolve <code>nulo</code> em vez de avisar que não achou. Acrescente <code>retorne -1</code> no fim da função e faça o programa escrever <code>-1</code>.</p>
+<pre class="script" data-file="busca.alg">funcao posicao(lista, alvo)
+  i = 0
+  enquanto i &lt; tamanho(lista) e lista[i] != alvo faca
+    i = i + 1
+  fimenquanto
+  se i &lt; tamanho(lista) entao
+    retorne i
+  fimse
+fimfuncao
+
+escreval(posicao([4, 9, 2], 7))</pre>
+<pre class="solucao" data-file="busca.alg">funcao posicao(lista, alvo)
+  i = 0
+  enquanto i &lt; tamanho(lista) e lista[i] != alvo faca
+    i = i + 1
+  fimenquanto
+  se i &lt; tamanho(lista) entao
+    retorne i
+  fimse
+  retorne -1
+fimfuncao
+
+escreval(posicao([4, 9, 2], 7))</pre>
+</div>
+
+<p>Sem o último <code>retorne</code>, a função termina sem devolver nada — e o guia define que função sem <code>retorne</code> devolve <code>nulo</code>. O programa escreve <code>nulo</code>, que é uma resposta honesta ("não sei") mas inútil para quem chamou: não dá para comparar com uma posição, nem somar, nem testar com <code>&gt;= 0</code>.</p>
+
+<hr>
+
+<h2>4. A busca com bandeira: sim ou não</h2>
+
+<p>Quando a pergunta é "está cadastrada?", a posição não interessa. A resposta é um lógico, e o padrão muda: uma bandeira que começa falsa e vira verdadeira no achado.</p>
+
+<pre class="file" data-file="flag.alg">lista = [4, 9, 2, 7]
+alvo = 7
+achou = falso
+para i de 0 ate tamanho(lista) - 1 faca
+  se lista[i] == alvo entao
+    achou = verdadeiro
+  fimse
+fimpara
+se achou entao
+  escreval("achei")
+senao
+  escreval("não achei")
+fimse</pre>
+
+<pre class="term">$ logica flag.alg
+achei</pre>
+
+<p>Essa versão percorre a lista <strong>inteira</strong>, mesmo depois de achar. Com quatro itens, nada; com quarenta mil, quarenta mil voltas para responder "sim" na primeira. A versão com <code>enquanto</code> para no primeiro achado — e é a que você quer quando a lista é grande.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th></th><th><code>para</code> + bandeira</th><th><code>enquanto</code> + índice</th></tr>
+<tr><td>para no primeiro achado?</td><td>não: percorre tudo</td><td>sim</td></tr>
+<tr><td>devolve o quê?</td><td>verdadeiro/falso</td><td>posição, ou <code>-1</code></td></tr>
+<tr><td>facilidade de leitura</td><td>alta</td><td>média (duas condições)</td></tr>
+<tr><td>custo no melhor caso</td><td>n comparações</td><td>1 comparação</td></tr>
+<tr><td>quando usar</td><td>lista pequena ou quando precisa contar todos</td><td>lista grande, primeira ocorrência</td></tr>
+</table>
+</div>
+
+<p>Uma variante útil da versão com bandeira: parar de verdade usando a própria bandeira na condição do laço. Como o <code>para</code> não deixa alterar o contador, você não pode forçar a saída dele — mas pode envolver o corpo num <code>se achou == falso entao</code>, o que evita trabalho inútil sem parar o laço. O laço continua dando voltas vazias, mas o corpo não faz nada.</p>
+
+<p>Existe uma terceira forma, que é a mais elegante quando se quer a primeira ocorrência e sim/não ao mesmo tempo: devolver a posição e testar o resultado com <code>posicao(...) &gt;= 0</code>. Uma função resolve as duas perguntas, e o chamador escolhe o que usar.</p>
+
+<hr>
+
+<h2>5. Buscar todas as ocorrências</h2>
+
+<p>Se a lista pode ter repetidos e você quer todos, a busca não para no primeiro: ela conta e guarda. É o filtro da aula anterior com um critério de igualdade.</p>
+
+<pre class="file" data-file="todas.alg">notas = [9, 7, 9, 8, 9]
+alvo = 9
+posicoes = []
+para i de 0 ate tamanho(notas) - 1 faca
+  se notas[i] == alvo entao
+    acrescente(posicoes, i)
+  fimse
+fimpara
+se tamanho(posicoes) == 0 entao
+  escreval("não achei")
+senao
+  escreval("achei em: ", junta(posicoes, ", "))
+fimse</pre>
+
+<pre class="term">$ logica todas.alg
+achei em: 0, 2, 4</pre>
+
+<p>A saída dá as três posições do 9 — 0, 2 e 4 — e mostra o outro uso do "não achei": uma lista de posições vazia. É o mesmo padrão de <code>-1</code>, com outra roupa: em vez de um valor inválido, uma lista vazia.</p>
+
+<p>Aqui o <code>para</code> é a escolha certa, porque a busca <strong>precisa</strong> percorrer tudo. Não há economia possível: para achar todas as ocorrências, é preciso olhar todos os itens. A versão com <code>enquanto</code> e parada antecipada seria um erro.</p>
+
+<hr>
+
+<h2>6. Buscar pedaço de texto</h2>
+
+<p>Quando o item é texto e a pergunta é "quem contém isso", a comparação <code>==</code> não serve. A função <code>contem()</code> responde se o pedaço aparece em algum lugar do texto.</p>
+
+<pre class="file" data-file="clientes.alg">clientes = ["Ana Maria", "Bia Souza", "Carlos Ana"]
+alvo = "Ana"
+achados = []
+para i de 0 ate tamanho(clientes) - 1 faca
+  se contem(clientes[i], alvo) entao
+    acrescente(achados, clientes[i])
+  fimse
+fimpara
+escreval("encontrei ", tamanho(achados), ": ", junta(achados, " | "))</pre>
+
+<pre class="term">$ logica clientes.alg
+encontrei 2: Ana Maria | Carlos Ana</pre>
+
+<p>Com <code>==</code>, a busca acharia zero: nenhum cliente se chama exatamente "Ana". Com <code>contem()</code>, ela acha os dois que têm "Ana" em qualquer posição — inclusive no fim, como "Carlos Ana". É a diferença entre procurar uma pessoa e procurar um pedaço de nome.</p>
+
+<p>E vale o aviso de sempre: <code>contem()</code> diferencia maiúscula de minúscula. Uma cliente cadastrada como "ana paula" não seria encontrada pela busca por "Ana". Se a lista vem de digitação livre, converta os dois lados com <code>minusculo()</code> antes de comparar — o custo é uma conversão por item e o ganho é não perder cadastro.</p>
+
+<div class="trylogica" data-goal="outre:encontrei 2">
+<p class="try-task"><strong>Missão:</strong> a busca usa <code>==</code> e não encontra ninguém, porque nenhum cliente se chama exatamente "Ana". Troque a comparação por <code>contem(clientes[i], alvo)</code> para achar os dois.</p>
+<pre class="script" data-file="clientes.alg">clientes = ["Ana Maria", "Bia Souza", "Carlos Ana"]
+alvo = "Ana"
+achados = []
+para i de 0 ate tamanho(clientes) - 1 faca
+  se clientes[i] == alvo entao
+    acrescente(achados, clientes[i])
+  fimse
+fimpara
+escreval("encontrei ", tamanho(achados), ": ", junta(achados, " | "))</pre>
+<pre class="solucao" data-file="clientes.alg">clientes = ["Ana Maria", "Bia Souza", "Carlos Ana"]
+alvo = "Ana"
+achados = []
+para i de 0 ate tamanho(clientes) - 1 faca
+  se contem(clientes[i], alvo) entao
+    acrescente(achados, clientes[i])
+  fimse
+fimpara
+escreval("encontrei ", tamanho(achados), ": ", junta(achados, " | "))</pre>
+</div>
+
+<div class="trylogica" data-goal="outre:^achei\b">
+<p class="try-task"><strong>Missão:</strong> a busca para um item antes do fim e não encontra o 7, que é o último. Corrija o limite do <code>para</code> para percorrer a lista inteira.</p>
+<pre class="script" data-file="flag.alg">lista = [4, 9, 2, 7]
+alvo = 7
+achou = falso
+para i de 0 ate tamanho(lista) - 2 faca
+  se lista[i] == alvo entao
+    achou = verdadeiro
+  fimse
+fimpara
+se achou entao
+  escreval("achei")
+senao
+  escreval("não achei")
+fimse</pre>
+<pre class="solucao" data-file="flag.alg">lista = [4, 9, 2, 7]
+alvo = 7
+achou = falso
+para i de 0 ate tamanho(lista) - 1 faca
+  se lista[i] == alvo entao
+    achou = verdadeiro
+  fimse
+fimpara
+se achou entao
+  escreval("achei")
+senao
+  escreval("não achei")
+fimse</pre>
+</div>
+
+<hr>
+
+<h2>7. Quanto custa uma busca linear</h2>
+
+<p>O custo de um algoritmo se mede em operações, e na busca a operação que interessa é a comparação. Vamos contar:</p>
+
+<pre class="file" data-file="conta.alg">funcao posicao(lista, alvo)
+  comparacoes = 0
+  i = 0
+  enquanto i &lt; tamanho(lista) e lista[i] != alvo faca
+    comparacoes = comparacoes + 1
+    i = i + 1
+  fimenquanto
+  escreval("comparações: ", comparacoes + 1)
+  se i &lt; tamanho(lista) entao
+    retorne i
+  fimse
+  retorne -1
+fimfuncao
+
+escreval("posição: ", posicao([4, 9, 2, 7], 4))
+escreval("posição: ", posicao([4, 9, 2, 7], 7))
+escreval("posição: ", posicao([4, 9, 2, 7], 5))</pre>
+
+<pre class="term">$ logica conta.alg
+comparações: 1
+posição: 0
+comparações: 4
+posição: 3
+comparações: 5
+posição: -1</pre>
+
+<p>Três buscas na mesma lista de quatro itens, três custos diferentes. Procurando o primeiro item: 1 comparação. Procurando o último: 4. Procurando um que não existe: 5 — porque, além das quatro comparações dentro do laço, ainda há a comparação final que descobre que a lista acabou.</p>
+
+<p>Isso mostra o formato do custo: no <strong>melhor caso</strong>, 1; no <strong>pior</strong>, n + 1; na <strong>média</strong>, mais ou menos n/2. Quando alguém diz que a busca linear "é O(n)", está resumindo isso: o custo cresce junto com o tamanho da lista, e dobrar a lista dobra o trabalho.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Tamanho da lista</th><th>Melhor caso</th><th>Pior caso (não achou)</th></tr>
+<tr><td>10</td><td>1</td><td>11</td></tr>
+<tr><td>100</td><td>1</td><td>101</td></tr>
+<tr><td>1.000</td><td>1</td><td>1.001</td></tr>
+<tr><td>1.000.000</td><td>1</td><td>1.000.001</td></tr>
+</table>
+</div>
+
+<p>Um milhão de comparações num computador é rápido — frações de segundo. O problema não é a velocidade de uma busca; é quando você faz muitas. Um programa que confere cada item de uma lista contra cada item de outra faz n × n comparações: um milhão de itens viram um trilhão de comparações, e aí a diferença deixa de ser acadêmica.</p>
+
+<hr>
+
+<h2>8. Ordenar para procurar?</h2>
+
+<p>Se a lista estivesse em ordem, a busca poderia ser mais esperta: comparar com o meio e descartar metade. Esse é o assunto da busca binária, no nível 3. A pergunta que fica agora é de economia: vale ordenar a lista só para procurar?</p>
+
+<p>Depende de quantas buscas você vai fazer. Ordenar custa caro (as duas aulas seguintes mostram quanto); a busca binária depois custa pouco. Se você procura uma vez, ordenar não compensa. Se procura mil vezes na mesma lista, ordenar uma vez e buscar mil vezes rápido compensa com folga.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que fazer</th><th>Por quê</th></tr>
+<tr><td>uma busca só</td><td>busca linear</td><td>ordenar custa mais que procurar</td></tr>
+<tr><td>muitas buscas na mesma lista</td><td>ordenar e usar busca binária</td><td>o custo da ordem se dilui</td></tr>
+<tr><td>a lista já está em ordem por outro motivo</td><td>busca binária</td><td>a ordem é de graça</td></tr>
+<tr><td>a lista muda a cada minuto</td><td>busca linear</td><td>ordenar de novo a cada mudança é caro</td></tr>
+<tr><td>a ordem importa (fila, extrato)</td><td>busca linear</td><td>ordenar destruiria a informação da ordem</td></tr>
+</table>
+</div>
+
+<p>Repare que a busca linear nunca é a resposta errada — só pode ser a mais lenta. É por isso que ela é o padrão seguro: se você não sabe se a lista está ordenada, se não pode ordená-la, ou se ela é pequena, a busca linear resolve.</p>
+
+<hr>
+
+<h2>9. Os erros reais da busca</h2>
+
+<div class="cenario">
+<strong>A busca que nunca acha porque compara tipos diferentes</strong>
+<p>A lista tem números e o alvo é texto. A comparação com <code>==</code> não dá erro: dá <code>falso</code>, sempre.</p>
+<pre class="file" data-file="tipo.alg">notas = [4, 9, 2]
+alvo = "9"
+i = 0
+enquanto i &lt; tamanho(notas) e notas[i] != alvo faca
+  i = i + 1
+fimenquanto
+se i &lt; tamanho(notas) entao
+  escreval("achei na posição ", i)
+senao
+  escreval("não achei")
+fimse</pre>
+<pre class="out">não achei</pre>
+<p>O 9 está na lista, na posição 1 — mas é número, e o alvo é texto. A busca percorre tudo, não acha nada e responde "não achei", sem nenhuma pista do motivo. Se o alvo vem do teclado, ele chega como texto: use <code>numero(alvo)</code> ou declare a variável como número antes do <code>leia</code>.</p>
+</div>
+
+<div class="cenario">
+<strong>O laço que passa do fim</strong>
+<p>Sem a primeira metade da condição, a busca continua procurando depois que a lista acabou.</p>
+<pre class="file" data-file="sem-limite.alg">notas = [4, 9, 2]
+alvo = 5
+i = 0
+enquanto notas[i] != alvo faca
+  i = i + 1
+fimenquanto
+escreval("posição: ", i)</pre>
+<pre class="out">Erro na linha 4: índice 3 fora da lista (tamanho 3)</pre>
+<p>A mensagem aponta a linha do <code>enquanto</code> e mostra o índice 3 numa lista de três posições. O erro é de <strong>condição de parada</strong>, não de acesso: o programa pediu um item que nunca deveria ter pedido. Sempre que um <code>enquanto</code> acessa lista, a condição precisa das duas partes.</p>
+</div>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Código</th><th>Resultado</th></tr>
+<tr><td>a posição do item</td><td><code>enquanto i &lt; tamanho(lista) e lista[i] != alvo</code></td><td>índice ou <code>-1</code></td></tr>
+<tr><td>só sim ou não</td><td>bandeira <code>achou</code> com <code>para</code></td><td><code>verdadeiro</code> / <code>falso</code></td></tr>
+<tr><td>todas as posições</td><td>filtro com <code>acrescente(posicoes, i)</code></td><td>lista de índices</td></tr>
+<tr><td>procurar pedaço de texto</td><td><code>contem(item, alvo)</code></td><td><code>verdadeiro</code> / <code>falso</code></td></tr>
+<tr><td>sem diferenciar maiúscula</td><td><code>contem(minusculo(item), minusculo(alvo))</code></td><td>idem</td></tr>
+<tr><td>testar se achou</td><td><code>se posicao(...) &gt;= 0 entao</code></td><td>sim/não a partir do índice</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sintoma</th><th>Causa provável</th></tr>
+<tr><td>nunca acha, e o item está lá</td><td>tipos diferentes (<code>"9"</code> × <code>9</code>) ou maiúscula</td></tr>
+<tr><td><code>índice N fora da lista</code> no <code>enquanto</code></td><td>faltou <code>i &lt; tamanho(lista)</code> na condição</td></tr>
+<tr><td>devolve <code>nulo</code></td><td>faltou <code>retorne -1</code> no fim da função</td></tr>
+<tr><td>acha a última ocorrência e não a primeira</td><td>a busca não para no primeiro achado</td></tr>
+<tr><td>demora com lista grande</td><td>é o custo linear: n comparações</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Por que a condição é <code>i &lt; tamanho(lista) e lista[i] != alvo</code>, nessa ordem?</p><label><input type="radio" name="q1"> porque <code>e</code> exige a ordem alfabética</label><label><input type="radio" name="q1"> porque a primeira parte protege o acesso: sem ela, o programa lê fora da lista</label><label><input type="radio" name="q1"> porque assim a busca fica mais rápida em listas ordenadas</label><label><input type="radio" name="q1"> porque <code>tamanho()</code> precisa vir antes de <code>lista[i]</code> sempre</label></div>
+
+<div class="mc" data-answer="3"><p class="mc-q">2. O que a busca deve devolver quando o item não existe?</p><label><input type="radio" name="q2"> 0, que é o começo da lista</label><label><input type="radio" name="q2"> o tamanho da lista</label><label><input type="radio" name="q2"> -1, que nunca é uma posição válida</label><label><input type="radio" name="q2"> <code>nulo</code>, para indicar ausência</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. Numa lista de 1.000 itens, qual é o pior caso da busca linear?</p><label><input type="radio" name="q3"> 1.001 comparações, quando o item não está na lista</label><label><input type="radio" name="q3"> 10 comparações, porque divide a lista</label><label><input type="radio" name="q3"> 1 comparação, sempre</label><label><input type="radio" name="q3"> 1.000.000 de comparações</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">enquanto i &lt; tamanho(lista) <input data-answer="e|and"> lista[i] != alvo faca</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>Busca linear é olhar <strong>um por um</strong>, do começo ao fim, até achar ou acabar a lista.</li>
+  <li>Não exige lista ordenada — é a busca que serve para qualquer lista.</li>
+  <li>A condição <code>i &lt; tamanho(lista) e lista[i] != alvo</code> tem duas partes: limite e conteúdo, nessa ordem.</li>
+  <li>O <code>e</code> é curto-circuito: a segunda parte nem é avaliada quando a primeira é falsa.</li>
+  <li>Devolva a <strong>posição</strong> quando ela interessa, <code>-1</code> quando não achou, e teste com <code>&gt;= 0</code>.</li>
+  <li><code>nulo</code> não serve como "não achei": não dá para comparar nem somar.</li>
+  <li>A versão com bandeira (<code>achou</code>) percorre tudo; a com <code>enquanto</code> para no primeiro achado.</li>
+  <li>Procurar <strong>todas</strong> as ocorrências exige percorrer a lista inteira — aí o <code>para</code> é o certo.</li>
+  <li><code>contem()</code> procura pedaço de texto e diferencia maiúscula de minúscula.</li>
+  <li>O custo é linear: até n + 1 comparações, e o pior caso é justamente quando não acha.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
