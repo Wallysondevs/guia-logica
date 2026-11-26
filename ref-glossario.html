@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossário — as palavras da programação explicadas em português | Guia Lógica</title>
+<meta name="description" content="Glossário de lógica de programação para quem nunca programou: mais de 60 termos explicados com exemplo real, em ordem alfabética e ligados às aulas do guia.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Glossário</span></h1>
+
+<p class="intro">A <strong>Ana</strong> começou a estudar programação num curso online e desistiu na terceira aula — não por causa do código, mas por causa das palavras. "Instancie um objeto", "passe o parâmetro", "verifique o retorno". Ela entendia a padaria, entendia a conta, entendia a lista de compras; o que ela não entendia era o vocabulário. Este glossário existe para isso. Cada termo vem com uma explicação em português de gente, um exemplo e, quando ajuda, a palavra equivalente do dia a dia. Não é para ler de ponta a ponta: é para consultar quando uma palavra aparecer e você não quiser parar a aula para procurar no dicionário.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>O vocabulário completo da lógica de programação, em ordem alfabética.</li>
+  <li>As quatro confusões que travam todo mundo no começo: parâmetro × argumento, retorno × saída, índice × posição, sintaxe × execução.</li>
+  <li>O que cada termo quer dizer <strong>nesta</strong> linguagem, não em outra.</li>
+  <li>Como ler um programa pequeno nomeando cada pedaço com o termo certo.</li>
+  <li>Os termos que vieram de outras linguagens e mudam de nome aqui.</li>
+  <li>Os símbolos do código e o nome de cada um.</li>
+  <li>Como usar o termo certo para procurar ajuda depois.</li>
+</ul>
+</div>
+
+<p>Os programas deste glossário foram rodados no interpretador do guia. Onde aparece <code>$ logica arquivo.alg</code>, a linha seguinte é a saída de verdade.</p>
+
+<hr>
+
+<h2>1. Como usar um glossário sem decorar nada</h2>
+
+<p>Ninguém aprende vocabulário lendo uma lista. Aprende-se usando. A regra prática é: quando uma palavra nova aparecer numa aula, venha aqui, leia a definição e volte. Depois de três ou quatro encontros com a mesma palavra, ela deixa de ser obstáculo. Programar é, em boa parte, aprender a nomear as coisas — e quem nomeia bem pensa melhor.</p>
+
+<p>Tem um segundo uso, mais avançado: quando você não consegue resolver um problema, muitas vezes é porque não sabe <em>como se chama</em> o que quer fazer. Saber que "repetir até uma condição deixar de valer" se chama <strong>laço com condição</strong>, e que a versão contada se chama <strong>laço com contador</strong>, transforma "não sei fazer" em "vou procurar por isso". Vocabulário é ferramenta de busca.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer…</th><th>A palavra é</th><th>Onde aprender</th></tr>
+<tr><td>guardar um valor com nome</td><td>variável / atribuição</td><td><a href="variavel.html">Variáveis</a></td></tr>
+<tr><td>escolher entre dois caminhos</td><td>condição / decisão</td><td>aula de <code>se</code></td></tr>
+<tr><td>repetir um pedaço</td><td>laço / repetição</td><td>aula de <code>para</code></td></tr>
+<tr><td>dar nome a um pedaço de programa</td><td>função</td><td>esta página e <a href="ref-funcoes.html">Funções Prontas</a></td></tr>
+<tr><td>guardar vários valores juntos</td><td>lista</td><td>aula de listas</td></tr>
+<tr><td>descobrir por que saiu errado</td><td>depuração</td><td>página de Depuração deste grupo</td></tr>
+<tr><td>entender a mensagem vermelha</td><td>erro de sintaxe / de execução</td><td><a href="ref-erros.html">Erros Comuns</a></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. As quatro confusões que travam todo mundo</h2>
+
+<p>Antes da lista alfabética, quatro pares de palavras que parecem iguais e não são. Se você entender só esta seção, já vale a leitura da página.</p>
+
+<p><strong>Parâmetro × argumento.</strong> O <em>parâmetro</em> é o nome que a função usa na definição: em <code>funcao dobro(x)</code>, o parâmetro é <code>x</code>. O <em>argumento</em> é o valor que você entrega na chamada: em <code>dobro(5)</code>, o argumento é <code>5</code>. Um é a fôrma, o outro é o recheio. Na prática, quase todo mundo diz "parâmetro" para as duas coisas e ninguém morre por isso — mas quando a mensagem de erro fala de "valores", ela está contando argumentos.</p>
+
+<p><strong>Retorno × saída.</strong> O <em>retorno</em> é o valor que a função devolve para quem a chamou, com <code>retorne</code>. A <em>saída</em> é o que aparece na tela, com <code>escreval</code>. São coisas independentes: uma função pode escrever e não devolver nada, devolver e não escrever nada, ou fazer as duas. Confundir os dois gera o clássico <code>nulo</code> na tela.</p>
+
+<p><strong>Índice × posição.</strong> A <em>posição</em> é como você conta: primeiro, segundo, terceiro. O <em>índice</em> é como o programa conta: 0, 1, 2. O primeiro item tem índice 0. Essa diferença de um é a origem do erro mais comum com listas.</p>
+
+<p><strong>Sintaxe × execução.</strong> O erro de <em>sintaxe</em> acontece na leitura: o programa nem começa, e a tela fica vazia. O erro de <em>execução</em> acontece no meio: parte da saída já saiu e o programa para. Saber qual dos dois você tem decide se o defeito está na forma ou no valor.</p>
+
+<pre class="file" data-file="apresenta.alg">funcao dobro(x)
+  retorne x * 2
+fimfuncao
+
+nome = "Ana"
+idade = 28
+escreval(nome, " tem ", idade, " anos")
+escreval("o dobro de 5 é ", dobro(5))</pre>
+
+<pre class="term">$ logica apresenta.alg
+Ana tem 28 anos
+o dobro de 5 é 10</pre>
+
+<dl class="anatomy">
+  <dt>funcao dobro(x)</dt><dd>a <strong>definição</strong>: cria uma função chamada <code>dobro</code> com um <strong>parâmetro</strong>, <code>x</code>. Daqui até o <code>fimfuncao</code>, tudo pertence a ela.</dd>
+  <dt>retorne x * 2</dt><dd>o <strong>retorno</strong>: a função devolve o valor de <code>x * 2</code> para quem a chamou. É a única saída de valor que existe aqui.</dd>
+  <dt>nome = "Ana"</dt><dd>uma <strong>atribuição</strong>: cria a <strong>variável</strong> <code>nome</code> com um valor do tipo <strong>texto</strong>.</dd>
+  <dt>escreval(nome, " tem ", idade, " anos")</dt><dd>uma <strong>chamada</strong> de função pronta, com quatro <strong>argumentos</strong>. O resultado dela é a <strong>saída</strong> na tela — e o retorno é <code>nulo</code>, que ninguém usa.</dd>
+  <dt>dobro(5)</dt><dd>uma chamada da função sua, com o <strong>argumento</strong> <code>5</code>. O <strong>retorno</strong> <code>10</code> entra direto como argumento do <code>escreval</code> de fora.</dd>
+</dl>
+
+<p>Leia o programa acima nomeando cada pedaço com o termo certo. <code>funcao</code> é a <strong>definição</strong> de uma função chamada <code>dobro</code>, com um <strong>parâmetro</strong> chamado <code>x</code> e um <strong>retorno</strong>. <code>nome</code> e <code>idade</code> são <strong>variáveis</strong> criadas por <strong>atribuição</strong>. <code>nome, " tem ", idade</code> são três <strong>argumentos</strong> de <code>escreval</code>. <code>dobro(5)</code> é uma <strong>chamada</strong> com o argumento <code>5</code>. E o resultado <code>10</code> é o <strong>retorno</strong> dessa chamada, usado como argumento de outro <code>escreval</code>.</p>
+
+<hr>
+
+<h2>3. Termos de A a C</h2>
+
+<dl class="glossario">
+  <dt><strong>acumulador</strong></dt>
+  <dd>Uma variável que vai somando valores a cada volta de um laço. Nasce em zero (ou em 1, se for multiplicação) e cresce dentro do bloco. O erro clássico é zerá-la <em>dentro</em> do laço, o que apaga tudo a cada volta.</dd>
+  <dt><strong>algoritmo</strong></dt>
+  <dd>A sequência de passos que resolve um problema, independente da linguagem. "Some as notas, divida pela quantidade" é um algoritmo; o código é uma das formas de escrevê-lo. Uma receita de bolo é um algoritmo com ingredientes.</dd>
+  <dt><strong>argumento</strong></dt>
+  <dd>O valor entregue a uma função na chamada. Em <code>max(3, 9)</code> há dois argumentos: <code>3</code> e <code>9</code>. A quantidade é parte do contrato: <code>max</code> quer exatamente dois.</dd>
+  <dt><strong>aritmética</strong></dt>
+  <dd>As contas básicas: soma, subtração, multiplicação, divisão e resto. Na nossa linguagem, os símbolos são <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> e <code>%</code>.</dd>
+  <dt><strong>atribuição</strong></dt>
+  <dd>A ordem "guarde este valor nesta variável", escrita com <code>=</code>. Não é comparação. A direita é calculada primeiro, e o resultado é guardado na caixa da esquerda: <code>total = total + 1</code> funciona porque o valor antigo é lido antes de ser substituído.</dd>
+  <dt><strong>bloco</strong></dt>
+  <dd>Um pedaço de programa que pertence a um comando maior. Começa na linha do <code>se</code>/<code>enquanto</code>/<code>para</code>/<code>funcao</code> e termina no fecho correspondente. A indentação mostra o bloco; quem o define é o fecho.</dd>
+  <dt><strong>bug</strong></dt>
+  <dd>Um defeito no programa. A palavra vem de "inseto" em inglês; a origem mais contada é uma mariposa presa num relé nos anos 1940. Aqui preferimos "defeito", mas você vai ver "bug" em todo lugar.</dd>
+  <dt><strong>caractere</strong></dt>
+  <dd>Cada símbolo de um texto, incluindo espaço e pontuação. <code>"Ana Souza"</code> tem 9 caracteres — e <code>tamanho()</code> devolve exatamente isso.</dd>
+  <dt><strong>chamada</strong></dt>
+  <dd>O ato de pedir que uma função rode: nome, parênteses e argumentos. <code>dobro(5)</code> é uma chamada. Escrever só <code>dobro</code>, sem parênteses, é mencionar a função, não chamá-la.</dd>
+  <dt><strong>comentário</strong></dt>
+  <dd>Texto que o programa ignora, marcado com <code>//</code>. Serve para explicar o porquê. Não é testado, então pode mentir se o código mudar.</dd>
+  <dt><strong>comparação</strong></dt>
+  <dd>Uma pergunta que devolve <code>verdadeiro</code> ou <code>falso</code>: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>. Não muda nada: só responde.</dd>
+  <dt><strong>concatenação</strong></dt>
+  <dd>Juntar dois textos em um só, com <code>+</code>. <code>"Ana" + " Souza"</code> dá <code>"Ana Souza"</code>. Quando um dos lados é número, ele vira texto e entra na fila — e é aí que nasce o <code>"2" + 3 = 23</code>.</dd>
+  <dt><strong>condição</strong></dt>
+  <dd>A pergunta de sim ou não que decide o caminho. Fica entre <code>se</code> e <code>entao</code>, ou entre <code>enquanto</code> e <code>faca</code>. Pode ser uma comparação, uma variável lógica ou qualquer valor (zero, vazio e nulo contam como falso).</dd>
+  <dt><strong>contador</strong></dt>
+  <dd>Uma variável que conta voltas. No <code>para</code>, o contador é criado e controlado pelo próprio laço, e não pode ser alterado dentro do bloco. No <code>enquanto</code>, você cria, soma e testa.</dd>
+  <dt><strong>conversão</strong></dt>
+  <dd>Trocar um valor de tipo sem mudar o significado: <code>numero("42")</code> dá o número 42; <code>texto(42)</code> dá o texto <code>"42"</code>. Aqui nada converte sozinho — exceto o <code>+</code>, que junta quando vê texto.</dd>
+</dl>
+
+<hr>
+
+<h2>4. Termos de D a F</h2>
+
+<dl class="glossario">
+  <dt><strong>dado</strong></dt>
+  <dd>Um valor que o programa guarda, recebe ou devolve. "Dado" é a palavra genérica: um número, um texto, uma lista. Dado de entrada vem do teclado; dado de saída vai para a tela.</dd>
+  <dt><strong>decimais</strong></dt>
+  <dd>As casas depois do ponto. Aqui o separador é o <strong>ponto</strong>: <code>49.90</code>. A vírgula separa argumentos, então não pode ter dois sentidos. E zero à direita não é guardado: <code>49.90</code> aparece como <code>49.9</code>.</dd>
+  <dt><strong>decisão</strong></dt>
+  <dd>O bloco que escolhe um caminho, escrito com <code>se … entao … senao … fimse</code>. Quando precisa de mais de dois caminhos, usa-se <code>senao se</code> em cadeia.</dd>
+  <dt><strong>definição</strong></dt>
+  <dd>O trecho que cria uma função ou variável. A definição da função é o bloco <code>funcao … fimfuncao</code>; a da variável é a primeira atribuição. Só existe o que foi definido antes de ser usado.</dd>
+  <dt><strong>depuração</strong></dt>
+  <dd>O trabalho de encontrar e corrigir defeitos. A palavra em inglês é <em>debugging</em>. O método é sempre: reproduzir, isolar, corrigir, testar de novo.</dd>
+  <dt><strong>entrada</strong></dt>
+  <dd>O que o programa recebe de fora, normalmente pelo teclado, com <code>leia(variavel)</code>. Também se chama "input" em outras linguagens — aqui é entrada.</dd>
+  <dt><strong>erro de execução</strong></dt>
+  <dd>O que acontece com o programa já rodando: variável que não existe, divisão por zero, índice fora da lista. Começa com <code>Erro na linha N:</code>, sem o "de sintaxe". O que já saiu fica na tela.</dd>
+  <dt><strong>erro de sintaxe</strong></dt>
+  <dd>O que impede o programa de começar: falta <code>entao</code>, falta <code>fimse</code>, aspas abertas. Começa com <code>Erro de sintaxe na linha N:</code> e não produz saída nenhuma.</dd>
+  <dt><strong>escopo</strong></dt>
+  <dd>O conjunto de nomes que existem num ponto do programa. Uma função tem escopo próprio: enxerga as variáveis globais, mas o que ela cria morre quando termina.</dd>
+  <dt><strong>expressão</strong></dt>
+  <dd>Qualquer pedaço de código que produz um valor: <code>2 + 3</code>, <code>tamanho(nome)</code>, <code>x &gt; 0</code>. Uma expressão pode ser usada onde se espera um valor — inclusive dentro de outra expressão.</dd>
+  <dt><strong>falso</strong></dt>
+  <dd>Um dos dois valores lógicos. Escrito <code>falso</code>, sem aspas. Zero, texto vazio, lista vazia e <code>nulo</code> também "valem como falso" numa condição, mas não são o valor <code>falso</code>.</dd>
+  <dt><strong>fim</strong></dt>
+  <dd>Não é uma palavra da linguagem. O fim de um bloco é marcado pelo fecho específico: <code>fimse</code>, <code>fimpara</code>, <code>fimenquanto</code>, <code>fimfuncao</code>.</dd>
+  <dt><strong>função</strong></dt>
+  <dd>Um pedaço de programa com nome, que recebe valores e devolve um resultado. Serve para não repetir código e para dar nome a uma ideia. <code>funcao soma(a, b)</code> … <code>fimfuncao</code>.</dd>
+  <dt><strong>função pronta</strong></dt>
+  <dd>A que já vem na linguagem: <code>tamanho</code>, <code>arredonde</code>, <code>max</code>, <code>texto</code> e as outras. Você chama pelo nome; não precisa escrever o corpo.</dd>
+</dl>
+
+<pre class="file" data-file="contas.alg">preco = 10
+quantidade = 3
+total = preco * quantidade
+desconto = total * 0.1
+escreval("total: ", total)
+escreval("desconto: ", desconto)
+escreval("a pagar: ", total - desconto)
+escreval("resto da divisão por 7: ", total % 7)</pre>
+
+<pre class="term">$ logica contas.alg
+total: 30
+desconto: 3
+a pagar: 27
+resto da divisão por 7: 2</pre>
+
+<p>Nesse programa, <code>preco</code>, <code>quantidade</code>, <code>total</code> e <code>desconto</code> são <strong>variáveis</strong>; cada linha com <code>=</code> é uma <strong>atribuição</strong>; <code>preco * quantidade</code> é uma <strong>expressão</strong>; e <code>total * 0.1</code> é a expressão que calcula 10% — o famoso "por cento" é só uma divisão por 100 disfarçada.</p>
+
+<hr>
+
+<h2>5. Termos de G a I</h2>
+
+<dl class="glossario">
+  <dt><strong>global</strong></dt>
+  <dd>A variável criada fora de qualquer função, visível no programa inteiro. Uma função pode alterá-la se usar o mesmo nome — e é justamente por isso que variáveis globais demais tornam o programa difícil de testar.</dd>
+  <dt><strong>identação / indentação</strong></dt>
+  <dd>O recuo no começo das linhas. Aqui é livre para o computador e valiosa para o leitor: mostra o desenho dos blocos. Em Python é obrigatória e faz parte da sintaxe; aqui não.</dd>
+  <dt><strong>índice</strong></dt>
+  <dd>O número que indica a posição de um item na lista ou de um caractere no texto. Começa em <strong>zero</strong>. Numa lista de 3 itens, os índices válidos são 0, 1 e 2.</dd>
+  <dt><strong>instrução</strong></dt>
+  <dd>Uma linha de comando do programa: uma atribuição, uma chamada de <code>escreval</code>, o começo de um bloco. Também chamada de "comando".</dd>
+  <dt><strong>inteiro</strong></dt>
+  <dd>Número sem casas decimais: <code>7</code>, <code>-3</code>, <code>0</code>. A função <code>inteiro()</code> transforma um real em inteiro cortando as casas (não arredondando).</dd>
+  <dt><strong>interpretador</strong></dt>
+  <dd>O programa que lê o seu código e executa. O do guia roda no navegador (nas caixas) e na linha de comando. Ele lê o programa inteiro antes de executar, e por isso erro de sintaxe não produz saída.</dd>
+  <dt><strong>iteração</strong></dt>
+  <dd>Uma volta de um laço. "Iterar" é repetir. Três itens processados num <code>para</code> são três iterações. O termo aparece bastante em textos técnicos; aqui também chamamos de "volta".</dd>
+</dl>
+
+<hr>
+
+<h2>6. Termos de J a M</h2>
+
+<dl class="glossario">
+  <dt><strong>laço</strong></dt>
+  <dd>Um bloco que se repete. Há dois tipos: com condição (<code>enquanto</code>), que repete enquanto algo for verdade, e com contador (<code>para</code>), que repete um número conhecido de vezes. O laço com condição pode não rodar nunca; o com contador decide isso pelos limites.</dd>
+  <dt><strong>leitura</strong></dt>
+  <dd>Receber um dado de fora. Aqui é o <code>leia(variavel)</code>, que lê uma linha. Se a variável já era número, converte; se não conseguir, o programa para com erro de entrada.</dd>
+  <dt><strong>lista</strong></dt>
+  <dd>Uma sequência ordenada de valores, escrita entre colchetes: <code>[7, 9, 10]</code>. Tem tamanho, itens acessíveis por índice e funções próprias (<code>acrescente</code>, <code>remova</code>). Em outras linguagens chama-se "array" ou "vetor".</dd>
+  <dt><strong>literal</strong></dt>
+  <dd>Um valor escrito direto no código, sem conta: <code>42</code>, <code>"Ana"</code>, <code>verdadeiro</code>, <code>[1, 2]</code>. O oposto de literal é o valor que vem de uma variável ou de uma chamada.</dd>
+  <dt><strong>lógica</strong></dt>
+  <dd>O raciocínio que decide o que fazer. Em programação, virou também o nome do tipo de valor que só tem duas possibilidades: <code>verdadeiro</code> e <code>falso</code>.</dd>
+  <dt><strong>lógico</strong></dt>
+  <dd>O tipo de valor com dois estados. Serve para guardar respostas de perguntas: <code>aprovado = nota &gt;= 7</code>. Impresso na tela como <code>verdadeiro</code> ou <code>falso</code>.</dd>
+  <dt><strong>média</strong></dt>
+  <dd>A soma dividida pela quantidade. O algoritmo é simples e cheio de armadilhas: somar tudo num acumulador, dividir pelo <em>número certo</em> de itens — e não esquecer que a divisão aqui é real.</dd>
+  <dt><strong>módulo</strong></dt>
+  <dd>Outro nome para o resto da divisão, o operador <code>%</code>. <code>7 % 2</code> é <code>1</code>. Em matemática, "módulo" também significa valor absoluto (<code>abs</code>); em programação, quase sempre é o resto.</dd>
+</dl>
+
+<pre class="file" data-file="lista.alg">notas = [7, 9, 10]
+soma = 0
+para i de 0 ate tamanho(notas) - 1 faca
+  soma = soma + notas[i]
+fimpara
+media = soma / tamanho(notas)
+escreval("soma: ", soma)
+escreval("média: ", media)</pre>
+
+<pre class="term">$ logica lista.alg
+soma: 26
+média: 8.66666666666667</pre>
+
+<p>Esse programa é o retrato do vocabulário: uma <strong>lista</strong> de notas, um <strong>acumulador</strong> nascendo em zero, um <strong>laço com contador</strong> que vai do índice <code>0</code> até <code>tamanho - 1</code>, uma <strong>iteração</strong> por item, uma <strong>chamada</strong> de função pronta duas vezes e uma <strong>atribuição</strong> final com a <strong>média</strong>. Tudo o que você aprendeu até aqui está em seis linhas.</p>
+
+<hr>
+
+<h2>7. Termos de N a P</h2>
+
+<dl class="glossario">
+  <dt><strong>nome</strong></dt>
+  <dd>O identificador de uma variável ou função. Regras: começa com letra ou <code>_</code>, sem acento, sem espaço, e maiúscula é outra caixa. Nome bom é o que dispensa comentário: <code>total_da_compra</code> em vez de <code>x</code>.</dd>
+  <dt><strong>nulo</strong></dt>
+  <dd>A ausência de valor, escrita <code>nulo</code>. Não é zero e não é texto vazio: é "não tem nada aqui". Aparece quando o <code>leia</code> não recebe entrada ou quando uma função termina sem <code>retorne</code>.</dd>
+  <dt><strong>número real</strong></dt>
+  <dd>Número com casas decimais, escrito com ponto: <code>3.5</code>, <code>49.90</code>. Guardado em binário, então nem todo valor é exato — <code>0.1 + 0.2</code> não é exatamente <code>0.3</code>.</dd>
+  <dt><strong>operador</strong></dt>
+  <dd>O símbolo ou palavra que faz uma operação com um ou dois valores: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>, as comparações, <code>e</code>, <code>ou</code>, <code>nao</code>.</dd>
+  <dt><strong>operando</strong></dt>
+  <dd>Cada valor que entra numa operação. Em <code>7 + 2</code>, os operandos são <code>7</code> e <code>2</code>. Em <code>nao pronto</code>, o operando é <code>pronto</code>.</dd>
+  <dt><strong>parâmetro</strong></dt>
+  <dd>O nome que a função dá ao valor que recebe, na definição. Em <code>funcao dobro(x)</code>, <code>x</code> é o parâmetro. O valor concreto entregue na chamada é o <strong>argumento</strong>.</dd>
+  <dt><strong>passo</strong></dt>
+  <dd>O quanto o contador do <code>para</code> anda a cada volta. Sem ele, vale 1. Pode ser negativo: <code>para i de 10 ate 1 passo -2 faca</code> conta 10, 8, 6, 4, 2. Passo zero é erro.</dd>
+  <dt><strong>pilha de chamadas</strong></dt>
+  <dd>A lista de funções que estão rodando ao mesmo tempo, uma dentro da outra. Quando a recursão não tem fim, a pilha cresce até o limite de 1.000 e o programa para com <code>chamadas demais</code>.</dd>
+  <dt><strong>precedência</strong></dt>
+  <dd>A ordem em que as operações acontecem numa expressão. Parênteses primeiro, depois <code>nao</code>, depois <code>* / %</code>, depois <code>+ -</code>, depois comparações, depois <code>e</code>, depois <code>ou</code>.</dd>
+  <dt><strong>programa</strong></dt>
+  <dd>O arquivo inteiro: a lista de instruções que o interpretador executa. Um programa pode ter funções, laços e decisões; um <em>algoritmo</em> é a ideia, o programa é a realização.</dd>
+  <dt><strong>pseudocódigo</strong></dt>
+  <dd>Código escrito para ser lido por gente, com palavras da língua em vez de símbolos de uma linguagem específica. É o que este guia usa: <code>se</code>, <code>para</code>, <code>escreval</code>.</dd>
+</dl>
+
+<hr>
+
+<h2>8. Termos de Q a S</h2>
+
+<dl class="glossario">
+  <dt><strong>recursão</strong></dt>
+  <dd>Uma função que chama a si mesma. Precisa de um caso base que devolva sem chamar de novo; sem ele, o programa para em <code>chamadas demais (mais de 1.000)</code>. O fatorial e a contagem de pastas são exemplos clássicos.</dd>
+  <dt><strong>repetição</strong></dt>
+  <dd>O mesmo que laço. A escolha entre <code>para</code> e <code>enquanto</code> é sobre o que você sabe: se sabe quantas vezes, use <code>para</code>; se depende de uma condição que muda, use <code>enquanto</code>.</dd>
+  <dt><strong>resultado</strong></dt>
+  <dd>O valor que sai de uma conta ou de uma chamada de função. Em <code>total = preco * 3</code>, o resultado é o que fica guardado em <code>total</code>.</dd>
+  <dt><strong>retorno</strong></dt>
+  <dd>O valor que a função devolve, escrito com <code>retorne</code>. Sem <code>retorne</code>, a função devolve <code>nulo</code>. Não confunda com a saída na tela.</dd>
+  <dt><strong>saída</strong></dt>
+  <dd>O que o programa mostra, com <code>escreva</code> (sem pular linha) ou <code>escreval</code> (pulando). É o que você compara com o esperado para saber se funcionou.</dd>
+  <dt><strong>sequência</strong></dt>
+  <dd>A ordem em que os comandos rodam: de cima para baixo, uma linha por vez. É a primeira ideia da programação e a que explica por que a ordem das linhas importa tanto.</dd>
+  <dt><strong>sintaxe</strong></dt>
+  <dd>As regras de forma da linguagem: o que pode ser escrito e como. Errar a sintaxe impede o programa de rodar. A sintaxe é da linguagem; a lógica é sua.</dd>
+  <dt><strong>soma</strong></dt>
+  <dd>O operador <code>+</code>, quando os dois lados são números. Quando um dos lados é texto, o mesmo <code>+</code> <strong>junta</strong> em vez de somar.</dd>
+</dl>
+
+<hr>
+
+<h2>9. Termos de T a Z</h2>
+
+<dl class="glossario">
+  <dt><strong>tabela-verdade</strong></dt>
+  <dd>A tabela que mostra o resultado de <code>e</code>, <code>ou</code> e <code>nao</code> para todas as combinações de verdadeiro e falso. Quatro linhas resolvem qualquer dúvida sobre condições compostas.</dd>
+  <dt><strong>teste de mesa</strong></dt>
+  <dd>A técnica de acompanhar o programa no papel, uma linha por vez, anotando o valor de cada variável. Serve para achar o ponto exato onde o resultado real se separa do esperado.</dd>
+  <dt><strong>tipo</strong></dt>
+  <dd>A espécie de um valor: número inteiro, número real, texto, lógico, lista ou nulo. Decide quais operações fazem sentido. Tipos diferentes não se misturam sem conversão explícita.</dd>
+  <dt><strong>variável</strong></dt>
+  <dd>Uma caixa com etiqueta: o nome fica, o conteúdo muda. Criada na primeira atribuição, sem declaração. O conteúdo válido é sempre o da última atribuição executada.</dd>
+  <dt><strong>variável local</strong></dt>
+  <dd>A que nasce dentro de uma função e não existe fora dela. É o oposto da global. Preferir locais torna cada função previsível: mesmas entradas, mesma saída.</dd>
+  <dt><strong>verdadeiro</strong></dt>
+  <dd>Um dos dois valores lógicos, escrito <code>verdadeiro</code>, sem aspas. É o que uma comparação devolve quando a resposta é sim.</dd>
+  <dt><strong>vetor</strong></dt>
+  <dd>Nome antigo (e ainda comum) para lista. Aqui dizemos <strong>lista</strong>. Em outras linguagens, "array" e "vetor" querem dizer a mesma coisa.</dd>
+  <dt><strong>volta</strong></dt>
+  <dd>Uma passagem completa pelo corpo de um laço. "Deu três voltas" é o mesmo que "iterou três vezes". O motor do guia aceita até 10 milhões de voltas no total de um programa.</dd>
+</dl>
+
+<hr>
+
+<h2>10. Termos que mudam de nome nesta linguagem</h2>
+
+<p>Se você já viu um tutorial de Python ou JavaScript, vai reconhecer as ideias e estranhar as palavras. A tabela abaixo é o tradutor.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você viu em outra linguagem</th><th>Aqui se chama</th><th>Exemplo daqui</th></tr>
+<tr><td><code>print</code> / <code>console.log</code></td><td>escreva / escreval</td><td><code>escreval("oi")</code></td></tr>
+<tr><td><code>input</code> / <code>scanf</code></td><td>leia</td><td><code>leia(nome)</code></td></tr>
+<tr><td><code>if</code> / <code>else</code></td><td>se / senao</td><td><code>se x &gt; 0 entao</code></td></tr>
+<tr><td><code>elif</code> / <code>else if</code></td><td>senao se</td><td><code>senao se x == 0 entao</code></td></tr>
+<tr><td><code>while</code></td><td>enquanto</td><td><code>enquanto i &lt; 10 faca</code></td></tr>
+<tr><td><code>for</code> / <code>range</code></td><td>para … de … ate</td><td><code>para i de 1 ate 10 faca</code></td></tr>
+<tr><td><code>def</code> / <code>function</code></td><td>funcao</td><td><code>funcao soma(a, b)</code></td></tr>
+<tr><td><code>return</code></td><td>retorne</td><td><code>retorne a + b</code></td></tr>
+<tr><td><code>true</code> / <code>false</code></td><td>verdadeiro / falso</td><td><code>pronto = verdadeiro</code></td></tr>
+<tr><td><code>null</code> / <code>None</code></td><td>nulo</td><td><code>x = nulo</code></td></tr>
+<tr><td><code>and</code> / <code>or</code> / <code>not</code></td><td>e / ou / nao</td><td><code>se a e nao b entao</code></td></tr>
+<tr><td><code>array</code> / <code>list</code></td><td>lista</td><td><code>[1, 2, 3]</code></td></tr>
+<tr><td><code>len</code> / <code>length</code></td><td>tamanho</td><td><code>tamanho(nome)</code></td></tr>
+<tr><td><code>str</code> / <code>String()</code></td><td>texto</td><td><code>texto(42)</code></td></tr>
+<tr><td><code>int</code> / <code>parseInt</code></td><td>inteiro / numero</td><td><code>numero("42")</code></td></tr>
+<tr><td><code>round</code></td><td>arredonde</td><td><code>arredonde(3.5)</code></td></tr>
+<tr><td><code>Math.abs</code></td><td>abs</td><td><code>abs(-8)</code></td></tr>
+<tr><td><code>Math.random</code></td><td>sorteie</td><td><code>sorteie(1, 6)</code></td></tr>
+<tr><td><code>++</code></td><td>não existe: some 1 na mão</td><td><code>i = i + 1</code></td></tr>
+<tr><td><code>break</code> / <code>continue</code></td><td>não existem aqui</td><td>controle a condição do laço</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>11. Quando dá errado: vocabulário trocado</h2>
+
+<p>As três confusões da seção 2 têm consequências concretas. Cada cenário abaixo mostra o programa errado e a mensagem real que aparece.</p>
+
+<div class="cenario">
+<strong>Cenário 1 — confundir parâmetro com argumento</strong>
+<p>A função foi definida com dois parâmetros, e a chamada entregou três argumentos. O nome "media" é o mesmo, mas a conta de valores não fecha.</p>
+<pre class="file" data-file="tres.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+escreval(media(1, 2, 3))</pre>
+<pre class="out">Erro na linha 5: a função "media" espera 2 valores, mas recebeu 3</pre>
+<p>A mensagem fala em "valores" (os argumentos) e não nos nomes dos parâmetros. O conserto pode ser tirar um argumento ou acrescentar um parâmetro à definição — duas decisões diferentes, e o vocabulário ajuda a escolher: o problema está no número de <em>argumentos</em>.</p>
+</div>
+
+<div class="cenario">
+<strong>Cenário 2 — confundir retorno com saída</strong>
+<p>A função escreve na tela mas não devolve nada. Quem chama recebe <code>nulo</code>, e o <code>escreval</code> de fora mostra isso.</p>
+<pre class="file" data-file="grita.alg">funcao grita(t)
+  escreval(maiusculo(t))
+fimfuncao
+
+escreval(grita("oi"))</pre>
+<pre class="out">OI
+nulo</pre>
+<p>Duas linhas na tela: o <code>OI</code> veio do <code>escreval</code> de dentro; o <code>nulo</code> é o retorno vazio, mostrado pelo <code>escreval</code> de fora. O conserto é escolher: se a função deve devolver o texto, use <code>retorne maiusculo(t)</code>; se deve só mostrar, chame <code>grita("oi")</code> sem <code>escreval</code> em volta.</p>
+</div>
+
+<div class="cenario">
+<strong>Cenário 3 — confundir índice com posição</strong>
+<p>A Ana quis o terceiro item da lista e escreveu <code>3</code>, pensando em "terceiro". O programa conta a partir de zero, e o índice 3 é o quarto.</p>
+<pre class="file" data-file="terceiro.alg">frutas = ["pão", "leite", "café"]
+escreval(frutas[3])</pre>
+<pre class="out">Erro na linha 2: índice 3 fora da lista (tamanho 3)</pre>
+<p>A lista tem três itens, então os índices vão de 0 a 2. O terceiro item é <code>frutas[2]</code>. A mensagem dá os dois números — índice pedido e tamanho — que é tudo o que você precisa para converter "posição" em "índice": <strong>índice = posição − 1</strong>.</p>
+</div>
+
+<div class="trylogica" data-goal="cmd:tamanho out:letras: 9">
+<p class="try-task"><strong>Missão:</strong> o programa diz que o nome tem 9 letras, mas o 9 está escrito à mão. Troque pelo valor real, usando a função pronta <code>tamanho()</code> — se o nome mudar, a conta continua certa.</p>
+<pre class="script" data-file="programa.alg">nome = "Ana Souza"
+letras = 9
+escreval("letras: ", letras)</pre>
+<pre class="solucao" data-file="programa.alg">nome = "Ana Souza"
+letras = tamanho(nome)
+escreval("letras: ", letras)</pre>
+</div>
+
+<hr>
+
+<h2>12. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Palavra</th><th>Em uma frase</th></tr>
+<tr><td>algoritmo</td><td>a receita que resolve o problema</td></tr>
+<tr><td>programa</td><td>a receita escrita na linguagem</td></tr>
+<tr><td>variável</td><td>caixa com etiqueta que guarda valor</td></tr>
+<tr><td>atribuição</td><td>a ordem de guardar, com <code>=</code></td></tr>
+<tr><td>expressão</td><td>pedaço de código que vale um valor</td></tr>
+<tr><td>tipo</td><td>a espécie do valor (número, texto, lógico, lista)</td></tr>
+<tr><td>condição</td><td>pergunta de sim ou não</td></tr>
+<tr><td>laço</td><td>bloco que se repete</td></tr>
+<tr><td>iteração</td><td>uma volta do laço</td></tr>
+<tr><td>função</td><td>pedaço de programa com nome e resultado</td></tr>
+<tr><td>parâmetro</td><td>o nome do valor na definição</td></tr>
+<tr><td>argumento</td><td>o valor entregue na chamada</td></tr>
+<tr><td>retorno</td><td>o valor que a função devolve</td></tr>
+<tr><td>escopo</td><td>onde um nome existe</td></tr>
+<tr><td>índice</td><td>a posição na lista, começando em zero</td></tr>
+<tr><td>depuração</td><td>achar e corrigir defeito</td></tr>
+<tr><td>sintaxe</td><td>as regras de forma da linguagem</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Símbolo</th><th>Nome</th><th>Exemplo</th></tr>
+<tr><td><code>=</code></td><td>atribuição</td><td><code>total = 0</code></td></tr>
+<tr><td><code>==</code></td><td>igualdade (pergunta)</td><td><code>x == 0</code></td></tr>
+<tr><td><code>!=</code></td><td>diferença</td><td><code>x != 0</code></td></tr>
+<tr><td><code>&gt;</code> <code>&lt;</code></td><td>maior, menor</td><td><code>nota &gt; 7</code></td></tr>
+<tr><td><code>&gt;=</code> <code>&lt;=</code></td><td>maior ou igual, menor ou igual</td><td><code>nota &gt;= 7</code></td></tr>
+<tr><td><code>+</code> <code>-</code></td><td>soma, subtração</td><td><code>a + b</code></td></tr>
+<tr><td><code>*</code> <code>/</code></td><td>multiplicação, divisão</td><td><code>a * b</code></td></tr>
+<tr><td><code>%</code></td><td>resto (módulo)</td><td><code>n % 2</code></td></tr>
+<tr><td><code>( )</code></td><td>parênteses: agrupar ou chamar</td><td><code>(a + b) / 2</code></td></tr>
+<tr><td><code>[ ]</code></td><td>colchetes: lista ou índice</td><td><code>notas[0]</code></td></tr>
+<tr><td><code>//</code></td><td>comentário</td><td><code>// nota do dia</code></td></tr>
+<tr><td><code>" "</code></td><td>aspas: delimitam texto</td><td><code>"Ana"</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="cmd:retorne\s+x\s*\*\s*2 out:dobro: 10">
+<p class="try-task"><strong>Missão:</strong> a função <code>dobro</code> deveria devolver o dobro, mas devolve o número mais dois. Conserte o <code>retorne</code> para a saída ser <code>dobro: 10</code>.</p>
+<pre class="script" data-file="programa.alg">funcao dobro(x)
+  retorne x + 2
+fimfuncao
+escreval("dobro: ", dobro(5))</pre>
+<pre class="solucao" data-file="programa.alg">funcao dobro(x)
+  retorne x * 2
+fimfuncao
+escreval("dobro: ", dobro(5))</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. O que é um <strong>argumento</strong>?</p><label><input type="radio" name="q1"> o nome que a função usa na definição</label><label><input type="radio" name="q1"> o valor entregue à função na chamada</label><label><input type="radio" name="q1"> o resultado que a função devolve</label><label><input type="radio" name="q1"> a mensagem de erro da função</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. Numa lista de 5 itens, quais são os índices válidos?</p><label><input type="radio" name="q2"> 1 a 5</label><label><input type="radio" name="q2"> 0 a 5</label><label><input type="radio" name="q2"> 1 a 4</label><label><input type="radio" name="q2"> 0 a 4</label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. O que acontece com um programa que tem erro de <strong>sintaxe</strong>?</p><label><input type="radio" name="q3"> nada é executado: nenhuma saída aparece</label><label><input type="radio" name="q3"> ele roda até a linha do erro e mostra o que já saiu</label><label><input type="radio" name="q3"> ele roda e ignora a linha errada</label><label><input type="radio" name="q3"> ele mostra o resultado com um aviso amarelo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">notas = [7, 9, 10]<br>escreval("última nota: ", notas[<input data-answer="tamanho(notas) - 1|tamanho(notas)-1|2">]) &nbsp;// o último índice</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Algoritmo</strong> é a ideia; <strong>programa</strong> é a ideia escrita numa linguagem; <strong>código</strong> é o texto do programa.</li>
+  <li><strong>Variável</strong> é caixa com etiqueta; <strong>atribuição</strong> é a ordem de guardar; <strong>expressão</strong> é todo pedaço que vale um valor.</li>
+  <li><strong>Parâmetro</strong> é o nome na definição; <strong>argumento</strong> é o valor na chamada; <strong>retorno</strong> é o que a função devolve.</li>
+  <li><strong>Retorno</strong> não é <strong>saída</strong>: um devolve valor, o outro escreve na tela.</li>
+  <li><strong>Índice</strong> começa em zero; a posição que você conta começa em um. Índice = posição − 1.</li>
+  <li><strong>Erro de sintaxe</strong> impede o programa de rodar; <strong>erro de execução</strong> para no meio, deixando na tela o que já saiu.</li>
+  <li><strong>Laço</strong> é repetição; <strong>iteração</strong> é uma volta; <strong>acumulador</strong> soma valores entre voltas.</li>
+  <li><strong>Escopo</strong> é onde um nome existe: variável local morre no fim da função, global vive no programa todo.</li>
+  <li>Quem sabe o nome da coisa sabe o que procurar — vocabulário é ferramenta de busca, não enfeite.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

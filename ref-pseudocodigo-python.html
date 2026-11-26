@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pseudocódigo × Python — o mesmo programa nas duas línguas | Guia Lógica</title>
+<meta name="description" content="Comparação lado a lado entre o pseudocódigo do guia e Python 3: palavras, saída, entrada, decisões, laços, funções, listas e as diferenças reais de número.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Pseudocódigo × Python</span></h1>
+
+<p class="intro">A <strong>Ana</strong> aprendeu a fazer a conta do caixa no papel, com as palavras da padaria. Agora quer passar isso para o computador da loja, e o técnico instalou Python. Ela abre um tutorial e encontra <code>print</code>, <code>if</code>, <code>while</code>, <code>def</code> — palavras em inglês, dois pontos no fim das linhas, recuo obrigatório. A ideia que ela já sabe continua valendo; o que muda é o idioma. Esta página é o dicionário entre os dois. Cada programa aparece nas duas línguas, rodado de verdade, com a saída de cada um. E as diferenças que aparecem no meio não são detalhe: são o motivo pelo qual "o mesmo algoritmo" pode dar resultados diferentes.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que vale aprender pseudocódigo antes de uma linguagem de verdade.</li>
+  <li>O mesmo programa escrito nas duas línguas, linha por linha.</li>
+  <li>A tabela de tradução das palavras: <code>se</code> vira <code>if</code>, <code>escreval</code> vira <code>print</code>.</li>
+  <li>Como mostrar na tela e como ler do teclado em cada uma.</li>
+  <li>Decisões e laços: <code>fimse</code> × dois pontos e recuo.</li>
+  <li>Funções: <code>funcao</code> × <code>def</code>, <code>retorne</code> × <code>return</code>.</li>
+  <li>Listas: <code>tamanho</code> × <code>len</code>, <code>acrescente</code> × <code>append</code>.</li>
+  <li>Onde as duas línguas discordam de verdade: arredondamento, divisão inteira, resto negativo e impressão de número.</li>
+  <li>O que existe só numa das duas.</li>
+  <li>As mensagens de erro de Python e o equivalente em português.</li>
+</ul>
+</div>
+
+<p>Os programas em pseudocódigo rodaram no interpretador do guia; os em Python rodaram no Python 3 da mesma máquina. Onde aparece <code>$ logica arquivo.alg</code> ou <code>$ python3 arquivo.py</code>, a linha seguinte é a saída de verdade.</p>
+
+<hr>
+
+<h2>1. A mesma receita em duas cozinhas</h2>
+
+<p>Uma receita de pão pode ser escrita em português ou em inglês. O pão sai igual — desde que o cozinheiro entenda o idioma e desde que as medidas sejam as mesmas. Programar é assim: o <strong>algoritmo</strong> é a receita, a linguagem é o idioma. Aprender lógica primeiro tem uma vantagem concreta: você resolve o problema uma vez, e depois só traduz.</p>
+
+<p>Tem um custo também, e é honesto dizer: pseudocódigo não roda em lugar nenhum de verdade. Ele serve para pensar, para provar em prova e para combinar com outra pessoa. Quando o programa precisa existir — atender um cliente, calcular a folha, mandar um e-mail — alguém traduz para uma linguagem real. Python é uma das mais usadas, e a mais parecida com o nosso pseudocódigo: sem chaves, sem ponto e vírgula, com recuo.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria</th><th>No pseudocódigo do guia</th><th>Em Python 3</th></tr>
+<tr><td>A receita escrita à mão, em português</td><td><code>se total &gt; 8 entao</code></td><td><code>if total &gt; 8:</code></td></tr>
+<tr><td>A mesma receita traduzida para o inglês</td><td><code>escreval("Total: ", total)</code></td><td><code>print("Total:", total)</code></td></tr>
+<tr><td>O pão que sai das duas</td><td><code>Total: 9</code></td><td><code>Total: 9.0</code></td></tr>
+<tr><td>A medida que precisa ser a mesma</td><td>ponto decimal: <code>0.75</code></td><td>ponto decimal: <code>0.75</code></td></tr>
+</table>
+</div>
+
+<p>Repare na terceira linha da tabela: o pão não saiu exatamente igual. <code>9</code> e <code>9.0</code> são o mesmo número, mas escritos de formas diferentes. Essa é a tônica da página: a lógica é uma só, os detalhes mudam. Quem sabe onde ficam os detalhes não perde tempo procurando defeito onde não tem.</p>
+
+<hr>
+
+<h2>2. O primeiro programa nas duas línguas</h2>
+
+<p>O programa é o caixa da padaria. Primeiro em pseudocódigo, que você já conhece:</p>
+
+<pre class="file" data-file="padaria.alg">preco = 0.75
+quantidade = 12
+total = preco * quantidade
+escreval("Total: ", total)
+se total &gt; 8 entao
+  escreval("passou do limite")
+senao
+  escreval("dentro do limite")
+fimse</pre>
+
+<pre class="term">$ logica padaria.alg
+Total: 9
+passou do limite</pre>
+
+<p>Agora o mesmo programa em Python 3, arquivo <code>padaria.py</code>:</p>
+
+<pre class="file" data-file="padaria.py">preco = 0.75
+quantidade = 12
+total = preco * quantidade
+print("Total:", total)
+if total &gt; 8:
+    print("passou do limite")
+else:
+    print("dentro do limite")</pre>
+
+<pre class="term">$ python3 padaria.py
+Total: 9.0
+passou do limite</pre>
+
+<p>Quatro diferenças, e nenhuma delas é sobre a lógica. Primeira: <code>escreval</code> virou <code>print</code>. Segunda: em vez de <code>se … entao</code> e <code>fimse</code>, o Python usa <code>if …:</code> e marca o fim do bloco pelo <strong>recuo</strong> — nada de <code>fimse</code>. Terceira: <code>senao</code> virou <code>else:</code>, também com dois pontos. Quarta: o resultado saiu <code>9.0</code> em vez de <code>9</code>, porque Python mostra que o número é real.</p>
+
+<dl class="anatomy">
+  <dt>if total &gt; 8:</dt><dd>a <strong>decisão</strong>. A palavra é inglesa, os dois pontos no fim são obrigatórios, e o bloco começa na linha seguinte.</dd>
+  <dt>    print(…)</dt><dd>o <strong>bloco</strong>, marcado por quatro espaços. Em Python o recuo não é estilo: é sintaxe. Sem ele, o programa não roda.</dd>
+  <dt>else:</dt><dd>o <strong>senão</strong>. Fica no mesmo nível do <code>if</code> e também termina em dois pontos.</dd>
+  <dt>total = preco * quantidade</dt><dd>a <strong>atribuição</strong> é igualzinha ao pseudocódigo: o <code>=</code> guarda, e a direita é calculada primeiro.</dd>
+  <dt>print("Total:", total)</dt><dd>a <strong>saída</strong>. A vírgula separa os pedaços e o Python põe um espaço entre eles — detalhe que muda a saída e que o <code>escreval</code> não faz.</dd>
+</dl>
+
+<p>Guarde a última linha da anatomia: em Python, <code>print("Total:", total)</code> escreve <code>Total: 9.0</code> com um espaço entre os pedaços, mesmo que você não tenha posto espaço no texto. No pseudocódigo, <code>escreval("Total: ", total)</code> precisa do espaço dentro das aspas, porque ali os pedaços são colados sem separador. É a origem de saídas como <code>Total:9.0</code> quando alguém traduz sem pensar.</p>
+
+<hr>
+
+<h2>3. As palavras que mudam</h2>
+
+<p>A tabela abaixo é o tradutor completo das estruturas que você aprendeu. Ela é a página para imprimir e colar ao lado do teclado.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Ideia</th><th>Pseudocódigo</th><th>Python 3</th></tr>
+<tr><td>mostrar e pular linha</td><td><code>escreval(x)</code></td><td><code>print(x)</code></td></tr>
+<tr><td>mostrar sem pular linha</td><td><code>escreva(x)</code></td><td><code>print(x, end="")</code></td></tr>
+<tr><td>ler uma linha</td><td><code>leia(x)</code></td><td><code>x = input()</code></td></tr>
+<tr><td>se … então</td><td><code>se c entao</code></td><td><code>if c:</code></td></tr>
+<tr><td>senão</td><td><code>senao</code></td><td><code>else:</code></td></tr>
+<tr><td>senão se</td><td><code>senao se c entao</code></td><td><code>elif c:</code></td></tr>
+<tr><td>fim do se</td><td><code>fimse</code></td><td>o recuo de volta ao nível</td></tr>
+<tr><td>enquanto … faça</td><td><code>enquanto c faca</code></td><td><code>while c:</code></td></tr>
+<tr><td>fim do enquanto</td><td><code>fimenquanto</code></td><td>o recuo de volta ao nível</td></tr>
+<tr><td>para i de 1 até 10</td><td><code>para i de 1 ate 10 faca</code></td><td><code>for i in range(1, 11):</code></td></tr>
+<tr><td>para com passo</td><td><code>passo -1</code></td><td><code>range(10, 0, -1)</code></td></tr>
+<tr><td>fim do para</td><td><code>fimpara</code></td><td>o recuo de volta ao nível</td></tr>
+<tr><td>função</td><td><code>funcao soma(a, b)</code></td><td><code>def soma(a, b):</code></td></tr>
+<tr><td>devolver valor</td><td><code>retorne a + b</code></td><td><code>return a + b</code></td></tr>
+<tr><td>fim da função</td><td><code>fimfuncao</code></td><td>o recuo de volta ao nível</td></tr>
+<tr><td>verdadeiro / falso</td><td><code>verdadeiro</code> / <code>falso</code></td><td><code>True</code> / <code>False</code></td></tr>
+<tr><td>nulo</td><td><code>nulo</code></td><td><code>None</code></td></tr>
+<tr><td>e / ou / não</td><td><code>e</code> / <code>ou</code> / <code>nao</code></td><td><code>and</code> / <code>or</code> / <code>not</code></td></tr>
+<tr><td>comentário</td><td><code>// texto</code></td><td><code># texto</code></td></tr>
+<tr><td>tamanho de lista ou texto</td><td><code>tamanho(x)</code></td><td><code>len(x)</code></td></tr>
+<tr><td>somar 1</td><td><code>i = i + 1</code></td><td><code>i += 1</code> (ou igual)</td></tr>
+</table>
+</div>
+
+<p>A linha mais importante da tabela é a do comentário: em pseudocódigo é <code>//</code>, em Python é <code>#</code>. É o erro de tradução mais comum, e o interpretador do guia reconhece e avisa. Também merece atenção o <code>range(1, 11)</code>: o Python <strong>não inclui</strong> o último número, então para contar de 1 a 10 você escreve 11. O <code>para</code> daqui inclui os dois extremos. Essa diferença de um é responsável por uma quantidade enorme de contagens erradas.</p>
+
+<hr>
+
+<h2>4. Mostrar na tela</h2>
+
+<p>O <code>print</code> é mais poderoso que o <code>escreval</code> e tem armadilhas que o <code>escreval</code> não tem. Ele separa os argumentos com espaço e sempre pula linha no fim — a menos que você mande o contrário.</p>
+
+<pre class="file" data-file="saida.py">nome = "Ana"
+print("Olá,", nome)
+print("Ana", "Souza", sep="-")
+print("sem quebra", end="")
+print("!")</pre>
+
+<pre class="term">$ python3 saida.py
+Olá, Ana
+Ana-Souza
+sem quebra!</pre>
+
+<pre class="file" data-file="saida.alg">nome = "Ana"
+escreval("Olá, ", nome)
+escreval("Ana", "-", "Souza")
+escreva("sem quebra")
+escreval("!")</pre>
+
+<pre class="term">$ logica saida.alg
+Olá, Ana
+Ana-Souza
+sem quebra!</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você quer</th><th>Pseudocódigo</th><th>Python 3</th></tr>
+<tr><td>vários pedaços, com espaço automático</td><td><code>escreval(a, " ", b)</code></td><td><code>print(a, b)</code></td></tr>
+<tr><td>vários pedaços colados</td><td><code>escreval(a, b)</code></td><td><code>print(a, b, sep="")</code></td></tr>
+<tr><td>separador próprio</td><td><code>escreval(a, "-", b)</code></td><td><code>print(a, b, sep="-")</code></td></tr>
+<tr><td>sem pular linha no fim</td><td><code>escreva(a)</code></td><td><code>print(a, end="")</code></td></tr>
+<tr><td>pular uma linha</td><td><code>escreval()</code></td><td><code>print()</code></td></tr>
+<tr><td>texto com número no meio</td><td><code>"Total: " + texto(x)</code></td><td><code>f"Total: {x}"</code></td></tr>
+</table>
+</div>
+
+<p>A última linha é a que você vai usar mais em Python: as <em>f-strings</em>, com <code>f</code> antes das aspas e o valor entre chaves. <code>f"Total: {total}"</code> monta o texto com o número dentro, sem precisar de <code>+</code> nem de conversão. No pseudocódigo não existe essa sintaxe; lá o caminho é a vírgula do <code>escreval</code> ou a concatenação com <code>texto()</code>.</p>
+
+<hr>
+
+<h2>5. Ler do teclado</h2>
+
+<p>Aqui está a maior diferença prática entre as duas línguas, e a que mais gera defeito em quem está começando. No pseudocódigo, <code>leia(variavel)</code> sabe o tipo pelo que já estava na variável. Em Python, <code>input()</code> <strong>sempre</strong> devolve texto — e quem quer número precisa converter na mão.</p>
+
+<pre class="file" data-file="padaria.alg">escreval("Seu nome:")
+leia(nome)
+paes = 0
+escreval("Quantos pães?")
+leia(paes)
+total = paes * 0.75
+escreval(nome, ", deu R$ ", total)</pre>
+
+<pre class="term">$ logica padaria.alg --digitar "Ana" --digitar "12"   « as duas respostas
+Seu nome:
+Quantos pães?
+Ana, deu R$ 9</pre>
+
+<pre class="file" data-file="padaria.py">nome = input("Seu nome: ")
+paes = int(input("Quantos pães? "))
+total = paes * 0.75
+print(f"{nome}, deu R$ {total:.2f}")</pre>
+
+<pre class="term">$ printf 'Ana\n12\n' | python3 padaria.py   « as duas linhas digitadas
+Seu nome: Quantos pães? Ana, deu R$ 9.00</pre>
+
+<p>A linha <code>paes = 0</code> não é enfeite: é ela que diz ao <code>leia</code> que a variável é número. Sem essa linha, o que vem do teclado entra como texto, e a multiplicação da linha seguinte para com <code>Erro na linha 5: não dá para multiplicar "12" com 0.75</code>. Em Python isso não acontece — o <code>int()</code> resolve na hora da leitura, mas exige que você escreva.</p>
+
+<p>Três coisas para comparar. Primeira: em Python, quem escreve o prompt é o próprio <code>input</code>, entre parênteses; no pseudocódigo, o prompt é um <code>escreval</code> antes. Segunda: sem o <code>int()</code>, <code>paes</code> seria o texto <code>"12"</code> e <code>paes * 0.75</code> daria erro — Python não multiplica texto por número. Terceira: no terminal de verdade, a conversa acontece linha por linha, com a resposta aparecendo depois da pergunta; quando você canaliza a entrada com <code>|</code>, as linhas saem juntas porque não há eco de teclado. É o mesmo fenômeno do <code>--digitar</code> aqui.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>Pseudocódigo</th><th>Python 3</th></tr>
+<tr><td>ler texto</td><td><code>leia(nome)</code> (variável de texto)</td><td><code>nome = input()</code></td></tr>
+<tr><td>ler número inteiro</td><td><code>leia(idade)</code> (variável que já é número)</td><td><code>idade = int(input())</code></td></tr>
+<tr><td>ler número real</td><td><code>leia(preco)</code></td><td><code>preco = float(input())</code></td></tr>
+<tr><td>entrada com texto errado</td><td><code>Erro de entrada na linha N: "abc" não é um número</code></td><td><code>ValueError: invalid literal for int()</code></td></tr>
+<tr><td>entrada esgotada</td><td><code>nulo</code> na variável</td><td><code>EOFError: EOF when reading a line</code></td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>6. Decidir: <code>se</code> e <code>if</code></h2>
+
+<p>A decisão é onde o Python parece mais econômico e onde a falta de fecho cobra o preço. Compare a cadeia de três casos:</p>
+
+<pre class="file" data-file="nota.alg">nota = 6.5
+se nota &gt;= 7 entao
+  escreval("aprovado")
+senao se nota &gt;= 5 entao
+  escreval("recuperação")
+senao
+  escreval("reprovado")
+fimse</pre>
+
+<pre class="term">$ logica nota.alg
+recuperação</pre>
+
+<pre class="file" data-file="nota.py">nota = 6.5
+if nota &gt;= 7:
+    print("aprovado")
+elif nota &gt;= 5:
+    print("recuperação")
+else:
+    print("reprovado")</pre>
+
+<pre class="term">$ python3 nota.py
+recuperação</pre>
+
+<p>O <code>senao se</code> do pseudocódigo vira <code>elif</code> — uma palavra só, que é a abreviação de "else if". E o <code>fimse</code> desaparece: em Python, o bloco termina quando o recuo volta ao nível do <code>if</code>. Você não escreve o fim; você <strong>desenha</strong> o fim. Isso economiza linhas e cria um problema novo: se o recuo estiver errado, o programa faz outra coisa — ou não roda.</p>
+
+<p>No pseudocódigo, o recuo é livre e o <code>fimse</code> manda. Em Python é o contrário. Nenhuma das duas escolhas é "melhor": são custos diferentes. Fecho explícito é mais fácil de ler em bloco grande; recuo obrigatório é mais curto e força um alinhamento visual.</p>
+
+<hr>
+
+<h2>7. Repetir: <code>enquanto</code> e <code>para</code></h2>
+
+<p>Os laços são a parte em que a tradução exige mais atenção, por causa do <code>range</code>. Primeiro o laço com condição, que é quase idêntico:</p>
+
+<pre class="file" data-file="soma.alg">soma = 0
+i = 1
+enquanto i &lt;= 4 faca
+  soma = soma + i
+  i = i + 1
+fimenquanto
+escreval("soma: ", soma)</pre>
+
+<pre class="term">$ logica soma.alg
+soma: 10</pre>
+
+<pre class="file" data-file="soma.py">soma = 0
+i = 1
+while i &lt;= 4:
+    soma += i
+    i += 1
+print("soma:", soma)</pre>
+
+<pre class="term">$ python3 soma.py
+soma: 10</pre>
+
+<p>Agora o laço contado. O <code>para i de 1 ate 4</code> inclui o 4; o <code>range(1, 5)</code> também, mas por um motivo diferente: o <code>range</code> para <em>antes</em> do segundo número. Para contar de 1 a 4 você escreve 5.</p>
+
+<pre class="file" data-file="contagem.alg">para i de 1 ate 4 faca
+  escreval(i)
+fimpara
+escreval("---")
+para i de 10 ate 1 passo -3 faca
+  escreval(i)
+fimpara</pre>
+
+<pre class="term">$ logica contagem.alg
+1
+2
+3
+4
+---
+10
+7
+4
+1</pre>
+
+<pre class="file" data-file="contagem.py">for i in range(1, 5):
+    print(i)
+print("---")
+for i in range(10, 0, -3):
+    print(i)</pre>
+
+<pre class="term">$ python3 contagem.py
+1
+2
+3
+4
+---
+10
+7
+4
+1</pre>
+
+<p>O <code>passo -3</code> do pseudocódigo vira o terceiro argumento do <code>range</code>. E o fim do <code>range</code> no passo negativo é <code>0</code>, não <code>1</code>: como o Python nunca inclui o segundo número, você precisa escrever um valor <em>depois</em> do último que quer. Aqui, querendo chegar a 1, escrevemos 0.</p>
+
+<p>Existe ainda uma forma de laço que o Python tem e o pseudocódigo do guia não tem: percorrer os itens diretamente, sem índice. <code>for nota in notas:</code> entrega cada nota em vez de cada posição. É mais legível e evita o erro de índice; no guia, o caminho é <code>para i de 0 ate tamanho(notas) - 1</code> e acessar <code>notas[i]</code>.</p>
+
+<div class="trylogica" data-goal="cmd:para\s+i\s+de\s+1\s+ate\s+3\s+faca outre:^1\n2\n3\s*$">
+<p class="try-task"><strong>Missão:</strong> em Python, <code>range(1, 4)</code> conta 1, 2 e 3. Aqui o <code>para</code> inclui os dois extremos, então o programa abaixo conta até 4. Conserte para sair exatamente <code>1</code>, <code>2</code>, <code>3</code>.</p>
+<pre class="script" data-file="programa.alg">para i de 1 ate 4 faca
+  escreval(i)
+fimpara</pre>
+<pre class="solucao" data-file="programa.alg">para i de 1 ate 3 faca
+  escreval(i)
+fimpara</pre>
+</div>
+
+<hr>
+
+<h2>8. Funções: <code>funcao</code> e <code>def</code></h2>
+
+<p>A estrutura é a mesma: nome, parâmetros, corpo, retorno. O que muda é a palavra e o fecho.</p>
+
+<pre class="file" data-file="funcoes.alg">funcao media(a, b)
+  retorne (a + b) / 2
+fimfuncao
+
+funcao fatorial(n)
+  se n &lt;= 1 entao
+    retorne 1
+  fimse
+  retorne n * fatorial(n - 1)
+fimfuncao
+
+escreval(media(7, 9))
+escreval(fatorial(5))</pre>
+
+<pre class="term">$ logica funcoes.alg
+8
+120</pre>
+
+<pre class="file" data-file="funcoes.py">def media(a, b):
+    return (a + b) / 2
+
+def fatorial(n):
+    if n &lt;= 1:
+        return 1
+    return n * fatorial(n - 1)
+
+print(media(7, 9))
+print(fatorial(5))</pre>
+
+<pre class="term">$ python3 funcoes.py
+8.0
+120</pre>
+
+<p>A diferença de saída é a mesma de sempre: o Python mostra <code>8.0</code> porque a divisão com <code>/</code> devolve real. E a recursão funciona igual nas duas — com a diferença de que o Python tem um limite bem maior de chamadas encaixadas (mil por padrão, mas configurável), enquanto o guia fixa 1.000 com uma mensagem clara.</p>
+
+<p>Uma diferença de <strong>momento</strong> importa muito: em Python, a função pode ser chamada antes da linha em que aparece <em>desde que a chamada aconteça depois</em> de o arquivo ter sido lido até lá. Na prática, o Python executa de cima para baixo também, e chamar uma função ainda não definida dá <code>NameError</code>. É a mesma regra do guia, com outra mensagem.</p>
+
+<hr>
+
+<h2>9. Listas: as mesmas ideias com outros nomes</h2>
+
+<p>A lista é o tipo em que os nomes mais mudam e a ideia menos muda. Índice começa em zero nas duas línguas.</p>
+
+<pre class="file" data-file="listas.alg">notas = [7, 9, 10]
+escreval(tamanho(notas))
+escreval(notas[0])
+acrescente(notas, 8)
+escreval(notas)
+remova(notas, 0)
+escreval(notas)</pre>
+
+<pre class="term">$ logica listas.alg
+3
+7
+[7, 9, 10, 8]
+[9, 10, 8]</pre>
+
+<pre class="file" data-file="listas.py">notas = [7, 9, 10]
+print(len(notas))
+print(notas[0])
+notas.append(8)
+print(notas)
+del notas[0]
+print(notas)</pre>
+
+<pre class="term">$ python3 listas.py
+3
+7
+[7, 9, 10, 8]
+[9, 10, 8]</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você quer</th><th>Pseudocódigo</th><th>Python 3</th></tr>
+<tr><td>quantos itens</td><td><code>tamanho(l)</code></td><td><code>len(l)</code></td></tr>
+<tr><td>primeiro item</td><td><code>l[0]</code></td><td><code>l[0]</code></td></tr>
+<tr><td>adicionar no fim</td><td><code>acrescente(l, x)</code></td><td><code>l.append(x)</code></td></tr>
+<tr><td>remover por índice</td><td><code>remova(l, i)</code></td><td><code>del l[i]</code> ou <code>l.pop(i)</code></td></tr>
+<tr><td>trocar um item</td><td><code>l[i] = x</code></td><td><code>l[i] = x</code></td></tr>
+<tr><td>último item</td><td><code>l[tamanho(l) - 1]</code></td><td><code>l[-1]</code> (existe!)</td></tr>
+<tr><td>pedaço da lista</td><td>laço copiando item por item</td><td><code>l[1:3]</code></td></tr>
+<tr><td>juntar textos</td><td><code>junta(l, ", ")</code></td><td><code>", ".join(l)</code></td></tr>
+<tr><td>separar texto</td><td><code>separa(t, ",")</code></td><td><code>t.split(",")</code></td></tr>
+</table>
+</div>
+
+<p>O último índice negativo merece destaque: em Python, <code>l[-1]</code> pega o último item, e <code>l[-2]</code> o penúltimo. Aqui isso é erro. Se você viu esse truque num tutorial e tentou usar, a mensagem <code>índice -1 fora da lista</code> foi o resultado. A forma explícita funciona nas duas: <code>l[tamanho(l) - 1]</code>.</p>
+
+<hr>
+
+<h2>10. Números: onde as duas línguas discordam de verdade</h2>
+
+<p>Esta é a seção mais importante da página, porque as diferenças aqui <strong>mudam o resultado</strong> — não só a aparência. Os quatro programas abaixo rodam o mesmo cálculo nas duas línguas.</p>
+
+<pre class="file" data-file="numeros.alg">escreval(7 / 2)
+escreval(inteiro(7 / 2))
+escreval(7 % 2)
+escreval(arredonde(2.5))
+escreval(arredonde(-2.5))
+escreval(0.1 + 0.2)
+escreval(-7 % 2)
+escreval(inteiro(-7 / 2))</pre>
+
+<pre class="term">$ logica numeros.alg
+3.5
+3
+1
+3
+-3
+0.3
+-1
+-3</pre>
+
+<pre class="file" data-file="numeros.py">print(7 / 2)
+print(7 // 2)
+print(7 % 2)
+print(round(2.5))
+print(round(-2.5))
+print(0.1 + 0.2)
+print(-7 % 2)
+print(int(-7 / 2))</pre>
+
+<pre class="term">$ python3 numeros.py
+3.5
+3
+1
+2
+-2
+0.30000000000000004
+1
+-3</pre>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Conta</th><th>Aqui</th><th>Python 3</th><th>Por quê</th></tr>
+<tr><td><code>7 / 2</code></td><td><code>3.5</code></td><td><code>3.5</code></td><td>igual: divisão real</td></tr>
+<tr><td>divisão inteira</td><td><code>inteiro(7 / 2)</code> → <code>3</code></td><td><code>7 // 2</code> → <code>3</code></td><td>mesmo resultado, sintaxe diferente</td></tr>
+<tr><td><code>round(2.5)</code></td><td><code>arredonde(2.5)</code> → <code>3</code></td><td><code>2</code></td><td>Python arredonda para o par mais próximo</td></tr>
+<tr><td><code>round(-2.5)</code></td><td><code>-3</code></td><td><code>-2</code></td><td>o mesmo critério, com negativo</td></tr>
+<tr><td><code>0.1 + 0.2</code></td><td><code>0.3</code></td><td><code>0.30000000000000004</code></td><td>aqui o valor é arredondado só na hora de imprimir</td></tr>
+<tr><td><code>-7 % 2</code></td><td><code>-1</code></td><td><code>1</code></td><td>Python usa o resto sempre positivo</td></tr>
+<tr><td><code>int(-7 / 2)</code></td><td><code>-3</code></td><td><code>-3</code></td><td>os dois cortam para o lado do zero</td></tr>
+<tr><td><code>-7 // 2</code></td><td><code>(7 - 7 % 2) / 2</code> não serve</td><td><code>-4</code></td><td>Python arredonda para baixo, não para o zero</td></tr>
+<tr><td>número inteiro na tela</td><td><code>9</code></td><td><code>9.0</code></td><td>Python marca que o valor é real</td></tr>
+</table>
+</div>
+
+<p>A linha do <code>round</code> é a que mais surpreende, e a explicação tem nome: <strong>arredondamento bancário</strong>. Quando o valor está exatamente no meio, o Python escolhe o número par, porque essa regra distribui melhor os erros em somas grandes de dinheiro. O <code>arredonde</code> do guia escolhe o mais longe do zero, que é o que a escola ensina. Nenhum dos dois está errado; são convenções diferentes, e você precisa saber qual está usando.</p>
+
+<p>A linha do <code>-7 % 2</code> tem consequência prática: em Python, o teste de par/ímpar <code>n % 2 == 1</code> funciona também para negativos (o resto é sempre 1). Aqui, não: o resto é <code>-1</code>. O teste que serve nas duas é <code>n % 2 != 0</code>. Esse é o tipo de detalhe que justifica testar com números negativos, zero e a fronteira.</p>
+
+<hr>
+
+<h2>11. O que existe em uma e não existe na outra</h2>
+
+<p>Traduzir não é só trocar palavras: algumas construções simplesmente não têm equivalente. Esta tabela evita a busca inútil.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Recurso</th><th>Aqui</th><th>Em Python 3</th><th>Como viver sem</th></tr>
+<tr><td><code>fimse</code>, <code>fimpara</code>, <code>fimfuncao</code></td><td>existem</td><td>não existem</td><td>em Python, o recuo fecha o bloco</td></tr>
+<tr><td>recuo obrigatório</td><td>não: é livre</td><td>sim, faz parte da sintaxe</td><td>aqui, use 2 espaços por hábito</td></tr>
+<tr><td><code>pare</code> / <code>continue</code></td><td>não existem</td><td><code>break</code> / <code>continue</code></td><td>controle a condição do laço</td></tr>
+<tr><td><code>for nota in notas</code></td><td>não existe</td><td>existe</td><td>aqui, laço por índice</td></tr>
+<tr><td>índice negativo <code>l[-1]</code></td><td>erro</td><td>funciona</td><td>use <code>tamanho(l) - 1</code></td></tr>
+<tr><td>dicionários (<code>{chave: valor}</code>)</td><td>não existem</td><td>existem</td><td>duas listas paralelas, ou pares</td></tr>
+<tr><td>texto formatado <code>f"…{x}"</code></td><td>não existe</td><td>existe</td><td>vírgula no <code>escreval</code> ou <code>texto()</code></td></tr>
+<tr><td>módulos e bibliotecas</td><td>não existem</td><td><code>import</code></td><td>as funções prontas bastam para aprender</td></tr>
+<tr><td>arquivos em disco</td><td>não existem</td><td><code>open()</code></td><td>aqui tudo entra por <code>leia</code></td></tr>
+<tr><td><code>sorteie</code></td><td>existe</td><td><code>random.randint</code></td><td>em Python, precisa de <code>import random</code></td></tr>
+</table>
+</div>
+
+<p>Uma observação sobre a ausência de <code>pare</code>: quem vem de Python sente falta do <code>break</code> para sair de um laço no meio. Aqui a saída é a condição. Se você precisa parar quando encontra o item, mantenha uma variável lógica (<code>achou = verdadeiro</code>) e teste na condição do <code>enquanto</code>. É mais linhas e é mais fácil de provar que funciona — a mesma razão pela qual o <code>for</code> daqui proíbe mexer no contador.</p>
+
+<hr>
+
+<h2>12. Quando dá errado nas duas</h2>
+
+<p>O Python tem nomes próprios para os erros, e conhecê-los ajuda a achar o equivalente. Os três cenários abaixo mostram o mesmo defeito nas duas línguas.</p>
+
+<div class="cenario">
+<strong>Cenário 1 — recuo errado</strong>
+<p>Em Python, uma linha com recuo a mais no meio do programa é erro de sintaxe. Aqui, recuo a mais não faz nada.</p>
+<pre class="file" data-file="recuo.py">x = 1
+  y = 2</pre>
+<pre class="out">File "recuo.py", line 2
+    y = 2
+IndentationError: unexpected indent</pre>
+<p>O Python mostra a linha e aponta o recuo com um circunflexo na linha seguinte. Aqui o mesmo arquivo rodaria sem reclamar — o recuo é livre. Se você traduzir um programa daqui para Python, o recuo é a primeira coisa a conferir: quatro espaços por nível, sempre.</p>
+</div>
+
+<div class="cenario">
+<strong>Cenário 2 — variável que não existe</strong>
+<p>O mesmo defeito, dois nomes: <code>NameError</code> lá, "a variável não existe" aqui.</p>
+<pre class="file" data-file="nome.py">print(total)</pre>
+<pre class="out">NameError: name 'total' is not defined</pre>
+<p>Aqui a mensagem é <code>Erro na linha 1: a variável "total" não existe</code>. As duas dizem a mesma coisa; a diferença é que a nossa dá o número da linha logo no começo e a do Python põe a linha na primeira parte do rastro, com o nome do arquivo.</p>
+</div>
+
+<div class="cenario">
+<strong>Cenário 3 — dado que não é número</strong>
+<p>Aqui o erro é de <strong>entrada</strong>, e o programa para no <code>leia</code>. Em Python, o <code>int()</code> levanta <code>ValueError</code> no ponto da conversão.</p>
+<pre class="file" data-file="conversao.py">idade = int(input())
+print(idade * 2)</pre>
+<pre class="out">ValueError: invalid literal for int() with base 10: 'abc'</pre>
+<p>Aqui: <code>Erro de entrada na linha 1: "abc" não é um número</code>. Repare que a mensagem do Python diz "base 10", que é jargão para "estou lendo em decimal". A nossa diz o texto que chegou e o que se esperava. Nas duas, o conserto é o mesmo: validar antes de converter, ou tratar o caso de erro.</p>
+</div>
+
+<hr>
+
+<h2>13. Referência rápida</h2>
+
+<p>Dois programas completos, com a mesma função, nas duas línguas. Use como molde quando for traduzir algo maior.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pseudocódigo do guia</th><th>Python 3</th></tr>
+<tr><td><code>nome = "Ana"</code></td><td><code>nome = "Ana"</code></td></tr>
+<tr><td><code>idade = 28</code></td><td><code>idade = 28</code></td></tr>
+<tr><td><code>escreval("Olá, ", nome)</code></td><td><code>print("Olá,", nome)</code></td></tr>
+<tr><td><code>leia(idade)</code></td><td><code>idade = int(input())</code></td></tr>
+<tr><td><code>se idade &gt;= 18 entao</code></td><td><code>if idade &gt;= 18:</code></td></tr>
+<tr><td><code>  escreval("maior")</code></td><td><code>    print("maior")</code></td></tr>
+<tr><td><code>senao</code></td><td><code>else:</code></td></tr>
+<tr><td><code>  escreval("menor")</code></td><td><code>    print("menor")</code></td></tr>
+<tr><td><code>fimse</code></td><td>(o recuo volta)</td></tr>
+<tr><td><code>para i de 1 ate 3 faca</code></td><td><code>for i in range(1, 4):</code></td></tr>
+<tr><td><code>  escreval(i)</code></td><td><code>    print(i)</code></td></tr>
+<tr><td><code>fimpara</code></td><td>(o recuo volta)</td></tr>
+<tr><td><code>enquanto i &lt; 10 faca</code></td><td><code>while i &lt; 10:</code></td></tr>
+<tr><td><code>  i = i + 1</code></td><td><code>    i += 1</code></td></tr>
+<tr><td><code>fimenquanto</code></td><td>(o recuo volta)</td></tr>
+<tr><td><code>funcao soma(a, b)</code></td><td><code>def soma(a, b):</code></td></tr>
+<tr><td><code>  retorne a + b</code></td><td><code>    return a + b</code></td></tr>
+<tr><td><code>fimfuncao</code></td><td>(o recuo volta)</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem em Python</th><th>Equivalente aqui</th><th>Conserto nos dois</th></tr>
+<tr><td><code>IndentationError</code></td><td>não existe (recuo é livre)</td><td>alinhar o bloco com 4 espaços</td></tr>
+<tr><td><code>NameError</code></td><td><code>a variável "x" não existe</code></td><td>criar antes de usar / conferir o nome</td></tr>
+<tr><td><code>SyntaxError</code></td><td><code>Erro de sintaxe na linha N</code></td><td>corrigir a forma da linha</td></tr>
+<tr><td><code>ValueError</code></td><td><code>"abc" não é um número</code></td><td>validar o dado antes de converter</td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td><code>divisão por zero</code></td><td>testar o divisor antes</td></tr>
+<tr><td><code>IndexError</code></td><td><code>índice N fora da lista</code></td><td>usar <code>tamanho - 1</code></td></tr>
+<tr><td><code>TypeError</code></td><td><code>não dá para multiplicar "Ana" com 2</code></td><td>converter o valor antes da conta</td></tr>
+<tr><td><code>RecursionError</code></td><td><code>chamadas demais (mais de 1.000)</code></td><td>garantir o caso base</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Regra de bolso</th><th>Vale nas duas</th></tr>
+<tr><td>índice começa em 0</td><td>sim</td></tr>
+<tr><td>texto com aspas, número sem</td><td>sim</td></tr>
+<tr><td>ponto decimal, nunca vírgula no código</td><td>sim</td></tr>
+<tr><td><code>=</code> guarda, <code>==</code> pergunta</td><td>sim</td></tr>
+<tr><td><code>e</code>/<code>ou</code> com curto-circuito</td><td><code>e</code> aqui, <code>and</code> lá</td></tr>
+<tr><td>função precisa existir antes da chamada</td><td>sim</td></tr>
+<tr><td>laço com condição pode não rodar nenhuma vez</td><td>sim</td></tr>
+<tr><td>arredondar <code>2.5</code> dá <code>3</code></td><td>aqui sim, em Python dá <code>2</code></td></tr>
+</table>
+</div>
+
+<div class="trylogica" data-goal="cmd:numero\( out:total: 12" data-entrada="7">
+<p class="try-task"><strong>Missão:</strong> o programa lê a quantidade com <code>leia</code> e soma ao preço — mas o que vem do teclado é texto, então ele junta em vez de somar. Converta com <code>numero()</code> para sair <code>total: 12</code>.</p>
+<pre class="script" data-file="programa.alg">preco = 5
+leia(quantidade)
+escreval("total: ", preco + quantidade)</pre>
+<pre class="solucao" data-file="programa.alg">preco = 5
+leia(quantidade)
+escreval("total: ", preco + numero(quantidade))</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. <code>para i de 1 ate 4 faca</code> corresponde a qual <code>range</code> do Python?</p><label><input type="radio" name="q1"> <code>range(1, 4)</code></label><label><input type="radio" name="q1"> <code>range(4)</code></label><label><input type="radio" name="q1"> <code>range(1, 5)</code></label><label><input type="radio" name="q1"> <code>range(0, 4)</code></label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. O que <code>input()</code> devolve em Python?</p><label><input type="radio" name="q2"> um número, se o usuário digitar número</label><label><input type="radio" name="q2"> sempre texto, mesmo que a pessoa digite um número</label><label><input type="radio" name="q2"> um lógico</label><label><input type="radio" name="q2"> depende da versão do Python</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. Qual é o resultado de <code>round(2.5)</code> em Python 3?</p><label><input type="radio" name="q3"> 3, como no pseudocódigo</label><label><input type="radio" name="q3"> 2.5</label><label><input type="radio" name="q3"> dá erro</label><label><input type="radio" name="q3"> 2, porque o Python arredonda para o par mais próximo</label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code"># em Python:<br>idade = <input data-answer="int">(input("Idade: "))<br># em pseudocódigo seria: leia(idade)</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O algoritmo é a receita; pseudocódigo e Python são dois idiomas para escrevê-la.</li>
+  <li><code>escreval</code> ↔ <code>print</code>; <code>leia</code> ↔ <code>input()</code>.</li>
+  <li><code>se … entao … fimse</code> ↔ <code>if …:</code> com recuo; <code>senao se</code> ↔ <code>elif</code>.</li>
+  <li><code>enquanto … faca … fimenquanto</code> ↔ <code>while …:</code>; <code>para i de 1 ate 10</code> ↔ <code>for i in range(1, 11)</code>.</li>
+  <li><code>funcao</code> ↔ <code>def</code>; <code>retorne</code> ↔ <code>return</code>; comentário <code>//</code> ↔ <code>#</code>.</li>
+  <li>Em Python, o recuo é sintaxe; aqui o fecho é que manda.</li>
+  <li><code>input()</code> sempre devolve texto: converta com <code>int()</code> ou <code>float()</code>.</li>
+  <li><code>tamanho</code> ↔ <code>len</code>, <code>acrescente</code> ↔ <code>append</code>, <code>remova</code> ↔ <code>del</code>.</li>
+  <li>Onde discordam de verdade: <code>round(2.5)</code> dá 2 lá e 3 aqui; <code>-7 % 2</code> dá 1 lá e −1 aqui; número real sai com <code>.0</code> lá.</li>
+  <li>As mensagens mudam de nome (<code>NameError</code>, <code>ValueError</code>) mas contam a mesma história: linha, causa, conserto.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
