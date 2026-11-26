@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como o Computador Lê o Programa — linha por linha, de cima para baixo | Guia Lógica</title>
+<meta name="description" content="Como o interpretador lê o seu programa: confere a forma antes de executar, desce linha por linha, ignora comentários e espaços, e para no primeiro erro — com mensagens reais.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Como o Computador Lê o Programa</span></h1>
+
+<p class="intro">A <strong>Ana</strong> aprendeu a fazer pão com a mãe, de olho na mão dela. Quando precisa da receita escrita, ela põe o dedo na linha e vai descendo, uma linha por vez, sem pular. O <strong>interpretador</strong> faz exatamente isso com o seu programa — só que ele nunca se distrai, nunca volta atrás e nunca adivinha o que você quis dizer. Saber como ele lê muda o jeito de escrever: você para de se perguntar "por que não funcionou?" e começa a ver, no próprio texto, onde o dedo dele tropeçou.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que o interpretador <strong>desce a página</strong>, de cima para baixo, uma linha por vez.</li>
+  <li>As duas fases da leitura: primeiro a <strong>forma</strong>, depois a <strong>execução</strong>.</li>
+  <li>Que erro de forma impede tudo, e erro de execução só interrompe dali para baixo.</li>
+  <li>Um comando por linha: por que <code>;</code>, <code>{ }</code> e <code>#</code> não existem aqui.</li>
+  <li>Que linhas em branco e indentação são para os olhos, não para a máquina.</li>
+  <li>Como o comentário <code>//</code> desliga o resto da linha — e o que ele faz com o programa.</li>
+  <li>O que maiúscula muda: nada nas palavras-chave, tudo nos nomes.</li>
+  <li>O que acontece com as linhas depois do erro: as de antes ficaram, as de depois não rodam.</li>
+  <li>Como ver o "código de saída" e o que ele conta sobre a execução.</li>
+</ul>
+</div>
+
+<p>Os programas desta aula foram rodados no interpretador do guia, o mesmo das caixas "Experimente". As mensagens são cópias exatas do que ele escreveu, com o número da linha. A máquina é a da Ana: arquivos <code>.alg</code>, comando <code>logica</code>, pasta <code>/home/ana/padaria</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: o dedo na receita</h2>
+
+<p>Quando a Ana segue uma receita nova, ela usa o dedo. Começa na primeira linha, faz o que está escrito, desce o dedo, faz o da segunda, e assim por diante. Se a receita manda bater a massa antes de acrescentar o fermento, é nessa ordem que ela faz — mesmo que ela ache que o fermento poderia entrar antes. O dedo não decide: ele desce.</p>
+
+<p>O interpretador é esse dedo, com três diferenças que explicam quase todos os erros de quem começa. Primeira: ele <strong>nunca se distrai</strong> — não pula linha por tédio nem "volta rapidinho" para conferir. Segunda: ele <strong>nunca adivinha</strong> — se a receita disser "sal a gosto", ele para, porque falta número. Terceira: ele <strong>lê antes de cozinhar</strong> — confere a receita inteira primeiro e, se a forma estiver errada, nem acende o forno.</p>
+
+<p>É essa terceira diferença que mais surpreende. Num caderno, um erro de escrita na última linha não impede a Ana de fazer as primeiras. Num programa, um parêntese faltando na linha 5 impede que a linha 1 rode. Você vai ver isso em detalhe na seção 2.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na receita de papel</th><th>No programa</th></tr>
+<tr><td>O dedo da Ana descendo a página</td><td>o interpretador lendo as linhas na ordem</td></tr>
+<tr><td>"Sal a gosto" — ela resolve na hora</td><td>falta número: o interpretador para e avisa</td></tr>
+<tr><td>Uma palavra riscada na receita</td><td>um comentário <code>//</code>: a linha é ignorada</td></tr>
+<tr><td>Uma linha borrada e ilegível</td><td>erro de sintaxe: nada é executado</td></tr>
+<tr><td>Faltou o fermento no meio do bolo</td><td>erro de execução: para no ponto do erro</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. Duas fases: primeiro a forma, depois a execução</h2>
+
+<p>O interpretador faz duas coisas em ordem, e separá-las resolve metade da confusão de quem começa. Na primeira fase, ele lê o arquivo inteiro e confere a <strong>forma</strong>: aspas fechadas, parênteses fechados, <code>se</code> com <code>fimse</code>, nome de variável sem acento. Na segunda, ele <strong>executa</strong> as ordens, uma a uma.</p>
+
+<p>Se a forma estiver errada, a segunda fase nem começa. Veja um programa de três linhas com um parêntese faltando na segunda:</p>
+
+<pre class="file" data-file="tres.alg">escreval("primeira")
+escreval("segunda"
+escreval("terceira")</pre>
+
+<pre class="term">$ logica tres.alg
+Erro de sintaxe na linha 2: falta ")" no fim de "escreval"</pre>
+
+<p>Nenhuma das três linhas apareceu na tela — nem a primeira, que estava impecável. O motivo é a fase 1: o interpretador leu o arquivo todo, achou o parêntese aberto e parou ali. Ele não executa "o que dá", porque um programa pela metade costuma ser pior do que nenhum: imagine uma transferência bancária em que só a parte de tirar o dinheiro rodasse.</p>
+
+<p>Agora o mesmo programa com o parêntese fechado, mas com um nome que não existe na segunda linha:</p>
+
+<pre class="file" data-file="meio.alg">escreval("primeira")
+escreval(total)
+escreval("terceira")</pre>
+
+<pre class="term">$ logica meio.alg
+primeira
+Erro na linha 2: a variável "total" não existe</pre>
+
+<p>Aqui a forma está toda certa, então a fase 2 começou: a linha 1 rodou e escreveu <code>primeira</code>. A linha 2 tentou usar <code>total</code>, não achou, e o programa parou. A linha 3 não rodou. Repare na diferença das mensagens: a primeira começa com "Erro de <strong>sintaxe</strong>" e nada aparece; a segunda começa com "Erro na linha" e mostra o que já tinha sido feito.</p>
+
+<div class="trylogica" data-goal="outre:^primeira\nsegunda\nterceira\n?$;;semerro">
+<p class="try-task"><strong>Missão:</strong> falta fechar um parêntese na linha 2, e por isso o programa nem começa. Conserte a forma para saírem as três linhas, na ordem: <code>primeira</code>, <code>segunda</code> e <code>terceira</code>.</p>
+<pre class="script" data-file="programa.alg">escreval("primeira")
+escreval("segunda"
+escreval("terceira")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("primeira")
+escreval("segunda")
+escreval("terceira")</pre>
+</div>
+
+<hr>
+
+<h2>3. Linha por linha, de cima para baixo</h2>
+
+<p>Na fase de execução, a ordem é a do arquivo: primeiro a linha 1, depois a 2, depois a 3. Isso parece óbvio, mas tem uma consequência que pega muita gente: <strong>uma linha só pode usar o que as anteriores deixaram pronto</strong>. Não existe usar o valor que ainda vai ser criado.</p>
+
+<p>E, como o dedo desce uma vez só, um valor guardado pode ser trocado no meio do caminho. O programa abaixo mostra a mesma caixa com dois conteúdos diferentes, porque houve uma nova atribuição entre as duas leituras:</p>
+
+<pre class="file" data-file="saldo.alg">saldo = 100
+escreval("Antes: ", saldo)
+saldo = 70
+escreval("Depois: ", saldo)</pre>
+
+<pre class="term">$ logica saldo.alg
+Antes: 100
+Depois: 70</pre>
+
+<p>Vamos abrir a segunda linha desse programa, pedaço por pedaço, do jeito que o interpretador a encontra:</p>
+
+<dl class="anatomy">
+  <dt>escreval</dt><dd>o nome do comando. Ele é procurado primeiro; se o nome não existir, o programa para aqui.</dd>
+  <dt>(</dt><dd>a abertura da lista de pedaços. Tudo o que está entre este parêntese e o de fechar é o que vai para a tela, na ordem.</dd>
+  <dt>"Antes: "</dt><dd>o primeiro pedaço: um texto. As aspas marcam o começo e o fim, e o espaço depois dos dois-pontos faz parte do texto.</dd>
+  <dt>,</dt><dd>a vírgula separa um pedaço do outro. Ela não aparece na tela e não acrescenta espaço nenhum.</dd>
+  <dt>saldo</dt><dd>o segundo pedaço: um nome, <strong>sem aspas</strong>. O interpretador vai buscar o conteúdo da caixa chamada <code>saldo</code> — é aqui que uma variável inexistente vira erro.</dd>
+  <dt>)</dt><dd>o fechamento da lista. Sem ele, a fase 1 reprova a linha: <code>falta ")" no fim de "escreval"</code>.</dd>
+</dl>
+
+<p>Essa leitura é sempre igual, linha por linha: nome do comando, parêntese, pedaços separados por vírgula, parêntese de fechar. Uma vez que você reconhece esse desenho, a maior parte das mensagens de erro passa a apontar para um pedaço específico que você sabe nomear.</p>
+
+<p>Se o programa fosse lido de baixo para cima, a resposta seria outra — e é por isso que essa ordem importa tanto. Na prática, você pode ler o seu programa em voz alta, de cima para baixo, como uma lista de tarefas: "guarde 100; mostre antes; guarde 70; mostre depois". Se a sua leitura em voz alta fizer sentido, a do interpretador também vai fazer.</p>
+
+<hr>
+
+<h2>4. Um comando por linha</h2>
+
+<p>Aqui cada linha é uma ordem completa. Não existe ponto e vírgula para separar comandos, nem chaves para marcar blocos, nem juntar duas ordens na mesma linha. Quem vem de outra linguagem estranha no começo, e depois agradece: o programa fica parecido com a lista que você faria no papel.</p>
+
+<p>Juntar duas ordens na mesma linha, ou quebrar uma ordem em duas, dá erro. Veja o caso de quebrar:</p>
+
+<pre class="file" data-file="quebrado.alg">escreval("oi",
+  "tchau")</pre>
+
+<pre class="term">$ logica quebrado.alg
+Erro de sintaxe na linha 1: a expressão terminou no meio — falta um valor</pre>
+
+<p>O interpretador terminou de ler a linha 1 no meio da lista de pedaços e não achou o fechamento. A linha 2, para ele, é outra coisa, que começou com <code>"tchau"</code> e não é uma ordem. A mensagem é precisa: "a expressão terminou no meio". O conserto é trazer tudo para a mesma linha.</p>
+
+<p>E os símbolos de outras linguagens têm mensagens próprias, todas explicando o que usar no lugar:</p>
+
+<pre class="file" data-file="simbolos.alg">escreval("oi");
+# um comentário
+se 1 &lt; 2 entao {
+  escreval("sim")
+}</pre>
+
+<pre class="term">$ logica simbolos.alg
+Erro de sintaxe na linha 1: não se usa ";" — aqui cada comando fica numa linha</pre>
+
+<p>O interpretador para no primeiro problema que encontra, então você vê uma mensagem por vez. Consertando o ponto e vírgula, a próxima seria sobre o <code>#</code>: <code>Erro de sintaxe na linha 2: comentário aqui é com "//"</code>. E depois sobre as chaves: <code>aqui não se usam chaves { } — o bloco termina em fimse, fimpara, fimenquanto, fimfuncao</code>. Cada mensagem já diz o conserto, o que economiza muita tentativa e erro.</p>
+
+<hr>
+
+<h2>5. Linhas em branco e indentação: para os olhos</h2>
+
+<p>Duas coisas que parecem fazer parte do programa e não fazem: as linhas em branco e os espaços no começo da linha (a <strong>indentação</strong>). Para o interpretador, elas não mudam nada. Para quem lê, mudam tudo.</p>
+
+<pre class="file" data-file="relatorio.alg">// o relatório do dia
+escreval("Caixa aberto")
+
+   escreval("Vendas: 3")
+
+escreval("Caixa fechado")</pre>
+
+<pre class="term">$ logica relatorio.alg
+Caixa aberto
+Vendas: 3
+Caixa fechado</pre>
+
+<p>A linha com três espaços na frente rodou igual às outras. Se você apagar as linhas em branco e os espaços, a saída é exatamente a mesma. Então por que este guia usa indentação? Porque ela mostra, com um olhar, onde começa e onde termina um bloco — e, quando os programas tiverem decisões e repetições, você vai precisar disso para não se perder. É um hábito de leitura, não uma exigência da máquina.</p>
+
+<p>O guia usa <strong>dois espaços</strong> por nível. Não é obrigatório, mas é bom escolher um padrão e manter: programa com indentação bagunçada é programa que ninguém revisa.</p>
+
+<hr>
+
+<h2>6. Comentários: o que o dedo pula</h2>
+
+<p>Duas barras seguidas, <code>//</code>, desligam tudo o que vem depois naquela linha. O interpretador passa por cima sem executar. Isso serve para três coisas: explicar uma parte do programa, deixar um lembrete para depois, e <strong>desligar uma linha</strong> sem apagar.</p>
+
+<pre class="file" data-file="comentado.alg">escreval("a") // mostra a letra a
+// escreval("b")  &lt;- desligado de propósito
+escreval("c")</pre>
+
+<pre class="term">$ logica comentado.alg
+a
+c</pre>
+
+<p>Saíram <code>a</code> e <code>c</code>. A linha 2 tem um <code>escreval</code> completo, com parênteses e tudo — mas começa com <code>//</code>, então não é uma ordem: é texto. É um jeito prático de testar uma hipótese: desligue a linha suspeita, rode, veja o que muda, ligue de novo.</p>
+
+<p>Atenção ao que o comentário <em>não</em> faz: ele não impede que o resto da linha seja conferido na fase 1? Ele impede, sim — o comentário é descartado antes da conferência. Um erro dentro de um comentário não atrapalha o programa. Isso é útil e perigoso: você pode deixar código errado comentado sem quebrar nada, mas também pode achar que consertou algo que só está desligado.</p>
+
+<div class="trylogica" data-goal="outre:^Pão saindo às 7h\n?$;;semerro">
+<p class="try-task"><strong>Missão:</strong> a Ana copiou um exemplo da internet e o comentário veio com <code>#</code>, que aqui não existe. Troque o comentário pelo jeito certo, para o programa rodar e mostrar <code>Pão saindo às 7h</code>.</p>
+<pre class="script" data-file="programa.alg"># aviso da porta
+escreval("Pão saindo às 7h")</pre>
+<pre class="solucao" data-file="programa.alg">// aviso da porta
+escreval("Pão saindo às 7h")</pre>
+</div>
+
+<hr>
+
+<h2>7. Maiúscula nas palavras-chave e nos nomes</h2>
+
+<p>Existem duas categorias de palavra no programa, e a regra de maiúscula é diferente para cada uma. As <strong>palavras-chave</strong> — <code>escreval</code>, <code>se</code>, <code>entao</code>, <code>fimse</code> — não ligam para maiúscula. As <strong>variáveis</strong> ligam, e muito.</p>
+
+<pre class="file" data-file="maiuscula.alg">ESCREVAL("Pão saindo às 7h")
+EscrevaL("Bolo às 9h")</pre>
+
+<pre class="term">$ logica maiuscula.alg
+Pão saindo às 7h
+Bolo às 9h</pre>
+
+<p>As duas formas funcionaram. Isso é uma conveniência para quem digitou sem olhar o teclado, não uma recomendação: este guia escreve tudo em minúscula para que o programa fique uniforme e fácil de ler. Mas você não vai ser punido se o Caps Lock estiver ligado na hora de chamar o <code>escreval</code>.</p>
+
+<p>Com nomes é o contrário. <code>saldo</code> e <code>Saldo</code> são duas caixas diferentes, e o programa nem avisa que você criou duas:</p>
+
+<pre class="file" data-file="dois_saldos.alg">saldo = 100
+Saldo = 50
+escreval(saldo)
+escreval(Saldo)</pre>
+
+<pre class="term">$ logica dois_saldos.alg
+100
+50</pre>
+
+<p>Duas caixas, dois conteúdos. Se você usar <code>Saldo</code> esperando o valor de <code>saldo</code>, recebe erro de variável inexistente ou, pior, um número antigo e errado. A defesa é simples: nomes sempre em minúscula, e uma convenção só para o programa inteiro.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>O que você escreveu</th><th>Vale?</th><th>Motivo</th></tr>
+<tr><td><code>ESCREVAL("oi")</code></td><td>vale</td><td>palavra-chave não liga para maiúscula</td></tr>
+<tr><td><code>EscrevaL("oi")</code></td><td>vale</td><td>idem</td></tr>
+<tr><td><code>saldo</code> e <code>Saldo</code></td><td>são duas variáveis</td><td>nome de variável diferencia maiúscula</td></tr>
+<tr><td><code>média = 8</code></td><td>não vale</td><td>nome de variável não aceita acento</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Três erros de leitura que acontecem com quem está começando — todos da fase 1, todos com a mensagem real do interpretador e todos com conserto de uma letra.</p>
+
+<div class="cenario">
+<strong>Erro 1 — aspas \"curvas\" copiadas de um site</strong>
+<p>Ao copiar um programa de um blog ou de uma apostila em PDF, as aspas podem vir tortas: <code>“</code> em vez de <code>"</code>. Parece a mesma coisa no olho, e o interpretador não conhece esse símbolo.</p>
+<pre class="file" data-file="curvas.alg">escreval(“Bom dia”)</pre>
+<pre class="out">Erro de sintaxe na linha 1: não entendi o símbolo "“"</pre>
+<p>A mensagem mostra o símbolo exato, entre aspas. O conserto é apagar as duas aspas tortas e digitar as retas do teclado. Vale a regra: se você copiou código de fora, confira as aspas e os traços antes de qualquer outra coisa.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — falta a vírgula entre os pedaços</strong>
+<p>Aqui o programador queria mostrar dois pedaços e esqueceu a vírgula. A mensagem fala de parêntese, o que confunde — mas faz sentido quando você entende como a linha é lida.</p>
+<pre class="file" data-file="sem_virgula.alg">total = 9
+escreval("Total: " total)</pre>
+<pre class="out">Erro de sintaxe na linha 2: falta ")" no fim de "escreval"</pre>
+<p>O interpretador leu <code>"Total: "</code> como primeiro pedaço, e depois encontrou <code>total</code> no lugar onde esperava vírgula ou parêntese de fechar. Para ele, o parêntese é que estava faltando. Quando a mensagem reclamar de um parêntese que você vê no código, procure a <strong>vírgula</strong> que falta entre os pedaços.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — um <code>se</code> sem <code>fimse</code></strong>
+<p>Blocos aqui são fechados por palavra, não por chave. Quem esquece o fechamento recebe uma mensagem sobre a linha onde o bloco abriu.</p>
+<pre class="file" data-file="sem_fim.alg">se total &gt; 0 entao
+  escreval("positivo")</pre>
+<pre class="out">Erro de sintaxe na linha 1: falta "fimse" para fechar o "se"</pre>
+<p>Repare que a mensagem aponta a linha 1, onde está o <code>se</code>, e não o fim do arquivo. É a mesma lógica do parêntese: o interpretador sabe onde o bloco começou e avisa que não achou o fim. Você vai estudar decisões mais para frente; por ora, guarde que todo <code>se</code> termina em <code>fimse</code>.</p>
+</div>
+
+<hr>
+
+<h2>9. O que acontece com as linhas depois do erro</h2>
+
+<p>Esta é a seção para reler sempre que um programa "não fizer nada". Existem dois finais diferentes, e eles dizem coisas diferentes sobre onde está o problema.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Situação</th><th>O que aparece na tela</th><th>O que rodou</th><th>Onde procurar</th></tr>
+<tr><td>Erro de sintaxe (forma)</td><td>só a mensagem, começando com "Erro de sintaxe"</td><td>nada</td><td>a linha da mensagem, e as anteriores se ela citar outra palavra</td></tr>
+<tr><td>Erro de execução (nome, conta, índice)</td><td>as saídas anteriores, e depois a mensagem "Erro na linha N"</td><td>tudo até a linha do erro</td><td>a linha da mensagem</td></tr>
+<tr><td>Sem erro</td><td>as saídas, na ordem</td><td>o programa inteiro</td><td>—</td></tr>
+</table>
+</div>
+
+<p>Há ainda um quarto caso, o mais chato: o programa roda inteiro, sem mensagem nenhuma, e o resultado está errado. Aí não há erro para ler — o problema é de lógica. É o caso do total que soma dois itens de três, ou da média que divide por 2 em vez de 3. Nesses, a única ferramenta é conferir a saída contra o que você esperava.</p>
+
+<p>Repare que a segunda linha da tabela é o que dá a dica mais valiosa: se apareceu <code>primeira</code> antes do erro, a linha 1 rodou; se não apareceu nada, o erro é de forma e está em qualquer lugar do arquivo. Só essa observação já corta o espaço de busca pela metade.</p>
+
+<hr>
+
+<h2>10. O caminho completo: do arquivo à tela</h2>
+
+<p>Vale juntar as peças. Você escreve o programa num arquivo <code>.alg</code>; chama o <code>logica</code> dizendo o nome do arquivo; ele confere a forma, executa linha por linha e vai escrevendo a saída. Quando termina, ele devolve também um <strong>código de saída</strong>: zero se deu tudo certo, um se parou em erro. Esse número não aparece na tela do programa, mas o terminal guarda.</p>
+
+<p>Para ver as duas coisas juntas — a saída e o código — existe a opção <code>--testar</code>:</p>
+
+<pre class="term">$ logica --testar caixa.alg
+Caixa aberto
+Vendas: 3
+Caixa fechado
+
+---
+código de saída: 0</pre>
+
+<p>E, num programa com erro, o mesmo comando mostra a mensagem e o código 1:</p>
+
+<pre class="term">$ logica --testar erro.alg
+Erro de sintaxe na linha 1: não entendi "print" — aqui se escreve com escreva(...) ou escreval(...)
+
+---
+código de saída: 1</pre>
+
+<p>Por que isso importa para quem está começando? Porque o código de saída é a resposta honesta à pergunta "deu certo?". Um programa pode escrever muita coisa na tela e ainda assim terminar com erro na última linha. Quando você automatiza alguma coisa — um teste, um script que roda de madrugada —, é esse número que diz se a execução valeu. No dia a dia do estudo, use <code>--testar</code> quando quiser ter certeza de que o programa chegou ao fim.</p>
+
+<hr>
+
+<h2>11. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Você escreve</th><th>Como o interpretador lê</th></tr>
+<tr><td>uma linha em branco</td><td>ignora</td></tr>
+<tr><td>espaços no começo da linha</td><td>ignora (a indentação é para quem lê)</td></tr>
+<tr><td><code>// qualquer coisa</code></td><td>ignora até o fim da linha</td></tr>
+<tr><td><code>ESCREVAL("oi")</code></td><td>executa: palavra-chave não liga para maiúscula</td></tr>
+<tr><td><code>Saldo</code> e <code>saldo</code></td><td>duas variáveis diferentes</td></tr>
+<tr><td><code>escreval("oi");</code></td><td>erro: aqui cada comando fica numa linha</td></tr>
+<tr><td><code># comentário</code></td><td>erro: comentário aqui é com <code>//</code></td></tr>
+<tr><td><code>se ... entao { ... }</code></td><td>erro: o bloco termina em <code>fimse</code></td></tr>
+<tr><td>um parêntese aberto</td><td>erro de sintaxe: nada roda</td></tr>
+<tr><td>uma variável que não existe</td><td>erro de execução: o que já saiu, saiu</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Mensagem</th><th>Fase</th><th>O que fazer</th></tr>
+<tr><td><code>Erro de sintaxe na linha N: falta ")" ...</code></td><td>forma</td><td>fechar o parêntese da linha N (ou antes)</td></tr>
+<tr><td><code>Erro de sintaxe na linha N: faltou fechar as aspas</code></td><td>forma</td><td>fechar o texto com aspas</td></tr>
+<tr><td><code>Erro na linha N: a variável "x" não existe</code></td><td>execução</td><td>conferir o nome e se ele foi criado antes</td></tr>
+<tr><td><code>Erro na linha N: divisão por zero</code></td><td>execução</td><td>conferir o divisor</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Missão final: a ordem do relatório</h2>
+
+<p>A Ana quer o relatório do dia em três linhas, nesta ordem: a abertura do caixa, o total de vendas e o fechamento. O programa está com as linhas trocadas — e, como o interpretador desce a página, a saída sai na ordem errada.</p>
+
+<div class="trylogica" data-goal="outre:^Caixa aberto\nVendas: 3\nCaixa fechado\n?$;;semerro">
+<p class="try-task"><strong>Missão:</strong> ponha as três linhas na ordem certa, para a saída ser <code>Caixa aberto</code>, depois <code>Vendas: 3</code> e por último <code>Caixa fechado</code>. Nada de mudar os textos: o problema é só de ordem.</p>
+<pre class="script" data-file="programa.alg">escreval("Caixa aberto")
+escreval("Caixa fechado")
+escreval("Vendas: 3")</pre>
+<pre class="solucao" data-file="programa.alg">escreval("Caixa aberto")
+escreval("Vendas: 3")
+escreval("Caixa fechado")</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="2"><p class="mc-q">1. Um programa tem três linhas e um parêntese faltando na linha 3. O que acontece?</p><label><input type="radio" name="q1"> as duas primeiras linhas rodam e a terceira não</label><label><input type="radio" name="q1"> nada roda: o erro de sintaxe impede a execução do programa inteiro</label><label><input type="radio" name="q1"> o programa roda e ignora a linha 3</label><label><input type="radio" name="q1"> o interpretador conserta o parêntese sozinho</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">2. O que o programa mostra?<br><code>escreval("a")</code> / <code>// escreval("b")</code> / <code>escreval("c")</code></p><label><input type="radio" name="q2"> <code>a</code>, <code>b</code> e <code>c</code></label><label><input type="radio" name="q2"> <code>b</code> e <code>c</code></label><label><input type="radio" name="q2"> <code>// escreval("b")</code> e <code>c</code></label><label><input type="radio" name="q2"> <code>a</code> e <code>c</code></label></div>
+
+<div class="mc" data-answer="1"><p class="mc-q">3. As variáveis <code>total</code> e <code>Total</code>, no mesmo programa, são...</p><label><input type="radio" name="q3"> duas variáveis diferentes</label><label><input type="radio" name="q3"> a mesma variável escrita de dois jeitos</label><label><input type="radio" name="q3"> um erro de sintaxe</label><label><input type="radio" name="q3"> a mesma coisa que <code>total</code> e <code>total</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code"><input data-answer="//" aria-label="marca de comentário"> aviso da porta</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li>O interpretador lê o arquivo <strong>de cima para baixo</strong>, uma linha por vez, e cada linha só usa o que as anteriores deixaram pronto.</li>
+  <li>Primeiro ele confere a <strong>forma</strong> do arquivo inteiro; se houver erro de sintaxe, <strong>nada</strong> é executado.</li>
+  <li>Se a forma está certa, ele executa: as saídas anteriores ao erro aparecem, as posteriores não.</li>
+  <li>É <strong>um comando por linha</strong>: não há <code>;</code>, <code>{ }</code> nem <code>#</code> — e as mensagens dizem o que usar no lugar.</li>
+  <li>Linhas em branco e espaços no começo da linha são ignorados; a indentação existe para os olhos (o guia usa dois espaços).</li>
+  <li><code>//</code> desliga o resto da linha: serve para explicar e para desligar uma linha sem apagar.</li>
+  <li>Palavras-chave não ligam para maiúscula (<code>ESCREVAL</code> funciona); nomes de variável ligam (<code>saldo</code> ≠ <code>Saldo</code>).</li>
+  <li><code>logica --testar arquivo.alg</code> mostra a saída e o <strong>código de saída</strong>: 0 quando deu tudo certo, 1 quando parou em erro.</li>
+  <li>Programa que roda sem mensagem e dá resultado errado é erro de lógica: só a conferência da saída pega.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

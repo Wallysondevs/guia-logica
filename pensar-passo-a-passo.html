@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensando Passo a Passo — dividir o problema antes do código | Guia Lógica</title>
+<meta name="description" content="Como pensar passo a passo em programação: quatro perguntas antes de escrever código, nomes que explicam os dados, teste com números fáceis e os erros reais de quem pula etapas.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem("tema");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Tópicos"></nav>
+<main class="main">
+<div class="content">
+
+<div class="pager"></div>
+
+<h1>Lógica · <span class="hl">Pensando Passo a Passo</span></h1>
+
+<p class="intro">A <strong>Ana</strong> olha para a padaria às seis da manhã e pensa: "tenho tanta coisa para fazer que não sei por onde começo". Ela não trava por falta de capacidade — trava porque está vendo a tarefa inteira de uma vez. Cinco minutos depois, com uma lista na mão (ligar o forno, sovar a massa, abrir o caixa, separar o pão de ontem), ela está trabalhando. Programar é a mesma coisa: o problema grande assusta, a lista de passos pequenos não. Nesta aula você aprende a fazer essa lista antes de escrever qualquer linha de código — e a conferir se ela funciona.</p>
+
+<div class="note">
+<strong>Você vai aprender</strong>
+<ul>
+  <li>Por que dividir o problema é o trabalho principal de quem programa.</li>
+  <li>As <strong>quatro perguntas</strong> a fazer antes de escrever a primeira linha.</li>
+  <li>Como transformar uma frase vaga ("dividir a conta") em passos numerados.</li>
+  <li>Por que <strong>dar nome aos dados</strong> é metade do trabalho — e o custo de um nome ruim.</li>
+  <li>Como traduzir cada passo em uma linha do programa, sem inventar nada no caminho.</li>
+  <li>A testar o programa com números fáceis antes dos difíceis.</li>
+  <li>O que fazer quando um passo ainda parece grande demais: quebrar em dois.</li>
+  <li>Os quatro erros que aparecem quando se pula etapa: conta fora de ordem, parêntese esquecido, divisão por zero e nome trocado.</li>
+  <li>Por que rodar sem prever a saída ensina muito menos do que rodar depois de prever.</li>
+</ul>
+</div>
+
+<p>Todos os programas desta aula foram executados no interpretador do guia; as saídas e as mensagens de erro são cópias do que ele escreveu na tela. A máquina é a da Ana: usuária <code>ana</code>, arquivos <code>.alg</code>, comando <code>logica</code>.</p>
+
+<hr>
+
+<h2>1. A ideia: tarefa grande é uma pilha de tarefas pequenas</h2>
+
+<p>Existe uma diferença enorme entre "limpar a padaria" e "varrer o salão, lavar o balcão, organizar a vitrine, tirar o lixo". A primeira frase é um desejo; a segunda é um plano. Quem olha só para a primeira fica parado decidindo por onde começar. Quem tem a segunda começa pela linha de cima e vai embora.</p>
+
+<p>Programar exige exatamente essa troca. O computador não entende desejo: ele precisa da segunda lista. E o seu trabalho, antes de qualquer código, é produzir essa lista — do problema grande para os passos pequenos, cada um tão claro que dê para executar sem pensar.</p>
+
+<p>O nome técnico disso é <strong>decomposição</strong>: quebrar um problema em problemas menores até que cada pedaço seja fácil. Não é uma etapa burocrática, é onde o programa realmente nasce. Quem escreve código antes de decompor passa o dobro do tempo consertando o que fez.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Na padaria, às seis da manhã</th><th>No programa</th></tr>
+<tr><td>"Não sei por onde começar"</td><td>a tarefa ainda não foi decomposta</td></tr>
+<tr><td>A lista no quadro, com cinco itens</td><td>os passos do programa, um por linha</td></tr>
+<tr><td>Cada item começa com um verbo: ligar, sovar, abrir</td><td>cada linha começa com uma ordem: guarde, calcule, mostre</td></tr>
+<tr><td>Riscar o item feito</td><td>rodar e ver a saída de cada parte</td></tr>
+<tr><td>"Falta o café" (item esquecido)</td><td>resultado errado, sem erro nenhum na tela</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>2. As quatro perguntas antes da primeira linha</h2>
+
+<p>Antes de escrever código, responda quatro perguntas no papel. Elas valem para qualquer problema, do troco de 9 reais ao sistema de estoque da padaria:</p>
+
+<ol>
+  <li><strong>O que eu tenho?</strong> Os dados de entrada, com nomes e valores. "Tenho o total da compra e quantas pessoas vão dividir."</li>
+  <li><strong>O que eu quero?</strong> O resultado, do jeito que ele deve aparecer. "Quero uma linha dizendo quanto cada pessoa paga."</li>
+  <li><strong>Quais passos ligam uma coisa à outra?</strong> A conta, em ordem, do primeiro ao último.</li>
+  <li><strong>Como eu sei que deu certo?</strong> Um exemplo que você consegue conferir de cabeça. "Se a conta for 45 e as pessoas forem 3, cada uma paga 15."</li>
+</ol>
+
+<p>As três primeiras perguntas produzem o algoritmo. A quarta produz o teste — e é a que quase todo mundo esquece. Sem ela, você roda o programa, vê um número e não tem como saber se ele está certo. Com ela, você tem uma resposta esperada e a comparação é imediata.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Pergunta</th><th>Se você não responder</th><th>O que aparece no programa</th></tr>
+<tr><td>O que eu tenho?</td><td>faltam dados ou eles vêm com nome ruim</td><td>variáveis inventadas na hora, nomes como <code>x</code> e <code>y</code></td></tr>
+<tr><td>O que eu quero?</td><td>o programa faz mais (ou menos) do que devia</td><td>saída confusa, ou nenhuma saída</td></tr>
+<tr><td>Quais passos?</td><td>a ordem sai errada</td><td>erro de variável que ainda não existe</td></tr>
+<tr><td>Como sei que deu certo?</td><td>você aceita qualquer número</td><td>programa "funcionando" que dá resultado errado</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>3. O problema da Ana: dividir a conta entre três</h2>
+
+<p>Três clientes comeram junto e a conta deu 47,90. A Ana quer uma linha que diga quanto cada um paga. Vamos responder as quatro perguntas antes de programar:</p>
+
+<p><strong>O que eu tenho:</strong> o total da conta (47,90) e o número de pessoas (3). <strong>O que eu quero:</strong> uma linha com o valor por pessoa. <strong>Os passos:</strong> guardar o total, guardar o número de pessoas, dividir um pelo outro, mostrar o resultado. <strong>Como sei que deu certo:</strong> 47,90 dividido por 3 dá mais ou menos 15,97 — e a conta fecha se eu multiplicar de volta.</p>
+
+<p>Traduzindo para o programa:</p>
+
+<pre class="file" data-file="conta.alg">total = 47.90
+pessoas = 3
+cada = total / pessoas
+escreval("Cada um paga: ", cada)</pre>
+
+<dl class="anatomy">
+  <dt>total = 47.90</dt><dd>o primeiro dado, com o nome que diz o que ele é. Repare no <strong>ponto</strong> no lugar da vírgula: no código, 47,90 escreve-se <code>47.90</code>.</dd>
+  <dt>pessoas = 3</dt><dd>o segundo dado. Poderia ser <code>n</code>, mas <code>pessoas</code> explica a conta sozinho.</dd>
+  <dt>total / pessoas</dt><dd>a divisão. A barra <code>/</code> é o sinal de dividir; o resultado é sempre um número com casas quando a conta não é exata.</dd>
+  <dt>cada =</dt><dd>guarda o resultado numa terceira caixa. Só aqui o programa passa a saber quanto cada um paga.</dd>
+  <dt>escreval("Cada um paga: ", cada)</dt><dd>mostra o rótulo e o valor, na ordem. O espaço depois dos dois-pontos está dentro das aspas, e é ele que separa o texto do número.</dd>
+</dl>
+
+<pre class="term">$ logica conta.alg
+Cada um paga: 15.9666666666667</pre>
+
+<p>O número saiu comprido, e isso não é defeito: 47,90 dividido por 3 é uma dízima, e o programa mostra as casas que consegue. Na aula sobre arredondamento você vai ver como cortar para duas casas, que é o que a Ana precisa para cobrar. Por enquanto, o importante é que a resposta está certa: 15,9666... vezes 3 volta a dar 47,90.</p>
+
+<div class="trylogica" data-goal="outre:^Cada um paga: 15\n?$;;cmd:total / pessoas">
+<p class="try-task"><strong>Missão:</strong> a conta foi de 45 reais e são 3 pessoas, mas o programa dividiu por 2 e mostra <code>Cada um paga: 22.5</code>. Use a variável <code>pessoas</code> no lugar do número 2, para sair <code>Cada um paga: 15</code>.</p>
+<pre class="script" data-file="programa.alg">total = 45
+pessoas = 3
+cada = total / 2
+escreval("Cada um paga: ", cada)</pre>
+<pre class="solucao" data-file="programa.alg">total = 45
+pessoas = 3
+cada = total / pessoas
+escreval("Cada um paga: ", cada)</pre>
+</div>
+
+<hr>
+
+<h2>4. Dar nome aos dados é metade do trabalho</h2>
+
+<p>Existe uma razão prática para gastar tempo escolhendo nomes: o nome é o que liga o seu raciocínio ao código. Quando você lê <code>cada = total / pessoas</code>, a conta se explica sozinha. Quando lê <code>a = b / c</code>, você precisa voltar três linhas para descobrir o que era cada letra — e, se o programa tiver 40 linhas, vai voltar muitas vezes.</p>
+
+<p>Escolher nome é também escolher o que aquela caixa significa. Se a caixa se chama <code>total</code>, ninguém espera que ela guarde o número de pessoas. Se se chama <code>pessoas</code>, ninguém espera que guarde reais. O nome é um contrato com quem lê — inclusive com você daqui a um mês.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Nome ruim</th><th>Problema</th><th>Nome melhor</th></tr>
+<tr><td><code>x</code></td><td>não diz nada; pode ser qualquer coisa</td><td><code>total</code></td></tr>
+<tr><td><code>valor1</code>, <code>valor2</code></td><td>obriga a decorar qual é qual</td><td><code>total</code>, <code>desconto</code></td></tr>
+<tr><td><code>p</code></td><td>pode ser preço, pessoas, pão</td><td><code>pessoas</code></td></tr>
+<tr><td><code>Total</code></td><td>maiúscula cria <strong>outra</strong> variável</td><td><code>total</code></td></tr>
+<tr><td><code>preço</code></td><td>acento não é aceito em nome</td><td><code>preco</code></td></tr>
+</table>
+</div>
+
+<p>As duas últimas linhas da tabela são regras do interpretador, não preferências. Maiúscula e minúscula fazem diferença: <code>total</code> e <code>Total</code> são duas caixas distintas. E acento em nome de variável nem é aceito — o interpretador para e avisa. Você vai ver as duas mensagens na seção 8.</p>
+
+<hr>
+
+<h2>5. Do português para o programa, passo por passo</h2>
+
+<p>O jeito mais seguro de traduzir é fazer uma tabela de duas colunas: o passo em português e a linha que o executa. Se sobrar passo sem linha, o programa está incompleto; se sobrar linha sem passo, você inventou coisa no caminho.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Passo em português</th><th>Linha do programa</th></tr>
+<tr><td>1. Anote o total da conta</td><td><code>total = 47.90</code></td></tr>
+<tr><td>2. Anote em quantas pessoas vai dividir</td><td><code>pessoas = 3</code></td></tr>
+<tr><td>3. Divida o total pelo número de pessoas</td><td><code>cada = total / pessoas</code></td></tr>
+<tr><td>4. Mostre quanto cada um paga</td><td><code>escreval("Cada um paga: ", cada)</code></td></tr>
+</table>
+</div>
+
+<p>Quatro passos, quatro linhas. Essa correspondência um para um não é obrigatória — programas grandes têm passos que viram várias linhas e linhas que não são passo nenhum (como um comentário) — mas é o melhor começo possível. Ela deixa claro onde procurar quando algo dá errado: o passo 3 deu errado, então a linha 3 é a suspeita.</p>
+
+<p>Quando o passo em português não vira uma linha só, isso é informação, não obstáculo. "Calcule o desconto e subtraia do total" são dois passos disfarçados de um: calcule o desconto, depois subtraia. A seção 7 mostra isso acontecendo.</p>
+
+<hr>
+
+<h2>6. Testar com números fáceis antes dos difíceis</h2>
+
+<p>Volte à quarta pergunta: "como eu sei que deu certo?". A resposta tem de ser um número que você confere de cabeça. Se você testar direto com 47,90 dividido por 3, vai receber 15,9666666666667 e ficar na dúvida se está certo. Teste antes com 45 e 3:</p>
+
+<pre class="file" data-file="conta_facil.alg">total = 45
+pessoas = 3
+cada = total / pessoas
+escreval("Cada um paga: ", cada)</pre>
+
+<pre class="term">$ logica conta_facil.alg
+Cada um paga: 15</pre>
+
+<p>Quinze. Você confere isso sem calculadora, e o programa mostrou exatamente 15. Com a conta fácil confirmada, o número comprido da conta real passa a ser confiável: o <em>método</em> está certo, só o dado é que é feio.</p>
+
+<p>Esse hábito economiza uma quantidade enorme de tempo. Quando dá errado, você já sabe que o problema não é o método — é o dado, ou uma linha específica. E quando dá certo de primeira com números redondos, você ganha confiança para testar os difíceis.</p>
+
+<div class="tip">
+<strong>Preveja antes de rodar</strong>
+<p>Antes de clicar em Rodar, diga em voz alta o que vai sair. Se sair outra coisa, você aprendeu algo — ou sobre o programa, ou sobre o seu entendimento. Se você não prevê nada, o programa só confirma o que apareceu, e aí não há aprendizado nenhum. Prever é o que transforma teste em estudo.</p>
+</div>
+
+<hr>
+
+<h2>7. Quando empaca, quebre o passo em dois</h2>
+
+<p>Um passo grande é aquele em que você não consegue escrever a linha de uma vez. "Calcule o preço final com 10% de desconto" é grande: tem uma multiplicação e uma subtração dentro. A solução não é escrever uma linha enorme — é abrir em dois passos.</p>
+
+<pre class="file" data-file="desconto.alg">total = 100
+desconto = total * 0.1
+a_pagar = total - desconto
+escreval("Desconto: ", desconto)
+escreval("A pagar: ", a_pagar)</pre>
+
+<pre class="term">$ logica desconto.alg
+Desconto: 10
+A pagar: 90</pre>
+
+<p>Dois passos no lugar de um, e cada um deles é fácil de conferir: 10% de 100 é 10; 100 menos 10 é 90. Se o programa mostrasse 110, você saberia que o erro está na segunda linha (subtração trocada por soma) e não na primeira. Um passo por linha também deixa o programa pronto para mudar: no dia em que o desconto for 15%, você muda um número.</p>
+
+<p>Existe um jeito mais curto de escrever a mesma conta, com parênteses ou com a porcentagem direta. Ele funciona, mas esconde a etapa do meio — e esconder etapa é justamente o que você não quer enquanto está aprendendo. Mais para frente, com o método na cabeça, encurtar deixa de ser risco.</p>
+
+<hr>
+
+<h2>8. Quando dá errado</h2>
+
+<p>Quatro dos tropeços mais comuns de quem está começando a pensar em passos. Todos copiados do interpretador, com o número da linha.</p>
+
+<div class="cenario">
+<strong>Erro 1 — a conta sem parênteses faz outra conta</strong>
+<p>Este é o mais traiçoeiro, porque <strong>não dá erro</strong>: o programa roda e mostra um número errado.</p>
+<pre class="file" data-file="media_sem.alg">nota1 = 7
+nota2 = 9
+media = nota1 + nota2 / 2
+escreval("Média: ", media)</pre>
+<pre class="out">Média: 11.5</pre>
+<p>A média de 7 e 9 deveria ser 8, e saiu 11.5. O motivo: a divisão é feita <strong>antes</strong> da soma, então o programa calculou <code>9 / 2</code> (4.5) e depois somou 7. Para mudar a ordem, use parênteses: <code>media = (nota1 + nota2) / 2</code>, que dá 8. A regra é a mesma da matemática da escola; a diferença é que aqui ninguém corrige a sua conta no quadro.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 2 — dividir por zero</strong>
+<p>Acontece quando o número de pessoas vem de uma variável que ficou zerada, ou quando você digita 0 sem querer.</p>
+<pre class="file" data-file="zero.alg">total = 45
+pessoas = 0
+cada = total / pessoas
+escreval("Cada um paga: ", cada)</pre>
+<pre class="out">Erro na linha 3: divisão por zero</pre>
+<p>O programa para na linha 3, sem mostrar nada. Do ponto de vista da matemática, dividir por zero não tem resultado; do ponto de vista do programa, é um erro que interrompe tudo. Antes de dividir, vale a pergunta: esse divisor pode ser zero? Se puder, o programa precisa decidir o que fazer nesse caso — e isso é assunto das aulas de decisão.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 3 — nome trocado na hora de usar</strong>
+<p>Você cria <code>pessoas</code> e escreve <code>pessoa</code> na conta. Uma letra a menos, e o programa não acha.</p>
+<pre class="file" data-file="nome.alg">total = 45
+pessoas = 3
+cada = total / pessoa
+escreval("Cada um paga: ", cada)</pre>
+<pre class="out">Erro na linha 3: a variável "pessoa" não existe</pre>
+<p>A mensagem mostra o nome exato que ele procurou. Compare com o que você criou: <code>pessoas</code>. Nesse tipo de erro, o mais rápido é ler a linha que a mensagem indica e comparar as duas palavras letra por letra.</p>
+</div>
+
+<div class="cenario">
+<strong>Erro 4 — parêntese que abre e não fecha</strong>
+<p>Na pressa de pôr a conta entre parênteses, um deles fica para trás.</p>
+<pre class="file" data-file="paren.alg">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2 / 2
+escreval("Média: ", media)</pre>
+<pre class="out">Erro de sintaxe na linha 3: falta ")" no fim de "escreval"</pre>
+<p>Repare que a mensagem fala da linha 3 — a linha do erro de verdade — mas o texto cita <code>escreval</code>, que nem está ali. É que o interpretador, ao ver o parêntese aberto sem fechar, foi procurar o fechamento mais adiante e reclamou no fim do arquivo. A dica: quando a mensagem citar uma palavra que não está na linha, olhe para as linhas anteriores procurando parêntese ou aspas abertos.</p>
+</div>
+
+<div class="trylogica" data-goal="outre:^Média: 8\n?$;;cmd:\(nota1 \+ nota2\) / 2">
+<p class="try-task"><strong>Missão:</strong> o programa deveria calcular a média de 7 e 9 e mostra <code>Média: 11.5</code>, porque a divisão acontece antes da soma. Ponha a soma entre parênteses para sair <code>Média: 8</code>.</p>
+<pre class="script" data-file="programa.alg">nota1 = 7
+nota2 = 9
+media = nota1 + nota2 / 2
+escreval("Média: ", media)</pre>
+<pre class="solucao" data-file="programa.alg">nota1 = 7
+nota2 = 9
+media = (nota1 + nota2) / 2
+escreval("Média: ", media)</pre>
+</div>
+
+<hr>
+
+<h2>9. O custo de pular etapas</h2>
+
+<p>Pular a decomposição parece economizar tempo, e é uma das economias mais caras que existem. Quem escreve código sem saber quais são os dados, os passos e o resultado esperado descobre tudo isso no meio do caminho — e aí precisa reescrever o que já tinha.</p>
+
+<p>Com a lista pronta, o código sai quase mecânico: cada passo já é uma linha. Sem a lista, cada linha vira uma decisão nova, e as decisões se contradizem. O programa que deveria dividir a conta acaba somando, porque ninguém tinha decidido, antes, o que era o quê.</p>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Sem decompor</th><th>Com a lista de passos</th></tr>
+<tr><td>começa pelo código e decide no caminho</td><td>começa pelo papel e decide antes</td></tr>
+<tr><td>nomes inventados na hora (<code>x</code>, <code>y</code>, <code>aux</code>)</td><td>nomes que já saíram da pergunta "o que eu tenho?"</td></tr>
+<tr><td>testa só no fim, com o dado real e feio</td><td>testa cada parte com números redondos</td></tr>
+<tr><td>erro descoberto longe da causa</td><td>erro aparece no passo onde nasceu</td></tr>
+<tr><td>mudança de requisito vira reescrita</td><td>mudança vira troca de um passo</td></tr>
+</table>
+</div>
+
+<p>Uma rotina simples que funciona bem: escreva os passos em português, numere, traduza um por um, rode com números fáceis, confira a saída no papel antes de olhar a tela. Leva cinco minutos e evita a tarde inteira perdida.</p>
+
+<hr>
+
+<h2>10. Referência rápida</h2>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Etapa do raciocínio</th><th>Pergunta</th><th>O que sai dela</th></tr>
+<tr><td>Dados</td><td>o que eu tenho?</td><td>as variáveis, com nome e valor</td></tr>
+<tr><td>Objetivo</td><td>o que eu quero?</td><td>a linha (ou linhas) de saída</td></tr>
+<tr><td>Passos</td><td>como vou de um ao outro?</td><td>a lista numerada, um passo por linha</td></tr>
+<tr><td>Teste</td><td>como sei que deu certo?</td><td>um exemplo com números redondos</td></tr>
+<tr><td>Verificação</td><td>o que eu esperava?</td><td>a previsão feita antes de rodar</td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ref">
+<tr><th>Se acontecer isso</th><th>Provável causa</th><th>O que fazer</th></tr>
+<tr><td>a conta deu um número estranho, sem erro</td><td>ordem das operações</td><td>pôr a soma entre parênteses</td></tr>
+<tr><td><code>divisão por zero</code></td><td>o divisor é zero ou veio de variável vazia</td><td>conferir o passo que calcula o divisor</td></tr>
+<tr><td><code>a variável "x" não existe</code></td><td>nome trocado ou passo fora de ordem</td><td>comparar letra por letra; criar antes de usar</td></tr>
+<tr><td>o programa não roda e a mensagem cita outra linha</td><td>parêntese ou aspas abertos antes</td><td>procurar o símbolo sem par</td></tr>
+</table>
+</div>
+
+<hr>
+
+<h2>Missão final: o desconto da Ana</h2>
+
+<p>A Ana resolveu dar 10% de desconto nas compras acima de 100 reais. O passo "calcule quanto fica com o desconto" foi traduzido pela metade: o programa calcula o desconto, mas esquece de subtrair do total.</p>
+
+<div class="trylogica" data-goal="outre:^A pagar: 90\n?$;;cmd:a_pagar = total - desconto">
+<p class="try-task"><strong>Missão:</strong> uma compra de 100 reais com 10% de desconto deve sair por 90. O programa mostra <code>A pagar: 100</code>. Quebre o passo em dois — calcule o desconto e depois subtraia — para sair <code>A pagar: 90</code>.</p>
+<pre class="script" data-file="programa.alg">total = 100
+desconto = total * 0.1
+a_pagar = total
+escreval("A pagar: ", a_pagar)</pre>
+<pre class="solucao" data-file="programa.alg">total = 100
+desconto = total * 0.1
+a_pagar = total - desconto
+escreval("A pagar: ", a_pagar)</pre>
+</div>
+
+<hr>
+
+<h2>Exercícios</h2>
+
+<div class="mc" data-answer="3"><p class="mc-q">1. Qual é a primeira coisa a fazer diante de um problema novo?</p><label><input type="radio" name="q1"> escrever o código e ver no que dá</label><label><input type="radio" name="q1"> procurar um programa pronto na internet</label><label><input type="radio" name="q1"> responder o que tenho, o que quero, quais passos e como sei que deu certo</label><label><input type="radio" name="q1"> escolher os nomes das variáveis e começar pelo fim</label></div>
+
+<div class="mc" data-answer="2"><p class="mc-q">2. Por que testar primeiro com 45 dividido por 3, e não com 47,90 dividido por 3?</p><label><input type="radio" name="q2"> porque o programa só aceita números inteiros</label><label><input type="radio" name="q2"> porque o resultado redondo é fácil de conferir de cabeça, e confirma o método antes do dado difícil</label><label><input type="radio" name="q2"> porque números com ponto dão erro</label><label><input type="radio" name="q2"> porque a Ana pediu assim</label></div>
+
+<div class="mc" data-answer="4"><p class="mc-q">3. O que o programa mostra?<br><code>total = 100</code> / <code>desconto = total * 0.1</code> / <code>a_pagar = total - desconto</code> / <code>escreval("A pagar: ", a_pagar)</code></p><label><input type="radio" name="q3"> <code>A pagar: 100</code></label><label><input type="radio" name="q3"> <code>A pagar: 10</code></label><label><input type="radio" name="q3"> <code>A pagar: 110</code></label><label><input type="radio" name="q3"> <code>A pagar: 90</code></label></div>
+
+<div class="exercise"><h2>Complete o código</h2><div class="ex-code">cada = total <input data-answer="/" aria-label="sinal de divisão"> pessoas</div></div>
+
+<hr>
+
+<h2>Resumo</h2>
+
+<ul>
+  <li><strong>Decompor</strong> é quebrar o problema grande em passos que dão para executar sem pensar — e é o trabalho principal de quem programa.</li>
+  <li>Antes do código, responda: o que eu tenho, o que eu quero, quais passos ligam os dois, como sei que deu certo.</li>
+  <li><strong>Nomear os dados</strong> é metade do trabalho: <code>total</code> e <code>pessoas</code> explicam a conta; <code>a</code>, <code>b</code> e <code>c</code> obrigam a decorar.</li>
+  <li>Traduza em uma tabela de duas colunas: passo em português, linha do programa. Passo sem linha = programa incompleto.</li>
+  <li>Teste com números redondos primeiro; o dado feio vem depois que o método já provou que funciona.</li>
+  <li>Passo grande demais se abre em dois: calcular o desconto e subtrair do total são dois passos, não um.</li>
+  <li>Divisão e multiplicação acontecem antes de soma e subtração; parênteses mudam a ordem.</li>
+  <li>Preveja a saída antes de rodar: é o único jeito de o teste ensinar alguma coisa.</li>
+</ul>
+
+<div class="pager"></div>
+
+</div>
+</main>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>
