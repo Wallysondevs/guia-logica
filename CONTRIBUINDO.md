@@ -115,7 +115,22 @@ Média: 8</pre>
 
 - `$ ` é o prompt da Ana (`ana@notebook`) e aparece sozinho;
 - quando o programa tem `leia()`, o que foi **digitado** aparece na saída, porque num terminal de
-  verdade ele é ecoado — colha a sessão num **pty** (`script -qc`) para o eco ser real;
+  verdade ele é ecoado. Colha num **pty** e mande as respostas pelo stdin:
+
+  ```bash
+  printf '7\n9\n' | script -qc "node tools/logica.js media.alg" /dev/null
+  ```
+
+  Sem pty e sem stdin, `leia()` devolve `nulo` — e aí a aula precisa dizer isso ao leitor;
+
+**Convenção do guia para programas com `leia()`:** mostre a sessão assim e explique **uma vez** na
+página por que a opção aparece (o leitor, no computador dele, digita quando o programa pede):
+
+```html
+<pre class="term">$ logica idade.alg --digitar "28"
+Digite a idade: 28
+Você tem 28 anos</pre>
+```
 - `«` vira comentário cinza à direita.
 
 ```html
